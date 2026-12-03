@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Contracts\Subscribable;
+use App\Jobs\NotifyMerchantOfPayment;
 use App\Models\Book;
 use App\Models\ClickTransaction;
 use App\Models\DtmTest;
 use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
+use App\Models\Merchant;
 use App\Models\Purchase;
 use App\Models\Section;
 use App\Models\SertifikatTest;
@@ -92,6 +94,38 @@ class ClickPaymentService
         return $this->checkoutUrl($transaction);
     }
 
+    /**
+     * Tashqi loyiha (merchant) API orqali o'z foydalanuvchisi uchun to'lov
+     * yaratadi. Bir xil order_id qayta yuborilsa, mavjud tranzaksiya
+     * qaytariladi (idempotent) — summasi farq qilsa, 409.
+     *
+     * @param  array{amount: int, user_id: string, order_id: string, description?: ?string, return_url?: ?string}  $data
+     */
+    public function initiateForMerchant(Merchant $merchant, array $data): ClickTransaction
+    {
+        $existing = ClickTransaction::where('merchant_id', $merchant->id)
+            ->where('external_order_id', $data['order_id'])
+            ->first();
+
+        if ($existing) {
+            abort_if((int) $existing->amount !== (int) $data['amount'], 409, 'Bu order_id boshqa summa bilan allaqachon yaratilgan');
+
+            return $existing;
+        }
+
+        return ClickTransaction::create([
+            'user_id' => null,
+            'merchant_id' => $merchant->id,
+            'external_user_id' => $data['user_id'],
+            'external_order_id' => $data['order_id'],
+            'type' => 'external',
+            'amount' => (int) $data['amount'],
+            'description' => $data['description'] ?? null,
+            'return_url' => $data['return_url'] ?? $merchant->return_url,
+            'status' => 'pending',
+        ]);
+    }
+
     public function checkoutUrl(ClickTransaction $transaction): string
     {
         $query = http_build_query([
@@ -99,7 +133,7 @@ class ClickPaymentService
             'merchant_id' => config('services.click.merchant_id'),
             'amount' => $transaction->amount,
             'transaction_param' => $this->formatTransactionParam($transaction),
-            'return_url' => config('services.click.return_url'),
+            'return_url' => $transaction->return_url ?: config('services.click.return_url'),
         ]);
 
         return config('services.click.checkout_url').'?'.$query;
@@ -113,7 +147,11 @@ class ClickPaymentService
      */
     protected function formatTransactionParam(ClickTransaction $transaction): string
     {
-        $name = trim((string) ($transaction->user?->name)) ?: 'Talaba';
+        $name = $transaction->type === 'external'
+            ? trim("{$transaction->merchant?->name} {$transaction->external_user_id}")
+            : trim((string) ($transaction->user?->name));
+
+        $name = $name ?: 'Talaba';
 
         return "{$name} #{$transaction->id}";
     }
@@ -218,7 +256,24 @@ class ClickPaymentService
                 'error_note' => $params['error_note'] ?? null,
             ]);
 
+            $this->notifyMerchant($transaction);
+
             return $response + ['error' => 0, 'error_note' => 'Success'];
+        }
+
+        if ($transaction->type === 'external') {
+            $transaction->update([
+                'status' => 'paid',
+                'click_paydoc_id' => $params['click_paydoc_id'] ?? null,
+            ]);
+
+            $this->notifyMerchant($transaction);
+
+            return $response + [
+                'merchant_confirm_id' => $transaction->id,
+                'error' => 0,
+                'error_note' => 'Success',
+            ];
         }
 
         if ($transaction->type === 'topup') {
@@ -273,6 +328,17 @@ class ClickPaymentService
             'error' => 0,
             'error_note' => 'Success',
         ];
+    }
+
+    /**
+     * Tashqi loyihaga to'lov natijasini navbat (queue) orqali yuboradi —
+     * Click webhook'i merchant serverini kutib qolmasligi uchun.
+     */
+    protected function notifyMerchant(ClickTransaction $transaction): void
+    {
+        if ($transaction->type === 'external' && $transaction->merchant?->callback_url) {
+            NotifyMerchantOfPayment::dispatch($transaction);
+        }
     }
 
     /**

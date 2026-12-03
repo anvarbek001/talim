@@ -25,7 +25,7 @@ class TransactionController extends Controller implements HasMiddleware
         $status = $request->query('status');
         $type = $request->query('type');
 
-        $transactions = ClickTransaction::with(['user', 'purchasable'])
+        $transactions = ClickTransaction::with(['user', 'purchasable', 'merchant'])
             ->when($q !== '', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%")))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($type, fn ($query) => $query->where('type', $type))

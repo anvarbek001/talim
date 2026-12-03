@@ -8,7 +8,7 @@
         'cancelled' => ['Bekor qilindi', 'var(--coral)', 'var(--coral-soft)'],
         'failed' => ['Xatolik', 'var(--coral)', 'var(--coral-soft)'],
     ];
-    $typeLabels = ['purchase' => 'Xarid', 'topup' => "To'ldirish"];
+    $typeLabels = ['purchase' => 'Xarid', 'topup' => "To'ldirish", 'external' => 'Tashqi loyiha'];
 @endphp
 
 @section('content')
@@ -63,10 +63,10 @@
                         <tbody>
                             @foreach ($transactions as $transaction)
                                 <tr>
-                                    <td class="cell-strong" data-label="Foydalanuvchi">{{ $transaction->user->name ?? '—' }}</td>
+                                    <td class="cell-strong" data-label="Foydalanuvchi">{{ $transaction->type === 'external' ? ($transaction->merchant->name ?? '—').' · '.$transaction->external_user_id : ($transaction->user->name ?? '—') }}</td>
                                     <td class="cell-muted" data-label="Turi">{{ $typeLabels[$transaction->type] ?? $transaction->type }}</td>
                                     <td data-label="Nomi">
-                                        {{ $transaction->type === 'topup' ? "Hisobni to'ldirish" : ($transaction->purchasable->title ?? '—') }}
+                                        {{ match ($transaction->type) { 'topup' => "Hisobni to'ldirish", 'external' => $transaction->description ?? ('Buyurtma #'.$transaction->external_order_id), default => $transaction->purchasable->title ?? '—' } }}
                                     </td>
                                     <td data-label="Summa">{{ number_format($transaction->amount, 0, '.', ' ') }} so'm</td>
                                     <td data-label="Holati">
