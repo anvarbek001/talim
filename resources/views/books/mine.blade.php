@@ -63,7 +63,7 @@
                                     <i class="bi bi-files"></i> {{ $book->files->count() }} fayl
                                 </span>
                                 <span class="book-chip book-chip-muted">
-                                    <i class="bi bi-clock"></i> {{ $book->created_at->diffForHumans() }}
+                                    <i class="bi bi-clock"></i> {{ $book->created_at->format('d.m.Y') }}
                                 </span>
                             </div>
 
@@ -71,6 +71,7 @@
                                 <div class="book-card-desc">{{ \Illuminate\Support\Str::limit($book->description, 110) }}</div>
                             @endif
 
+                            <div class="book-actions">
                             <a href="{{ route('books.view', $book) }}" class="btn-ghost book-view-btn">
                                 <i class="bi bi-eye"></i> Ko'rish
                             </a>
@@ -78,7 +79,7 @@
                                 <a href="{{ route('books.edit', $book) }}" class="btn-ghost book-edit-btn">
                                     <i class="bi bi-pencil"></i> Tahrirlash
                                 </a>
-                                <form action="{{ route('books.destroy', $book) }}" method="POST" style="display:inline">
+                                <form action="{{ route('books.destroy', $book) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-ghost book-delete-btn" onclick="return confirm('Kitobni o\'chirmoqchimisiz?')">
@@ -86,6 +87,7 @@
                                     </button>
                                 </form>
                             @endif
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -222,8 +224,54 @@
             background: linear-gradient(135deg, var(--coral), #FF9B7B);
         }
 
+        .book-card {
+            display: flex;
+            flex-direction: column;
+        }
+
         .book-card-body {
             padding: 16px 18px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .book-card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Ko'rish / Tahrirlash / O'chirish — bir qatorda, teng kenglikda, kartaning pastida. */
+        .book-actions {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .book-actions form {
+            margin: 0;
+            display: flex;
+        }
+
+        .book-actions .btn-ghost {
+            width: 100%;
+            padding: 9px 8px;
+            white-space: nowrap;
+        }
+
+        .book-actions .book-delete-btn:hover {
+            border-color: var(--coral);
+            color: var(--coral);
         }
 
         .book-card-title {

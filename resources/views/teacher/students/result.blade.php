@@ -75,6 +75,9 @@
                     <div class="review-icon"><i class="bi {{ $isCorrect ? 'bi-check-circle-fill' : 'bi-x-circle-fill' }}"></i></div>
                     <div class="review-body">
                         <div class="review-question">{{ $loop->iteration }}. {{ $question?->question }}</div>
+                        @if ($question?->imageUrl())
+                            <img src="{{ $question->imageUrl() }}" alt="Savol rasmi" class="question-image" loading="lazy">
+                        @endif
                         <div class="review-answer">O'quvchi javobi: <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
                         @unless ($isCorrect)
                             <div class="review-correct">To'g'ri javob: <strong>{{ $correct?->option_text }}</strong></div>
@@ -269,6 +272,15 @@
         .is-written .review-icon {
             background: var(--amber-soft);
             color: #8A6100;
+        }
+
+        .question-image {
+            display: block;
+            max-width: 100%;
+            max-height: 260px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1px solid var(--line);
         }
 
         .review-question {

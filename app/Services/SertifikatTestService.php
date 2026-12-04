@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 class SertifikatTestService
 {
     public function __construct(
-        protected SertifikatTestRepositoryInterface $sertifikatTestRepo
+        protected SertifikatTestRepositoryInterface $sertifikatTestRepo,
+        protected TestQuestionImageService $questionImages,
     ) {}
 
     /**
@@ -34,7 +35,9 @@ class SertifikatTestService
 
     public function create(array $data, int $userId): SertifikatTest
     {
-        return DB::transaction(function () use ($data, $userId) {
+        $data['questions'] = $this->questionImages->resolve($data['questions']);
+
+        return $this->questionImages->cleanupOnFailure($data['questions'], [], fn () => DB::transaction(function () use ($data, $userId) {
             $sertifikatTest = $this->sertifikatTestRepo->create([
                 'user_id' => $userId,
                 'science_id' => $data['science_id'],
@@ -49,14 +52,17 @@ class SertifikatTestService
             $this->syncWrittenQuestions($sertifikatTest, $data['written_questions'] ?? []);
 
             return $sertifikatTest;
-        });
+        }));
     }
 
     public function update(SertifikatTest $sertifikatTest, array $data): SertifikatTest
     {
         $this->authorize($sertifikatTest);
 
-        return DB::transaction(function () use ($sertifikatTest, $data) {
+        $previousImages = $this->questionImages->imagesOf($sertifikatTest->questions());
+        $data['questions'] = $this->questionImages->resolve($data['questions'], $previousImages);
+
+        $this->questionImages->cleanupOnFailure($data['questions'], $previousImages, fn () => DB::transaction(function () use ($sertifikatTest, $data) {
             $this->sertifikatTestRepo->update($sertifikatTest, [
                 'science_id' => $data['science_id'],
                 'level' => $data['level'] ?? null,
@@ -71,16 +77,25 @@ class SertifikatTestService
 
             $sertifikatTest->writtenQuestions()->delete();
             $this->syncWrittenQuestions($sertifikatTest, $data['written_questions'] ?? []);
+        }));
 
-            return $sertifikatTest;
-        });
+        $this->questionImages->deleteUnused($previousImages, $data['questions']);
+
+        return $sertifikatTest;
     }
 
     public function delete(SertifikatTest $sertifikatTest): bool
     {
         $this->authorize($sertifikatTest);
 
-        return $this->sertifikatTestRepo->delete($sertifikatTest);
+        $images = $this->questionImages->imagesOf($sertifikatTest->questions());
+        $deleted = $this->sertifikatTestRepo->delete($sertifikatTest);
+
+        if ($deleted) {
+            $this->questionImages->delete($images);
+        }
+
+        return $deleted;
     }
 
     protected function authorize(SertifikatTest $sertifikatTest): void
@@ -108,6 +123,7 @@ class SertifikatTestService
             collect($questions)->map(fn (array $question, int $index) => [
                 'sertifikat_test_id' => $sertifikatTest->id,
                 'question' => $question['text'],
+                'image' => $question['image'] ?? null,
                 'order' => $index,
                 'created_at' => $now,
                 'updated_at' => $now,

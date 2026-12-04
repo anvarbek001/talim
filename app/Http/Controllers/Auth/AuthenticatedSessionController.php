@@ -36,12 +36,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-
-        if ($user->university_id) {
-            return redirect()->route('universities.index');
-        }
-
         return $this->redirectAfterAuthentication($request, $request->user());
     }
 

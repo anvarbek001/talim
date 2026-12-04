@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
@@ -44,7 +45,7 @@ class GoogleAuthController extends Controller
             $request->session()->forget('google_signup_role');
         }
 
-        return Socialite::driver('google')->redirect();
+        return $this->googleDriver()->redirect();
     }
 
     public function callback(Request $request): RedirectResponse
@@ -52,7 +53,7 @@ class GoogleAuthController extends Controller
         abort_unless($this->isConfigured(), 404);
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->googleDriver()->user();
         } catch (Throwable) {
             return redirect()->route('login')
                 ->with('error', "Google orqali kirishda xatolik yuz berdi. Qayta urinib ko'ring.");
@@ -174,10 +175,19 @@ class GoogleAuthController extends Controller
         return $user;
     }
 
+    /**
+     * Callback manzili sayt qaysi manzildan ochilgan bo'lsa, o'shandan yasaladi
+     * (masalan `localhost/talim/public/auth/google/callback`). `.env`dagi
+     * APP_URL bilan yasalgan manzil sayt papkasini hisobga olmaydi va 404 beradi.
+     */
+    protected function googleDriver(): Provider
+    {
+        return Socialite::driver('google')->redirectUrl(route('google.callback'));
+    }
+
     protected function isConfigured(): bool
     {
         return filled(config('services.google.client_id'))
-            && filled(config('services.google.client_secret'))
-            && filled(config('services.google.redirect'));
+            && filled(config('services.google.client_secret'));
     }
 }

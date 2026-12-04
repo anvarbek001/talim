@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\Purchasable;
 use App\Models\TestAttempt;
 use App\Models\TopicTest;
 use App\Services\PurchaseService;
 use App\Services\StudentTestService;
 use Exception;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class StudentTestController extends Controller implements HasMiddleware
 {
@@ -29,19 +33,36 @@ class StudentTestController extends Controller implements HasMiddleware
         $catalog = $this->studentTestServ->catalog(Auth::id());
 
         $sciences = $catalog->pluck('science')->filter()->unique('id')->sortBy('title')->values();
+        $teachers = $catalog->pluck('teacher')->filter()->unique('id')->sortBy('name')->values();
 
-        $q = trim((string) $request->query('q', ''));
-        $scienceId = $request->query('science');
+        $search = mb_strtolower(trim((string) $request->query('q', '')));
+        $scienceId = (int) $request->query('science');
+        $teacherId = (int) $request->query('teacher');
         $type = $request->query('type');
+        $groupBy = $request->query('group') === 'teacher' ? 'teacher' : 'science';
+
+        $matchesSearch = fn (array $item) => collect([
+            $item['title'],
+            $item['extra'],
+            $item['teacher']?->name,
+            $item['science']?->title,
+        ])->contains(fn ($text) => $text && str_contains(mb_strtolower($text), $search));
+
+        $scienceTitle = fn (array $item) => mb_strtolower($item['science']?->title ?? "\u{FFFF}");
+        $teacherName = fn (array $item) => mb_strtolower($item['teacher']?->name ?? "\u{FFFF}");
 
         $filtered = $catalog
-            ->when($q !== '', fn ($items) => $items->filter(fn ($item) => str_contains(mb_strtolower($item['title']), mb_strtolower($q))))
-            ->when($scienceId, fn ($items) => $items->filter(fn ($item) => $item['science']?->id === (int) $scienceId))
+            ->when($search !== '', fn ($items) => $items->filter($matchesSearch))
+            ->when($scienceId, fn ($items) => $items->filter(fn ($item) => $item['science']?->id === $scienceId))
+            ->when($teacherId, fn ($items) => $items->filter(fn ($item) => $item['teacher']?->id === $teacherId))
             ->when($type, fn ($items) => $items->filter(fn ($item) => $item['type'] === $type))
+            ->sortBy($groupBy === 'teacher'
+                ? [fn ($a, $b) => $teacherName($a) <=> $teacherName($b), fn ($a, $b) => $scienceTitle($a) <=> $scienceTitle($b), fn ($a, $b) => $a['title'] <=> $b['title']]
+                : [fn ($a, $b) => $scienceTitle($a) <=> $scienceTitle($b), fn ($a, $b) => $teacherName($a) <=> $teacherName($b), fn ($a, $b) => $a['title'] <=> $b['title']])
             ->values();
 
-        $perPage = 12;
-        $page = (int) $request->query('page', 1);
+        $perPage = 24;
+        $page = max(1, (int) $request->query('page', 1));
 
         $catalog = new LengthAwarePaginator(
             $filtered->forPage($page, $perPage)->values(),
@@ -56,6 +77,8 @@ class StudentTestController extends Controller implements HasMiddleware
         return view('student.tests.index', [
             'catalog' => $catalog,
             'sciences' => $sciences,
+            'teachers' => $teachers,
+            'groupBy' => $groupBy,
             'attempts' => $attempts,
         ]);
     }
@@ -64,11 +87,15 @@ class StudentTestController extends Controller implements HasMiddleware
     {
         try {
             $testable = $this->studentTestServ->resolveTestable($type, $id);
-            $purchasable = $testable instanceof TopicTest ? $testable->section : $testable;
+        } catch (Exception $e) {
+            abort($e->getCode() ?: 500, $e->getMessage());
+        }
 
-            // NOTE: purchase-based locking removed — allow any authenticated
-            // user to start tests regardless of role or purchase status.
+        if (! $this->canTake($testable)) {
+            return $this->lockedView($testable);
+        }
 
+        try {
             $attempt = $this->studentTestServ->startAttempt($type, $testable, Auth::id());
         } catch (Exception $e) {
             abort($e->getCode() ?: 500, $e->getMessage());
@@ -85,7 +112,73 @@ class StudentTestController extends Controller implements HasMiddleware
             abort($e->getCode() ?: 500, $e->getMessage());
         }
 
+        if (! $this->canTake($attempt->testable)) {
+            return $this->lockedView($attempt->testable);
+        }
+
         return view('student.tests.take', compact('attempt'));
+    }
+
+    /**
+     * Pullik testni faqat sotib olgan (mavzu testlarida — bo'limni yoki o'qituvchi obunasini olgan)
+     * o'quvchi yecha oladi. Testning muallifi va admin har doim kira oladi.
+     */
+    protected function canTake(Model $testable): bool
+    {
+        $user = Auth::user();
+
+        if ($user->hasRole('admin') || $testable->user_id === $user->id) {
+            return true;
+        }
+
+        return $this->purchaseServ->hasAccess($user, $this->purchasableFor($testable));
+    }
+
+    protected function purchasableFor(Model $testable): Purchasable
+    {
+        return $testable instanceof TopicTest ? $testable->section : $testable;
+    }
+
+    protected function lockedView(Model $testable): View
+    {
+        $purchasable = $this->purchasableFor($testable);
+        $isTopicTest = $testable instanceof TopicTest;
+
+        return view('student.partials.locked', [
+            'purchasable' => $purchasable,
+            'type' => $isTopicTest ? 'section' : $this->studentTestServ->typeOf($testable),
+            'id' => $purchasable->id,
+            'itemTitle' => $testable->title,
+            'contentLabel' => 'Test',
+            'lockDesc' => $isTopicTest
+                ? "Bu test pullik bo'limga tegishli. Uni yechish uchun bo'limni sotib oling yoki o'qituvchiga obuna bo'ling."
+                : 'Bu test pullik. Uni yechish uchun avval sotib olishingiz kerak.',
+            'backUrl' => route('student-tests.index'),
+        ]);
+    }
+
+    /**
+     * Test yechilayotganda belgilangan javoblarni avtomatik saqlaydi (AJAX).
+     */
+    public function saveDraft(Request $request, TestAttempt $attempt): JsonResponse
+    {
+        $request->validate([
+            'answers' => ['nullable', 'array', 'max:500'],
+            'written_answers' => ['nullable', 'array', 'max:100'],
+        ]);
+
+        try {
+            $this->studentTestServ->saveDraft(
+                $attempt,
+                Auth::id(),
+                (array) $request->input('answers', []),
+                (array) $request->input('written_answers', [])
+            );
+        } catch (Exception $e) {
+            return response()->json(['saved' => false, 'message' => $e->getMessage()], $e->getCode() ?: 500);
+        }
+
+        return response()->json(['saved' => true]);
     }
 
     public function submit(Request $request, TestAttempt $attempt)

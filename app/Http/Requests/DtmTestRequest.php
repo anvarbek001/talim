@@ -55,6 +55,8 @@ class DtmTestRequest extends FormRequest
             'questions.*.options' => 'required|array|min:2|max:6',
             'questions.*.options.*.text' => 'required|string|max:255',
             'questions.*.correct' => 'required|integer|min:0',
+            'questions.*.image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'questions.*.existing_image' => 'nullable|string|max:255',
         ];
     }
 
@@ -100,6 +102,9 @@ class DtmTestRequest extends FormRequest
             'questions.*.options.max' => 'Har bir savolda ko\'pi bilan 6 ta variant bo\'lishi mumkin.',
             'questions.*.options.*.text.required' => 'Variant matnini kiritish majburiy.',
             'questions.*.correct.required' => 'To\'g\'ri javobni belgilash majburiy.',
+            'questions.*.image.image' => 'Savol rasmi rasm fayli bo\'lishi kerak.',
+            'questions.*.image.mimes' => 'Savol rasmi jpg, png, gif yoki webp formatida bo\'lishi kerak.',
+            'questions.*.image.max' => 'Savol rasmi hajmi 2 MB dan oshmasligi kerak.',
         ];
     }
 

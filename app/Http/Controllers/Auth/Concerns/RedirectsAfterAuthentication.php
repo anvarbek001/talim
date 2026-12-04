@@ -19,6 +19,11 @@ trait RedirectsAfterAuthentication
 {
     protected function redirectAfterAuthentication(Request $request, User $user): RedirectResponse
     {
+        // OTM hisobi — faqat "OTMlar uchun" bo'limiga tegishli.
+        if ($user->isUniversityUser()) {
+            return redirect()->route('universities.index');
+        }
+
         // Guruh taklif havolasi orqali kelgan bo'lsa — kirishi/ro'yxatdan
         // o'tishi bilanoq shu guruhga qo'shib, to'g'ridan-to'g'ri guruh
         // sahifasiga yuboramiz.

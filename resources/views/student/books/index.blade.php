@@ -15,66 +15,93 @@
         @endif
 
         <form method="GET" action="{{ route('student-books.index') }}" class="book-filter-bar fade-up" style="animation-delay:.03s;">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Kitob nomi yoki o'qituvchi bo'yicha qidirish..." class="book-filter-input">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Kitob nomi, tavsifi yoki o'qituvchi bo'yicha qidirish..." class="book-filter-input">
+            <select name="teacher" class="book-filter-select" onchange="this.form.submit()">
+                <option value="">Barcha o'qituvchilar</option>
+                @foreach ($teachers as $teacherOption)
+                    <option value="{{ $teacherOption->id }}" @selected((string) request('teacher') === (string) $teacherOption->id)>{{ $teacherOption->name }}</option>
+                @endforeach
+            </select>
             <button type="submit" class="btn-primary book-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
-            @if (request('q'))
+            @if (request('q') || request('teacher'))
                 <a href="{{ route('student-books.index') }}" class="book-filter-reset">Tozalash</a>
             @endif
         </form>
-
         <div class="card fade-up" style="animation-delay:.06s;">
             <div class="card-head">
-                <div class="card-title">Mavjud kitoblar</div>
+                <div class="card-title">Mavjud kitoblar <span class="catalog-total">{{ $catalog->total() }}</span></div>
             </div>
-
             @if ($catalog->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
-                    @if (request('q'))
-                        "{{ request('q') }}" bo'yicha kitob topilmadi.
+                    @if (request('q') || request('teacher'))
+                        Qidiruv bo'yicha kitob topilmadi.
                     @else
                         Hozircha hech qanday kitob joylanmagan.
                     @endif
                 </div>
             @else
-                <div class="book-grid">
-                    @foreach ($catalog as $item)
-                        <div class="book-card fade-up" style="animation-delay:{{ min($loop->index * 0.05, 0.3) }}s;">
-                            <div class="book-card-icon"><i class="bi bi-file-earmark-pdf"></i></div>
-                            <div class="book-card-title">{{ $item['title'] }}</div>
-                            <div class="book-card-meta">
-                                <span><i class="bi bi-person"></i> {{ $item['author'] }}</span>
-                                <span><i class="bi bi-files"></i> {{ $item['files_count'] }} fayl</span>
-                            </div>
-                            @if ($item['description'])
-                                <div class="book-card-desc">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</div>
-                            @endif
-                            <div class="book-card-price {{ $item['price'] > 0 ? '' : 'is-free' }}">
-                                {{ $item['price'] > 0 ? number_format($item['price'], 0, '.', ' ')." so'm" : 'Bepul' }}
-                            </div>
-                            @if ($item['price'] > 0 && ! $item['purchased'])
-                                <div class="buy-btn-row">
-                                    <form action="{{ route('student-purchases.store', ['book', $item['id']]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn-outline book-card-btn">
-                                            <i class="bi bi-wallet2"></i> Sotib olish
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('click.pay', ['book', $item['id']]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn-primary book-card-btn">
-                                            <i class="bi bi-bag-check"></i> Click
-                                        </button>
-                                    </form>
+                @foreach ($catalog->getCollection()->groupBy(fn ($item) => $item['teacher']->id) as $groupItems)
+                    @php($firstItem = $groupItems->first())
+                    <section class="catalog-group">
+                        @include('student.partials.teacher-group-head', [
+                            'teacher' => $firstItem['teacher'],
+                            'subscription' => $firstItem['subscription'],
+                            'count' => $groupItems->count(),
+                            'unit' => 'kitob',
+                        ])
+                        <div class="book-grid">
+                            @foreach ($groupItems as $item)
+                                <div class="book-card">
+                                    <div class="book-card-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                                    <div class="book-card-title">{{ $item['title'] }}</div>
+                                    <div class="book-card-meta">
+                                        <span><i class="bi bi-person"></i> {{ $item['author'] }}</span>
+                                        <span><i class="bi bi-files"></i> {{ $item['files_count'] }} fayl</span>
+                                    </div>
+                                    @if ($item['description'])
+                                        <div class="book-card-desc">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</div>
+                                    @endif
+                                    <div class="card-foot">
+                                    @if ($item['via_subscription'])
+                                        <div class="access-pill is-subscription">
+                                            <i class="bi bi-patch-check-fill"></i> {{ $item['author'] }} obunasi orqali ochiq
+                                        </div>
+                                    @elseif ($item['price'] > 0 && $item['purchased'])
+                                        <div class="access-pill is-bought"><i class="bi bi-bag-check-fill"></i> Sotib olingan</div>
+                                    @else
+                                        @if ($item['price'] > 0)
+                                            <div class="access-pill is-price"><i class="bi bi-tag-fill"></i> {{ number_format($item['price'], 0, '.', ' ') }} so'm</div>
+                                        @else
+                                            <div class="access-pill is-free"><i class="bi bi-gift-fill"></i> Bepul</div>
+                                        @endif
+                                    @endif
+                                    @if ($item['price'] > 0 && ! $item['purchased'])
+                                        <div class="buy-btn-row">
+                                            <form action="{{ route('student-purchases.store', ['book', $item['id']]) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn-outline book-card-btn">
+                                                    <i class="bi bi-wallet2"></i> Sotib olish
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('click.pay', ['book', $item['id']]) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn-primary book-card-btn">
+                                                    <i class="bi bi-bag-check"></i> Click
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <a href="{{ route('books.view', $item['id']) }}" class="btn-primary book-card-btn">
+                                            <i class="bi bi-eye"></i> Ochish
+                                        </a>
+                                    @endif
+                                    </div>
                                 </div>
-                            @else
-                                <a href="{{ route('books.view', $item['id']) }}" class="btn-primary book-card-btn">
-                                    <i class="bi bi-eye"></i> Ochish
-                                </a>
-                            @endif
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
+                    </section>
+                @endforeach
                 {{ $catalog->links() }}
             @endif
         </div>
@@ -285,6 +312,15 @@
             border: 1px solid var(--line);
             border-radius: 10px;
             padding: 10px 14px;
+            font-size: .86rem;
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .book-filter-select {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
             font-size: .86rem;
             background: var(--card);
             color: var(--text);

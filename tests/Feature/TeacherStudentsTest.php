@@ -74,6 +74,22 @@ test('a teacher sees students who submitted their tests, with scores', function 
     $response->assertSee($test->title);
 });
 
+test('the script that expands a student card to show their results is rendered', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
+    $attempt = TestAttempt::first();
+    $this->actingAs($student)->post(route('student-tests.submit', $attempt), ['answers' => []]);
+
+    $this->actingAs($teacher)
+        ->get(route('teacher-students.index'))
+        ->assertOk()
+        ->assertSee(route('teacher-students.result', $attempt), false)
+        ->assertSee("document.querySelectorAll('[data-toggle-attempts]')", false);
+});
+
 test('a teacher does not see students from another teacher\'s tests', function () {
     $teacherA = User::factory()->create();
     $teacherB = User::factory()->create();

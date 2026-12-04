@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Topic;
+use App\Models\User;
 use App\Repositories\BookRepository;
 use App\Repositories\Contracts\BookRepositoryInterface;
 use App\Repositories\Contracts\DtmTestRepositoryInterface;
@@ -18,8 +20,11 @@ use App\Repositories\SectionRepository;
 use App\Repositories\SertifikatTestRepository;
 use App\Repositories\TopicRepository;
 use App\Repositories\TopicTestRepository;
+use App\Services\TestQuestionImageService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use WeakMap;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,5 +50,35 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
+
+        $this->deleteQuestionImagesOnCascade();
+    }
+
+    /**
+     * Mavzu yoki foydalanuvchi o'chirilsa, ularning testlari baza darajasida (cascade)
+     * o'chadi va savol rasmlari diskda qolib ketardi. Shuning uchun o'chirishdan oldin
+     * aynan shu testlarning rasmlari yig'iladi va o'chirish muvaffaqiyatli bo'lgach,
+     * faqat ular diskdan o'chiriladi.
+     */
+    protected function deleteQuestionImagesOnCascade(): void
+    {
+        $pendingImages = new WeakMap;
+        $questionImages = fn (): TestQuestionImageService => app(TestQuestionImageService::class);
+
+        $owners = [
+            Topic::class => 'topic_id',
+            User::class => 'user_id',
+        ];
+
+        foreach ($owners as $model => $column) {
+            $model::deleting(function (Model $owner) use ($pendingImages, $questionImages, $column) {
+                $pendingImages[$owner] = $questionImages()->imagesOfTestsWhere($column, $owner->getKey());
+            });
+
+            $model::deleted(function (Model $owner) use ($pendingImages, $questionImages) {
+                $questionImages()->delete($pendingImages[$owner] ?? []);
+                unset($pendingImages[$owner]);
+            });
+        }
     }
 }

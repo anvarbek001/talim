@@ -119,6 +119,14 @@
             flex-direction: column;
             z-index: 40;
             transition: background .35s ease, border-color .35s ease;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+        }
+
+        /* Menyu ekranga sig'masa ham bandlar siqilmasin — sidebar o'zi aylantiriladi. */
+        .sidebar > * {
+            flex-shrink: 0;
         }
 
         .brand {
@@ -353,6 +361,132 @@
             flex-shrink: 0;
         }
 
+        /* ===== YAKUNLANMAGAN TEST BANNERI ===== */
+        .active-test-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0 32px 18px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: var(--primary-soft);
+            border: 1.5px solid var(--primary);
+            box-shadow: var(--shadow-sm);
+            animation: fadeUp .45s ease both;
+        }
+
+        .atb-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .atb-body {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .atb-eyebrow {
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+
+        .atb-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: .98rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .atb-note {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        .atb-timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1.5px solid var(--line);
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .atb-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: .88rem;
+        }
+
+        .atb-btn:hover {
+            color: #fff;
+            filter: brightness(1.08);
+        }
+
+        .active-test-banner.is-danger .atb-timer {
+            border-color: var(--coral);
+            color: var(--coral);
+        }
+
+        .active-test-banner.is-expired {
+            background: var(--coral-soft);
+            border-color: var(--coral);
+        }
+
+        .active-test-banner.is-expired .atb-icon,
+        .active-test-banner.is-expired .atb-btn {
+            background: var(--coral);
+        }
+
+        .active-test-banner.is-expired .atb-eyebrow,
+        .active-test-banner.is-expired .atb-timer {
+            color: var(--coral);
+        }
+
+        @media (max-width:767px) {
+            .active-test-banner {
+                margin: 0 18px 14px;
+                flex-wrap: wrap;
+                gap: 10px 12px;
+            }
+
+            .atb-body {
+                flex-basis: calc(100% - 60px);
+            }
+
+            .atb-timer {
+                margin-left: 54px;
+            }
+
+            .atb-btn {
+                margin-left: auto;
+            }
+        }
+
         .page {
             padding: 6px 32px 50px;
         }
@@ -554,7 +688,276 @@
         }
 
         @yield('styles');
+
+        /* Katalog guruhlari (testlar, kitoblar): fan yoki o'qituvchi sarlavhasi va obuna holati */
+        .catalog-total {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: .74rem;
+            vertical-align: middle;
+        }
+
+        .catalog-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .group-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background: var(--bg-soft);
+            font-size: .8rem;
+        }
+
+        .group-switch > span {
+            color: var(--muted);
+            padding: 0 6px;
+        }
+
+        .group-switch a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .group-switch a.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+        }
+
+        .catalog-group + .catalog-group {
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px dashed var(--line);
+        }
+
+        .group-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .group-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), #9C8CFF);
+            color: #fff;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+        }
+
+        .group-avatar.is-science {
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .group-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .group-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .group-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 1.02rem;
+        }
+
+        .group-sub {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        .sub-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: .8rem;
+            font-weight: 700;
+            border: none;
+        }
+
+        .sub-pill.is-active {
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+
+        .sub-pill.is-offer {
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .access-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 32px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: .78rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0;
+        }
+
+        .access-pill.is-free {
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+
+        .access-pill.is-price {
+            background: var(--amber-soft);
+            color: #8A6100;
+        }
+
+        /* Katalog kartalari (testlar, kitoblar): bir qatordagi kartalar bir xil
+           balandlikda, holat va tugmalar esa har doim kartaning pastida turadi. */
+        .test-grid,
+        .book-grid {
+            align-items: stretch;
+        }
+
+        .test-card,
+        .book-card {
+            height: 100%;
+        }
+
+        .test-card-title,
+        .book-card-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: calc(1.35em * 2);
+        }
+
+        .test-card-meta span,
+        .book-card-meta span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-foot {
+            margin-top: auto;
+            padding-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-foot form {
+            margin: 0;
+        }
+
+        .card-foot .test-card-btn,
+        .card-foot .book-card-btn {
+            margin-top: 0;
+            min-height: 42px;
+        }
+
+        .card-foot .buy-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .card-foot .buy-btn-row button {
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 767px) {
+            .test-card-title,
+            .book-card-title {
+                min-height: 0;
+            }
+
+            /* Mobil: qidiruv to'liq kenglikda, filtrlar va tugma ikki ustunda. */
+            .test-filter-bar,
+            .book-filter-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .test-filter-bar > input,
+            .book-filter-bar > input {
+                grid-column: 1 / -1;
+            }
+
+            .test-filter-bar > select,
+            .test-filter-bar > button,
+            .book-filter-bar > select,
+            .book-filter-bar > button {
+                width: 100%;
+                min-width: 0;
+                justify-content: center;
+            }
+        }
+
+        .access-pill.is-subscription {
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+
+        .access-pill.is-bought {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .access-note {
+            font-size: .74rem;
+            line-height: 1.4;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .test-card-teacher {
+            font-weight: 700;
+            color: var(--primary);
+        }
     </style>
+    @include('layouts.partials.ui-kit')
 </head>
 
 <body>
@@ -583,6 +986,10 @@
             class="nav-link {{ request()->routeIs('student-books.*') ? 'active' : '' }}">
             <i class="bi bi-journal-bookmark-fill"></i> Kitoblarim
         </a>
+        <a href="{{ route('student-teachers.index') }}"
+            class="nav-link {{ request()->routeIs('student-teachers.*') ? 'active' : '' }}">
+            <i class="bi bi-person-video3"></i> O'qituvchilar
+        </a>
         <a href="{{ route('student-statistics.index') }}"
             class="nav-link {{ request()->routeIs('student-statistics.*') ? 'active' : '' }}">
             <i class="bi bi-graph-up"></i> Progressim
@@ -599,9 +1006,6 @@
             class="nav-link {{ request()->routeIs('student-payments.*') ? 'active' : '' }}">
             <i class="bi bi-wallet2"></i> To'lovlarim
         </a>
-        <a href="{{ route('profile.edit') }}"
-            class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"><i class="bi bi-gear"></i>
-            Sozlamalar</a>
 
         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
             @csrf
@@ -656,6 +1060,39 @@
             </div>
         </div>
 
+        @unless (request()->routeIs('student-tests.show'))
+            @php($activeAttempt = auth()->user()->activeTestAttempt())
+            @if ($activeAttempt)
+                @php($activeRemaining = $activeAttempt->remainingSeconds())
+                <div class="active-test-banner {{ $activeRemaining === 0 ? 'is-expired' : '' }}" id="activeTestBanner"
+                    data-remaining="{{ $activeRemaining }}">
+                    <div class="atb-icon"><i class="bi bi-hourglass-split"></i></div>
+                    <div class="atb-body">
+                        <div class="atb-eyebrow">Yakunlanmagan test</div>
+                        <div class="atb-title">{{ $activeAttempt->testable->title }}</div>
+                        <div class="atb-note" id="activeTestNote">
+                            @if ($activeRemaining === 0)
+                                Vaqt tugadi — belgilagan javoblaringiz bilan yakunlang.
+                            @else
+                                Vaqt to'xtamaydi, test ishlanmoqda. Javoblaringiz saqlangan.
+                            @endif
+                        </div>
+                    </div>
+                    <div class="atb-timer" id="activeTestTimer">
+                        <i class="bi bi-stopwatch"></i>
+                        <span>{{ gmdate($activeRemaining >= 3600 ? 'G:i:s' : 'i:s', $activeRemaining) }}</span>
+                    </div>
+                    <a href="{{ route('student-tests.show', $activeAttempt) }}" class="atb-btn" id="activeTestBtn">
+                        @if ($activeRemaining === 0)
+                            <i class="bi bi-check2-circle"></i> Yakunlash
+                        @else
+                            <i class="bi bi-play-fill"></i> Davom etish
+                        @endif
+                    </a>
+                </div>
+            @endif
+        @endunless
+
         @yield('content')
     </div>
 
@@ -701,6 +1138,8 @@
             Testlarim</a>
         <a href="{{ route('student-books.index') }}" class="sheet-link"><i class="bi bi-journal-bookmark-fill"></i>
             Kitoblarim</a>
+        <a href="{{ route('student-teachers.index') }}" class="sheet-link"><i class="bi bi-person-video3"></i>
+            O'qituvchilar va obuna</a>
         <a href="{{ route('student-statistics.index') }}" class="sheet-link"><i class="bi bi-graph-up"></i>
             Progressim</a>
         @if (config('features.live_lessons_enabled'))
@@ -709,7 +1148,6 @@
         @endif
         <a href="{{ route('student-payments.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i>
             To'lovlarim</a>
-        <a href="{{ route('profile.edit') }}" class="sheet-link"><i class="bi bi-gear"></i> Sozlamalar</a>
         <div class="sheet-divider"></div>
         <a href="{{ route('logout') }}" class="sheet-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -746,6 +1184,45 @@
             root.setAttribute('data-theme', next);
             localStorage.setItem('darsqil-theme', next);
         });
+    </script>
+
+    <script>
+        // Test vaqti: 1 soatdan ko'p bo'lsa "1:05:09", aks holda "05:09".
+        window.formatTestTime = function(totalSeconds) {
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            const mm = String(m).padStart(2, '0');
+            const ss = String(s).padStart(2, '0');
+            return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+        };
+
+        // Yakunlanmagan test banneri — vaqt boshqa sahifalarda ham jonli kamayib boradi.
+        (function() {
+            const banner = document.getElementById('activeTestBanner');
+            if (!banner) return;
+
+            const timer = banner.querySelector('#activeTestTimer span');
+            const note = document.getElementById('activeTestNote');
+            const btn = document.getElementById('activeTestBtn');
+            const deadline = Date.now() + parseInt(banner.dataset.remaining, 10) * 1000;
+
+            function tick() {
+                const remaining = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+                timer.textContent = window.formatTestTime(remaining);
+                banner.classList.toggle('is-danger', remaining > 0 && remaining <= 300);
+
+                if (remaining === 0) {
+                    banner.classList.add('is-expired');
+                    note.textContent = 'Vaqt tugadi — belgilagan javoblaringiz bilan yakunlang.';
+                    btn.innerHTML = '<i class="bi bi-check2-circle"></i> Yakunlash';
+                    clearInterval(interval);
+                }
+            }
+
+            const interval = setInterval(tick, 1000);
+            tick();
+        })();
     </script>
 
     @yield('scripts')

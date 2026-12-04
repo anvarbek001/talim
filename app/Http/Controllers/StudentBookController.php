@@ -20,8 +20,11 @@ class StudentBookController extends Controller implements HasMiddleware
     {
         $catalog = $this->bookServ->catalog(Auth::id(), [
             'q' => trim((string) $request->query('q', '')),
+            'teacher' => (int) $request->query('teacher') ?: null,
         ]);
 
-        return view('student.books.index', compact('catalog'));
+        $teachers = $this->bookServ->catalogTeachers();
+
+        return view('student.books.index', compact('catalog', 'teachers'));
     }
 }

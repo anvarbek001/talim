@@ -16,6 +16,7 @@
             <div class="alert-error fade-up"><i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}</div>
         @endif
 
+        <div class="pay-overview">
         <div class="balance-card fade-up" style="animation-delay:.02s;">
             <div class="balance-info">
                 <div class="balance-lbl">Balansingiz</div>
@@ -46,6 +47,7 @@
                 <div class="stat-num">{{ $purchasesCount }}</div>
                 <div class="stat-lbl">Amalga oshirilgan xaridlar</div>
             </div>
+        </div>
         </div>
 
         <div class="card fade-up" style="animation-delay:.08s;">
@@ -333,6 +335,66 @@
             .stats-grid {
                 grid-template-columns: 1fr 1fr;
                 max-width: none;
+            }
+        }
+        /* Balans kartasi va statistika bir qatorda, bir xil balandlikda. */
+        .pay-overview {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+            align-items: stretch;
+        }
+
+        .pay-overview .balance-card,
+        .pay-overview .stats-grid {
+            max-width: none;
+            margin-bottom: 0;
+        }
+
+        .pay-overview .balance-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .pay-overview .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pay-overview .stat-card {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            grid-template-rows: auto auto;
+            column-gap: 14px;
+            align-items: center;
+        }
+
+        .pay-overview .stat-icon {
+            grid-row: span 2;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 991px) {
+            .pay-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .pay-overview .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pay-overview .stat-card {
+                display: block;
+            }
+
+            .pay-overview .stat-icon {
+                margin-bottom: 12px;
+            }
+
+            .pay-overview .stat-num {
+                font-size: 1.35rem;
+                white-space: nowrap;
             }
         }
     </style>

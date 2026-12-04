@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 class TopicTestService
 {
     public function __construct(
-        protected TopicTestRepositoryInterface $topicTestRepo
+        protected TopicTestRepositoryInterface $topicTestRepo,
+        protected TestQuestionImageService $questionImages,
     ) {}
 
     /**
@@ -34,7 +35,9 @@ class TopicTestService
 
     public function create(array $data, int $userId): TopicTest
     {
-        return DB::transaction(function () use ($data, $userId) {
+        $data['questions'] = $this->questionImages->resolve($data['questions']);
+
+        return $this->questionImages->cleanupOnFailure($data['questions'], [], fn () => DB::transaction(function () use ($data, $userId) {
             $topicTest = $this->topicTestRepo->create([
                 'user_id' => $userId,
                 'science_id' => $data['science_id'],
@@ -49,14 +52,17 @@ class TopicTestService
             $this->syncQuestions($topicTest, $data['questions']);
 
             return $topicTest;
-        });
+        }));
     }
 
     public function update(TopicTest $topicTest, array $data): TopicTest
     {
         $this->authorize($topicTest);
 
-        return DB::transaction(function () use ($topicTest, $data) {
+        $previousImages = $this->questionImages->imagesOf($topicTest->questions());
+        $data['questions'] = $this->questionImages->resolve($data['questions'], $previousImages);
+
+        $this->questionImages->cleanupOnFailure($data['questions'], $previousImages, fn () => DB::transaction(function () use ($topicTest, $data) {
             $this->topicTestRepo->update($topicTest, [
                 'science_id' => $data['science_id'],
                 'grade_id' => $data['grade_id'],
@@ -69,16 +75,25 @@ class TopicTestService
 
             $topicTest->questions()->delete();
             $this->syncQuestions($topicTest, $data['questions']);
+        }));
 
-            return $topicTest;
-        });
+        $this->questionImages->deleteUnused($previousImages, $data['questions']);
+
+        return $topicTest;
     }
 
     public function delete(TopicTest $topicTest): bool
     {
         $this->authorize($topicTest);
 
-        return $this->topicTestRepo->delete($topicTest);
+        $images = $this->questionImages->imagesOf($topicTest->questions());
+        $deleted = $this->topicTestRepo->delete($topicTest);
+
+        if ($deleted) {
+            $this->questionImages->delete($images);
+        }
+
+        return $deleted;
     }
 
     protected function authorize(TopicTest $topicTest): void
@@ -107,6 +122,7 @@ class TopicTestService
             collect($questions)->map(fn (array $question, int $index) => [
                 'topic_test_id' => $topicTest->id,
                 'question' => $question['text'],
+                'image' => $question['image'] ?? null,
                 'order' => $index,
                 'created_at' => $now,
                 'updated_at' => $now,

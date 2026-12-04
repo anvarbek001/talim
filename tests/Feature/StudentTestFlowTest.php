@@ -189,6 +189,22 @@ test('the teacher who owns the test is shown while a student is taking it', func
     $response->assertSee('Nodira Yusupova');
 });
 
+test('the test header sticks to the top of the screen instead of a fixed offset', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $attempt = TestAttempt::first();
+
+    $this->actingAs($student)
+        ->get(route('student-tests.show', $attempt))
+        ->assertOk()
+        ->assertSeeInOrder(['id="takeHeadSentinel"', 'id="takeHead"'], false)
+        ->assertSee('position: sticky;', false)
+        ->assertDontSee('top: 87px', false);
+});
+
 test('a student cannot resubmit an already submitted attempt', function () {
     $teacher = User::factory()->create();
     $student = User::factory()->create();
@@ -311,3 +327,102 @@ test('a dtm attempt is scored using per-block ball weights', function () {
     expect($attempt->score)->toBe(5.2); // 3.1 (block1) + 2.1 (block2) + 0 (block3 wrong)
     expect($attempt->max_score)->toBe(6.3); // 3.1 + 2.1 + 1.1
 });
+
+test('selected answers are saved as a draft and restored after a page refresh', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $attempt = TestAttempt::first();
+    $question = $topicTest->questions()->with('options')->orderBy('order')->first();
+    $chosen = $question->options->last();
+
+    $this->actingAs($student)
+        ->postJson(route('student-tests.draft', $attempt), ['answers' => [$question->id => $chosen->id]])
+        ->assertOk()
+        ->assertJson(['saved' => true]);
+
+    expect($attempt->fresh()->draftOptionFor($question->id))->toBe($chosen->id);
+
+    $this->actingAs($student)
+        ->get(route('student-tests.show', $attempt))
+        ->assertOk()
+        ->assertSee('value="'.$chosen->id.'" required class="q-answer-input"'."\n".'                                    checked', false);
+});
+
+test('another student cannot overwrite someone else\'s draft', function () {
+    $teacher = User::factory()->create();
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($owner)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $attempt = TestAttempt::first();
+
+    $this->actingAs($intruder)
+        ->postJson(route('student-tests.draft', $attempt), ['answers' => [1 => 1]])
+        ->assertForbidden();
+
+    expect($attempt->fresh()->draft_answers)->toBeNull();
+});
+
+test('a submitted attempt no longer accepts drafts and its draft is cleared', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $attempt = TestAttempt::first();
+
+    $this->actingAs($student)->postJson(route('student-tests.draft', $attempt), ['answers' => [1 => 1]])->assertOk();
+    $this->actingAs($student)->post(route('student-tests.submit', $attempt), ['answers' => []]);
+
+    expect($attempt->fresh()->draft_answers)->toBeNull();
+
+    $this->actingAs($student)
+        ->postJson(route('student-tests.draft', $attempt), ['answers' => [1 => 1]])
+        ->assertStatus(409);
+});
+
+test('an unfinished test is shown with its remaining time on other student pages', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->travelTo(now()->startOfMinute());
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $attempt = TestAttempt::first();
+    $this->travel(5)->minutes();
+
+    $this->actingAs($student)
+        ->get(route('student-tests.index'))
+        ->assertOk()
+        ->assertSee('Yakunlanmagan test')
+        ->assertSee('data-remaining="900"', false)
+        ->assertSee(route('student-tests.show', $attempt), false)
+        ->assertSee('Davom etish');
+});
+
+test('the banner says the time is up when the test expired while the student was away', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $this->travel(25)->minutes();
+
+    $this->actingAs($student)
+        ->get(route('student-tests.index'))
+        ->assertSee('is-expired', false)
+        ->assertSee('Vaqt tugadi');
+});
+
+test('test durations are shown in hours and minutes', function (int $minutes, string $expected) {
+    expect(TestAttempt::formatDuration($minutes))->toBe($expected);
+})->with([
+    [45, '45 daq'],
+    [60, '1 soat'],
+    [90, '1 soat 30 daq'],
+    [180, '3 soat'],
+]);

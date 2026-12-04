@@ -119,6 +119,14 @@
             flex-direction: column;
             z-index: 40;
             transition: background .35s ease, border-color .35s ease;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+        }
+
+        /* Menyu ekranga sig'masa ham bandlar siqilmasin — sidebar o'zi aylantiriladi. */
+        .sidebar > * {
+            flex-shrink: 0;
         }
 
         .brand {

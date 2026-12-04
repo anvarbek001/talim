@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasQuestionImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LanguageExamTestQuestion extends Model
 {
+    use HasQuestionImage;
+
     protected $fillable = [
         'language_exam_test_id',
         'question',
+        'image',
         'order',
     ];
 

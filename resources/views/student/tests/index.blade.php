@@ -15,90 +15,150 @@
         @endif
 
         <form method="GET" action="{{ route('student-tests.index') }}" class="test-filter-bar fade-up" style="animation-delay:.03s;">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Test nomi bo'yicha qidirish..." class="test-filter-input">
+            <input type="hidden" name="group" value="{{ $groupBy }}">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Test, fan yoki o'qituvchi bo'yicha qidirish..." class="test-filter-input">
             <select name="science" class="test-filter-select" onchange="this.form.submit()">
                 <option value="">Barcha fanlar</option>
                 @foreach ($sciences as $science)
-                    <option value="{{ $science->id }}" {{ (string) request('science') === (string) $science->id ? 'selected' : '' }}>{{ $science->title }}</option>
+                    <option value="{{ $science->id }}" @selected((string) request('science') === (string) $science->id)>{{ $science->title }}</option>
+                @endforeach
+            </select>
+            <select name="teacher" class="test-filter-select" onchange="this.form.submit()">
+                <option value="">Barcha o'qituvchilar</option>
+                @foreach ($teachers as $teacherOption)
+                    <option value="{{ $teacherOption->id }}" @selected((string) request('teacher') === (string) $teacherOption->id)>{{ $teacherOption->name }}</option>
                 @endforeach
             </select>
             <select name="type" class="test-filter-select" onchange="this.form.submit()">
                 <option value="">Barcha turlar</option>
-                <option value="topic" {{ request('type') === 'topic' ? 'selected' : '' }}>Mavzu testi</option>
-                <option value="dtm" {{ request('type') === 'dtm' ? 'selected' : '' }}>DTM testi</option>
-                <option value="sertifikat" {{ request('type') === 'sertifikat' ? 'selected' : '' }}>Sertifikat testi</option>
-                <option value="language_exam" {{ request('type') === 'language_exam' ? 'selected' : '' }}>Til imtihoni</option>
+                <option value="topic" @selected(request('type') === 'topic')>Mavzu testi</option>
+                <option value="dtm" @selected(request('type') === 'dtm')>DTM testi</option>
+                <option value="sertifikat" @selected(request('type') === 'sertifikat')>Sertifikat testi</option>
+                <option value="language_exam" @selected(request('type') === 'language_exam')>Til imtihoni</option>
             </select>
             <button type="submit" class="test-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
-            @if (request('q') || request('science') || request('type'))
-                <a href="{{ route('student-tests.index') }}" class="test-filter-reset">Tozalash</a>
+            @if (request('q') || request('science') || request('teacher') || request('type'))
+                <a href="{{ route('student-tests.index', ['group' => $groupBy]) }}" class="test-filter-reset">Tozalash</a>
             @endif
         </form>
 
         <div class="card fade-up" style="animation-delay:.06s;">
-            <div class="card-head">
-                <div class="card-title">Mavjud testlar</div>
+            <div class="card-head catalog-head">
+                <div class="card-title">Mavjud testlar <span class="catalog-total">{{ $catalog->total() }}</span></div>
+                <div class="group-switch">
+                    <span>Guruhlash:</span>
+                    <a href="{{ request()->fullUrlWithQuery(['group' => 'science', 'page' => null]) }}" class="{{ $groupBy === 'science' ? 'active' : '' }}">
+                        <i class="bi bi-book"></i> Fanlar
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['group' => 'teacher', 'page' => null]) }}" class="{{ $groupBy === 'teacher' ? 'active' : '' }}">
+                        <i class="bi bi-person-video3"></i> O'qituvchilar
+                    </a>
+                </div>
             </div>
-
             @if ($catalog->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
-                    Hozircha hech qanday test yaratilmagan.
+                    @if (request('q') || request('science') || request('teacher') || request('type'))
+                        Qidiruv bo'yicha test topilmadi.
+                    @else
+                        Hozircha hech qanday test yaratilmagan.
+                    @endif
                 </div>
             @else
-                <div class="test-grid">
-                    @foreach ($catalog as $item)
-                        <div class="test-card fade-up" style="animation-delay:{{ min($loop->index * 0.05, 0.3) }}s;">
-                            <div class="test-card-top">
-                                <span class="test-type-chip test-type-{{ $item['type'] }}">
-                                    @if ($item['type'] === 'topic') <i class="bi bi-bookmark"></i> Mavzu
-                                    @elseif ($item['type'] === 'dtm') <i class="bi bi-mortarboard"></i> DTM
-                                    @elseif ($item['type'] === 'sertifikat') <i class="bi bi-patch-check"></i> Sertifikat
-                                    @else <i class="bi bi-translate"></i> Til imtihoni
-                                    @endif
-                                </span>
-                                @if ($item['has_written'])
-                                    <span class="test-written-chip" title="Yozma qism mavjud"><i class="bi bi-pencil-square"></i></span>
-                                @endif
-                            </div>
-                            <div class="test-card-title">{{ $item['title'] }}</div>
-                            <div class="test-card-meta">
-                                <span><i class="bi bi-book"></i> {{ $item['science']->title ?? '—' }}</span>
-                                <span><i class="bi bi-info-circle"></i> {{ $item['extra'] }}</span>
-                            </div>
-                            <div class="test-card-stats">
-                                <span><i class="bi bi-patch-question"></i> {{ $item['questions_count'] }} savol</span>
-                                <span><i class="bi bi-clock"></i> {{ $item['duration_minutes'] }} daq</span>
-                            </div>
-                            <div class="test-card-price {{ $item['price'] > 0 ? '' : 'is-free' }}">
-                                {{ $item['price'] > 0 ? number_format($item['price'], 0, '.', ' ')." so'm" : 'Bepul' }}
-                            </div>
-                            @if ($item['price'] > 0 && ! $item['purchased'])
-                                <div class="buy-btn-row">
-                                    <form action="{{ route('student-purchases.store', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn-outline test-card-btn">
-                                            <i class="bi bi-wallet2"></i> Sotib olish
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('click.pay', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn-primary test-card-btn">
-                                            <i class="bi bi-bag-check"></i> Click
-                                        </button>
-                                    </form>
+                @foreach ($catalog->getCollection()->groupBy(fn ($item) => $groupBy === 'teacher' ? $item['teacher']?->id : $item['science']?->id) as $groupItems)
+                    @php($firstItem = $groupItems->first())
+                    <section class="catalog-group">
+                        @if ($groupBy === 'teacher')
+                            @include('student.partials.teacher-group-head', [
+                                'teacher' => $firstItem['teacher'],
+                                'subscription' => $firstItem['subscription'],
+                                'count' => $groupItems->count(),
+                                'unit' => 'test',
+                            ])
+                        @else
+                            <div class="group-head">
+                                <div class="group-avatar is-science"><i class="bi {{ $firstItem['science']?->icon ?? 'bi-book' }}"></i></div>
+                                <div class="group-info">
+                                    <div class="group-title">{{ $firstItem['science']?->title ?? 'Fan belgilanmagan' }}</div>
+                                    <div class="group-sub">{{ $groupItems->count() }} ta test · {{ $groupItems->pluck('teacher.id')->unique()->count() }} ta o'qituvchi</div>
                                 </div>
-                            @else
-                                <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn-primary test-card-btn">
-                                        <i class="bi bi-play-fill"></i> Testni boshlash
-                                    </button>
-                                </form>
-                            @endif
+                            </div>
+                        @endif
+
+                        <div class="test-grid">
+                            @foreach ($groupItems as $item)
+                                <div class="test-card">
+                                    <div class="test-card-top">
+                                        <span class="test-type-chip test-type-{{ $item['type'] }}">
+                                            @if ($item['type'] === 'topic') <i class="bi bi-bookmark"></i> Mavzu
+                                            @elseif ($item['type'] === 'dtm') <i class="bi bi-mortarboard"></i> DTM
+                                            @elseif ($item['type'] === 'sertifikat') <i class="bi bi-patch-check"></i> Sertifikat
+                                            @else <i class="bi bi-translate"></i> Til imtihoni
+                                            @endif
+                                        </span>
+                                        @if ($item['has_written'])
+                                            <span class="test-written-chip" title="Yozma qism mavjud"><i class="bi bi-pencil-square"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="test-card-title">{{ $item['title'] }}</div>
+                                    <div class="test-card-meta">
+                                        @if ($groupBy === 'teacher')
+                                            <span><i class="bi bi-book"></i> {{ $item['science']?->title ?? '—' }}</span>
+                                        @else
+                                            <span class="test-card-teacher"><i class="bi bi-person-video3"></i> {{ $item['teacher']?->name ?? '—' }}</span>
+                                        @endif
+                                        <span><i class="bi bi-info-circle"></i> {{ $item['extra'] }}</span>
+                                    </div>
+                                    <div class="test-card-stats">
+                                        <span><i class="bi bi-patch-question"></i> {{ $item['questions_count'] }} savol</span>
+                                        <span><i class="bi bi-clock"></i> {{ \App\Models\TestAttempt::formatDuration((int) $item['duration_minutes']) }}</span>
+                                    </div>
+                                    <div class="card-foot">
+                                    @if ($item['via_subscription'])
+                                        <div class="access-pill is-subscription">
+                                            <i class="bi bi-patch-check-fill"></i> {{ $item['teacher']?->name }} obunasi orqali ochiq
+                                        </div>
+                                    @elseif ($item['price'] > 0 && $item['purchased'])
+                                        <div class="access-pill is-bought"><i class="bi bi-bag-check-fill"></i> Sotib olingan</div>
+                                    @else
+                                        @if ($item['price'] > 0)
+                                            <div class="access-pill is-price"><i class="bi bi-tag-fill"></i> {{ number_format($item['price'], 0, '.', ' ') }} so'm</div>
+                                        @else
+                                            <div class="access-pill is-free"><i class="bi bi-gift-fill"></i> Bepul</div>
+                                        @endif
+                                    @endif
+                                    @if ($item['price'] > 0 && ! $item['purchased'])
+                                        @if ($item['subscription'])
+                                            <div class="access-note">{{ $item['teacher']?->name }} obunasiga bu test turi kirmaydi — alohida sotib olinadi.</div>
+                                        @endif
+                                        <div class="buy-btn-row">
+                                            <form action="{{ route('student-purchases.store', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn-outline test-card-btn">
+                                                    <i class="bi bi-wallet2"></i> Sotib olish
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('click.pay', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn-primary test-card-btn">
+                                                    <i class="bi bi-bag-check"></i> Click
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn-primary test-card-btn">
+                                                <i class="bi bi-play-fill"></i> Testni boshlash
+                                            </button>
+                                        </form>
+                                    @endif
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
+                    </section>
+                @endforeach
                 {{ $catalog->links() }}
             @endif
         </div>

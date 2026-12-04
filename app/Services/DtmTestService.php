@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
 class DtmTestService
 {
     public function __construct(
-        protected DtmTestRepositoryInterface $dtmTestRepo
+        protected DtmTestRepositoryInterface $dtmTestRepo,
+        protected TestQuestionImageService $questionImages,
     ) {}
 
     /**
@@ -36,7 +37,9 @@ class DtmTestService
 
     public function create(array $data, int $userId): DtmTest
     {
-        return DB::transaction(function () use ($data, $userId) {
+        $data['questions'] = $this->questionImages->resolve($data['questions']);
+
+        return $this->questionImages->cleanupOnFailure($data['questions'], [], fn () => DB::transaction(function () use ($data, $userId) {
             $dtmTest = $this->dtmTestRepo->create([
                 'user_id' => $userId,
                 'block1_science_id' => $data['block1_science_id'],
@@ -51,14 +54,17 @@ class DtmTestService
             $this->syncQuestions($dtmTest, $data['questions']);
 
             return $dtmTest;
-        });
+        }));
     }
 
     public function update(DtmTest $dtmTest, array $data): DtmTest
     {
         $this->authorize($dtmTest);
 
-        return DB::transaction(function () use ($dtmTest, $data) {
+        $previousImages = $this->questionImages->imagesOf($dtmTest->questions());
+        $data['questions'] = $this->questionImages->resolve($data['questions'], $previousImages);
+
+        $this->questionImages->cleanupOnFailure($data['questions'], $previousImages, fn () => DB::transaction(function () use ($dtmTest, $data) {
             $this->dtmTestRepo->update($dtmTest, [
                 'block1_science_id' => $data['block1_science_id'],
                 'block2_science_id' => $data['block2_science_id'],
@@ -70,16 +76,25 @@ class DtmTestService
 
             $dtmTest->questions()->delete();
             $this->syncQuestions($dtmTest, $data['questions']);
+        }));
 
-            return $dtmTest;
-        });
+        $this->questionImages->deleteUnused($previousImages, $data['questions']);
+
+        return $dtmTest;
     }
 
     public function delete(DtmTest $dtmTest): bool
     {
         $this->authorize($dtmTest);
 
-        return $this->dtmTestRepo->delete($dtmTest);
+        $images = $this->questionImages->imagesOf($dtmTest->questions());
+        $deleted = $this->dtmTestRepo->delete($dtmTest);
+
+        if ($deleted) {
+            $this->questionImages->delete($images);
+        }
+
+        return $deleted;
     }
 
     /**
@@ -133,6 +148,7 @@ class DtmTestService
             collect($questions)->map(fn (array $question, int $index) => [
                 'dtm_test_id' => $dtmTest->id,
                 'question' => $question['text'],
+                'image' => $question['image'] ?? null,
                 'block' => $question['block'],
                 'science_id' => $question['science_id'],
                 'order' => $index,

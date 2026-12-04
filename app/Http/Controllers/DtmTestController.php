@@ -96,6 +96,8 @@ class DtmTestController extends Controller implements HasMiddleware
                 'text' => $question['text'],
                 'options' => $question['options'],
                 'correct' => $question['correct'],
+                'image' => $question['image'] ?? null,
+                'existing_image' => $question['existing_image'] ?? null,
             ];
         })->all();
     }

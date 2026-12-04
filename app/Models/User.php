@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -145,7 +144,7 @@ class User extends Authenticatable implements Purchasable, Subscribable
             ->where('purchasable_type', GroupPlan::class)
             ->latest()
             ->get()
-            ->first(fn(Purchase $purchase) => $purchase->isActive());
+            ->first(fn (Purchase $purchase) => $purchase->isActive());
 
         return $purchase?->purchasable;
     }
@@ -188,7 +187,7 @@ class User extends Authenticatable implements Purchasable, Subscribable
      */
     protected function price(): Attribute
     {
-        return Attribute::make(get: fn() => (int) $this->subscription_price);
+        return Attribute::make(get: fn () => (int) $this->subscription_price);
     }
 
     /**
@@ -198,19 +197,19 @@ class User extends Authenticatable implements Purchasable, Subscribable
      */
     protected function title(): Attribute
     {
-        return Attribute::make(get: fn() => $this->name);
+        return Attribute::make(get: fn () => $this->name);
     }
 
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset('storage/' . $this->avatar) : null;
+        return $this->avatar ? asset('storage/'.$this->avatar) : null;
     }
 
     public function initials(): string
     {
         return Str::of($this->name)
             ->explode(' ')
-            ->map(fn($part) => mb_substr($part, 0, 1))
+            ->map(fn ($part) => mb_substr($part, 0, 1))
             ->take(2)
             ->implode('');
     }
@@ -245,9 +244,32 @@ class User extends Authenticatable implements Purchasable, Subscribable
         return $this->hasMany(Baho::class);
     }
 
+    /**
+     * OTM (universitet) hisobi — "OTMlar uchun" bo'limiga tegishli, o'qituvchi
+     * va o'quvchilar bo'limiga kira olmaydi (qarang: EnsureUserIsUniversity).
+     */
+    /**
+     * O'quvchining boshlangan, lekin hali yakunlanmagan testi (eng oxirgisi) —
+     * boshqa sahifalarda "davom etayotgan test" banneri uchun.
+     */
+    public function activeTestAttempt(): ?TestAttempt
+    {
+        return TestAttempt::where('user_id', $this->id)
+            ->where('status', 'in_progress')
+            ->with('testable')
+            ->latest('started_at')
+            ->get()
+            ->first(fn (TestAttempt $attempt) => $attempt->testable !== null);
+    }
+
+    public function isUniversityUser(): bool
+    {
+        return $this->university_id !== null;
+    }
+
     public function canViewUniversity(): bool
     {
-        if (!$this->university_id) {
+        if (! $this->university_id) {
             return false;
         }
 

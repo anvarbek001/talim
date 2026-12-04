@@ -410,7 +410,9 @@
                     <div class="d-flex gap-2 mt-3 mt-lg-0">
                         <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">Kirish</a>
                         <a href="{{ route('register') }}" class="btn btn-gold px-4">Ro'yxatdan o'tish</a>
+                        {{-- OTM bo'limi hozircha ishlatilmaydi:
                         <a href="{{ route('loginUniversity') }}" class="btn btn-outline-navy px-4">OTM uchun</a>
+                        --}}
                     </div>
                 </div>
             </div>

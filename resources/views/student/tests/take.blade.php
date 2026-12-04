@@ -2,15 +2,15 @@
 
 @php
     $testable = $attempt->testable;
-    $deadline = $attempt->started_at->copy()->addMinutes($testable->duration_minutes);
-    $remainingSeconds = max(0, (int) now()->diffInSeconds($deadline, false));
+    $remainingSeconds = $attempt->remainingSeconds();
 @endphp
 
 @section('content')
     <div class="page take-page">
+        <div class="take-head-sentinel" id="takeHeadSentinel" aria-hidden="true"></div>
         <div class="take-head" id="takeHead">
             <div class="take-head-top">
-                <div>
+                <div class="take-head-title">
                     <div class="take-eyebrow">Test yechilmoqda</div>
                     <h1>{{ $testable->title }}</h1>
                     @if ($testable->user)
@@ -35,6 +35,7 @@
                 <div class="progress-track">
                     <div class="progress-fill" id="progressFill"></div>
                 </div>
+                <span class="save-status" id="saveStatus" aria-live="polite"></span>
                 <span class="progress-label" id="progressLabel">0 / {{ $testable->questions->count() }} javob berildi</span>
                 <button type="button" class="qnav-toggle" id="qnavToggle">
                     <i class="bi bi-grid-3x3-gap-fill"></i> Savollar
@@ -53,17 +54,22 @@
             </div>
         </div>
 
-        <form action="{{ route('student-tests.submit', $attempt) }}" method="POST" id="takeTestForm">
+        <form action="{{ route('student-tests.submit', $attempt) }}" method="POST" id="takeTestForm"
+            data-draft-url="{{ route('student-tests.draft', $attempt) }}">
             @csrf
 
             @foreach ($testable->questions as $question)
                 <div class="card fade-up q-card" id="q-{{ $loop->iteration }}" style="animation-delay:{{ min($loop->index * 0.03, 0.3) }}s;">
                     <div class="q-num">{{ $loop->iteration }}-savol / {{ $testable->questions->count() }}</div>
                     <div class="q-text">{{ $question->question }}</div>
+                    @if ($question->imageUrl())
+                        <img src="{{ $question->imageUrl() }}" alt="{{ $loop->iteration }}-savol rasmi" class="question-image" loading="lazy">
+                    @endif
                     <div class="q-options">
                         @foreach ($question->options as $option)
                             <label class="q-option">
-                                <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" required class="q-answer-input">
+                                <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" required class="q-answer-input"
+                                    @checked($attempt->draftOptionFor($question->id) === $option->id)>
                                 <span>{{ $option->option_text }}</span>
                             </label>
                         @endforeach
@@ -79,7 +85,7 @@
                             <div class="q-num">{{ $loop->iteration }}-yozma savol <span class="q-written-score">({{ $writtenQuestion->max_score }} ball)</span></div>
                             <div class="q-text">{{ $writtenQuestion->question }}</div>
                             <textarea name="written_answers[{{ $writtenQuestion->id }}]" class="text-control" rows="4"
-                                placeholder="Javobingizni shu yerga yozing..."></textarea>
+                                placeholder="Javobingizni shu yerga yozing...">{{ $attempt->draftWrittenAnswerFor($writtenQuestion->id) }}</textarea>
                         </div>
                     @endforeach
                 </div>
@@ -98,19 +104,70 @@
             padding-bottom: 96px;
         }
 
-        .take-head {
-            position: fixed;
-            top: 87px;
-            left: var(--rail-w);
-            right: 0;
-            z-index: 20;
-            background: var(--bg);
-            padding: 6px 32px 14px;
-            border-bottom: 1px solid var(--line);
+        /*
+         * Layoutdagi "overflow-x: hidden" sticky'ni buzadi — "clip" esa
+         * gorizontal toshishni xuddi shunday yashiradi, lekin sticky ishlaydi.
+         * Test sahifasida topbar odatdagidek yuqoriga ketadi, test paneli esa
+         * ekran tepasiga yopishib qoladi (orada bo'sh joy qolmaydi).
+         */
+        html,
+        body {
+            overflow-x: clip;
         }
 
-        #takeTestForm {
-            padding-top: var(--take-head-h, 130px);
+        .main>.topbar {
+            position: static;
+        }
+
+        .take-head {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            margin: 0 -32px 18px;
+            padding: 12px 32px 14px;
+            background: var(--bg);
+            background: color-mix(in srgb, var(--bg) 90%, transparent);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid transparent;
+            transition: padding .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .take-head.is-stuck {
+            padding-top: 10px;
+            padding-bottom: 10px;
+            border-bottom-color: var(--line);
+            box-shadow: 0 10px 24px -18px rgba(30, 25, 60, .35);
+        }
+
+        .take-head.is-stuck .take-eyebrow,
+        .take-head.is-stuck .take-teacher-chip {
+            display: none;
+        }
+
+        .take-head.is-stuck .take-head-top {
+            flex-wrap: nowrap;
+        }
+
+        .take-head.is-stuck h1 {
+            font-size: 1.02rem;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .take-head.is-stuck .timer-box {
+            padding: 7px 12px;
+            font-size: 1rem;
+        }
+
+        .take-head.is-stuck .progress-row {
+            margin-top: 8px;
+        }
+
+        .take-head-sentinel {
+            height: 1px;
         }
 
         .take-head-top {
@@ -119,6 +176,11 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
+        }
+
+        .take-head-title {
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .take-eyebrow {
@@ -224,6 +286,21 @@
             background: linear-gradient(90deg, var(--mint), #33D6A0);
             border-radius: 20px;
             transition: width .25s ease;
+        }
+
+        .save-status {
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .save-status.is-saved {
+            color: var(--mint);
+        }
+
+        .save-status.is-error {
+            color: var(--coral);
         }
 
         .progress-label {
@@ -343,7 +420,7 @@
 
         .q-card {
             margin-bottom: 16px;
-            scroll-margin-top: 120px;
+            scroll-margin-top: var(--take-head-h, 120px);
         }
 
         .q-card.qnav-flash,
@@ -368,6 +445,15 @@
             text-transform: uppercase;
             letter-spacing: .04em;
             margin-bottom: 8px;
+        }
+
+        .question-image {
+            display: block;
+            max-width: 100%;
+            max-height: 360px;
+            margin: 4px 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
         }
 
         .q-text {
@@ -501,10 +587,17 @@
             }
 
             .take-head {
-                top: 70px;
-                left: 0;
+                margin: 0 -18px 14px;
                 padding: 10px 18px 12px;
-                border-bottom: 1px solid var(--line);
+            }
+
+            .take-head.is-stuck {
+                padding-top: 8px;
+                padding-bottom: 8px;
+            }
+
+            .take-head.is-stuck h1 {
+                font-size: .95rem;
             }
 
             .take-head h1 {
@@ -544,31 +637,26 @@
 @section('scripts')
     <script>
         // ============================================================
-        // TEPADAGI PANEL — topbar balandligiga aniq moslab qotiriladi,
-        // aks holda ekran o'lchamiga qarab panel topbar ostida
-        // yashirinib, "Savollar" tugmasiga yetib bo'lmay qolardi.
+        // TEPADAGI PANEL — ekran tepasiga yopishadi (position: sticky);
+        // yopishgan paytda ixcham ko'rinishga o'tadi.
         // ============================================================
         (function() {
-            const topbar = document.querySelector('.topbar');
+            const sentinel = document.getElementById('takeHeadSentinel');
             const takeHead = document.getElementById('takeHead');
-            if (!topbar || !takeHead) return;
+            if (!sentinel || !takeHead || !window.IntersectionObserver) return;
 
-            function syncOffset() {
-                takeHead.style.top = topbar.getBoundingClientRect().height + 'px';
-            }
-
-            syncOffset();
-            window.addEventListener('resize', syncOffset);
-            window.addEventListener('load', syncOffset);
+            // Panel ekran tepasiga yopishganda ixcham ko'rinishga o'tadi.
+            new IntersectionObserver(([entry]) => {
+                takeHead.classList.toggle('is-stuck', !entry.isIntersecting);
+            }).observe(sentinel);
         })();
     </script>
 
     <script>
         // ============================================================
-        // Savollar endi qattiq (fixed) qotirilgan panel ostida qolmasligi
-        // uchun, panelning haqiqiy balandligiga qarab formaga yuqoridan
-        // bo'shliq beriladi — savollar ko'p bo'lganda ham panel doim
-        // ko'rinib turadi.
+        // Savolga o'tilganda u yopishqoq panel ostida qolib ketmasligi
+        // uchun panelning haqiqiy balandligi --take-head-h sifatida
+        // saqlanadi (q-card'ning scroll-margin-top'i shundan foydalanadi).
         // ============================================================
         (function() {
             const takeHead = document.getElementById('takeHead');
@@ -589,7 +677,77 @@
     </script>
 
     <script>
+        // ============================================================
+        // AVTOMATIK SAQLASH — belgilangan javoblar darhol serverga
+        // qoralama sifatida yuboriladi; sahifa yangilansa yoki boshqa
+        // bo'limga o'tib qaytilsa ham javoblar joyida qoladi.
+        // ============================================================
         (function() {
+            const form = document.getElementById('takeTestForm');
+            const status = document.getElementById('saveStatus');
+            const url = form.dataset.draftUrl;
+            let timer = null;
+            let dirty = false;
+
+            function setStatus(text, cls) {
+                status.textContent = text;
+                status.className = 'save-status' + (cls ? ' ' + cls : '');
+            }
+
+            function payload() {
+                const data = new FormData(form);
+                data.delete('_method');
+                return data;
+            }
+
+            async function save() {
+                clearTimeout(timer);
+                if (!dirty) return;
+                dirty = false;
+                setStatus('Saqlanmoqda...');
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        body: payload(),
+                        credentials: 'same-origin',
+                    });
+                    if (!response.ok) throw new Error(response.status);
+                    setStatus('Javoblar saqlandi', 'is-saved');
+                } catch (e) {
+                    dirty = true;
+                    setStatus('Saqlanmadi — internetni tekshiring', 'is-error');
+                    timer = setTimeout(save, 5000);
+                }
+            }
+
+            function schedule(delay) {
+                dirty = true;
+                clearTimeout(timer);
+                timer = setTimeout(save, delay);
+            }
+
+            form.querySelectorAll('.q-answer-input').forEach(el => el.addEventListener('change', () => schedule(150)));
+            form.querySelectorAll('textarea').forEach(el => el.addEventListener('input', () => schedule(1200)));
+
+            // Sahifadan chiqib ketilayotganda saqlanmay qolgan javoblar yuboriladi.
+            window.addEventListener('pagehide', () => {
+                if (dirty && navigator.sendBeacon) {
+                    navigator.sendBeacon(url, payload());
+                    dirty = false;
+                }
+            });
+
+            form.addEventListener('submit', () => {
+                dirty = false;
+                clearTimeout(timer);
+            });
+        })();
+    </script>
+
+    <script>
+        (function() {
+            const deadline = Date.now() + {{ $remainingSeconds }} * 1000;
             let remaining = {{ $remainingSeconds }};
             const timerText = document.getElementById('timerText');
             const timerBox = document.getElementById('timerBox');
@@ -598,16 +756,14 @@
             let autoSubmitted = false;
 
             function render() {
-                const m = Math.floor(remaining / 60);
-                const s = remaining % 60;
-                timerText.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                timerText.textContent = window.formatTestTime(remaining);
                 timerBox.classList.toggle('danger', remaining <= 60);
             }
 
             render();
 
             const interval = setInterval(() => {
-                remaining--;
+                remaining = Math.max(0, Math.round((deadline - Date.now()) / 1000));
                 if (remaining <= 0) {
                     remaining = 0;
                     render();

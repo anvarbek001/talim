@@ -121,6 +121,109 @@
                 flex-direction: column;
                 z-index: 40;
                 transition: background .35s ease, border-color .35s ease;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+            }
+
+            /* ===== OTM bilan umumiy sahifalar (Qiziqarli darslar) komponentlari ===== */
+            .page-head {
+                margin-bottom: 22px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+
+            .page-head h1 {
+                font-size: 1.5rem;
+                margin: 4px 0 6px;
+            }
+
+            .page-sub {
+                color: var(--muted);
+                font-size: .88rem;
+                margin: 0;
+                max-width: 680px;
+            }
+
+            .card-sub-text {
+                font-size: .82rem;
+                color: var(--muted);
+                margin-top: 2px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            .data-table {
+                width: 100%;
+                min-width: 560px;
+                border-collapse: collapse;
+                font-size: .86rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 12px 14px;
+                text-align: left;
+                vertical-align: middle;
+            }
+
+            .data-table th {
+                color: var(--muted);
+                font-size: .72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                border-bottom: 1.5px solid var(--line);
+                white-space: nowrap;
+            }
+
+            .data-table tbody tr {
+                border-bottom: 1px solid var(--line);
+            }
+
+            .data-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .data-table tbody tr:hover {
+                background: var(--bg-soft);
+            }
+
+            .cell-strong {
+                font-weight: 700;
+            }
+
+            .cell-muted {
+                color: var(--muted);
+                font-size: .82rem;
+            }
+
+            .badge-role {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: .72rem;
+                font-weight: 700;
+                background: var(--mint-soft);
+                color: var(--mint);
+                text-transform: capitalize;
+            }
+
+            .badge-role.pending {
+                background: var(--amber-soft);
+                color: #8A6100;
+            }
+
+            /* Menyu ekranga sig'masa ham bandlar siqilmasin — sidebar o'zi aylantiriladi. */
+            .sidebar > * {
+                flex-shrink: 0;
             }
 
             .brand {
@@ -876,6 +979,7 @@
                 }
             }
         </style>
+        @include('layouts.partials.ui-kit')
     </head>
 
     <body>
@@ -909,6 +1013,10 @@
                 class="nav-link {{ request()->routeIs('books.mine') ? 'active' : '' }}">
                 <i class="bi bi-journal-bookmark-fill"></i> Kitoblarim
             </a>
+            <a href="{{ route('interesting.index') }}"
+                class="nav-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*') ? 'active' : '' }}">
+                <i class="bi bi-controller"></i> Qiziqarli darslar
+            </a>
 
             <div class="nav-eyebrow">Auditoriya</div>
             <a href="{{ route('teacher-students.index') }}"
@@ -923,9 +1031,9 @@
             @endif
 
             <div class="nav-eyebrow">Hisob</div>
-            <a href="{{ route('profile.edit') }}"
-                class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                <i class="bi bi-gear"></i> Sozlamalar
+            <a href="{{ route('teacher-subscription.index') }}"
+                class="nav-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
+                <i class="bi bi-star-fill"></i> Obuna
             </a>
             {{--
         <a href="#" class="nav-link"><i class="bi bi-wallet2"></i> Daromadim</a> --}}
@@ -983,6 +1091,8 @@
                 </div>
             </div>
             @yield('content')
+            {{-- OTM bilan umumiy sahifalar (masalan, Qiziqarli darslar) "body" bo'limini to'ldiradi. --}}
+            @yield('body')
         </div>
 
         <nav class="bottom-nav">
@@ -1006,6 +1116,14 @@
                 class="bn-link {{ request()->routeIs('books.mine') ? 'active' : '' }}">
                 <i class="bi bi-journal-bookmark-fill"></i><span>Kitoblarim</span>
             </a>
+            <a href="{{ route('teacher-subscription.index') }}"
+                class="bn-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
+                <i class="bi bi-star-fill"></i><span>Obuna</span>
+            </a>
+            <a href="{{ route('interesting.index') }}"
+                class="bn-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*') ? 'active' : '' }}">
+                <i class="bi bi-controller"></i><span>Qiziqarli</span>
+            </a>
             <a href="{{ route('teacher-students.index') }}"
                 class="bn-link {{ request()->routeIs('teacher-students.*') ? 'active' : '' }}">
                 <i class="bi bi-mortarboard"></i> <span>O'quvchilarim</span>
@@ -1024,7 +1142,6 @@
         <div class="bottom-sheet" id="bottomSheet">
             <div class="sheet-handle"></div>
             <div class="sheet-title">Barcha bo'limlar</div>
-            <a href="{{ route('profile.edit') }}" class="sheet-link"><i class="bi bi-gear"></i> Sozlamalar</a>
             {{-- <a href="#" class="sheet-link"><i class="bi bi-wallet2"></i> Daromadim</a> --}}
             <div class="sheet-divider"></div>
             <a href="{{ route('logout') }}" class="sheet-link logout-link"
@@ -1092,6 +1209,8 @@
                 requestAnimationFrame(frame);
             });
         </script>
+        @yield('scripts')
+        @stack('scripts')
     </body>
 
 </html>

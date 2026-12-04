@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\User;
 use App\Repositories\Contracts\BookRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -105,34 +106,56 @@ class BookService
     }
 
     /**
-     * @param  array{q?: string}  $filters
+     * O'quvchi uchun kitoblar katalogi — o'qituvchi (muallif) ismi, keyin kitob nomi bo'yicha tartiblangan.
+     *
+     * @param  array{q?: string, teacher?: int|null}  $filters
      */
     public function catalog(int $userId, array $filters = []): LengthAwarePaginator
     {
-        $q = $filters['q'] ?? null;
-        $user = User::find($userId);
+        $search = $filters['q'] ?? null;
+        $teacherId = $filters['teacher'] ?? null;
+        $subscriptions = $this->purchaseServ->activeTeacherSubscriptions($userId);
 
-        return Book::with(['user', 'files', 'purchases' => fn ($query) => $query->where('user_id', $userId)])
-            ->when($q, fn ($query, $search) => $query->where(
+        return Book::with(['user', 'purchases' => fn ($query) => $query->where('user_id', $userId)])
+            ->withCount('files')
+            ->when($search, fn ($query, $search) => $query->where(
                 fn ($sub) => $sub->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
                     ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
             ))
-            ->latest()
+            ->when($teacherId, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
+            ->orderBy(User::select('name')->whereColumn('users.id', 'books.user_id'))
+            ->orderBy('title')
             ->paginate(12)
             ->withQueryString()
-            ->through(fn (Book $book) => [
-                'id' => $book->id,
-                'title' => $book->title,
-                'description' => $book->description,
-                'author' => $book->user->name,
-                'files_count' => $book->files->count(),
-                'price' => $book->price,
-                // "Sotib olingan" — o'zi sotib olgan bo'lsa yoki muallifning
-                // faol oylik obunasi bo'lsa ham (ikkalasi ham amal qilib turgan
-                // bo'lishi kerak — muddati o'tgan xarid endi hisoblanmaydi).
-                'purchased' => $user && $this->purchaseServ->hasAccess($user, $book),
-                'created_at' => $book->created_at,
-            ]);
+            ->through(function (Book $book) use ($subscriptions) {
+                $boughtDirectly = $book->purchases->contains(fn ($purchase) => $purchase->isActive());
+                $viaSubscription = $book->price > 0 && ! $boughtDirectly && $subscriptions->has($book->user_id);
+
+                return [
+                    'id' => $book->id,
+                    'title' => $book->title,
+                    'description' => $book->description,
+                    'author' => $book->user->name,
+                    'teacher' => $book->user,
+                    'subscription' => $subscriptions->get($book->user_id),
+                    'files_count' => $book->files_count,
+                    'price' => $book->price,
+                    'purchased' => $book->price <= 0 || $boughtDirectly || $viaSubscription,
+                    'via_subscription' => $viaSubscription,
+                    'created_at' => $book->created_at,
+                ];
+            });
+    }
+
+    /**
+     * Kitob joylagan o'qituvchilar — katalogdagi o'qituvchi filtri uchun.
+     *
+     * @return Collection<int, User>
+     */
+    public function catalogTeachers(): Collection
+    {
+        return User::whereHas('books')->orderBy('name')->get(['id', 'name']);
     }
 
     public function assertOwnerOrAdmin(Book $book, ?User $user = null): void

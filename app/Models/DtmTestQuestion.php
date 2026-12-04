@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasQuestionImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DtmTestQuestion extends Model
 {
+    use HasQuestionImage;
+
     /**
      * Ball awarded per correct answer, keyed by block number.
      *
@@ -22,6 +25,7 @@ class DtmTestQuestion extends Model
     protected $fillable = [
         'dtm_test_id',
         'question',
+        'image',
         'block',
         'science_id',
         'order',

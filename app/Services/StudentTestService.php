@@ -6,6 +6,7 @@ use App\Models\DtmTest;
 use App\Models\DtmTestQuestion;
 use App\Models\LanguageExamTest;
 use App\Models\LanguageExamTestWrittenQuestion;
+use App\Models\Purchase;
 use App\Models\SertifikatTest;
 use App\Models\SertifikatTestWrittenQuestion;
 use App\Models\TestAttempt;
@@ -39,86 +40,87 @@ class StudentTestService
         LanguageExamTestWrittenQuestion::class => 'languageExamTest',
     ];
 
+    public function __construct(protected PurchaseService $purchaseServ) {}
+
+    /**
+     * O'quvchi uchun barcha testlar: har biriga fan, o'qituvchi va kirish holati qo'shiladi.
+     * Mavzu testlari bo'limga tegishli, shuning uchun o'qituvchining faol obunasi ham ularni ochadi.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
     public function catalog(int $userId): Collection
     {
-        $purchasesFor = fn ($query) => $query->with(['purchases' => fn ($q) => $q->where('user_id', $userId)]);
+        $userPurchases = fn ($query) => $query->where('user_id', $userId);
+        $isActive = fn ($purchases) => $purchases->contains(fn (Purchase $purchase) => $purchase->isActive());
+        $subscriptions = $this->purchaseServ->activeTeacherSubscriptions($userId);
 
-        // "purchased" badge means *currently active*, not "ever bought" —
-        // a section's purchase can have expired (1 oylik obuna) since.
-        $isActive = fn ($purchases) => $purchases->contains(
-            fn (\App\Models\Purchase $p) => $p->expires_at === null || $p->expires_at->isFuture()
-        );
+        $item = fn (string $type, Model $test, array $extra) => array_merge([
+            'type' => $type,
+            'id' => $test->id,
+            'title' => $test->title,
+            'teacher' => $test->user,
+            'subscription' => $subscriptions->get($test->user_id),
+            'via_subscription' => false,
+            'duration_minutes' => $test->duration_minutes,
+            'has_written' => false,
+            'purchase_type' => $type,
+            'purchase_id' => $test->id,
+            'created_at' => $test->created_at,
+        ], $extra);
 
-        $topicTests = TopicTest::with([
-            'science', 'grade', 'topic', 'questions',
-            'section' => fn ($q) => $q->with(['purchases' => fn ($pq) => $pq->where('user_id', $userId)]),
-        ])->get()
-            ->map(fn (TopicTest $t) => [
-                'type' => 'topic',
-                'id' => $t->id,
-                'title' => $t->title,
-                'science' => $t->science,
-                'extra' => $t->section->title.' | '.$t->topic->title,
-                'questions_count' => $t->questions->count(),
-                'has_written' => false,
-                'duration_minutes' => $t->duration_minutes,
-                'price' => $t->section->price,
-                'purchased' => $isActive($t->section->purchases),
-                'purchase_type' => 'section',
-                'purchase_id' => $t->section_id,
-                'created_at' => $t->created_at,
-            ]);
+        $topicTests = TopicTest::with(['user', 'science', 'topic', 'section.purchases' => $userPurchases])
+            ->withCount('questions')
+            ->get()
+            ->map(function (TopicTest $test) use ($item, $isActive, $subscriptions) {
+                $sectionPurchased = $isActive($test->section->purchases);
+                $viaSubscription = $test->section->price > 0 && ! $sectionPurchased && $subscriptions->has($test->user_id);
 
-        $dtmTests = $purchasesFor(DtmTest::with(['block1Science', 'block2Science', 'questions']))->get()
-            ->map(fn (DtmTest $t) => [
-                'type' => 'dtm',
-                'id' => $t->id,
-                'title' => $t->title,
-                'science' => $t->block1Science,
-                'extra' => '2-blok: '.$t->block2Science->title,
-                'questions_count' => $t->questions->count(),
-                'has_written' => false,
-                'duration_minutes' => $t->duration_minutes,
-                'price' => $t->price,
-                'purchased' => $isActive($t->purchases),
-                'purchase_type' => 'dtm',
-                'purchase_id' => $t->id,
-                'created_at' => $t->created_at,
-            ]);
+                return $item('topic', $test, [
+                    'science' => $test->science,
+                    'extra' => $test->section->title.' | '.$test->topic->title,
+                    'questions_count' => $test->questions_count,
+                    'price' => $test->section->price,
+                    'purchased' => $sectionPurchased || $viaSubscription,
+                    'via_subscription' => $viaSubscription,
+                    'purchase_type' => 'section',
+                    'purchase_id' => $test->section_id,
+                ]);
+            });
 
-        $sertifikatTests = $purchasesFor(SertifikatTest::with(['science', 'questions', 'writtenQuestions']))->get()
-            ->map(fn (SertifikatTest $t) => [
-                'type' => 'sertifikat',
-                'id' => $t->id,
-                'title' => $t->title,
-                'science' => $t->science,
-                'extra' => $t->level ?? '—',
-                'questions_count' => $t->questions->count(),
-                'has_written' => $t->writtenQuestions->isNotEmpty(),
-                'duration_minutes' => $t->duration_minutes,
-                'price' => $t->price,
-                'purchased' => $isActive($t->purchases),
-                'purchase_type' => 'sertifikat',
-                'purchase_id' => $t->id,
-                'created_at' => $t->created_at,
-            ]);
+        $dtmTests = DtmTest::with(['user', 'block1Science', 'block2Science', 'purchases' => $userPurchases])
+            ->withCount('questions')
+            ->get()
+            ->map(fn (DtmTest $test) => $item('dtm', $test, [
+                'science' => $test->block1Science,
+                'extra' => '2-blok: '.$test->block2Science?->title,
+                'questions_count' => $test->questions_count,
+                'price' => $test->price,
+                'purchased' => $isActive($test->purchases),
+            ]));
 
-        $languageExamTests = $purchasesFor(LanguageExamTest::with(['science', 'questions', 'writtenQuestions']))->get()
-            ->map(fn (LanguageExamTest $t) => [
-                'type' => 'language_exam',
-                'id' => $t->id,
-                'title' => $t->title,
-                'science' => $t->science,
-                'extra' => $t->examTypeLabel().($t->level ? ' | '.$t->level : ''),
-                'questions_count' => $t->questions->count(),
-                'has_written' => $t->writtenQuestions->isNotEmpty(),
-                'duration_minutes' => $t->duration_minutes,
-                'price' => $t->price,
-                'purchased' => $isActive($t->purchases),
-                'purchase_type' => 'language_exam',
-                'purchase_id' => $t->id,
-                'created_at' => $t->created_at,
-            ]);
+        $sertifikatTests = SertifikatTest::with(['user', 'science', 'purchases' => $userPurchases])
+            ->withCount(['questions', 'writtenQuestions'])
+            ->get()
+            ->map(fn (SertifikatTest $test) => $item('sertifikat', $test, [
+                'science' => $test->science,
+                'extra' => $test->level ?? '—',
+                'questions_count' => $test->questions_count,
+                'has_written' => $test->written_questions_count > 0,
+                'price' => $test->price,
+                'purchased' => $isActive($test->purchases),
+            ]));
+
+        $languageExamTests = LanguageExamTest::with(['user', 'science', 'purchases' => $userPurchases])
+            ->withCount(['questions', 'writtenQuestions'])
+            ->get()
+            ->map(fn (LanguageExamTest $test) => $item('language_exam', $test, [
+                'science' => $test->science,
+                'extra' => $test->examTypeLabel().($test->level ? ' | '.$test->level : ''),
+                'questions_count' => $test->questions_count,
+                'has_written' => $test->written_questions_count > 0,
+                'price' => $test->price,
+                'purchased' => $isActive($test->purchases),
+            ]));
 
         return collect()
             ->concat($topicTests)
@@ -135,6 +137,14 @@ class StudentTestService
             ->with('testable')
             ->latest()
             ->get();
+    }
+
+    /**
+     * Test modelining URL'dagi tur nomi ('topic', 'dtm', 'sertifikat', 'language_exam').
+     */
+    public function typeOf(Model $testable): string
+    {
+        return array_search($testable::class, self::TYPE_MAP, true);
     }
 
     public function resolveTestable(string $type, int $id): Model
@@ -203,6 +213,35 @@ class StudentTestService
     }
 
     /**
+     * Hali yuborilmagan javoblarni qoralama sifatida saqlaydi — sahifa
+     * yangilansa yoki internet uzilsa ham belgilangan javoblar yo'qolmaydi.
+     *
+     * @param  array<int|string, int|string>  $mcqAnswers  questionId => selectedOptionId
+     * @param  array<int|string, string|null>  $writtenAnswers  writtenQuestionId => answer text
+     */
+    public function saveDraft(TestAttempt $attempt, int $userId, array $mcqAnswers, array $writtenAnswers): void
+    {
+        $this->authorizeAttempt($attempt, $userId);
+
+        if (! $attempt->isInProgress()) {
+            throw new Exception('Bu urinish allaqachon yakunlangan', 409);
+        }
+
+        $attempt->update([
+            'draft_answers' => [
+                'answers' => collect($mcqAnswers)
+                    ->filter(fn ($optionId, $questionId) => ctype_digit((string) $questionId) && ctype_digit((string) $optionId))
+                    ->map(fn ($optionId) => (int) $optionId)
+                    ->all(),
+                'written_answers' => collect($writtenAnswers)
+                    ->filter(fn ($text, $questionId) => ctype_digit((string) $questionId) && is_string($text) && trim($text) !== '')
+                    ->map(fn (string $text) => mb_substr($text, 0, 10000))
+                    ->all(),
+            ],
+        ]);
+    }
+
+    /**
      * @param  array<int|string, int|string>  $mcqAnswers  questionId => selectedOptionId
      * @param  array<int|string, string>  $writtenAnswers  writtenQuestionId => answer text
      */
@@ -255,6 +294,7 @@ class StudentTestService
             $attempt->update([
                 'status' => 'submitted',
                 'submitted_at' => now(),
+                'draft_answers' => null,
             ]);
 
             $this->recalculateScore($attempt);

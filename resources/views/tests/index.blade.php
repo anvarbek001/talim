@@ -349,6 +349,8 @@
                 $questionsPayload = fn ($test) => $test->questions->map(function ($q) use ($mandatorySlugByScienceId) {
                     $item = [
                         'text' => $q->question,
+                        'image' => $q->image,
+                        'image_url' => $q->imageUrl(),
                         'options' => $q->options->map(fn ($o) => ['text' => $o->option_text])->values()->all(),
                         'correct' => (int) ($q->options->search(fn ($o) => $o->is_correct) ?: 0),
                     ];
@@ -431,12 +433,12 @@
                             @foreach ($allTests as $row)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td><span class="topic-chip">{{ $row['type'] }}</span></td>
+                                    <td><span class="topic-chip topic-chip-{{ $row['kind'] }}">{{ $row['type'] }}</span></td>
                                     <td class="topic-title-cell">{{ $row['model']->title }}</td>
                                     <td>{{ $row['science']->title ?? '—' }}</td>
-                                    <td>{{ $row['extra'] }}</td>
+                                    <td class="topic-extra-cell">{{ $row['extra'] }}</td>
                                     <td>{{ $row['model']->questions->count() }} ta</td>
-                                    <td>{{ $row['model']->duration_minutes }} daq</td>
+                                    <td>{{ \App\Models\TestAttempt::formatDuration((int) $row['model']->duration_minutes) }}</td>
                                     <td class="text-end">
                                         <div class="row-actions">
                                             <button type="button" class="icon-btn-edit" title="Tahrirlash"
@@ -469,7 +471,7 @@
     {{-- ========================================================= --}}
     <div class="modal-overlay" id="editTopicTestModal">
         <div class="modal-box">
-            <form action="" method="POST" class="qb-form" id="editTopicTestForm">
+            <form action="" method="POST" enctype="multipart/form-data" class="qb-form" id="editTopicTestForm">
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
@@ -524,7 +526,7 @@
 
     <div class="modal-overlay" id="editDtmTestModal">
         <div class="modal-box">
-            <form action="" method="POST" class="qb-form" id="editDtmTestForm">
+            <form action="" method="POST" enctype="multipart/form-data" class="qb-form" id="editDtmTestForm">
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
@@ -591,7 +593,7 @@
 
     <div class="modal-overlay" id="editSertifikatTestModal">
         <div class="modal-box">
-            <form action="" method="POST" class="qb-form" id="editSertifikatTestForm">
+            <form action="" method="POST" enctype="multipart/form-data" class="qb-form" id="editSertifikatTestForm">
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
@@ -656,7 +658,7 @@
 
     <div class="modal-overlay" id="editLanguageExamTestModal">
         <div class="modal-box">
-            <form action="" method="POST" class="qb-form" id="editLanguageExamTestForm">
+            <form action="" method="POST" enctype="multipart/form-data" class="qb-form" id="editLanguageExamTestForm">
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
@@ -740,6 +742,18 @@
             </div>
             <div class="mb-12 field">
                 <textarea class="text-control qb-question-text" rows="2" placeholder="Savol matnini kiriting" required></textarea>
+            </div>
+            <div class="mb-12 qb-image">
+                <div class="qb-image-preview" hidden>
+                    <img src="" alt="Savol rasmi">
+                    <button type="button" class="qb-image-remove" title="Rasmni olib tashlash"><i class="bi bi-x-lg"></i></button>
+                </div>
+                <label class="qb-image-pick">
+                    <i class="bi bi-image"></i> <span>Rasm qo'shish</span>
+                    <input type="file" class="qb-image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                </label>
+                <span class="qb-image-hint">JPG, PNG, GIF yoki WEBP — ko'pi bilan 2 MB</span>
+                <input type="hidden" class="qb-image-existing">
             </div>
             <div class="qb-options"></div>
             <button type="button" class="qb-add-option"><i class="bi bi-plus-lg"></i> Variant qo'shish</button>
@@ -1246,6 +1260,62 @@
             color: var(--primary);
         }
 
+        /* ===== SAVOL RASMI (rasmli testlar) ===== */
+        .qb-image-pick {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px dashed var(--line);
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .qb-image-pick:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .qb-image-hint {
+            margin-left: 8px;
+            font-size: .72rem;
+            color: var(--muted);
+        }
+
+        .qb-image-preview {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .qb-image-preview[hidden] {
+            display: none;
+        }
+
+        .qb-image-preview img {
+            display: block;
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+        }
+
+        .qb-image-remove {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .55);
+            color: #fff;
+            font-size: .8rem;
+        }
+
         /* ===== YOZMA QISM (written questions) ===== */
         .wq-section {
             border-top: 1px dashed var(--line);
@@ -1325,6 +1395,19 @@
             white-space: nowrap;
         }
 
+        /* Uzun nom va tafsilot qatorga o'raladi — "Amallar" ustuni ekrandan chiqib ketmaydi. */
+        .topics-table td.topic-title-cell,
+        .topics-table td.topic-extra-cell {
+            white-space: normal;
+            min-width: 180px;
+            line-height: 1.4;
+        }
+
+        .topics-table td.topic-extra-cell {
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
         .topics-table th {
             color: var(--muted);
             font-size: .74rem;
@@ -1358,6 +1441,26 @@
             color: var(--primary);
             font-size: .74rem;
             font-weight: 700;
+        }
+
+        /* Test turlari o'quvchi katalogidagi ranglar bilan bir xil. */
+        .topic-chip {
+            white-space: nowrap;
+        }
+
+        .topic-chip-dtm {
+            background: var(--amber-soft);
+            color: #8A6100;
+        }
+
+        .topic-chip-sertifikat {
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+
+        .topic-chip-language_exam {
+            background: var(--coral-soft);
+            color: var(--coral);
         }
 
         .text-end {
@@ -1799,6 +1902,48 @@
                 questionEl.querySelector('.qb-options').appendChild(optEl);
             }
 
+            // Savol rasmi: yangi fayl questions[N][image] sifatida yuboriladi,
+            // tahrirlashda o'zgarmagan eski rasm esa questions[N][existing_image].
+            function initQuestionImage(qEl, qIndex, initial) {
+                const fileInput = qEl.querySelector('.qb-image-input');
+                const existingInput = qEl.querySelector('.qb-image-existing');
+                const preview = qEl.querySelector('.qb-image-preview');
+                const img = preview.querySelector('img');
+                const pickLabel = qEl.querySelector('.qb-image-pick span');
+
+                fileInput.name = `questions[${qIndex}][image]`;
+                existingInput.name = `questions[${qIndex}][existing_image]`;
+
+                function show(url) {
+                    img.src = url || '';
+                    preview.hidden = !url;
+                    pickLabel.textContent = url ? "Rasmni almashtirish" : "Rasm qo'shish";
+                }
+
+                if (initial && initial.image && initial.image_url) {
+                    existingInput.value = initial.image;
+                    show(initial.image_url);
+                }
+
+                fileInput.addEventListener('change', () => {
+                    const file = fileInput.files[0];
+                    if (!file) return;
+                    if (file.size > 2 * 1024 * 1024) {
+                        showToast("Rasm hajmi 2 MB dan oshmasligi kerak", 'error');
+                        fileInput.value = '';
+                        return;
+                    }
+                    existingInput.value = '';
+                    show(URL.createObjectURL(file));
+                });
+
+                qEl.querySelector('.qb-image-remove').addEventListener('click', () => {
+                    fileInput.value = '';
+                    existingInput.value = '';
+                    show(null);
+                });
+            }
+
             function renumber(list) {
                 list.querySelectorAll('.qb-question').forEach((q, i) => {
                     q.querySelector('.qb-question-num').textContent = (i + 1) + '-savol';
@@ -1843,6 +1988,7 @@
                     const textarea = qEl.querySelector('.qb-question-text');
                     textarea.name = `questions[${qIndex}][text]`;
                     if (initial) textarea.value = initial.text;
+                    initQuestionImage(qEl, qIndex, initial);
 
                     if (opts.withBlocks) {
                         const meta = document.createElement('div');
@@ -2130,6 +2276,43 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
+
+        // Server bir so'rovda cheklangan sondagi faylni qabul qiladi (php.ini: max_file_uploads)
+        // va umumiy hajmni ham cheklaydi (post_max_size). Oshib ketsa, ortiqcha rasmlar jimgina
+        // yo'qolardi — shuning uchun saqlashdan oldin tekshiramiz.
+        (() => {
+            const maxFiles = {{ (int) ini_get('max_file_uploads') ?: 20 }};
+            const maxPostBytes = {{ (function () {
+                $value = trim((string) ini_get('post_max_size'));
+                $number = (int) $value;
+
+                return match (strtoupper(substr($value, -1))) {
+                    'G' => $number * 1024 ** 3,
+                    'M' => $number * 1024 ** 2,
+                    'K' => $number * 1024,
+                    default => $number ?: 8 * 1024 ** 2,
+                };
+            })() }};
+
+            document.querySelectorAll('form.qb-form').forEach(form => {
+                form.addEventListener('submit', (event) => {
+                    const files = [...form.querySelectorAll('.qb-image-input')]
+                        .map(input => input.files[0])
+                        .filter(Boolean);
+                    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+
+                    if (files.length > maxFiles) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        showToast(`Bir saqlashda ko'pi bilan ${maxFiles} ta yangi rasm yuklash mumkin (hozir ${files.length} ta). Avval saqlab, qolganlarini tahrirlashda qo'shing.`, 'error');
+                    } else if (totalBytes > maxPostBytes - 1024 * 1024) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        showToast("Rasmlarning umumiy hajmi juda katta. Bir qismini saqlab, qolganlarini tahrirlashda qo'shing.", 'error');
+                    }
+                }, true);
+            });
+        })();
 
         document.addEventListener('DOMContentLoaded', () => {
             let delay = 0;

@@ -1,4 +1,4 @@
-@extends('layouts.university')
+@extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
 @section('body')
     @php
         $pager = function ($p, $fragment) {

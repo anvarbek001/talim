@@ -8,6 +8,7 @@ use App\Contracts\TeacherOwned;
 use App\Models\Purchase;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseService
@@ -85,6 +86,20 @@ class PurchaseService
         }
 
         return false;
+    }
+
+    /**
+     * O'quvchining hozir amal qilib turgan o'qituvchi obunalari, o'qituvchi id'si bo'yicha.
+     *
+     * @return Collection<int, Purchase>
+     */
+    public function activeTeacherSubscriptions(int $studentId): Collection
+    {
+        return Purchase::where('user_id', $studentId)
+            ->where('purchasable_type', User::class)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->get()
+            ->keyBy('purchasable_id');
     }
 
     public function hasActiveTeacherSubscription(User $student, int $teacherId): bool

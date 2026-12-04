@@ -2,7 +2,10 @@
 
 use App\Http\Middleware\EnsureLessonsEnabled;
 use App\Http\Middleware\EnsureLiveLessonsEnabled;
+use App\Http\Middleware\EnsureUserCanUseInterestingLessons;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsPlatformMember;
+use App\Http\Middleware\EnsureUserIsUniversity;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'lessons.enabled' => EnsureLessonsEnabled::class,
             'live.enabled' => EnsureLiveLessonsEnabled::class,
             'auth.customer' => Authenticate::class,
+            'university' => EnsureUserIsUniversity::class,
+            'platform' => EnsureUserIsPlatformMember::class,
+            'interesting' => EnsureUserCanUseInterestingLessons::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));

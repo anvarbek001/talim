@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 class LanguageExamTestService
 {
     public function __construct(
-        protected LanguageExamTestRepositoryInterface $languageExamTestRepo
+        protected LanguageExamTestRepositoryInterface $languageExamTestRepo,
+        protected TestQuestionImageService $questionImages,
     ) {}
 
     /**
@@ -34,7 +35,9 @@ class LanguageExamTestService
 
     public function create(array $data, int $userId): LanguageExamTest
     {
-        return DB::transaction(function () use ($data, $userId) {
+        $data['questions'] = $this->questionImages->resolve($data['questions']);
+
+        return $this->questionImages->cleanupOnFailure($data['questions'], [], fn () => DB::transaction(function () use ($data, $userId) {
             $languageExamTest = $this->languageExamTestRepo->create([
                 'user_id' => $userId,
                 'science_id' => $data['science_id'],
@@ -50,14 +53,17 @@ class LanguageExamTestService
             $this->syncWrittenQuestions($languageExamTest, $data['written_questions'] ?? []);
 
             return $languageExamTest;
-        });
+        }));
     }
 
     public function update(LanguageExamTest $languageExamTest, array $data): LanguageExamTest
     {
         $this->authorize($languageExamTest);
 
-        return DB::transaction(function () use ($languageExamTest, $data) {
+        $previousImages = $this->questionImages->imagesOf($languageExamTest->questions());
+        $data['questions'] = $this->questionImages->resolve($data['questions'], $previousImages);
+
+        $this->questionImages->cleanupOnFailure($data['questions'], $previousImages, fn () => DB::transaction(function () use ($languageExamTest, $data) {
             $this->languageExamTestRepo->update($languageExamTest, [
                 'science_id' => $data['science_id'],
                 'exam_type' => $data['exam_type'],
@@ -73,16 +79,25 @@ class LanguageExamTestService
 
             $languageExamTest->writtenQuestions()->delete();
             $this->syncWrittenQuestions($languageExamTest, $data['written_questions'] ?? []);
+        }));
 
-            return $languageExamTest;
-        });
+        $this->questionImages->deleteUnused($previousImages, $data['questions']);
+
+        return $languageExamTest;
     }
 
     public function delete(LanguageExamTest $languageExamTest): bool
     {
         $this->authorize($languageExamTest);
 
-        return $this->languageExamTestRepo->delete($languageExamTest);
+        $images = $this->questionImages->imagesOf($languageExamTest->questions());
+        $deleted = $this->languageExamTestRepo->delete($languageExamTest);
+
+        if ($deleted) {
+            $this->questionImages->delete($images);
+        }
+
+        return $deleted;
     }
 
     protected function authorize(LanguageExamTest $languageExamTest): void
@@ -110,6 +125,7 @@ class LanguageExamTestService
             collect($questions)->map(fn (array $question, int $index) => [
                 'language_exam_test_id' => $languageExamTest->id,
                 'question' => $question['text'],
+                'image' => $question['image'] ?? null,
                 'order' => $index,
                 'created_at' => $now,
                 'updated_at' => $now,
