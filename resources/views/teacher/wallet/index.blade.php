@@ -1,0 +1,291 @@
+@extends('layouts.teacher')
+
+@section('content')
+    <div class="page">
+        <div class="page-head fade-up">
+            <div>
+                <h1>Hisobim</h1>
+                <p class="page-sub">Balansingizni to'ldiring va undan obunalar uchun foydalaning. O'quvchilar bo'lim, kitob, test yoki obunangizni sotib olganda summa avtomatik hisobingizga tushadi.</p>
+            </div>
+        </div>
+
+        @if (session('success'))
+            <div class="wal-alert wal-alert-success fade-up"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="wal-alert wal-alert-error fade-up"><i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}</div>
+        @endif
+
+        <div class="wal-grid">
+            <div class="card fade-up">
+                <div class="wal-card-title"><i class="bi bi-wallet2"></i> Joriy balans</div>
+                <div class="wal-balance">{{ number_format($balance, 0, '.', ' ') }} <span>so'm</span></div>
+
+                <form action="{{ route('click.topup') }}" method="POST" class="wal-form">
+                    @csrf
+                    <label for="amount" class="wal-label">Hisobni to'ldirish (Click)</label>
+                    <div class="wal-input-row">
+                        <input type="number" id="amount" name="amount" min="{{ $minTopUp }}" step="1000"
+                            class="wal-input" placeholder="Summa" value="{{ old('amount') }}" required>
+                        <button type="submit" class="wal-btn"><i class="bi bi-plus-lg"></i> To'ldirish</button>
+                    </div>
+                    @error('amount')
+                        <div class="wal-error">{{ $message }}</div>
+                    @enderror
+                    <div class="wal-hint">Eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm. Balansdan
+                        <a href="{{ route('interesting.index') }}">Qiziqarli darslar</a> obunasi va boshqa tariflarni to'lashingiz mumkin.</div>
+                </form>
+            </div>
+
+            <div class="card fade-up" style="animation-delay:.05s;">
+                <div class="wal-card-title"><i class="bi bi-info-circle-fill"></i> Daromad qanday olinadi?</div>
+                <ol class="wal-steps">
+                    <li>O'quvchi pullik materialingizni yoki oylik obunangizni sotib oladi.</li>
+                    <li>Summa avtomatik ravishda balansingizga qo'shiladi va quyidagi ro'yxatda ko'rinadi.</li>
+                    <li>Admin hisobingizni ko'rib, daromadingizni sizga beradi — berilgan summa balansdan yechiladi.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="wal-stats fade-up" style="animation-delay:.08s;">
+            <div class="wal-stat">
+                <div class="wal-stat-num">{{ number_format($totalEarned, 0, '.', ' ') }}</div>
+                <div class="wal-stat-lbl">Jami daromad (so'm)</div>
+            </div>
+            <div class="wal-stat">
+                <div class="wal-stat-num">{{ number_format($totalPaidOut, 0, '.', ' ') }}</div>
+                <div class="wal-stat-lbl">Sizga berilgan (so'm)</div>
+            </div>
+            <div class="wal-stat">
+                <div class="wal-stat-num">{{ number_format($withdrawable, 0, '.', ' ') }}</div>
+                <div class="wal-stat-lbl">Olishingiz mumkin (so'm)</div>
+            </div>
+        </div>
+
+        <div class="card fade-up" style="animation-delay:.1s;margin-bottom:18px;">
+            <div class="wal-card-title"><i class="bi bi-graph-up-arrow"></i> Sotuvlar</div>
+
+            @if ($earnings->isEmpty())
+                <div class="wal-empty">Hozircha sotuvlar yo'q.</div>
+            @else
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Sana</th>
+                                <th>O'quvchi</th>
+                                <th>Material</th>
+                                <th>Hisobingizga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($earnings as $earning)
+                                <tr>
+                                    <td class="cell-muted">{{ $earning->created_at->format('d.m.Y H:i') }}</td>
+                                    <td class="cell-strong">{{ $earning->buyer?->name ?? "O'chirilgan foydalanuvchi" }}</td>
+                                    <td>
+                                        <span class="cell-muted">{{ $typeLabels[$earning->purchasable_type] ?? class_basename($earning->purchasable_type) }}:</span>
+                                        {{ $earning->purchasable instanceof \App\Models\User ? 'Oylik obuna' : ($earning->purchasable->title ?? '—') }}
+                                    </td>
+                                    <td class="cell-strong" style="color:var(--mint);">+{{ number_format($earning->amount, 0, '.', ' ') }} so'm</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                {{ $earnings->links() }}
+            @endif
+        </div>
+
+        <div class="card fade-up" style="animation-delay:.12s;">
+            <div class="wal-card-title"><i class="bi bi-cash-coin"></i> Sizga berilgan pullar</div>
+
+            @if ($payouts->isEmpty())
+                <div class="wal-empty">Hozircha pul berilmagan.</div>
+            @else
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Sana</th>
+                                <th>Summa</th>
+                                <th>Izoh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($payouts as $payout)
+                                <tr>
+                                    <td class="cell-muted">{{ $payout->created_at->format('d.m.Y H:i') }}</td>
+                                    <td class="cell-strong">{{ number_format($payout->amount, 0, '.', ' ') }} so'm</td>
+                                    <td>{{ $payout->note ?? '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <style>
+        .wal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .wal-card-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wal-card-title i {
+            color: var(--primary);
+        }
+
+        .wal-balance {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+
+        .wal-balance span {
+            font-size: 1rem;
+            color: var(--muted);
+        }
+
+        .wal-label {
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .wal-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .wal-input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--line);
+            background: var(--bg-soft);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .wal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .wal-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 18px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .wal-hint,
+        .wal-error {
+            font-size: .78rem;
+            margin-top: 8px;
+            color: var(--muted);
+        }
+
+        .wal-hint a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .wal-error {
+            color: var(--coral);
+        }
+
+        .wal-steps {
+            margin: 0;
+            padding-left: 20px;
+            font-size: .88rem;
+            line-height: 1.6;
+        }
+
+        .wal-steps li+li {
+            margin-top: 6px;
+        }
+
+        .wal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .wal-stat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px 18px;
+        }
+
+        .wal-stat-num {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .wal-stat-lbl {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        .wal-empty {
+            color: var(--muted);
+            font-size: .88rem;
+            padding: 10px 0;
+        }
+
+        .wal-alert {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        .wal-alert-success {
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+
+        .wal-alert-error {
+            background: var(--bg-soft);
+            color: var(--coral);
+        }
+
+        @media (max-width: 900px) {
+
+            .wal-grid,
+            .wal-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+@endsection

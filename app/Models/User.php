@@ -150,6 +150,43 @@ class User extends Authenticatable implements Purchasable, Subscribable
     }
 
     /**
+     * O'qituvchi resurslari sotilganda hisobiga tushgan daromadlar.
+     */
+    public function teacherEarnings(): HasMany
+    {
+        return $this->hasMany(TeacherEarning::class, 'teacher_id');
+    }
+
+    /**
+     * Admin o'qituvchiga bergan pullar.
+     */
+    public function teacherPayouts(): HasMany
+    {
+        return $this->hasMany(TeacherPayout::class, 'teacher_id');
+    }
+
+    /**
+     * "Qiziqarli darslar" obunasining amaldagi xaridi (muddati o'tmagan), yo'q bo'lsa null.
+     */
+    public function activeGamesSubscription(): ?Purchase
+    {
+        return Purchase::where('user_id', $this->id)
+            ->where('purchasable_type', GamePlan::class)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->latest('expires_at')
+            ->first();
+    }
+
+    /**
+     * Pullik o'yinlardan foydalana oladimi. OTM hisoblari o'z bo'limida
+     * ishlaydi va bu obunaga bog'lanmagan; o'qituvchiga faol obuna kerak.
+     */
+    public function canUsePremiumGames(): bool
+    {
+        return $this->isUniversityUser() || $this->activeGamesSubscription() !== null;
+    }
+
+    /**
      * Tarif sotib olinmagan o'qituvchiga ham beriladigan bepul guruh soni —
      * shundan ko'p guruh kerak bo'lsa, tarif tanlashga taklif qilinadi.
      */

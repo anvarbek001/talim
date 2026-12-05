@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureGamesSubscription;
 use App\Http\Middleware\EnsureLessonsEnabled;
 use App\Http\Middleware\EnsureLiveLessonsEnabled;
 use App\Http\Middleware\EnsureUserCanUseInterestingLessons;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'university' => EnsureUserIsUniversity::class,
             'platform' => EnsureUserIsPlatformMember::class,
             'interesting' => EnsureUserCanUseInterestingLessons::class,
+            'games.subscribed' => EnsureGamesSubscription::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));

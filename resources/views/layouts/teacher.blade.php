@@ -1014,7 +1014,7 @@
                 <i class="bi bi-journal-bookmark-fill"></i> Kitoblarim
             </a>
             <a href="{{ route('interesting.index') }}"
-                class="nav-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*', 'games.*') ? 'active' : '' }}">
                 <i class="bi bi-controller"></i> Qiziqarli darslar
             </a>
 
@@ -1035,8 +1035,11 @@
                 class="nav-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
                 <i class="bi bi-star-fill"></i> Obuna
             </a>
-            {{--
-        <a href="#" class="nav-link"><i class="bi bi-wallet2"></i> Daromadim</a> --}}
+            <a href="{{ route('teacher-wallet.index') }}"
+                class="nav-link {{ request()->routeIs('teacher-wallet.*') ? 'active' : '' }}">
+                <i class="bi bi-wallet2"></i> Hisobim
+                <span style="margin-left:auto;font-size:.75rem;font-weight:700;opacity:.8;">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }}</span>
+            </a>
 
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
                 @csrf
@@ -1120,8 +1123,12 @@
                 class="bn-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
                 <i class="bi bi-star-fill"></i><span>Obuna</span>
             </a>
+            <a href="{{ route('teacher-wallet.index') }}"
+                class="bn-link {{ request()->routeIs('teacher-wallet.*') ? 'active' : '' }}">
+                <i class="bi bi-wallet2"></i><span>Hisobim</span>
+            </a>
             <a href="{{ route('interesting.index') }}"
-                class="bn-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*') ? 'active' : '' }}">
+                class="bn-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*', 'games.*') ? 'active' : '' }}">
                 <i class="bi bi-controller"></i><span>Qiziqarli</span>
             </a>
             <a href="{{ route('teacher-students.index') }}"

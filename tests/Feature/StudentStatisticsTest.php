@@ -56,7 +56,7 @@ function makeStatisticsTopicTest(User $teacher): TopicTest
 }
 
 test('guests cannot see the student statistics page', function () {
-    $this->get(route('student-statistics.index'))->assertRedirect(route('login'));
+    $this->get(route('student-statistics.index'))->assertRedirect(route('welcome'));
 });
 
 test('a student sees their own average score and appears on the leaderboard', function () {

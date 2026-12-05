@@ -50,7 +50,7 @@ function makeTeacherStudentsTopicTest(User $teacher, string $title): TopicTest
 }
 
 test('guests cannot see the teacher students page', function () {
-    $this->get(route('teacher-students.index'))->assertRedirect(route('login'));
+    $this->get(route('teacher-students.index'))->assertRedirect(route('welcome'));
 });
 
 test('a teacher sees students who submitted their tests, with scores', function () {

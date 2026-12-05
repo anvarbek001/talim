@@ -146,12 +146,41 @@
                                             </form>
                                         </div>
                                     @else
-                                        <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn-primary test-card-btn">
-                                                <i class="bi bi-play-fill"></i> Testni boshlash
-                                            </button>
-                                        </form>
+                                        @php($lastAttempt = $latestAttempts->get($item['type'].'-'.$item['id']))
+                                        @if ($lastAttempt?->isInProgress())
+                                            <a href="{{ route('student-tests.show', $lastAttempt) }}" class="btn-primary test-card-btn">
+                                                <i class="bi bi-play-fill"></i> Davom ettirish
+                                            </a>
+                                        @elseif ($lastAttempt)
+                                            <div class="last-result">
+                                                <span><i class="bi bi-clipboard-check"></i> Oxirgi natija:</span>
+                                                <strong>
+                                                    @if ($lastAttempt->hasPendingGrading())
+                                                        Tekshirilmoqda
+                                                    @else
+                                                        {{ $lastAttempt->score }} / {{ $lastAttempt->max_score }}
+                                                    @endif
+                                                </strong>
+                                            </div>
+                                            <div class="buy-btn-row">
+                                                <a href="{{ route('student-tests.result', $lastAttempt) }}" class="btn-outline test-card-btn">
+                                                    <i class="bi bi-bar-chart"></i> Natija
+                                                </a>
+                                                <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="btn-primary test-card-btn">
+                                                        <i class="bi bi-arrow-repeat"></i> Qayta ishlash
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn-primary test-card-btn">
+                                                    <i class="bi bi-play-fill"></i> Testni boshlash
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
                                     </div>
                                 </div>
@@ -433,6 +462,25 @@
 
         .table-wrap {
             overflow-x: auto;
+        }
+
+        .last-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 32px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: var(--mint-soft);
+            color: var(--mint);
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .last-result strong {
+            font-family: 'Sora', sans-serif;
+            font-size: .9rem;
         }
 
         .attempts-table {

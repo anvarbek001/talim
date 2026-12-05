@@ -41,7 +41,10 @@ class ClickPaymentController extends Controller implements HasMiddleware
             'amount.min' => 'Eng kamida :min so\'m kiritish kerak.',
         ]);
 
-        $url = $this->clickServ->initiateTopUp(Auth::user(), (int) $data['amount']);
+        // O'qituvchi to'lovdan keyin o'z "Hisobim" sahifasiga qaytadi.
+        $returnUrl = Auth::user()->hasRole('teacher') ? route('teacher-wallet.index') : null;
+
+        $url = $this->clickServ->initiateTopUp(Auth::user(), (int) $data['amount'], $returnUrl);
 
         return redirect()->away($url);
     }

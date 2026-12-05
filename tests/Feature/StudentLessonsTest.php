@@ -7,6 +7,7 @@ use App\Models\Section;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\PurchaseService;
+use Database\Seeders\RolePermissionSeeder;
 
 beforeEach(function () {
     // Video darslar hozircha o'chirilgan (config/features.php) — bu fayl
@@ -56,7 +57,7 @@ function makeLessonForBrowsing(User $teacher, string $scienceTitle = 'Matematika
 }
 
 test('guests cannot see the student lessons catalog', function () {
-    $this->get(route('student-lessons.index'))->assertRedirect(route('login'));
+    $this->get(route('student-lessons.index'))->assertRedirect(route('welcome'));
 });
 
 test('a student sees the sciences grid first', function () {
@@ -99,7 +100,7 @@ test('the teachers listing shows a subscribe button when the teacher set a subsc
 });
 
 test('the teachers listing shows "obuna faol" once the student has subscribed to that teacher', function () {
-    $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+    $this->seed(RolePermissionSeeder::class);
     $teacher = User::factory()->create(['name' => 'Ismoil Rahimov', 'subscription_price' => 30000]);
     $teacher->assignRole('teacher');
     $student = User::factory()->create();

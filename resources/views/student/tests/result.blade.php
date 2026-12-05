@@ -12,8 +12,16 @@
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
-            <h1>{{ $attempt->testable->title ?? "O'chirilgan test" }}</h1>
-            <p class="page-sub">Natijalaringiz</p>
+            <div>
+                <h1>{{ $attempt->testable->title ?? "O'chirilgan test" }}</h1>
+                <p class="page-sub">Natijalaringiz. Testni xohlagancha qayta ishlashingiz mumkin — oxirgi natija saqlanadi.</p>
+            </div>
+            @if ($retakeType)
+                <form action="{{ route('student-tests.start', [$retakeType, $attempt->testable_id]) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn-primary"><i class="bi bi-arrow-repeat"></i> Qayta ishlash</button>
+                </form>
+            @endif
         </div>
 
         <div class="card fade-up score-card" style="animation-delay:.04s;">

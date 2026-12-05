@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\DtmTest;
+use App\Models\GamePlan;
 use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
 use App\Models\Section;
@@ -28,6 +29,8 @@ class StudentPurchaseController extends Controller implements HasMiddleware
         // xaridor har qanday rolda bo'lishi mumkin (PurchaseService rolga
         // bog'liq emas), shuning uchun shu umumiy controller qayta ishlatiladi.
         'group_plan' => GroupPlan::class,
+        // "Qiziqarli darslar" oylik obunasi (o'qituvchilar uchun).
+        'game_plan' => GamePlan::class,
     ];
 
     public function __construct(protected PurchaseService $purchaseServ) {}
@@ -55,8 +58,10 @@ class StudentPurchaseController extends Controller implements HasMiddleware
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', $type === 'teacher'
-            ? "O'qituvchiga obuna muvaffaqiyatli amalga oshirildi"
-            : 'Xarid muvaffaqiyatli amalga oshirildi');
+        return back()->with('success', match ($type) {
+            'teacher' => "O'qituvchiga obuna muvaffaqiyatli amalga oshirildi",
+            'game_plan' => "Obuna faollashtirildi — barcha o'yinlar 1 oyga ochildi",
+            default => 'Xarid muvaffaqiyatli amalga oshirildi',
+        });
     }
 }

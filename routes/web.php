@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\BookController as AdminBookController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
+use App\Http\Controllers\Admin\TeacherPayoutController as AdminTeacherPayoutController;
 use App\Http\Controllers\Admin\TestController as AdminTestController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -14,6 +16,9 @@ use App\Http\Controllers\ClickPaymentController;
 use App\Http\Controllers\DarsController;
 use App\Http\Controllers\DtmTestController;
 use App\Http\Controllers\FanController;
+use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\GamePlayController;
+use App\Http\Controllers\GameSetController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupInviteController;
 use App\Http\Controllers\GroupPlanController;
@@ -39,6 +44,7 @@ use App\Http\Controllers\StudentTestController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherStudentController;
 use App\Http\Controllers\TeacherSubscriptionController;
+use App\Http\Controllers\TeacherWalletController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TopicTestController;
 use App\Http\Controllers\UniversityController;
@@ -50,6 +56,9 @@ use App\Http\Controllers\YoutubeAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+Route::post('/feedback', [FeedbackController::class, 'store'])
+    ->middleware('throttle:5,10')
+    ->name('feedback.store');
 
 // SEO: qidiruv tizimlari (Google/Yandex) uchun sitemap. Faqat ommaviy sahifalar kiritiladi —
 // dashboard, admin va boshqa auth-talab qiladigan sahifalar qasddan tashlab ketilgan.
@@ -246,6 +255,21 @@ Route::middleware(['auth'])->group(function () {
         Route::controller(AdminTransactionController::class)->prefix('transactions')->name('transactions.')->group(function () {
             Route::get('/', 'index')->name('index');
         });
+
+        // Bosh sahifadagi fikr-mulohazalar moderatsiyasi.
+        Route::controller(AdminFeedbackController::class)->prefix('feedback')->name('feedback.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{feedback}', 'update')->name('update');
+            Route::patch('/{feedback}/status', 'updateStatus')->name('status');
+            Route::delete('/{feedback}', 'destroy')->name('destroy');
+        });
+
+        // O'qituvchi daromadlari va ularga berilgan pullar.
+        Route::controller(AdminTeacherPayoutController::class)->prefix('teacher-payouts')->name('payouts.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/{teacher}', 'store')->name('store');
+        });
     });
 
     Route::middleware('platform')->group(function () {
@@ -264,6 +288,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/teacher/subscription', 'index')->name('teacher-subscription.index');
             Route::put('/teacher/subscription', 'update')->name('teacher-subscription.update');
         });
+
+        // O'qituvchi hisobi: balans, to'ldirish, sotuvlardan daromad, berilgan pullar.
+        Route::get('/teacher/wallet', [TeacherWalletController::class, 'index'])->name('teacher-wallet.index');
 
         // O'quvchi o'qituvchilarni ko'radi va ularga shu yerdan obuna bo'ladi.
         Route::get('/student/teachers', [StudentTeacherController::class, 'index'])->name('student-teachers.index');
@@ -363,6 +390,18 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/anagramma/{anagramma}', 'destroy')->name('anagramma.destroy');
         });
 
+        // Pullik o'yinlar (App\Enums\GameType) — oylik obuna bilan ochiladi.
+        Route::middleware('games.subscribed')->controller(GameSetController::class)->group(function () {
+            Route::get('/games/{game}', 'index')->name('games.index');
+            Route::post('/games/{game}/sets', 'store')->name('games.sets.store');
+            Route::get('/game-sets/{gameSet}', 'show')->name('games.sets.show');
+            Route::delete('/game-sets/{gameSet}', 'destroy')->name('games.sets.destroy');
+            Route::post('/game-sets/{gameSet}/token', 'regenerate')->name('games.sets.regenerate');
+            Route::post('/game-sets/{gameSet}/items', 'storeItem')->name('games.items.store');
+            Route::put('/game-items/{gameItem}', 'updateItem')->name('games.items.update');
+            Route::delete('/game-items/{gameItem}', 'destroyItem')->name('games.items.destroy');
+        });
+
         Route::controller(YesNoController::class)->group(function () {
 
             // Guruhlar
@@ -401,6 +440,11 @@ Route::get('/play/anagramma/{token}', [AnagrammaPlayController::class, 'show'])-
 Route::post('/play/anagramma/{token}/result', [AnagrammaPlayController::class, 'finish'])
     ->middleware('throttle:30,1')
     ->name('anagramma.finish');
+
+Route::get('/play/game/{token}', [GamePlayController::class, 'show'])->name('games.play');
+Route::post('/play/game/{token}/result', [GamePlayController::class, 'finish'])
+    ->middleware('throttle:30,1')
+    ->name('games.finish');
 
 Route::get('/play/yesno/{token}', [YesNoPlayController::class, 'show'])->name('yesno.play');
 Route::post('/play/yesno/{token}/start', [YesNoPlayController::class, 'start'])

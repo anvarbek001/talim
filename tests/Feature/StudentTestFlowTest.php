@@ -115,7 +115,7 @@ function makeStudentFlowSertifikatTest(User $teacher): SertifikatTest
 }
 
 test('guests cannot see the student tests catalog', function () {
-    $this->get(route('student-tests.index'))->assertRedirect(route('login'));
+    $this->get(route('student-tests.index'))->assertRedirect(route('welcome'));
 });
 
 test('the catalog lists tests from all three types', function () {
@@ -426,3 +426,57 @@ test('test durations are shown in hours and minutes', function (int $minutes, st
     [90, '1 soat 30 daq'],
     [180, '3 soat'],
 ]);
+
+test('a student can retake a finished test as many times and only the latest result is kept', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+    $questions = $topicTest->questions()->with('options')->get();
+
+    $takeTest = function (bool $allCorrect) use ($student, $topicTest, $questions): TestAttempt {
+        $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]))->assertRedirect();
+        $attempt = TestAttempt::where('status', 'in_progress')->latest('id')->firstOrFail();
+
+        $this->actingAs($student)->post(route('student-tests.submit', $attempt), [
+            'answers' => $questions->mapWithKeys(fn ($question) => [
+                $question->id => $question->options->firstWhere('is_correct', $allCorrect)->id,
+            ])->all(),
+        ])->assertRedirect(route('student-tests.result', $attempt));
+
+        return $attempt->refresh();
+    };
+
+    $first = $takeTest(false);
+    expect($first->score)->toBe(0.0);
+
+    $this->actingAs($student)->get(route('student-tests.index'))
+        ->assertSee('Oxirgi natija')
+        ->assertSee('Qayta ishlash');
+    $this->actingAs($student)->get(route('student-tests.result', $first))
+        ->assertSee(route('student-tests.start', ['topic', $topicTest->id]), false);
+
+    $second = $takeTest(true);
+    $third = $takeTest(true);
+
+    expect(TestAttempt::where('user_id', $student->id)->count())->toBe(1)
+        ->and(TestAttempt::first()->id)->toBe($third->id)
+        ->and($third->score)->toBe(2.0)
+        ->and(TestAttempt::find($second->id))->toBeNull();
+});
+
+test('starting a retake keeps the previous result until the new attempt is submitted', function () {
+    $teacher = User::factory()->create();
+    $student = User::factory()->create();
+    $topicTest = makeStudentFlowTopicTest($teacher);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+    $finished = TestAttempt::firstOrFail();
+    $this->actingAs($student)->post(route('student-tests.submit', $finished), ['answers' => []]);
+
+    $this->actingAs($student)->post(route('student-tests.start', ['topic', $topicTest->id]));
+
+    expect(TestAttempt::count())->toBe(2)
+        ->and($finished->fresh()->isSubmitted())->toBeTrue();
+
+    $this->actingAs($student)->get(route('student-tests.index'))->assertSee('Davom ettirish');
+});

@@ -692,6 +692,18 @@
                 class="nav-link {{ request()->routeIs('admin.transactions.*') ? 'active' : '' }}">
                 <i class="bi bi-credit-card-2-front"></i> Tranzaksiyalar
             </a>
+            @php($pendingFeedbackCount = \App\Models\Feedback::where('status', \App\Enums\FeedbackStatus::Pending)->count())
+            <a href="{{ route('admin.feedback.index') }}"
+                class="nav-link {{ request()->routeIs('admin.feedback.*') ? 'active' : '' }}">
+                <i class="bi bi-chat-quote"></i> Fikr-mulohazalar
+                @if ($pendingFeedbackCount > 0)
+                    <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $pendingFeedbackCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.payouts.index') }}"
+                class="nav-link {{ request()->routeIs('admin.payouts.*') ? 'active' : '' }}">
+                <i class="bi bi-cash-coin"></i> O'qituvchi hisoblari
+            </a>
 
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
                 @csrf

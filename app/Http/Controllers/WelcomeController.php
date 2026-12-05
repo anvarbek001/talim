@@ -2,12 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
+use App\Models\DtmTest;
+use App\Models\Feedback;
+use App\Models\LanguageExamTest;
 use App\Models\Lesson;
 use App\Models\Science;
+use App\Models\SertifikatTest;
+use App\Models\TopicTest;
 use App\Models\User;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
+/**
+ * Bosh sahifa — faqat bazadagi haqiqiy ma'lumotlar ko'rsatiladi (soxta
+ * statistika, o'qituvchi yoki fikrlar yo'q).
+ */
 class WelcomeController extends Controller
 {
     public function index(): View
@@ -15,11 +25,11 @@ class WelcomeController extends Controller
         $sciences = Science::has('lessons')
             ->withCount('lessons')
             ->orderByDesc('lessons_count')
-            ->take(8)
+            ->take(12)
             ->get();
 
         if ($sciences->isEmpty()) {
-            $sciences = Science::orderBy('title')->take(8)->get();
+            $sciences = Science::orderBy('title')->take(12)->get();
         }
 
         $teachers = $this->roleExists('teacher')
@@ -31,15 +41,23 @@ class WelcomeController extends Controller
                 ->get()
             : collect();
 
+        $feedbacks = Feedback::approved()->latest()->take(9)->get();
+
         return view('welcome', [
             'overview' => [
                 'lessons_count' => Lesson::count(),
                 'teachers_count' => $this->roleCount('teacher'),
                 'students_count' => $this->roleCount('student'),
+                'tests_count' => TopicTest::count() + DtmTest::count() + SertifikatTest::count() + LanguageExamTest::count(),
+                'books_count' => Book::count(),
             ],
             'sciencesCount' => Science::count(),
             'sciences' => $sciences,
             'teachers' => $teachers,
+            'latestLesson' => Lesson::with(['science', 'user'])->latest()->first(),
+            'feedbacks' => $feedbacks,
+            'averageRating' => $feedbacks->isNotEmpty() ? round((float) Feedback::approved()->avg('rating'), 1) : null,
+            'feedbackCount' => $feedbacks->isNotEmpty() ? Feedback::approved()->count() : 0,
         ]);
     }
 

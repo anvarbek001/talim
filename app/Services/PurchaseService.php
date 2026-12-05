@@ -6,6 +6,7 @@ use App\Contracts\Purchasable;
 use App\Contracts\Subscribable;
 use App\Contracts\TeacherOwned;
 use App\Models\Purchase;
+use App\Models\TeacherEarning;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Collection;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 class PurchaseService
 {
+    public function __construct(protected TeacherEarningService $earningServ) {}
+
     /**
      * Buys $purchasable for $user using their platform balance — deducts the
      * price and creates (or renews) the Purchase row atomically. Throws if
@@ -56,16 +59,20 @@ class PurchaseService
 
             if ($existing) {
                 $existing->update($attributes);
-
-                return $existing->fresh();
+                $purchase = $existing->fresh();
+            } else {
+                $purchase = Purchase::create([
+                    'user_id' => $user->id,
+                    'purchasable_type' => $purchasable::class,
+                    'purchasable_id' => $purchasable->id,
+                    ...$attributes,
+                ]);
             }
 
-            return Purchase::create([
-                'user_id' => $user->id,
-                'purchasable_type' => $purchasable::class,
-                'purchasable_id' => $purchasable->id,
-                ...$attributes,
-            ]);
+            // O'qituvchi resursi bo'lsa — uning ulushi avtomatik hisobiga tushadi.
+            $this->earningServ->creditForPurchase($purchase, $purchasable, (int) $purchasable->price, TeacherEarning::SOURCE_BALANCE);
+
+            return $purchase;
         });
     }
 

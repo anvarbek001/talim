@@ -5,7 +5,7 @@ use App\Models\Section;
 use App\Models\User;
 
 test('guests cannot see the payments page', function () {
-    $this->get(route('student-payments.index'))->assertRedirect(route('login'));
+    $this->get(route('student-payments.index'))->assertRedirect(route('welcome'));
 });
 
 test('a student only sees their own purchase history with the correct total', function () {

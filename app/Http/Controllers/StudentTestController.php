@@ -80,6 +80,7 @@ class StudentTestController extends Controller implements HasMiddleware
             'teachers' => $teachers,
             'groupBy' => $groupBy,
             'attempts' => $attempts,
+            'latestAttempts' => $this->studentTestServ->latestAttemptsByTest($attempts),
         ]);
     }
 
@@ -205,6 +206,9 @@ class StudentTestController extends Controller implements HasMiddleware
             abort($e->getCode() ?: 500, $e->getMessage());
         }
 
-        return view('student.tests.result', compact('attempt'));
+        return view('student.tests.result', [
+            'attempt' => $attempt,
+            'retakeType' => $attempt->testable ? $this->studentTestServ->typeOf($attempt->testable) : null,
+        ]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Models\DtmTest;
+use App\Models\GamePlan;
 use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
 use App\Models\Purchase;
@@ -28,6 +29,7 @@ class StudentPaymentService
         LanguageExamTest::class => 'Til imtihoni',
         User::class => "O'qituvchi obunasi",
         GroupPlan::class => 'Guruh tarifi',
+        GamePlan::class => 'Qiziqarli darslar obunasi',
     ];
 
     public function history(int $userId): LengthAwarePaginator

@@ -7,12 +7,14 @@ use App\Jobs\NotifyMerchantOfPayment;
 use App\Models\Book;
 use App\Models\ClickTransaction;
 use App\Models\DtmTest;
+use App\Models\GamePlan;
 use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
 use App\Models\Merchant;
 use App\Models\Purchase;
 use App\Models\Section;
 use App\Models\SertifikatTest;
+use App\Models\TeacherEarning;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -29,6 +31,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ClickPaymentService
 {
+    public function __construct(protected TeacherEarningService $earningServ) {}
+
     /** @var array<string, class-string> */
     protected const TYPE_MAP = [
         'section' => Section::class,
@@ -38,6 +42,8 @@ class ClickPaymentService
         'book' => Book::class,
         'teacher' => User::class,
         'group_plan' => GroupPlan::class,
+        // "Qiziqarli darslar" oylik obunasi (o'qituvchilar uchun).
+        'game_plan' => GamePlan::class,
     ];
 
     public const MIN_TOPUP_AMOUNT = 5000;
@@ -78,7 +84,7 @@ class ClickPaymentService
      * returns the Click checkout URL — Click's complete() webhook credits
      * the user's balance once payment is confirmed.
      */
-    public function initiateTopUp(User $user, int $amount): string
+    public function initiateTopUp(User $user, int $amount, ?string $returnUrl = null): string
     {
         abort_if($amount < self::MIN_TOPUP_AMOUNT, 422, 'Eng kamida '.number_format(self::MIN_TOPUP_AMOUNT, 0, '.', ' ')." so'm to'ldirish mumkin");
 
@@ -88,6 +94,7 @@ class ClickPaymentService
             'purchasable_type' => null,
             'purchasable_id' => null,
             'amount' => $amount,
+            'return_url' => $returnUrl,
             'status' => 'pending',
         ]);
 
@@ -312,14 +319,20 @@ class ClickPaymentService
 
             if ($existing) {
                 $existing->update(['price' => $transaction->amount, 'expires_at' => $expiresAt]);
+                $purchase = $existing;
             } else {
-                Purchase::create([
+                $purchase = Purchase::create([
                     'user_id' => $transaction->user_id,
                     'purchasable_type' => $transaction->purchasable_type,
                     'purchasable_id' => $transaction->purchasable_id,
                     'price' => $transaction->amount,
                     'expires_at' => $expiresAt,
                 ]);
+            }
+
+            // O'qituvchi resursi bo'lsa — uning ulushi avtomatik hisobiga tushadi.
+            if ($transaction->purchasable) {
+                $this->earningServ->creditForPurchase($purchase, $transaction->purchasable, (int) $transaction->amount, TeacherEarning::SOURCE_CLICK);
             }
         });
 

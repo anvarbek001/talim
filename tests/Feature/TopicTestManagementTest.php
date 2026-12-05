@@ -55,7 +55,7 @@ function topicTestPayload(Topic $topic, array $overrides = []): array
 }
 
 test('guests cannot see the tests page', function () {
-    $this->get(route('tests.index'))->assertRedirect(route('login'));
+    $this->get(route('tests.index'))->assertRedirect(route('welcome'));
 });
 
 test('a teacher can create a topic test with questions and options', function () {

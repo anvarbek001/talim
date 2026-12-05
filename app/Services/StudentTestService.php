@@ -147,6 +147,23 @@ class StudentTestService
         return array_search($testable::class, self::TYPE_MAP, true);
     }
 
+    /**
+     * O'quvchining har bir test bo'yicha oxirgi urinishi, "tur-id" kaliti bilan
+     * (masalan "dtm-5") — katalog kartasida natija va "Qayta ishlash" uchun.
+     *
+     * @param  EloquentCollection<int, TestAttempt>  $attempts
+     * @return Collection<string, TestAttempt>
+     */
+    public function latestAttemptsByTest(EloquentCollection $attempts): Collection
+    {
+        return $attempts
+            ->sortByDesc('id')
+            ->filter(fn (TestAttempt $attempt) => in_array($attempt->testable_type, self::TYPE_MAP, true))
+            ->unique(fn (TestAttempt $attempt) => $attempt->testable_type.'-'.$attempt->testable_id)
+            ->keyBy(fn (TestAttempt $attempt) => array_search($attempt->testable_type, self::TYPE_MAP, true).'-'.$attempt->testable_id)
+            ->toBase();
+    }
+
     public function resolveTestable(string $type, int $id): Model
     {
         $class = self::TYPE_MAP[$type] ?? null;
@@ -296,6 +313,15 @@ class StudentTestService
                 'submitted_at' => now(),
                 'draft_answers' => null,
             ]);
+
+            // Test cheksiz qayta ishlanadi, lekin har bir test uchun faqat oxirgi
+            // natija saqlanadi — avvalgi yakunlangan urinishlar (javoblari bilan) o'chiriladi.
+            TestAttempt::where('user_id', $attempt->user_id)
+                ->where('testable_type', $attempt->testable_type)
+                ->where('testable_id', $attempt->testable_id)
+                ->whereKeyNot($attempt->id)
+                ->where('status', '!=', 'in_progress')
+                ->delete();
 
             $this->recalculateScore($attempt);
 

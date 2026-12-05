@@ -282,6 +282,201 @@
         a.game-card.yn-card:hover .arrow {
             background: var(--mint);
         }
+
+        /* Narx belgisi (o'ng yuqori burchak) */
+        .price-tag {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: .7rem;
+            font-weight: 800;
+            background: rgba(23, 23, 29, .55);
+            color: #fff;
+            backdrop-filter: blur(6px);
+        }
+
+        .price-tag.is-free {
+            background: #fff;
+            color: var(--mint);
+        }
+
+        .price-tag.is-open {
+            background: rgba(255, 255, 255, .9);
+            color: var(--primary);
+        }
+
+        .premium-icon {
+            position: relative;
+            z-index: 1;
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--text);
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, .4);
+            transform: rotate(-6deg);
+            transition: transform .3s ease;
+        }
+
+        a.game-card:hover .premium-icon {
+            transform: rotate(0) scale(1.06);
+        }
+
+        .game-card.is-locked .game-foot {
+            color: var(--muted);
+        }
+
+        .game-card.is-locked .game-foot .arrow {
+            background: var(--bg-soft);
+        }
+
+        a.game-card.is-locked:hover .arrow {
+            background: var(--amber);
+            color: #fff;
+        }
+
+        /* Obuna paneli */
+        .sub-panel {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 20px 22px;
+            margin-bottom: 22px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--primary-soft), var(--amber-soft));
+            scroll-margin-top: 90px;
+        }
+
+        .sub-panel.is-active {
+            background: var(--mint-soft);
+        }
+
+        .sub-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: var(--card);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sub-panel.is-active .sub-icon {
+            color: var(--mint);
+        }
+
+        .sub-text {
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .sub-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 1.08rem;
+            margin-bottom: 3px;
+        }
+
+        .sub-desc {
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.55;
+        }
+
+        .sub-buy {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .sub-price {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 1.45rem;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .sub-price span {
+            font-size: .74rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .sub-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sub-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 10px 16px;
+            border-radius: 11px;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+
+        .sub-btn:hover {
+            background: #5A4BD6;
+        }
+
+        .sub-btn-outline {
+            background: var(--card);
+            border: 1.5px solid var(--line);
+            color: var(--text);
+        }
+
+        .sub-btn-outline:hover {
+            background: var(--card);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .mine-alert-error {
+            background: var(--coral-soft);
+            color: var(--coral);
+        }
+
+        @media (max-width: 575px) {
+            .sub-buy,
+            .sub-buttons,
+            .sub-buttons form {
+                width: 100%;
+            }
+
+            .sub-buttons form {
+                flex: 1;
+            }
+
+            .sub-btn {
+                width: 100%;
+            }
+        }
     </style>
 
     <div class="page fade-up">
@@ -289,9 +484,50 @@
             <div>
                 <div class="greet-eyebrow">O'yinlar</div>
                 <h1>Qiziqarli darslar</h1>
-                <p class="page-sub">O'ynab o'rganing: talabalar uchun turli usuldagi o'quv o'yinlari.</p>
+                <p class="page-sub">O'ynab o'rganing: o'quvchilar uchun turli usuldagi o'quv o'yinlari. To'plam yarating, QR kodni ko'rsating — o'quvchilar telefonidan o'ynaydi.</p>
             </div>
         </div>
+
+        @if (session('success'))
+            <div class="mine-alert"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="mine-alert mine-alert-error"><i class="bi bi-exclamation-circle-fill"></i> {{ session('error') }}</div>
+        @endif
+
+        @if ($showSubscription)
+            <div class="sub-panel {{ $subscription ? 'is-active' : '' }}" id="obuna">
+                <div class="sub-icon"><i class="bi {{ $subscription ? 'bi-patch-check-fill' : 'bi-stars' }}"></i></div>
+                <div class="sub-text">
+                    @if ($subscription)
+                        <div class="sub-title">Obuna faol</div>
+                        <div class="sub-desc">Barcha {{ count($premiumGames) + 2 }} ta o'yin ochiq —
+                            <strong>{{ $subscription->expires_at?->format('d.m.Y') }}</strong> gacha.
+                            Muddat tugagach, shu yerdan yangilaysiz.</div>
+                    @else
+                        <div class="sub-title">Barcha o'yinlarni oching</div>
+                        <div class="sub-desc">Anagramma va Ha/Yo'q bepul. Oylik obuna bilan yana
+                            {{ count($premiumGames) }} ta o'yin ochiladi: viktorina, so'z qidiruv, xotira o'yini va boshqalar.
+                            Balansingiz: <strong>{{ number_format($balance, 0, '.', ' ') }} so'm</strong>.</div>
+                    @endif
+                </div>
+                @unless ($subscription)
+                    <div class="sub-buy">
+                        <div class="sub-price">{{ number_format($plan->price, 0, '.', ' ') }} <span>so'm / oy</span></div>
+                        <div class="sub-buttons">
+                            <form action="{{ route('student-purchases.store', ['game_plan', $plan->id]) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="sub-btn sub-btn-outline"><i class="bi bi-wallet2"></i> Balansdan</button>
+                            </form>
+                            <form action="{{ route('click.pay', ['game_plan', $plan->id]) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="sub-btn"><i class="bi bi-bag-check"></i> Click orqali</button>
+                            </form>
+                        </div>
+                    </div>
+                @endunless
+            </div>
+        @endif
 
         <div class="games-grid">
 
@@ -299,6 +535,7 @@
             <a href="{{ route('anagramma.index') }}" class="game-card">
                 <div class="game-cover">
                     <span class="game-tag">So'z o'yini</span>
+                    <span class="price-tag is-free"><i class="bi bi-gift-fill"></i> Bepul</span>
                     <div class="letter-tile">R</div>
                     <div class="letter-tile">S</div>
                     <div class="letter-tile">A</div>
@@ -325,6 +562,7 @@
             <a href="{{ route('yesno.index') }}" class="game-card yn-card">
                 <div class="game-cover yn">
                     <span class="game-tag">Ha/Yo'q o'yini</span>
+                    <span class="price-tag is-free"><i class="bi bi-gift-fill"></i> Bepul</span>
                     <div class="yn-badge yes"><i class="bi bi-check-lg"></i></div>
                     <div class="yn-vs">?</div>
                     <div class="yn-badge no"><i class="bi bi-x-lg"></i></div>
@@ -339,21 +577,28 @@
                 </div>
             </a>
 
-            {{-- Keyingi o'yin uchun joy --}}
-            <div class="game-card soon">
-                <div class="game-cover">
-                    <i class="bi bi-puzzle"></i>
-                </div>
-                <div class="game-body">
-                    <h3 class="game-title">Yangi o'yin</h3>
-                    <p class="game-desc">Tez orada yangi o'yin qo'shiladi.</p>
-                    <div class="game-foot">
-                        <span>Tez orada</span>
-                        <span class="arrow" style="background: var(--bg-soft);"><i
-                                class="bi bi-hourglass-split"></i></span>
+            {{-- Obuna orqali ochiladigan o'yinlar --}}
+            @foreach ($premiumGames as $premiumGame)
+                <a href="{{ $canUsePremiumGames ? route('games.index', $premiumGame) : '#obuna' }}"
+                    class="game-card premium-card {{ $canUsePremiumGames ? '' : 'is-locked' }}">
+                    <div class="game-cover premium-cover" style="background: {{ $premiumGame->gradient() }};">
+                        <span class="game-tag">{{ $premiumGame->tag() }}</span>
+                        <span class="price-tag {{ $canUsePremiumGames ? 'is-open' : '' }}">
+                            <i class="bi {{ $canUsePremiumGames ? 'bi-unlock-fill' : 'bi-lock-fill' }}"></i>
+                            {{ $canUsePremiumGames ? 'Ochiq' : 'Obuna' }}
+                        </span>
+                        <div class="premium-icon"><i class="bi {{ $premiumGame->icon() }}"></i></div>
                     </div>
-                </div>
-            </div>
+                    <div class="game-body">
+                        <h3 class="game-title">{{ $premiumGame->label() }}</h3>
+                        <p class="game-desc">{{ $premiumGame->description() }}</p>
+                        <div class="game-foot">
+                            <span>{{ $canUsePremiumGames ? 'Boshlash' : 'Obuna bilan ochiladi' }}</span>
+                            <span class="arrow"><i class="bi {{ $canUsePremiumGames ? 'bi-arrow-right' : 'bi-lock' }}"></i></span>
+                        </div>
+                    </div>
+                </a>
+            @endforeach
 
         </div>
     </div>
