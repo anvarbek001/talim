@@ -130,7 +130,7 @@
 
         .be-grid {
             display: grid;
-            grid-template-columns: 1.1fr 1fr;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
             gap: 20px;
             margin-top: 18px;
             align-items: start;
@@ -142,6 +142,7 @@
             border-radius: 18px;
             padding: 22px;
             box-shadow: var(--shadow-sm);
+            min-width: 0;
         }
 
         .be-card-title {
@@ -396,7 +397,7 @@
 
         @media (max-width:900px) {
             .be-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .be-actions {

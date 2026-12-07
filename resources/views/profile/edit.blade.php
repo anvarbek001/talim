@@ -56,6 +56,16 @@
             margin-bottom: 16px;
         }
 
+        .settings-card input,
+        .settings-card select,
+        .settings-card textarea {
+            max-width: 100%;
+        }
+
+        .settings-card input[type="file"] {
+            width: 100%;
+        }
+
         .settings-card:last-child {
             margin-bottom: 0;
         }

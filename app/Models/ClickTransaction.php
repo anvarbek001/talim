@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\NotifyTelegramAdmins;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -36,6 +37,18 @@ class ClickTransaction extends Model
         return [
             'callback_delivered_at' => 'datetime',
         ];
+    }
+
+    /**
+     * To'lov "paid" holatiga o'tganda adminlarning Telegram botiga xabar ketadi.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (ClickTransaction $transaction) {
+            if ($transaction->wasChanged('status') && $transaction->isPaid()) {
+                NotifyTelegramAdmins::dispatchAfterResponse(NotifyTelegramAdmins::NEW_PAYMENT, $transaction->id);
+            }
+        });
     }
 
     public function user(): BelongsTo

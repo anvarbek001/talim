@@ -776,9 +776,13 @@
         /* Upload grid — video / book side by side */
         .upload-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px;
             margin-bottom: 20px;
+        }
+
+        .upload-col {
+            min-width: 0;
         }
 
         #videoRows {
@@ -839,11 +843,15 @@
             flex-shrink: 0;
         }
 
+        .field-hint-warning span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
         .field-hint-warning a {
             color: #8A6100;
             font-weight: 700;
             text-decoration: underline;
-            white-space: nowrap;
         }
 
         .field-hint-warning a:hover {
@@ -1292,7 +1300,7 @@
             }
 
             .upload-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .form-actions {

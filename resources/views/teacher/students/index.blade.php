@@ -147,6 +147,7 @@
 
         .students-summary {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 18px;
         }
@@ -162,6 +163,7 @@
             font-size: .82rem;
             font-weight: 700;
             color: var(--muted);
+            max-width: 100%;
         }
 
         .summary-chip-alert {

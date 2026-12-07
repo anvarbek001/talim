@@ -126,11 +126,13 @@
             /* ROLE SELECT — segmented control */
             .role-select {
                 display: flex;
+                flex-wrap: wrap;
                 gap: 10px;
             }
 
             .role-option {
-                flex: 1;
+                flex: 1 1 130px;
+                min-width: 0;
                 position: relative;
             }
 

@@ -153,14 +153,14 @@
 
         .watch-grid {
             display: grid;
-            grid-template-columns: 1.7fr 1fr;
+            grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
             gap: 18px;
             align-items: start;
         }
 
         @media (max-width:1100px) {
             .watch-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 

@@ -357,6 +357,135 @@
                 padding: 6px 32px 50px;
             }
 
+            /* ===== BOTTOM NAV (mobile) ===== */
+            .bottom-nav {
+                display: none;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--card);
+                border-top: 1px solid var(--line);
+                padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+                z-index: 50;
+                justify-content: space-around;
+                box-shadow: 0 -8px 20px -14px rgba(0, 0, 0, .15);
+            }
+
+            .bn-link {
+                display: flex;
+                flex: 1 1 0;
+                min-width: 0;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                color: var(--muted);
+                font-size: 1.15rem;
+                padding: 4px 8px;
+                border-radius: 10px;
+                background: none;
+                border: none;
+            }
+
+            .bn-link span {
+                font-size: .6rem;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-weight: 700;
+            }
+
+            .bn-link.active {
+                color: var(--primary);
+            }
+
+            /* ===== BOTTOM SHEET (all sections, mobile) ===== */
+            .sheet-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 15, 20, .5);
+                z-index: 60;
+                opacity: 0;
+                transition: opacity .25s ease;
+            }
+
+            .sheet-overlay.show {
+                display: block;
+                opacity: 1;
+            }
+
+            .bottom-sheet {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: var(--card);
+                border-radius: 20px 20px 0 0;
+                z-index: 61;
+                padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+                transform: translateY(100%);
+                transition: transform .3s cubic-bezier(.2, .8, .3, 1);
+                max-height: 78vh;
+                overflow-y: auto;
+                box-shadow: 0 -10px 40px rgba(0, 0, 0, .2);
+            }
+
+            .bottom-sheet.show {
+                transform: translateY(0);
+            }
+
+            .sheet-handle {
+                width: 38px;
+                height: 4px;
+                border-radius: 4px;
+                background: var(--line);
+                margin: 6px auto 14px;
+            }
+
+            .sheet-title {
+                font-weight: 700;
+                font-size: .95rem;
+                margin-bottom: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: .06em;
+                font-size: .7rem;
+            }
+
+            .sheet-link {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 13px 8px;
+                border-radius: 12px;
+                color: var(--text);
+                font-weight: 600;
+                font-size: .92rem;
+            }
+
+            .sheet-link i {
+                font-size: 1.2rem;
+                width: 22px;
+                text-align: center;
+                color: var(--muted);
+            }
+
+            .sheet-link:active {
+                background: var(--bg-soft);
+            }
+
+            .sheet-divider {
+                height: 1px;
+                background: var(--line);
+                margin: 8px 0;
+            }
+
+            .sheet-link.logout-link i {
+                color: var(--coral);
+            }
+
             @media (max-width:767px) {
                 .sidebar {
                     display: none;
@@ -364,6 +493,11 @@
 
                 .main {
                     margin-left: 0;
+                    padding-bottom: 76px;
+                }
+
+                .bottom-nav {
+                    display: flex;
                 }
 
                 .topbar {
@@ -759,11 +893,73 @@
             @yield('content')
         </div>
 
+        <nav class="bottom-nav">
+            <a href="{{ route('admin.dashboard') }}"
+                class="bn-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-line"></i><span>Statistika</span>
+            </a>
+            <a href="{{ route('admin.users.index') }}"
+                class="bn-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i><span>Userlar</span>
+            </a>
+            <a href="{{ route('admin.purchases.index') }}"
+                class="bn-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }}">
+                <i class="bi bi-receipt"></i><span>Xaridlar</span>
+            </a>
+            <a href="{{ route('admin.payouts.index') }}"
+                class="bn-link {{ request()->routeIs('admin.payouts.*') ? 'active' : '' }}">
+                <i class="bi bi-cash-coin"></i><span>To'lovlar</span>
+            </a>
+            <button type="button" class="bn-link" id="moreBtn">
+                <i class="bi bi-grid-3x3-gap-fill"></i><span>Ko'proq</span>
+            </button>
+        </nav>
+
+        <div class="sheet-overlay" id="sheetOverlay"></div>
+        <div class="bottom-sheet" id="bottomSheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">Barcha bo'limlar</div>
+            <a href="{{ route('admin.dashboard') }}" class="sheet-link"><i class="bi bi-bar-chart-line"></i> Statistika</a>
+            <a href="{{ route('admin.users.index') }}" class="sheet-link"><i class="bi bi-people"></i> Foydalanuvchilar</a>
+            <a href="{{ route('admin.books.index') }}" class="sheet-link"><i class="bi bi-file-earmark-pdf"></i> Kitoblar</a>
+            @if (config('features.lessons_enabled'))
+                <a href="{{ route('admin.lessons.index') }}" class="sheet-link"><i class="bi bi-camera-reels"></i> Video darslar</a>
+            @endif
+            <a href="{{ route('admin.tests.index') }}" class="sheet-link"><i class="bi bi-patch-question"></i> Testlar</a>
+            <a href="{{ route('admin.purchases.index') }}" class="sheet-link"><i class="bi bi-receipt"></i> Xaridlar</a>
+            <a href="{{ route('admin.transactions.index') }}" class="sheet-link"><i class="bi bi-credit-card-2-front"></i> Tranzaksiyalar</a>
+            <a href="{{ route('admin.feedback.index') }}" class="sheet-link"><i class="bi bi-chat-quote"></i> Fikr-mulohazalar
+                @if ($pendingFeedbackCount > 0)
+                    <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $pendingFeedbackCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.payouts.index') }}" class="sheet-link"><i class="bi bi-cash-coin"></i> O'qituvchi hisoblari</a>
+            <div class="sheet-divider"></div>
+            <a href="{{ route('logout') }}" class="sheet-link logout-link"
+                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right"></i> Chiqish
+            </a>
+        </div>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous">
         </script>
 
         <script>
+            const sheet = document.getElementById('bottomSheet');
+            const sheetOverlay = document.getElementById('sheetOverlay');
+
+            document.getElementById('moreBtn')?.addEventListener('click', () => {
+                sheet.classList.add('show');
+                sheetOverlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            });
+            sheetOverlay?.addEventListener('click', () => {
+                sheet.classList.remove('show');
+                sheetOverlay.classList.remove('show');
+                document.body.style.overflow = '';
+            });
+
             const root = document.documentElement;
             const toggleBtn = document.getElementById('themeToggle');
             const saved = localStorage.getItem('darsqil-theme');

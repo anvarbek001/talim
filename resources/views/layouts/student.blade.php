@@ -536,6 +536,8 @@
 
         .bn-link {
             display: flex;
+            flex: 1 1 0;
+            min-width: 0;
             flex-direction: column;
             align-items: center;
             gap: 3px;
@@ -549,6 +551,10 @@
 
         .bn-link span {
             font-size: .6rem;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             font-weight: 700;
         }
 
@@ -717,6 +723,14 @@
             border-radius: 12px;
             background: var(--bg-soft);
             font-size: .8rem;
+            flex-wrap: wrap;
+            max-width: 100%;
+        }
+
+        @media (max-width: 360px) {
+            .group-switch > span {
+                display: none;
+            }
         }
 
         .group-switch > span {
@@ -898,7 +912,7 @@
 
         .card-foot .buy-btn-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
         }
 
@@ -917,7 +931,7 @@
             .test-filter-bar,
             .book-filter-bar {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .test-filter-bar > input,

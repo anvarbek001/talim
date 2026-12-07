@@ -57,4 +57,12 @@ return [
         'checkout_url' => env('CLICK_CHECKOUT_URL', 'https://my.click.uz/services/pay'),
         'return_url' => env('CLICK_RETURN_URL'),
     ],
+
+    // Admin Telegram bot — statistika va yangi ro'yxatdan o'tish/to'lov
+    // xabarlari. Token @BotFather'dan olinadi; webhook_secret ixtiyoriy
+    // (Telegram uni X-Telegram-Bot-Api-Secret-Token sarlavhasida qaytaradi).
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
 ];

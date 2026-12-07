@@ -465,7 +465,7 @@
             /* ===== STAT CARDS ===== */
             .stats-grid {
                 display: grid;
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 16px;
                 margin-bottom: 22px;
             }
@@ -531,7 +531,7 @@
             /* ===== MAIN GRID ===== */
             .grid-main {
                 display: grid;
-                grid-template-columns: 1.6fr 1fr;
+                grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
                 gap: 18px;
             }
 
@@ -640,13 +640,14 @@
             .week-chart {
                 display: flex;
                 align-items: flex-end;
-                gap: 12px;
+                gap: clamp(4px, 2vw, 12px);
                 height: 120px;
                 padding-top: 8px;
             }
 
             .week-col {
                 flex: 1;
+                min-width: 0;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -773,6 +774,8 @@
 
             .bn-link {
                 display: flex;
+                flex: 1 1 0;
+                min-width: 0;
                 flex-direction: column;
                 align-items: center;
                 gap: 3px;
@@ -786,6 +789,10 @@
 
             .bn-link span {
                 font-size: .6rem;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
                 font-weight: 700;
             }
 
@@ -881,11 +888,11 @@
 
             @media (max-width:1100px) {
                 .stats-grid {
-                    grid-template-columns: repeat(2, 1fr);
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
                 }
 
                 .grid-main {
-                    grid-template-columns: 1fr;
+                    grid-template-columns: minmax(0, 1fr);
                 }
             }
 
@@ -916,7 +923,7 @@
                 }
 
                 .stats-grid {
-                    grid-template-columns: repeat(2, 1fr);
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 10px;
                 }
 
@@ -1104,52 +1111,44 @@
             </a>
             @if (config('features.lessons_enabled'))
                 <a href="{{ route('lessons.mine') }}"
-                    class="bn-link {{ request()->routeIs('lessons.mine') ? 'active' : '' }}">
+                    class="bn-link {{ request()->routeIs('lessons.mine', 'lesson') ? 'active' : '' }}">
                     <i class="bi bi-collection-play"></i><span>Darslarim</span>
-                </a>
-                <a href="{{ route('lesson') }}" class="bn-link {{ request()->routeIs('lesson') ? 'active' : '' }}">
-                    <i class="bi bi-cloud-upload"></i><span>Joylash</span>
                 </a>
             @endif
             <a href="{{ route('tests.index') }}"
                 class="bn-link {{ request()->routeIs('tests.index') ? 'active' : '' }}">
-                <i class="bi bi-mortarboard"></i><span>Testlarim</span>
-            </a>
-            <a href="{{ route('books.mine') }}"
-                class="bn-link {{ request()->routeIs('books.mine') ? 'active' : '' }}">
-                <i class="bi bi-journal-bookmark-fill"></i><span>Kitoblarim</span>
-            </a>
-            <a href="{{ route('teacher-subscription.index') }}"
-                class="bn-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
-                <i class="bi bi-star-fill"></i><span>Obuna</span>
-            </a>
-            <a href="{{ route('teacher-wallet.index') }}"
-                class="bn-link {{ request()->routeIs('teacher-wallet.*') ? 'active' : '' }}">
-                <i class="bi bi-wallet2"></i><span>Hisobim</span>
-            </a>
-            <a href="{{ route('interesting.index') }}"
-                class="bn-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*', 'games.*') ? 'active' : '' }}">
-                <i class="bi bi-controller"></i><span>Qiziqarli</span>
+                <i class="bi bi-patch-question"></i><span>Testlarim</span>
             </a>
             <a href="{{ route('teacher-students.index') }}"
                 class="bn-link {{ request()->routeIs('teacher-students.*') ? 'active' : '' }}">
-                <i class="bi bi-mortarboard"></i> <span>O'quvchilarim</span>
+                <i class="bi bi-mortarboard"></i><span>O'quvchilar</span>
             </a>
-            @if (config('features.live_lessons_enabled'))
-                <a href="{{ route('groups.index') }}"
-                    class="bn-link {{ request()->routeIs('groups.*') ? 'active' : '' }}">
-                    <i class="bi bi-camera-video-fill"></i><span>Guruhlar</span>
-                </a>
-            @endif
-            {{-- <button type="button" class="bn-link" id="moreBtn"><i
-                class="bi bi-grid-3x3-gap-fill"></i><span>Ko'proq</span></button> --}}
+            <button type="button" class="bn-link" id="moreBtn">
+                <i class="bi bi-grid-3x3-gap-fill"></i><span>Ko'proq</span>
+            </button>
         </nav>
 
         <div class="sheet-overlay" id="sheetOverlay"></div>
         <div class="bottom-sheet" id="bottomSheet">
             <div class="sheet-handle"></div>
             <div class="sheet-title">Barcha bo'limlar</div>
-            {{-- <a href="#" class="sheet-link"><i class="bi bi-wallet2"></i> Daromadim</a> --}}
+            <a href="{{ route('dashboard') }}" class="sheet-link"><i class="bi bi-grid-1x2-fill"></i> Bosh sahifa</a>
+            @if (config('features.lessons_enabled'))
+                <a href="{{ route('lessons.mine') }}" class="sheet-link"><i class="bi bi-collection-play"></i> Mening darslarim</a>
+                <a href="{{ route('lesson') }}" class="sheet-link"><i class="bi bi-cloud-upload"></i> Dars joylash</a>
+            @endif
+            <a href="{{ route('tests.index') }}" class="sheet-link"><i class="bi bi-patch-question"></i> Testlarim</a>
+            <a href="{{ route('books.mine') }}" class="sheet-link"><i class="bi bi-journal-bookmark-fill"></i> Kitoblarim</a>
+            <a href="{{ route('interesting.index') }}" class="sheet-link"><i class="bi bi-controller"></i> Qiziqarli darslar</a>
+            <a href="{{ route('teacher-students.index') }}" class="sheet-link"><i class="bi bi-mortarboard"></i> O'quvchilarim</a>
+            @if (config('features.live_lessons_enabled'))
+                <a href="{{ route('groups.index') }}" class="sheet-link"><i class="bi bi-camera-video-fill"></i> Guruhlar / Jonli darslar</a>
+            @endif
+            <a href="{{ route('teacher-subscription.index') }}" class="sheet-link"><i class="bi bi-star-fill"></i> Obuna</a>
+            <a href="{{ route('teacher-wallet.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i> Hisobim
+                <span style="margin-left:auto;font-size:.8rem;color:var(--muted);">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }}</span>
+            </a>
+            <a href="{{ route('profile.edit') }}" class="sheet-link"><i class="bi bi-person-circle"></i> Profil</a>
             <div class="sheet-divider"></div>
             <a href="{{ route('logout') }}" class="sheet-link logout-link"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

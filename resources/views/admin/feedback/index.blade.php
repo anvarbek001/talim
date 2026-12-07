@@ -170,7 +170,7 @@
         .fb-tab span { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--bg-soft); font-size: .75rem; }
         .fb-tab.active, .fb-tab:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
         .fb-tab.active span { background: rgba(255, 255, 255, .25); }
-        .fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
         .fb-card { display: flex; flex-direction: column; gap: 10px; }
         .fb-head { display: flex; align-items: center; gap: 10px; }
         .fb-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }

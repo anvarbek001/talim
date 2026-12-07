@@ -308,11 +308,12 @@
 
         .test-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
             gap: 16px;
         }
 
         .test-card {
+            min-width: 0;
             background: var(--bg-soft);
             border: 1px solid var(--line);
             border-radius: 16px;
