@@ -508,7 +508,12 @@
                         <div class="sub-title">Barcha o'yinlarni oching</div>
                         <div class="sub-desc">Anagramma va Ha/Yo'q bepul. Oylik obuna bilan yana
                             {{ count($premiumGames) }} ta o'yin ochiladi: viktorina, so'z qidiruv, xotira o'yini va boshqalar.
-                            Balansingiz: <strong>{{ number_format($balance, 0, '.', ' ') }} so'm</strong>.</div>
+                            Balansingiz: <strong>{{ number_format($balance, 0, '.', ' ') }} so'm</strong>.
+                            @if (Route::has('teacher-plans.index') && auth()->user()->hasRole('teacher'))
+                                <br><a href="{{ route('teacher-plans.index') }}#premium" style="font-weight:700;"><i class="bi bi-gem"></i>
+                                    Premium paket: o'yinlar + guruhlar bitta obunada</a>
+                            @endif
+                        </div>
                     @endif
                 </div>
                 @unless ($subscription)

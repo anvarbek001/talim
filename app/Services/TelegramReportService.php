@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\FeedbackStatus;
 use App\Enums\SuggestionStatus;
+use App\Models\AllAccessPlan;
 use App\Models\Book;
 use App\Models\ClickTransaction;
 use App\Models\DtmTest;
@@ -33,6 +34,7 @@ class TelegramReportService
         User::class => "O'qituvchi obunasi",
         GroupPlan::class => 'Guruh tarifi',
         GamePlan::class => 'Qiziqarli darslar obunasi',
+        AllAccessPlan::class => 'Premium paket',
     ];
 
     public function __construct(protected AdminStatisticsService $statistics) {}

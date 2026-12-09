@@ -1038,6 +1038,13 @@
             @endif
 
             <div class="nav-eyebrow">Hisob</div>
+            <a href="{{ route('teacher-plans.index') }}"
+                class="nav-link {{ request()->routeIs('teacher-plans.*') ? 'active' : '' }}">
+                <i class="bi bi-gem"></i> Tariflar
+                @if (auth()->user()->hasAllAccess())
+                    <span style="margin-left:auto;font-size:.68rem;font-weight:800;color:#F2A93B;">PREMIUM</span>
+                @endif
+            </a>
             <a href="{{ route('teacher-subscription.index') }}"
                 class="nav-link {{ request()->routeIs('teacher-subscription.*') ? 'active' : '' }}">
                 <i class="bi bi-star-fill"></i> Obuna
@@ -1144,6 +1151,7 @@
             @if (config('features.live_lessons_enabled'))
                 <a href="{{ route('groups.index') }}" class="sheet-link"><i class="bi bi-camera-video-fill"></i> Guruhlar / Jonli darslar</a>
             @endif
+            <a href="{{ route('teacher-plans.index') }}" class="sheet-link"><i class="bi bi-gem"></i> Tariflar</a>
             <a href="{{ route('teacher-subscription.index') }}" class="sheet-link"><i class="bi bi-star-fill"></i> Obuna</a>
             <a href="{{ route('teacher-wallet.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i> Hisobim
                 <span style="margin-left:auto;font-size:.8rem;color:var(--muted);">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }}</span>

@@ -20,7 +20,7 @@ class InterestingLessonController extends Controller
         return view('universities.interesting.index', [
             'premiumGames' => GameType::cases(),
             'plan' => GamePlan::current(),
-            'subscription' => $user->activeGamesSubscription(),
+            'subscription' => $user->activeGamesSubscription() ?? $user->activeAllAccessPurchase(),
             'canUsePremiumGames' => $user->canUsePremiumGames(),
             'showSubscription' => ! $user->isUniversityUser(),
             'balance' => (int) $user->balance,

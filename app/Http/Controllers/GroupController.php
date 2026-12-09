@@ -30,7 +30,7 @@ class GroupController extends Controller
         $groups = $this->groupServ->groupsForTeacher(Auth::id());
         $slotsUsed = Auth::user()->groupSlotsUsed();
         $slotLimit = Auth::user()->groupSlotLimit();
-        $hasActivePlan = Auth::user()->activeGroupPlan() !== null;
+        $hasActivePlan = Auth::user()->activeGroupPlan() !== null || Auth::user()->hasAllAccess();
 
         return view('groups.index', compact('groups', 'slotsUsed', 'slotLimit', 'hasActivePlan'));
     }

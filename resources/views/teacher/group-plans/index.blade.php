@@ -23,6 +23,21 @@
             </div>
         @endif
 
+        @if ($bundlePurchase)
+            <div class="plan-status fade-up">
+                <i class="bi bi-gem"></i>
+                <strong>Premium paket</strong> faol ({{ $bundlePurchase->expires_at?->format('d.m.Y') }} gacha) —
+                {{ $slotsUsed }} / {{ auth()->user()->groupSlotLimit() }} guruh ishlatilgan. Alohida tarif shart emas.
+            </div>
+        @else
+            <a href="{{ route('teacher-plans.index') }}#premium" class="bundle-promo fade-up">
+                <i class="bi bi-gem"></i>
+                <span><strong>Premium paket</strong> — {{ $bundle->max_groups }} tagacha guruh + barcha pullik o'yinlar bitta
+                    obunada, atigi {{ number_format($bundle->price, 0, '.', ' ') }} so'm / oy.</span>
+                <span class="bundle-promo-arrow">Batafsil <i class="bi bi-arrow-right"></i></span>
+            </a>
+        @endif
+
         @if ($activePlan)
             <div class="plan-status fade-up">
                 <i class="bi bi-stars"></i>
@@ -99,6 +114,41 @@
             font-weight: 600;
             font-size: .88rem;
             margin-bottom: 22px;
+        }
+
+        .bundle-promo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #141B33, #2A3470);
+            color: #fff;
+            text-decoration: none;
+            font-size: .88rem;
+        }
+
+        .bundle-promo > i {
+            color: #F2A93B;
+            font-size: 1.2rem;
+        }
+
+        .bundle-promo span:first-of-type {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .bundle-promo-arrow {
+            color: #F2A93B;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .bundle-promo:hover {
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(20, 27, 51, .25);
         }
 
         .plan-grid {

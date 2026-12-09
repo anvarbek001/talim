@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\Subscribable;
 use App\Jobs\NotifyMerchantOfPayment;
+use App\Models\AllAccessPlan;
 use App\Models\Book;
 use App\Models\ClickTransaction;
 use App\Models\DtmTest;
@@ -44,6 +45,8 @@ class ClickPaymentService
         'group_plan' => GroupPlan::class,
         // "Qiziqarli darslar" oylik obunasi (o'qituvchilar uchun).
         'game_plan' => GamePlan::class,
+        // "Premium paket" — o'qituvchining barcha pullik xizmatlari bitta obunada.
+        'all_access' => AllAccessPlan::class,
     ];
 
     public const MIN_TOPUP_AMOUNT = 5000;

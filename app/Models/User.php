@@ -183,7 +183,27 @@ class User extends Authenticatable implements Purchasable, Subscribable
      */
     public function canUsePremiumGames(): bool
     {
-        return $this->isUniversityUser() || $this->activeGamesSubscription() !== null;
+        return $this->isUniversityUser() || $this->activeGamesSubscription() !== null || $this->hasAllAccess();
+    }
+
+    /**
+     * "Premium paket" (AllAccessPlan) ning amaldagi xaridi, yo'q bo'lsa null.
+     */
+    public function activeAllAccessPurchase(): ?Purchase
+    {
+        return Purchase::where('user_id', $this->id)
+            ->where('purchasable_type', AllAccessPlan::class)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->latest('expires_at')
+            ->first();
+    }
+
+    /**
+     * Premium paket faolmi — barcha pullik o'qituvchi xizmatlari ochiq.
+     */
+    public function hasAllAccess(): bool
+    {
+        return $this->activeAllAccessPurchase() !== null;
     }
 
     /**
@@ -201,7 +221,11 @@ class User extends Authenticatable implements Purchasable, Subscribable
      */
     public function groupSlotLimit(): int
     {
-        return $this->activeGroupPlan()?->max_groups ?? self::FREE_GROUP_SLOTS;
+        $planLimit = $this->activeGroupPlan()?->max_groups ?? self::FREE_GROUP_SLOTS;
+        $bundleLimit = $this->activeAllAccessPurchase()?->purchasable?->max_groups ?? 0;
+
+        // Guruh tarifi va Premium paket ikkalasi bo'lsa — kattasi amal qiladi.
+        return max($planLimit, $bundleLimit);
     }
 
     /**

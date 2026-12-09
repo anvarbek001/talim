@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AllAccessPlan;
 use App\Models\Book;
 use App\Models\DtmTest;
 use App\Models\GamePlan;
@@ -30,6 +31,7 @@ class StudentPaymentService
         User::class => "O'qituvchi obunasi",
         GroupPlan::class => 'Guruh tarifi',
         GamePlan::class => 'Qiziqarli darslar obunasi',
+        AllAccessPlan::class => 'Premium paket',
     ];
 
     public function history(int $userId): LengthAwarePaginator

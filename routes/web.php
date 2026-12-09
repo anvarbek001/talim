@@ -44,6 +44,7 @@ use App\Http\Controllers\StudentTeacherController;
 use App\Http\Controllers\StudentTestController;
 use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\TeacherPlanController;
 use App\Http\Controllers\TeacherStudentController;
 use App\Http\Controllers\TeacherSubscriptionController;
 use App\Http\Controllers\TeacherWalletController;
@@ -302,6 +303,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/teacher/subscription', 'index')->name('teacher-subscription.index');
             Route::put('/teacher/subscription', 'update')->name('teacher-subscription.update');
         });
+
+        // O'qituvchi uchun barcha pullik tariflar (Premium paket + alohida tariflar) bitta sahifada.
+        Route::get('/teacher/plans', [TeacherPlanController::class, 'index'])->middleware('auth')->name('teacher-plans.index');
 
         // O'qituvchi hisobi: balans, to'ldirish, sotuvlardan daromad, berilgan pullar.
         Route::get('/teacher/wallet', [TeacherWalletController::class, 'index'])->name('teacher-wallet.index');
