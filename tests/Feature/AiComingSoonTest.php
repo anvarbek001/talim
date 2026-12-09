@@ -46,3 +46,13 @@ test('the student statistics page announces the AI analysis', function () {
         ->assertSee('Tez orada')
         ->assertSee('SI shaxsiy tahlilchi');
 });
+
+test('the welcome page announces the upcoming AI with a nav link and a demo section', function () {
+    $this->get(route('welcome'))
+        ->assertOk()
+        ->assertSee('href="#sun-iy-intellekt"', false)
+        ->assertSee('id="sun-iy-intellekt"', false)
+        ->assertSee('Tez orada')
+        ->assertSee('id="aiChatDemo"', false)
+        ->assertSee(route('register'), false);
+});

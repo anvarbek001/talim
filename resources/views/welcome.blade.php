@@ -727,6 +727,10 @@
                 .float-badge.b2 { right: -6px; }
             }
 
+            .nav-ai-link { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+            .nav-ai-link .bi-stars { color: #7c5cff; }
+            .nav-ai-badge { font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; color: #fff; background: linear-gradient(90deg, #7c5cff, #f2a93b); }
+
             @media (prefers-reduced-motion: reduce) {
                 *, *::before, *::after {
                     animation: none !important;
@@ -785,6 +789,11 @@
                 <div class="collapse navbar-collapse" id="navMenu">
                     <ul class="navbar-nav mx-auto gap-lg-3">
                         <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">Imkoniyatlar</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-ai-link" href="#sun-iy-intellekt">
+                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">Tez orada</span>
+                            </a>
+                        </li>
                         <li class="nav-item"><a class="nav-link" href="#fanlar">Fanlar</a></li>
                         <li class="nav-item"><a class="nav-link" href="#oqituvchilar">O'qituvchilar</a></li>
                         <li class="nav-item"><a class="nav-link" href="#fikrlar">Fikrlar</a></li>
@@ -920,6 +929,9 @@
                 </div>
             </div>
         </section>
+
+        <!-- SUN'IY INTELLEKT (tez orada) -->
+        @include('partials.welcome-ai')
 
         <!-- HOW IT WORKS -->
         <section class="bg-white border-top border-bottom" style="border-color:var(--line) !important;">
