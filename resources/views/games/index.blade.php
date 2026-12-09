@@ -274,6 +274,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI bilan o'yin tuzish",
+            'aiText' => "Mavzuni yozing — sun'iy intellekt bu o'yin uchun so'zlar, savollar va juftliklarni o'zi tayyorlab beradi.",
+            'aiFeatures' => ["Bir bosishda to'plam", "Sinf darajasiga moslash", "Tahrirlash imkoni"],
+        ])
+
         @if (session('success'))
             <div class="mine-alert"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
         @endif

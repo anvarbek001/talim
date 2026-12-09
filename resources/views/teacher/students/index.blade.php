@@ -22,6 +22,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI bilan natijalar tahlili",
+            'aiText' => "Sun'iy intellekt har bir o'quvchining natijalarini tahlil qilib, zaif mavzularni, ko'p takrorlanadigan xatolarni va nimaga e'tibor berish kerakligini ko'rsatadi.",
+            'aiFeatures' => ["Zaif mavzular", "Guruh bo'yicha umumiy tahlil", "Yozma javoblarga ball taklifi"],
+        ])
+
         @if ($students->isEmpty())
             <div class="students-empty fade-up">
                 <div class="students-empty-icon"><i class="bi bi-mortarboard"></i></div>

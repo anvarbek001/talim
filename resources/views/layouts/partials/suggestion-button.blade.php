@@ -101,11 +101,12 @@
                 modal.hidden = true;
             }
 
-            document.querySelectorAll('#suggestionOpenBtn, [data-suggestion-open]').forEach((btn) => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    openModal();
-                });
+            // Delegatsiya: sahifa kontentidagi [data-suggestion-open] tugmalari bu
+            // skriptdan keyin chiziladi, shuning uchun bosish document'da ushlanadi.
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#suggestionOpenBtn, [data-suggestion-open]')) return;
+                e.preventDefault();
+                openModal();
             });
             modal.querySelectorAll('[data-suggestion-close]').forEach((btn) => btn.addEventListener('click', closeModal));
             modal.addEventListener('click', (e) => {

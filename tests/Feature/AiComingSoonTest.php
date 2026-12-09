@@ -1,0 +1,48 @@
+<?php
+
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+
+beforeEach(function () {
+    $this->seed(RolePermissionSeeder::class);
+});
+
+function aiTeacher(): User
+{
+    $teacher = User::factory()->create();
+    $teacher->assignRole('teacher');
+
+    return $teacher;
+}
+
+test('teacher pages announce the upcoming AI features', function (string $routeName, string $title) {
+    $this->actingAs(aiTeacher())->get(route($routeName))
+        ->assertOk()
+        ->assertSee('Tez orada')
+        ->assertSee($title)
+        ->assertSee('data-suggestion-open', false);
+})->with([
+    'test tuzish' => ['tests.index', 'SI bilan test tuzish'],
+    "o'yinlar" => ['interesting.index', "SI bilan o'yinlarni tez tuzish"],
+    'natijalar tahlili' => ['teacher-students.index', 'SI bilan natijalar tahlili'],
+    'tariflar' => ['teacher-plans.index', "SI yordamchi — Premium paketga qo'shiladi"],
+]);
+
+test('the AI announcement on the plans page shows no price', function () {
+    $html = $this->actingAs(aiTeacher())->get(route('teacher-plans.index'))->assertOk()->getContent();
+
+    $aiBlock = str($html)->after('SI yordamchi')->before('Alohida tariflar')->toString();
+
+    expect($aiBlock)->toContain('Narxlar ishga tushganda e')
+        ->not->toContain("so'm");
+});
+
+test('the student statistics page announces the AI analysis', function () {
+    $student = User::factory()->create();
+    $student->assignRole('student');
+
+    $this->actingAs($student)->get(route('student-statistics.index'))
+        ->assertOk()
+        ->assertSee('Tez orada')
+        ->assertSee('SI shaxsiy tahlilchi');
+});

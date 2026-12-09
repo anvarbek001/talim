@@ -1,0 +1,49 @@
+{{--
+    "Tez orada: SI yordamchi" reklama bloki. SI hali ulanmagan — bu faqat
+    e'lon. Narx ko'rsatilmaydi.
+
+    @param string $aiTitle     Sarlavha
+    @param string $aiText      Qisqa tavsif
+    @param array<int, string> $aiFeatures  Kichik "chip"lar ro'yxati
+--}}
+<div class="ai-soon fade-up">
+    <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
+    <div class="ai-soon-body">
+        <div class="ai-soon-head">
+            <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> Tez orada</span>
+            <span class="ai-soon-title">{{ $aiTitle }}</span>
+        </div>
+        <p class="ai-soon-text">{{ $aiText }}</p>
+        @if (! empty($aiFeatures))
+            <div class="ai-soon-chips">
+                @foreach ($aiFeatures as $aiFeature)
+                    <span class="ai-soon-chip"><i class="bi bi-check2"></i> {{ $aiFeature }}</span>
+                @endforeach
+            </div>
+        @endif
+    </div>
+    <button type="button" class="ai-soon-btn" data-suggestion-open title="SI'dan nimani kutayotganingizni yozing">
+        <i class="bi bi-chat-heart"></i> Fikr bildirish
+    </button>
+</div>
+
+@once
+    <style>
+        .ai-soon { position: relative; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; margin-bottom: 22px; border-radius: 16px; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg, #7C5CFF, #F2A93B, #12B886) border-box; border: 1.5px solid transparent; box-shadow: var(--shadow-sm); overflow: hidden; }
+        .ai-soon::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 0% 0%, rgba(124, 92, 255, .10), transparent 45%), radial-gradient(circle at 100% 100%, rgba(242, 169, 59, .10), transparent 45%); pointer-events: none; }
+        .ai-soon > * { position: relative; }
+        .ai-soon-icon { width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: #fff; background: linear-gradient(135deg, #7C5CFF, #F2A93B); animation: ai-soon-glow 2.8s ease-in-out infinite; }
+        @keyframes ai-soon-glow { 50% { box-shadow: 0 0 0 6px rgba(124, 92, 255, .15); } }
+        .ai-soon-body { flex: 1 1 260px; min-width: 0; }
+        .ai-soon-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .ai-soon-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: rgba(124, 92, 255, .14); color: #7C5CFF; }
+        .ai-soon-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1rem; color: var(--text); }
+        .ai-soon-text { margin: 0 0 8px; font-size: .86rem; color: var(--muted); line-height: 1.5; }
+        .ai-soon-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ai-soon-chip { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); }
+        .ai-soon-chip i { color: #12B886; }
+        .ai-soon-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-weight: 700; font-size: .8rem; cursor: pointer; transition: .2s; }
+        .ai-soon-btn:hover { border-color: #7C5CFF; color: #7C5CFF; }
+        @media (max-width: 640px) { .ai-soon { padding: 14px; } .ai-soon-btn { width: 100%; justify-content: center; } }
+    </style>
+@endonce

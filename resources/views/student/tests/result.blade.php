@@ -24,6 +24,12 @@
             @endif
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "\"Nega xato?\" — SI tushuntiradi",
+            'aiText' => "Tez orada har bir xato javobingiz uchun sun'iy intellekt qisqa va tushunarli izoh beradi: to'g'ri javob nima uchun to'g'ri va qayerda adashdingiz.",
+            'aiFeatures' => ["Har bir xato uchun izoh", "Oddiy tilda", "Mavzuni takrorlash uchun maslahat"],
+        ])
+
         <div class="card fade-up score-card" style="animation-delay:.04s;">
             @if ($pending)
                 <div class="score-pending">

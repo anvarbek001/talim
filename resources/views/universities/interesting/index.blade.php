@@ -488,6 +488,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI bilan o'yinlarni tez tuzish",
+            'aiText' => "Tez orada mavzu nomini yozishning o'zi kifoya bo'ladi — anagramma so'zlari, viktorina savollari va boshqa o'yinlar to'plamini sun'iy intellekt tayyorlaydi.",
+            'aiFeatures' => ["Barcha o'yin turlari uchun", "Fan atamalaridan so'zlar", "Vaqtingizni tejaydi"],
+        ])
+
         @if (session('success'))
             <div class="mine-alert"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
         @endif

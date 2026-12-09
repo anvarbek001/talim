@@ -19,6 +19,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI shaxsiy tahlilchi",
+            'aiText' => "Sun'iy intellekt natijalaringizni tahlil qilib, qaysi mavzularni takrorlash kerakligini aytadi va imtihongacha shaxsiy tayyorlanish rejasini tuzib beradi.",
+            'aiFeatures' => ["Zaif mavzularingiz", "Shaxsiy tayyorlanish rejasi", "O'sish bo'yicha maslahatlar"],
+        ])
+
         <div class="progress-tabs fade-up" style="animation-delay:.02s;">
             <button type="button" class="progress-tab is-active" data-tab-btn="umumiy">
                 <i class="bi bi-graph-up"></i> Umumiy

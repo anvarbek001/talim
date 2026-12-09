@@ -10,6 +10,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI bilan test tuzish",
+            'aiText' => "Mavzu matni, PDF yoki kitobni yuklang — sun'iy intellekt bir necha soniyada test savollari va javob variantlarini tayyorlaydi. Siz faqat tekshirib, tasdiqlaysiz.",
+            'aiFeatures' => ["Mavzudan avtomatik savollar", "DTM va sertifikat formatida", "Har bir javobga izoh"],
+        ])
+
         {{-- ========================================================= --}}
         {{-- TAB TUGMALARI --}}
         {{-- ========================================================= --}}

@@ -59,6 +59,12 @@
             </div>
         </div>
 
+        @include('layouts.partials.ai-coming-soon', [
+            'aiTitle' => "SI yordamchi — Premium paketga qo'shiladi",
+            'aiText' => "Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili tez orada ishga tushadi. Narxlar ishga tushganda e'lon qilinadi.",
+            'aiFeatures' => ["SI bilan test tuzish", "SI bilan o'yin tuzish", "Natijalar tahlili"],
+        ])
+
         {{-- ALOHIDA TARIFLAR --}}
         <h3 class="tp-section-title fade-up">Alohida tariflar</h3>
         <p class="tp-section-sub fade-up">
