@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\FeedbackStatus;
+use App\Enums\SuggestionStatus;
 use App\Models\Book;
 use App\Models\ClickTransaction;
 use App\Models\DtmTest;
@@ -12,8 +13,10 @@ use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
 use App\Models\Section;
 use App\Models\SertifikatTest;
+use App\Models\Suggestion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * Telegram bot xabarlari matnini (HTML parse_mode) tayyorlaydi.
@@ -43,6 +46,7 @@ class TelegramReportService
         $paidMonth = (clone $paid)->where('updated_at', '>=', now()->startOfMonth());
 
         $pendingFeedback = Feedback::where('status', FeedbackStatus::Pending)->count();
+        $newSuggestions = Suggestion::where('status', SuggestionStatus::New)->count();
 
         return implode("\n", [
             '📊 <b>DarsQil statistikasi</b>',
@@ -74,6 +78,7 @@ class TelegramReportService
             'Kitoblar: '.$this->number($stats['books_count']),
             '',
             "💬 Ko'rib chiqilmagan fikrlar: <b>{$pendingFeedback}</b>",
+            "💡 Yangi taklif/kamchiliklar: <b>{$newSuggestions}</b>",
         ]);
     }
 
@@ -149,6 +154,45 @@ class TelegramReportService
             "To'lovchi: ".$this->escape($transaction->user?->name ?? "Noma'lum"),
             'Vaqt: '.now()->format('d.m.Y H:i'),
         ]);
+    }
+
+    public function latestSuggestions(int $limit = 10): string
+    {
+        $suggestions = Suggestion::with('user.roles')->latest()->limit($limit)->get();
+
+        if ($suggestions->isEmpty()) {
+            return "Hozircha taklif yoki kamchilik haqida xabarlar yo'q.";
+        }
+
+        $lines = ["💡 <b>Oxirgi {$suggestions->count()} ta taklif/kamchilik</b>", ''];
+
+        foreach ($suggestions as $index => $suggestion) {
+            $lines[] = ($index + 1).'. '.$suggestion->type->emoji().' <b>'.$suggestion->type->label().'</b> · '.$suggestion->status->label();
+            $lines[] = '    '.$this->escape($suggestion->user?->name ?? "Noma'lum").($suggestion->user ? ' ('.$this->roleLabel($suggestion->user).')' : '').' · '.$suggestion->created_at?->format('d.m.Y H:i');
+            $lines[] = '    <i>'.$this->escape(Str::limit($suggestion->message, 300)).'</i>';
+            $lines[] = '';
+        }
+
+        $lines[] = 'Yangi (ko\'rilmagan): <b>'.$this->number(Suggestion::where('status', SuggestionStatus::New)->count()).'</b>';
+
+        return implode("\n", $lines);
+    }
+
+    public function newSuggestionNotice(Suggestion $suggestion): string
+    {
+        $suggestion->loadMissing('user.roles');
+        $user = $suggestion->user;
+
+        return implode("\n", array_filter([
+            $suggestion->type->emoji().' <b>Yangi xabar: '.$suggestion->type->label().'</b>',
+            '',
+            'Kimdan: <b>'.$this->escape($user?->name ?? "Noma'lum").'</b>'.($user ? ' ('.$this->roleLabel($user).')' : ''),
+            $user ? 'Email: '.$this->escape($user->email) : null,
+            $suggestion->page_url ? 'Sahifa: '.$this->escape($suggestion->page_url) : null,
+            'Vaqt: '.$suggestion->created_at?->format('d.m.Y H:i'),
+            '',
+            $this->escape(Str::limit($suggestion->message, 3000)),
+        ], fn (?string $line) => $line !== null));
     }
 
     protected function paymentSubject(ClickTransaction $transaction): string

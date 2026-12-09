@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
+use App\Http\Controllers\Admin\SuggestionController as AdminSuggestionController;
 use App\Http\Controllers\Admin\TeacherPayoutController as AdminTeacherPayoutController;
 use App\Http\Controllers\Admin\TestController as AdminTestController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\StudentPurchaseController;
 use App\Http\Controllers\StudentStatisticsController;
 use App\Http\Controllers\StudentTeacherController;
 use App\Http\Controllers\StudentTestController;
+use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherStudentController;
 use App\Http\Controllers\TeacherSubscriptionController;
@@ -59,6 +61,11 @@ Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 Route::post('/feedback', [FeedbackController::class, 'store'])
     ->middleware('throttle:5,10')
     ->name('feedback.store');
+
+// Panel navbaridagi "Taklif / kamchilik" tugmasi — faqat tizimga kirganlar uchun.
+Route::post('/suggestions', [SuggestionController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,10'])
+    ->name('suggestions.store');
 
 // SEO: qidiruv tizimlari (Google/Yandex) uchun sitemap. Faqat ommaviy sahifalar kiritiladi —
 // dashboard, admin va boshqa auth-talab qiladigan sahifalar qasddan tashlab ketilgan.
@@ -263,6 +270,13 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/{feedback}', 'update')->name('update');
             Route::patch('/{feedback}/status', 'updateStatus')->name('status');
             Route::delete('/{feedback}', 'destroy')->name('destroy');
+        });
+
+        // Foydalanuvchilar panelidan kelgan taklif va kamchiliklar.
+        Route::controller(AdminSuggestionController::class)->prefix('suggestions')->name('suggestions.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::patch('/{suggestion}/status', 'updateStatus')->name('status');
+            Route::delete('/{suggestion}', 'destroy')->name('destroy');
         });
 
         // O'qituvchi daromadlari va ularga berilgan pullar.

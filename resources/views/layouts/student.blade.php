@@ -1059,7 +1059,7 @@
                     <i class="bi bi-moon-stars-fill"></i>
                     <i class="bi bi-sun-fill"></i>
                 </button>
-                <button class="icon-btn bell-btn"><i class="bi bi-bell"></i><span class="dot"></span></button>
+                @include('layouts.partials.suggestion-button')
                 <a href="{{ route('logout') }}" class="icon-btn logout-topbar-btn" title="Chiqish"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                     <i class="bi bi-box-arrow-right"></i>

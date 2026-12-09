@@ -23,6 +23,8 @@ class TelegramUpdateHandler
 
     public const BUTTON_PAYMENTS = "💳 To'lovlar";
 
+    public const BUTTON_SUGGESTIONS = '💡 Takliflar';
+
     public const BUTTON_NOTIFICATIONS = '🔔 Xabarnomalar';
 
     public const BUTTON_LOGOUT = '🚪 Chiqish';
@@ -92,6 +94,7 @@ class TelegramUpdateHandler
             in_array($text, [self::BUTTON_STATS, '/stats'], true) => $this->bot->sendMessage($chatId, $this->reports->overview(), $this->menu()),
             in_array($text, [self::BUTTON_USERS, '/users'], true) => $this->bot->sendMessage($chatId, $this->reports->latestUsers(), $this->menu()),
             in_array($text, [self::BUTTON_PAYMENTS, '/payments'], true) => $this->bot->sendMessage($chatId, $this->reports->latestPayments(), $this->menu()),
+            in_array($text, [self::BUTTON_SUGGESTIONS, '/suggestions'], true) => $this->bot->sendMessage($chatId, $this->reports->latestSuggestions(), $this->menu()),
             in_array($text, [self::BUTTON_NOTIFICATIONS, '/notifications'], true) => $this->toggleNotifications($chat),
             in_array($text, [self::BUTTON_LOGOUT, '/logout'], true) => $this->logout($chat),
             default => $this->bot->sendMessage($chatId, 'Buyruq tushunilmadi. Pastdagi tugmalardan foydalaning 👇', $this->menu()),
@@ -171,7 +174,7 @@ class TelegramUpdateHandler
 
         $this->bot->sendMessage(
             $chatId,
-            '✅ Xush kelibsiz, <b>'.htmlspecialchars($user->name, ENT_NOQUOTES, 'UTF-8')."</b>!\n\nYangi ro'yxatdan o'tganlar va to'lovlar haqida shu yerga xabar beriladi.",
+            '✅ Xush kelibsiz, <b>'.htmlspecialchars($user->name, ENT_NOQUOTES, 'UTF-8')."</b>!\n\nYangi ro'yxatdan o'tganlar, to'lovlar va taklif/kamchiliklar haqida shu yerga xabar beriladi.",
             $this->menu(),
         );
         $this->bot->sendMessage($chatId, $this->reports->overview(), $this->menu());
@@ -203,7 +206,7 @@ class TelegramUpdateHandler
     {
         return [
             'keyboard' => [
-                [['text' => self::BUTTON_STATS]],
+                [['text' => self::BUTTON_STATS], ['text' => self::BUTTON_SUGGESTIONS]],
                 [['text' => self::BUTTON_USERS], ['text' => self::BUTTON_PAYMENTS]],
                 [['text' => self::BUTTON_NOTIFICATIONS], ['text' => self::BUTTON_LOGOUT]],
             ],

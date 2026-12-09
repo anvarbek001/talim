@@ -2,6 +2,7 @@
 
 use App\Jobs\NotifyTelegramAdmins;
 use App\Models\ClickTransaction;
+use App\Models\Suggestion;
 use App\Models\TelegramAdminChat;
 use App\Models\User;
 use App\Services\TelegramUpdateHandler;
@@ -177,4 +178,33 @@ test('the webhook rejects requests without the secret token', function () {
 
     $this->postJson(route('telegram.webhook'), telegramMessage(555, '/start'), ['X-Telegram-Bot-Api-Secret-Token' => 'webhook-secret'])
         ->assertOk();
+});
+
+test('admins receive a telegram message when a user sends a suggestion', function () {
+    $admin = makeTelegramAdmin();
+    TelegramAdminChat::create(['chat_id' => 555, 'user_id' => $admin->id]);
+
+    $teacher = User::factory()->create(['name' => 'Aziz Karimov']);
+    $teacher->assignRole('teacher');
+
+    $this->actingAs($teacher)->postJson(route('suggestions.store'), [
+        'type' => 'suggestion',
+        'message' => "Guruhlarga uy vazifasi berish imkoni qo'shilsa yaxshi bo'lardi.",
+    ])->assertCreated();
+
+    Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/sendMessage')
+        && $request['chat_id'] === 555
+        && str_contains($request['text'], 'Aziz Karimov')
+        && str_contains($request['text'], "O'qituvchi")
+        && str_contains($request['text'], 'uy vazifasi'));
+});
+
+test('a logged in admin can list the latest suggestions in the bot', function () {
+    $admin = makeTelegramAdmin();
+    TelegramAdminChat::create(['chat_id' => 555, 'user_id' => $admin->id]);
+    Suggestion::factory()->bug()->create(['message' => 'Video dars ovozsiz chiqyapti']);
+
+    sendToBot(555, '💡 Takliflar');
+
+    expect(telegramSentTexts()[0])->toContain('Video dars ovozsiz chiqyapti')->toContain('Kamchilik');
 });

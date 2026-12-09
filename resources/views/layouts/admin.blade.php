@@ -834,6 +834,14 @@
                     <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $pendingFeedbackCount }}</span>
                 @endif
             </a>
+            @php($newSuggestionCount = \App\Models\Suggestion::where('status', \App\Enums\SuggestionStatus::New)->count())
+            <a href="{{ route('admin.suggestions.index') }}"
+                class="nav-link {{ request()->routeIs('admin.suggestions.*') ? 'active' : '' }}">
+                <i class="bi bi-lightbulb"></i> Taklif va kamchiliklar
+                @if ($newSuggestionCount > 0)
+                    <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $newSuggestionCount }}</span>
+                @endif
+            </a>
             <a href="{{ route('admin.payouts.index') }}"
                 class="nav-link {{ request()->routeIs('admin.payouts.*') ? 'active' : '' }}">
                 <i class="bi bi-cash-coin"></i> O'qituvchi hisoblari
@@ -931,6 +939,11 @@
             <a href="{{ route('admin.feedback.index') }}" class="sheet-link"><i class="bi bi-chat-quote"></i> Fikr-mulohazalar
                 @if ($pendingFeedbackCount > 0)
                     <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $pendingFeedbackCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.suggestions.index') }}" class="sheet-link"><i class="bi bi-lightbulb"></i> Taklif va kamchiliklar
+                @if ($newSuggestionCount > 0)
+                    <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $newSuggestionCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payouts.index') }}" class="sheet-link"><i class="bi bi-cash-coin"></i> O'qituvchi hisoblari</a>

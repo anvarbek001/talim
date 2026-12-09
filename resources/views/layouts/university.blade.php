@@ -720,6 +720,7 @@
                     <i class="bi bi-moon-stars-fill"></i>
                     <i class="bi bi-sun-fill"></i>
                 </button>
+                @include('layouts.partials.suggestion-button')
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="icon-btn" title="Chiqish"><i
