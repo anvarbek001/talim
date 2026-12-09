@@ -234,45 +234,119 @@
 
         .call-stage {
             flex: 1;
+            min-width: 0;
             min-height: 0;
-            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
         }
 
-        .video-grid {
+        /* YouTube uslubi: asosiy ekran chapda (har doim to'liq sig'adi),
+           qolgan ishtirokchilar o'ngda ustun bo'lib turadi. Tor ekranda
+           ishtirokchilar asosiy ekran ostiga gorizontal qatorga tushadi. */
+        .stage-wrap {
             flex: 1;
             min-height: 0;
-            display: grid;
+            display: flex;
             gap: 12px;
-            justify-items: center;
-            align-items: center;
-            /* Ustun/qator soni JS orqali ishtirokchilar soniga qarab
-               qo'yiladi (grid-template-columns/rows) — shu bilan kataklar
-               har doim ekranga (kengligi HAM, balandligi HAM) sig'adi,
-               kam ishtirokchida katak ekrandan oshib pastdagi
-               boshqaruv tugmalarini yashirib qo'ymaydi. */
+            padding: 12px 12px 0;
         }
 
-        /* Bitta kishi "asosiy ekran" (spotlight) sifatida katta ko'rsatilsa —
-           qolganlar pastda kichik chizmalar (thumbnail) qatorida turadi. */
-        .video-grid.spotlight-mode {
+        .stage-main {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            position: relative;
+            container-type: size;
+            border-radius: 14px;
+        }
+
+        .stage-main:fullscreen {
+            background: #000;
+            border-radius: 0;
+        }
+
+        .stage-main.is-pseudo-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #000;
+            border-radius: 0;
+        }
+
+        /* Har bir katak 16:9 nisbatda va konteynerga (eni HAM, bo'yi HAM)
+           to'liq sig'adigan qilib o'lchanadi — hech narsa kesilmaydi va
+           boshqaruv tugmalari ustiga chiqmaydi. --cols/--rows JS'da. */
+        .video-grid {
+            --gap: 12px;
+            --tile-w: min(calc((100cqw - (var(--cols, 1) - 1) * var(--gap)) / var(--cols, 1)),
+                    calc((100cqh - (var(--rows, 1) - 1) * var(--gap)) / var(--rows, 1) * 16 / 9));
+            width: 100%;
+            height: 100%;
+            display: grid;
+            gap: var(--gap);
+            grid-template-columns: repeat(var(--cols, 1), var(--tile-w));
+            place-content: center;
+        }
+
+        .video-grid .tile {
+            width: var(--tile-w);
+            aspect-ratio: 16 / 9;
+        }
+
+        .stage-main:fullscreen .video-grid .tile,
+        .stage-main.is-pseudo-fullscreen .video-grid .tile {
+            border-radius: 0;
+            border: none;
+        }
+
+        .stage-fs-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            z-index: 5;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(12, 16, 36, .72);
+            color: #fff;
+            font-size: 1.15rem;
             display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity .2s;
+            cursor: pointer;
+        }
+
+        .stage-main:hover .stage-fs-btn,
+        .stage-fs-btn:focus-visible {
+            opacity: 1;
+        }
+
+        @media (hover: none) {
+            .stage-fs-btn {
+                opacity: .85;
+            }
         }
 
         .stage-thumbs {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
+            width: 230px;
             flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .stage-thumbs[hidden] {
+            display: none;
         }
 
         .stage-thumbs .tile {
-            width: 170px;
-            height: 105px;
+            width: 100%;
+            aspect-ratio: 16 / 9;
             flex-shrink: 0;
-            aspect-ratio: auto;
         }
 
         .tile {
@@ -280,35 +354,31 @@
             background: #000;
             border-radius: 14px;
             overflow: hidden;
-            width: 100%;
-            max-height: 100%;
-            aspect-ratio: 16 / 9;
             border: 1px solid var(--line);
-        }
-
-        .video-grid.spotlight-mode .tile.is-main {
-            flex: 1;
-            aspect-ratio: auto;
         }
 
         .tile video {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
+        }
+
+        /* Asosiy ekranda (va ekran ulashishda) video kesilmaydi — to'liq ko'rinadi. */
+        .tile.is-main video,
+        .tile.is-screen video {
+            object-fit: contain;
         }
 
         .tile.is-local:not(.is-screen) video {
             transform: scaleX(-1);
         }
 
-        .tile.is-screen video {
-            object-fit: contain;
-        }
-
         .tile-label {
             position: absolute;
             left: 10px;
             bottom: 8px;
+            max-width: calc(100% - 70px);
             background: rgba(12, 16, 36, .72);
             padding: 3px 10px;
             border-radius: 20px;
@@ -317,6 +387,9 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .tile-label .bi-mic-mute-fill {
@@ -354,18 +427,15 @@
             font-family: 'Sora', sans-serif;
         }
 
+        /* Boshqaruv tugmalari — video ostida, alohida qatorda (ustiga chiqmaydi). */
         .call-controls {
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
-            gap: 16px;
-            padding: 18px 12px;
-            width: 88px;
+            gap: 14px;
+            padding: 12px;
             flex-shrink: 0;
-            background: var(--panel);
-            border-left: 1px solid var(--line);
-            overflow-y: auto;
+            overflow-x: auto;
         }
 
         .ctrl-item {
@@ -373,33 +443,37 @@
             flex-direction: column;
             align-items: center;
             gap: 5px;
+            flex-shrink: 0;
         }
 
         .ctrl-btn {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
             border: 1px solid var(--line);
             background: #232B52;
             color: #fff;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
         }
 
         .ctrl-btn:hover {
             background: #2C3564;
         }
 
-        .ctrl-btn.is-off {
+        .ctrl-btn.is-off,
+        .ctrl-btn.is-recording {
             background: var(--coral);
             border-color: var(--coral);
         }
 
-        .ctrl-btn.is-recording {
-            background: var(--coral);
-            border-color: var(--coral);
+        .ctrl-btn.is-active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--navy-deep);
         }
 
         .ctrl-btn.is-raised {
@@ -410,42 +484,69 @@
 
         .ctrl-btn.leave-btn {
             background: var(--coral);
+            border-color: var(--coral);
         }
 
         .ctrl-btn.end-btn {
+            width: auto;
+            padding: 0 16px;
+            border-radius: 24px;
             background: transparent;
             border: 1px solid var(--coral);
             color: var(--coral);
-            font-size: .7rem;
+            font-size: .8rem;
             font-weight: 700;
-            text-align: center;
-            line-height: 1.15;
+        }
+
+        .ctrl-divider {
+            width: 1px;
+            height: 40px;
+            background: var(--line);
+            margin-top: 4px;
+            flex-shrink: 0;
         }
 
         .ctrl-label {
-            font-size: .62rem;
+            font-size: .64rem;
             color: #9AA1C4;
             white-space: nowrap;
             text-align: center;
         }
 
         /* ---------- PARTICIPANTS PANEL ---------- */
+        /* Ochilganda video ustiga yopilmaydi — yon tomonda joy egallaydi,
+           sahna esa qolgan joyga moslashib kichrayadi. */
         .participants-panel {
-            position: fixed;
-            top: 0;
-            right: 88px;
-            bottom: 0;
-            width: 280px;
+            width: 290px;
+            flex-shrink: 0;
             background: var(--panel);
             border-left: 1px solid var(--line);
             padding: 18px;
             overflow-y: auto;
-            z-index: 20;
+        }
+
+        .participants-panel[hidden] {
+            display: none;
+        }
+
+        .participants-panel .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
         }
 
         .participants-panel h3 {
             font-size: .95rem;
-            margin-bottom: 14px;
+            margin: 0;
+        }
+
+        .panel-close {
+            background: none;
+            border: none;
+            color: #9AA1C4;
+            font-size: 1.1rem;
+            cursor: pointer;
         }
 
         .participant-row {
@@ -533,7 +634,7 @@
 
         .toast {
             position: fixed;
-            bottom: 100px;
+            bottom: 96px;
             left: 50%;
             transform: translateX(-50%);
             background: #232B52;
@@ -551,11 +652,45 @@
             opacity: 1;
         }
 
+        @media (max-width: 900px) {
+            .stage-wrap {
+                flex-direction: column;
+            }
+
+            .stage-thumbs {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
+
+            .stage-thumbs .tile {
+                width: 150px;
+            }
+
+            .participants-panel {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: min(320px, 100%);
+                z-index: 20;
+            }
+        }
+
         @media (max-width: 640px) {
+            .call-topbar {
+                padding: 10px 12px;
+            }
+
+            .stage-wrap {
+                padding: 8px 8px 0;
+            }
+
             .call-controls {
-                width: 64px;
-                gap: 10px;
-                padding: 12px 6px;
+                justify-content: flex-start;
+                gap: 8px;
+                padding: 10px 8px;
             }
 
             .ctrl-btn {
@@ -564,12 +699,8 @@
                 font-size: 1.05rem;
             }
 
-            .participants-panel {
-                right: 0;
-                width: 100%;
-            }
-
-            .ctrl-label {
+            .ctrl-label,
+            .ctrl-divider {
                 display: none;
             }
         }
@@ -633,52 +764,68 @@
             </header>
             <div class="call-body">
                 <main class="call-stage">
-                    <div class="video-grid" id="video-grid"></div>
-                    <div class="stage-thumbs" id="stage-thumbs" hidden></div>
+                    <div class="stage-wrap">
+                        <div class="stage-main" id="stage-main">
+                            <div class="video-grid" id="video-grid"></div>
+                            <button type="button" class="stage-fs-btn" id="stage-fs-btn" title="To'liq ekran (F)">
+                                <i class="bi bi-fullscreen"></i>
+                            </button>
+                        </div>
+                        <div class="stage-thumbs" id="stage-thumbs" hidden></div>
+                    </div>
+                    <nav class="call-controls">
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-mic"><i class="bi bi-mic-fill"></i></button>
+                            <span class="ctrl-label">Mikrofon</span>
+                        </div>
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-cam"><i class="bi bi-camera-video-fill"></i></button>
+                            <span class="ctrl-label">Kamera</span>
+                        </div>
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-share"><i class="bi bi-display"></i></button>
+                            <span class="ctrl-label">Ekran</span>
+                        </div>
+                        @unless ($isModerator)
+                            <div class="ctrl-item">
+                                <button type="button" class="ctrl-btn" id="btn-hand"><i class="bi bi-hand-index-thumb"></i></button>
+                                <span class="ctrl-label">Qo'l ko'tarish</span>
+                            </div>
+                        @endunless
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-record"><i class="bi bi-record-circle"></i></button>
+                            <span class="ctrl-label">Yozib olish</span>
+                        </div>
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-participants"><i class="bi bi-people-fill"></i></button>
+                            <span class="ctrl-label">Ishtirokchilar</span>
+                        </div>
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn" id="btn-fullscreen"><i class="bi bi-fullscreen"></i></button>
+                            <span class="ctrl-label">To'liq ekran</span>
+                        </div>
+                        <span class="ctrl-divider"></span>
+                        <div class="ctrl-item">
+                            <button type="button" class="ctrl-btn leave-btn" id="btn-leave"><i class="bi bi-telephone-x-fill"></i></button>
+                            <span class="ctrl-label">Chiqish</span>
+                        </div>
+                        @if ($isModerator)
+                            <div class="ctrl-item">
+                                <button type="button" class="ctrl-btn end-btn" id="btn-end">Yakunlash</button>
+                                <span class="ctrl-label">Hamma uchun</span>
+                            </div>
+                        @endif
+                    </nav>
                 </main>
-                <aside class="call-controls">
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn" id="btn-mic"><i class="bi bi-mic-fill"></i></button>
-                        <span class="ctrl-label">Mikrofon</span>
+
+                <aside class="participants-panel" id="participants-panel" hidden>
+                    <div class="panel-head">
+                        <h3><i class="bi bi-people-fill"></i> Ishtirokchilar (<span id="participants-count">1</span>)</h3>
+                        <button type="button" class="panel-close" id="participants-close"><i class="bi bi-x-lg"></i></button>
                     </div>
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn" id="btn-cam"><i class="bi bi-camera-video-fill"></i></button>
-                        <span class="ctrl-label">Kamera</span>
-                    </div>
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn" id="btn-share"><i class="bi bi-display"></i></button>
-                        <span class="ctrl-label">Ekran</span>
-                    </div>
-                    @unless ($isModerator)
-                        <div class="ctrl-item">
-                            <button type="button" class="ctrl-btn" id="btn-hand"><i class="bi bi-hand-index-thumb"></i></button>
-                            <span class="ctrl-label">Qo'l ko'tarish</span>
-                        </div>
-                    @endunless
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn" id="btn-record"><i class="bi bi-record-circle"></i></button>
-                        <span class="ctrl-label">Yozib olish</span>
-                    </div>
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn" id="btn-participants"><i class="bi bi-people-fill"></i></button>
-                        <span class="ctrl-label">Ishtirokchilar</span>
-                    </div>
-                    <div class="ctrl-item">
-                        <button type="button" class="ctrl-btn leave-btn" id="btn-leave"><i class="bi bi-telephone-x-fill"></i></button>
-                        <span class="ctrl-label">Chiqish</span>
-                    </div>
-                    @if ($isModerator)
-                        <div class="ctrl-item">
-                            <button type="button" class="ctrl-btn end-btn" id="btn-end">Yakunlash</button>
-                        </div>
-                    @endif
+                    <div id="participants-list"></div>
                 </aside>
             </div>
-
-            <aside class="participants-panel" id="participants-panel" hidden>
-                <h3><i class="bi bi-people-fill"></i> Ishtirokchilar (<span id="participants-count">1</span>)</h3>
-                <div id="participants-list"></div>
-            </aside>
         </div>
 
         {{-- ERROR SCREEN --}}

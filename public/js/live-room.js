@@ -206,6 +206,7 @@
 
         prejoinScreen.style.display = 'none';
         callScreen.style.display = 'flex';
+        layoutStage();
 
         callStartedAt = Date.now();
         callTimerInterval = setInterval(updateCallTimer, 1000);
@@ -228,11 +229,26 @@
         return 'tile-' + identity.replace(/[^a-zA-Z0-9_-]/g, '');
     }
 
+    // Berilgan konteynerga n ta 16:9 katakni eng katta o'lchamda
+    // sig'diradigan ustunlar sonini topadi (eni HAM, bo'yi HAM hisobga olinadi).
+    function bestGridFor(n) {
+        const stage = $('stage-main');
+        const w = stage.clientWidth || 1;
+        const h = stage.clientHeight || 1;
+        const gap = 12;
+        let best = { cols: 1, rows: n, size: 0 };
+        for (let cols = 1; cols <= n; cols++) {
+            const rows = Math.ceil(n / cols);
+            const tileW = Math.min((w - (cols - 1) * gap) / cols, ((h - (rows - 1) * gap) / rows) * 16 / 9);
+            if (tileW > best.size) best = { cols, rows, size: tileW };
+        }
+        return best;
+    }
+
     // Kataklarni joylashtiradi: agar ekran ulashish ketayotgan bo'lsa yoki
     // kimdir bosib "asosiy ekran" qilib belgilagan bo'lsa — o'sha katak
-    // katta (spotlight), qolganlari pastda kichik qatorda turadi. Aks holda
-    // hammasi teng o'lchamdagi katakchalar tarzida (ishtirokchilar soniga
-    // qarab avtomatik ustun/qator bilan) ko'rsatiladi.
+    // katta (spotlight), qolganlari yon tomonda kichik ustunda turadi. Aks
+    // holda hammasi teng o'lchamdagi katakchalar tarzida ko'rsatiladi.
     function layoutStage() {
         const tiles = [...videoGrid.children, ...thumbsEl.children];
         if (tiles.length === 0) return;
@@ -244,34 +260,92 @@
         if (!mainTile && tiles.length === 1) mainTile = tiles[0];
 
         if (!mainTile) {
-            videoGrid.classList.remove('spotlight-mode');
             thumbsEl.hidden = true;
-            thumbsEl.innerHTML = '';
             tiles.forEach((t) => {
                 t.classList.remove('is-main');
-                videoGrid.appendChild(t);
+                if (t.parentElement !== videoGrid) videoGrid.appendChild(t);
             });
-            const n = tiles.length;
-            const cols = Math.ceil(Math.sqrt(n));
-            const rows = Math.ceil(n / cols);
-            videoGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-            videoGrid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+            const { cols, rows } = bestGridFor(tiles.length);
+            videoGrid.style.setProperty('--cols', cols);
+            videoGrid.style.setProperty('--rows', rows);
             return;
         }
 
-        videoGrid.classList.add('spotlight-mode');
-        videoGrid.style.gridTemplateColumns = '';
-        videoGrid.style.gridTemplateRows = '';
+        videoGrid.style.setProperty('--cols', 1);
+        videoGrid.style.setProperty('--rows', 1);
         mainTile.classList.add('is-main');
-        videoGrid.appendChild(mainTile);
+        if (mainTile.parentElement !== videoGrid) videoGrid.appendChild(mainTile);
         thumbsEl.hidden = tiles.length <= 1;
         tiles.forEach((t) => {
             if (t !== mainTile) {
                 t.classList.remove('is-main');
-                thumbsEl.appendChild(t);
+                if (t.parentElement !== thumbsEl) thumbsEl.appendChild(t);
             }
         });
     }
+
+    // Oyna/panel o'lchami o'zgarsa — katak o'lchamlari qayta hisoblanadi.
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => layoutStage()).observe($('stage-main'));
+    } else {
+        window.addEventListener('resize', layoutStage);
+    }
+
+    // ==================== TO'LIQ EKRAN ====================
+    // Barcha ishtirokchilar uchun: asosiy ekranni butun monitorga
+    // kengaytirish. Fullscreen API bo'lmagan qurilmalarda (iPhone)
+    // CSS orqali sahifani to'liq egallaydigan rejim ishlatiladi.
+
+    function isStageFullscreen() {
+        const stage = $('stage-main');
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        return fsEl === stage || stage.classList.contains('is-pseudo-fullscreen');
+    }
+
+    async function toggleFullscreen() {
+        const stage = $('stage-main');
+        if (isStageFullscreen()) {
+            if (stage.classList.contains('is-pseudo-fullscreen')) {
+                stage.classList.remove('is-pseudo-fullscreen');
+            } else if (document.exitFullscreen) {
+                await document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        } else if (stage.requestFullscreen) {
+            await stage.requestFullscreen().catch(() => stage.classList.add('is-pseudo-fullscreen'));
+        } else if (stage.webkitRequestFullscreen) {
+            stage.webkitRequestFullscreen();
+        } else {
+            stage.classList.add('is-pseudo-fullscreen');
+        }
+        updateFullscreenUI();
+    }
+
+    function updateFullscreenUI() {
+        const on = isStageFullscreen();
+        const icon = `<i class="bi ${on ? 'bi-fullscreen-exit' : 'bi-fullscreen'}"></i>`;
+        $('stage-fs-btn').innerHTML = icon;
+        $('stage-fs-btn').title = on ? "To'liq ekrandan chiqish (F / Esc)" : "To'liq ekran (F)";
+        $('btn-fullscreen').innerHTML = icon;
+        $('btn-fullscreen').classList.toggle('is-active', on);
+        layoutStage();
+    }
+
+    $('stage-fs-btn')?.addEventListener('click', toggleFullscreen);
+    $('btn-fullscreen')?.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+    document.addEventListener('keydown', (e) => {
+        if (callScreen.style.display !== 'flex') return;
+        if (e.target.closest('input, textarea, [contenteditable]')) return;
+        if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            toggleFullscreen();
+        } else if (e.key === 'Escape' && $('stage-main').classList.contains('is-pseudo-fullscreen')) {
+            toggleFullscreen();
+        }
+    });
 
     function ensureTile(identity, name, isLocal, isScreen) {
         let tile = document.getElementById(tileIdFor(identity));
@@ -528,6 +602,12 @@
     $('btn-participants')?.addEventListener('click', () => {
         const panel = $('participants-panel');
         panel.hidden = !panel.hidden;
+        $('btn-participants').classList.toggle('is-active', !panel.hidden);
+    });
+
+    $('participants-close')?.addEventListener('click', () => {
+        $('participants-panel').hidden = true;
+        $('btn-participants').classList.remove('is-active');
     });
 
     $('btn-leave')?.addEventListener('click', () => leaveCall(cfg.groupUrl));
