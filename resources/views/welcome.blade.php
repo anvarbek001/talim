@@ -791,7 +791,7 @@
                         <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">Imkoniyatlar</a></li>
                         <li class="nav-item">
                             <a class="nav-link nav-ai-link" href="#sun-iy-intellekt">
-                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">Tez orada</span>
+                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">{{ config('features.ai_enabled') ? 'Yangi' : 'Tez orada' }}</span>
                             </a>
                         </li>
                         <li class="nav-item"><a class="nav-link" href="#fanlar">Fanlar</a></li>
@@ -930,7 +930,7 @@
             </div>
         </section>
 
-        <!-- SUN'IY INTELLEKT (tez orada) -->
+        <!-- SUN'IY INTELLEKT -->
         @include('partials.welcome-ai')
 
         <!-- HOW IT WORKS -->

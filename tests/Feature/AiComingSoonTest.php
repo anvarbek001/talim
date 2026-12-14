@@ -48,6 +48,8 @@ test('the student statistics page announces the AI analysis', function () {
 });
 
 test('the welcome page announces the upcoming AI with a nav link and a demo section', function () {
+    config(['features.ai_enabled' => false]);
+
     $this->get(route('welcome'))
         ->assertOk()
         ->assertSee('href="#sun-iy-intellekt"', false)
@@ -55,4 +57,18 @@ test('the welcome page announces the upcoming AI with a nav link and a demo sect
         ->assertSee('Tez orada')
         ->assertSee('id="aiChatDemo"', false)
         ->assertSee(route('register'), false);
+});
+
+test('the welcome page announces that AI is live when the feature is enabled', function () {
+    config(['features.ai_enabled' => true]);
+
+    $this->get(route('welcome'))
+        ->assertOk()
+        ->assertSee('id="sun-iy-intellekt"', false)
+        ->assertSee('Yangi · Ishga tushdi')
+        ->assertSee("sun'iy intellekt</span> ishga tushdi", false)
+        ->assertSee('SI yordamchi hozir ishlayapti')
+        ->assertDontSee('Tez orada · Yangi imkoniyat')
+        ->assertDontSee('Namuna · tez orada')
+        ->assertDontSee('SI ishga tushganda birinchilardan');
 });

@@ -1,7 +1,9 @@
 {{--
-    Bosh sahifa: "Tez orada — sun'iy intellekt" e'lon bo'limi. SI hali
-    ulanmagan; o'ngdagi chat — faqat qanday ishlashini ko'rsatuvchi namuna.
+    Bosh sahifa: sun'iy intellekt e'lon bo'limi. features.ai_enabled yoqilgan
+    bo'lsa "ishga tushdi", aks holda "tez orada" deb e'lon qiladi. O'ngdagi
+    chat — qanday ishlashini ko'rsatuvchi namuna.
 --}}
+@php($aiLive = (bool) config('features.ai_enabled'))
 <section id="sun-iy-intellekt" class="ai-section">
     <span class="ai-aurora a1"></span>
     <span class="ai-aurora a2"></span>
@@ -10,9 +12,13 @@
     <div class="container position-relative">
         <div class="row align-items-center gy-5">
             <div class="col-lg-6">
-                <div class="ai-eyebrow reveal"><span class="ai-spark"><i class="bi bi-stars"></i></span> Tez orada · Yangi imkoniyat</div>
+                <div class="ai-eyebrow reveal"><span class="ai-spark"><i class="bi bi-stars"></i></span> {{ $aiLive ? 'Yangi · Ishga tushdi' : 'Tez orada · Yangi imkoniyat' }}</div>
                 <h2 class="ai-title reveal" style="--d:.08s;">
-                    DarsQil'ga <span class="ai-gradient">sun'iy intellekt</span> keladi
+                    @if ($aiLive)
+                        DarsQil'da <span class="ai-gradient">sun'iy intellekt</span> ishga tushdi
+                    @else
+                        DarsQil'ga <span class="ai-gradient">sun'iy intellekt</span> keladi
+                    @endif
                 </h2>
                 <p class="ai-lead reveal" style="--d:.16s;">
                     Shaxsiy SI yordamchi o'qituvchining soatlab vaqtini tejaydi, o'quvchiga esa xatolarini tushunib,
@@ -25,6 +31,9 @@
                             <div class="ai-card-head"><i class="bi bi-person-video3"></i> O'qituvchilar uchun</div>
                             <ul>
                                 <li><i class="bi bi-lightning-charge-fill"></i> Mavzudan testlarni soniyalarda tuzish</li>
+                                @if ($aiLive)
+                                    <li><i class="bi bi-diagram-3-fill"></i> Bo'lim va mavzular rejasini tuzish</li>
+                                @endif
                                 <li><i class="bi bi-controller"></i> O'yinlar uchun tayyor kontent</li>
                                 <li><i class="bi bi-graph-up-arrow"></i> O'quvchilar natijalari tahlili</li>
                             </ul>
@@ -36,17 +45,29 @@
                             <ul>
                                 <li><i class="bi bi-question-circle-fill"></i> "Nega xato?" — oddiy tilda izoh</li>
                                 <li><i class="bi bi-bullseye"></i> Zaif mavzularni aniqlash</li>
-                                <li><i class="bi bi-calendar2-check-fill"></i> Shaxsiy tayyorlanish rejasi</li>
+                                @unless ($aiLive)
+                                    <li><i class="bi bi-calendar2-check-fill"></i> Shaxsiy tayyorlanish rejasi</li>
+                                @endunless
                             </ul>
                         </div>
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 reveal" style="--d:.38s;">
-                    <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4 ai-cta">
-                        <i class="bi bi-rocket-takeoff-fill me-1"></i> Hoziroq qo'shiling
-                    </a>
-                    <span class="ai-note"><i class="bi bi-bell-fill"></i> SI ishga tushganda birinchilardan bo'lib foydalanasiz</span>
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="btn btn-gold btn-lg px-4 ai-cta">
+                            <i class="bi bi-stars me-1"></i> SI'ni sinab ko'rish
+                        </a>
+                    @else
+                        <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4 ai-cta">
+                            <i class="bi bi-rocket-takeoff-fill me-1"></i> {{ $aiLive ? "Ro'yxatdan o'tib sinab ko'ring" : "Hoziroq qo'shiling" }}
+                        </a>
+                    @endauth
+                    @if ($aiLive)
+                        <span class="ai-note"><i class="bi bi-check-circle-fill"></i> SI yordamchi hozir ishlayapti — testlar, o'yinlar va tahlil</span>
+                    @else
+                        <span class="ai-note"><i class="bi bi-bell-fill"></i> SI ishga tushganda birinchilardan bo'lib foydalanasiz</span>
+                    @endif
                 </div>
             </div>
 
@@ -71,7 +92,7 @@
                         <span id="aiChatInput">Xabar yozing...</span>
                         <span class="ai-send"><i class="bi bi-send-fill"></i></span>
                     </div>
-                    <div class="ai-demo-label">Namuna · tez orada</div>
+                    <div class="ai-demo-label">{{ $aiLive ? 'Namuna suhbat' : 'Namuna · tez orada' }}</div>
                 </div>
                 </div>
             </div>
