@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\TestController as AdminTestController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AiConnectionController;
 use App\Http\Controllers\AiGameController;
 use App\Http\Controllers\AiInsightsController;
 use App\Http\Controllers\AnagrammaController;
@@ -101,6 +102,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/subscription-price', [ProfileController::class, 'updateSubscriptionPrice'])->name('profile.subscription-price');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // O'z Claude API kalitini ulash — ulangan bo'lsa SI uning kaliti orqali ishlaydi.
+    Route::controller(AiConnectionController::class)->middleware('claude.connect')->prefix('ai/connection')->name('ai-connection.')->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::put('/', 'update')->middleware('throttle:10,10')->name('update');
+        Route::delete('/', 'destroy')->name('destroy');
+    });
 });
 
 // Video darslar — feature-flag orqali boshqariladi (config/features.php: lessons_enabled).

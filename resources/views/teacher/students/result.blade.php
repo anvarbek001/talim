@@ -106,7 +106,7 @@
                                         <i class="bi bi-check-circle"></i> Baholash
                                     </button>
                                 </form>
-                                @if (config('features.ai_enabled'))
+                                @if ((auth()->user()?->canUseAi() ?? false))
                                     @include('layouts.partials.ai-insight', ['aiUrl' => route('teacher-ai.score', [$attempt, $answer]), 'aiLabel' => 'SI ball taklifi', 'aiFill' => '#grade-score-'.$answer->id, 'aiSmall' => true])
                                 @endif
                             @endif

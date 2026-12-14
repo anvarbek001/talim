@@ -1026,6 +1026,15 @@
             <i class="bi bi-wallet2"></i> To'lovlarim
         </a>
 
+        {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
+        <a href="{{ route('ai-connection.edit') }}"
+            class="nav-link {{ request()->routeIs('ai-connection.*') ? 'active' : '' }}">
+            <i class="bi bi-stars"></i> Claude ulash
+            @if (auth()->user()->hasOwnClaudeKey())
+                <span style="margin-left:auto;font-size:.68rem;font-weight:800;color:#3ECF8E;">ULANGAN</span>
+            @endif
+        </a> --}}
+
         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
             @csrf
         </form>
@@ -1167,6 +1176,7 @@
         @endif
         <a href="{{ route('student-payments.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i>
             To'lovlarim</a>
+        {{-- <a href="{{ route('ai-connection.edit') }}" class="sheet-link"><i class="bi bi-stars"></i> Claude ulash</a> --}}
         <div class="sheet-divider"></div>
         <a href="{{ route('logout') }}" class="sheet-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

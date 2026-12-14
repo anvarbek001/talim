@@ -24,7 +24,7 @@
             <div class="stat-tile"><i class="bi bi-bookmark-check"></i><div><b>{{ $topics->count() }}</b><span>mavzu</span></div></div>
         </div>
 
-        @if (config('features.ai_enabled'))
+        @if ((auth()->user()?->canUseAi() ?? false))
             <a href="{{ route('teacher-ai.curriculum.create') }}" class="ai-curriculum-link fade-up">
                 <span class="ai-curriculum-icon"><i class="bi bi-stars"></i></span>
                 <span class="ai-curriculum-body">

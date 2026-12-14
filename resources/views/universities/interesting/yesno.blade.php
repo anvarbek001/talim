@@ -395,7 +395,7 @@
             </div>
         </div>
 
-        @if (config('features.ai_enabled'))
+        @if ((auth()->user()?->canUseAi() ?? false))
             @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('yesno.ai-fill', $group), 'aiFillItems' => "tasdiqlar"])
         @endif
 

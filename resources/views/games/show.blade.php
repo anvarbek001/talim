@@ -413,7 +413,7 @@
             <div class="mine-alert"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
         @endif
 
-        @if (config('features.ai_enabled'))
+        @if ((auth()->user()?->canUseAi() ?? false))
             @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('games.sets.ai-fill', $set), 'aiFillItems' => mb_strtolower($game->itemLabel()).'lar'])
         @endif
 

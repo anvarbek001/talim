@@ -75,7 +75,7 @@
                         <div class="review-answer">Sizning javobingiz: <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
                         @unless ($isCorrect)
                             <div class="review-correct">To'g'ri javob: <strong>{{ $correct?->option_text }}</strong></div>
-                            @if (config('features.ai_enabled') && $question)
+                            @if ((auth()->user()?->canUseAi() ?? false) && $question)
                                 @include('layouts.partials.ai-insight', ['aiUrl' => route('student-ai.explain', [$attempt, $answer]), 'aiLabel' => 'Nega xato?', 'aiSmall' => true])
                             @endif
                         @endunless

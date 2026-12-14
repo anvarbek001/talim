@@ -14,7 +14,7 @@
             'aiTitle' => "SI bilan test tuzish",
             'aiText' => "Mavzu matni, PDF yoki kitobni yuklang — sun'iy intellekt bir necha soniyada test savollari va javob variantlarini tayyorlaydi. Siz faqat tekshirib, tasdiqlaysiz.",
             'aiFeatures' => ["Mavzudan avtomatik savollar", "DTM va sertifikat formatida", "Har bir javobga izoh"],
-            'aiActionUrl' => config('features.ai_enabled') ? route('teacher-ai.tests.create') : null,
+            'aiActionUrl' => (auth()->user()?->canUseAi() ?? false) ? route('teacher-ai.tests.create') : null,
             'aiLiveText' => "Mavzu matni yoki mavzu nomini yozing — SI savollar, javob variantlari va izohlarni tuzadi. Tekshirib, \"Testlarim\"ga saqlaysiz.",
         ])
 

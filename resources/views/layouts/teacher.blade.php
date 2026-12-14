@@ -1065,6 +1065,15 @@
                 <span style="margin-left:auto;font-size:.75rem;font-weight:700;opacity:.8;">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }}</span>
             </a>
 
+            {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
+            <a href="{{ route('ai-connection.edit') }}"
+                class="nav-link {{ request()->routeIs('ai-connection.*') ? 'active' : '' }}">
+                <i class="bi bi-stars"></i> Claude ulash
+                @if (auth()->user()->hasOwnClaudeKey())
+                    <span style="margin-left:auto;font-size:.68rem;font-weight:800;color:#3ECF8E;">ULANGAN</span>
+                @endif
+            </a> --}}
+
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
                 @csrf
             </form>
@@ -1167,6 +1176,7 @@
             <a href="{{ route('teacher-wallet.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i> Hisobim
                 <span style="margin-left:auto;font-size:.8rem;color:var(--muted);">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }}</span>
             </a>
+            {{-- <a href="{{ route('ai-connection.edit') }}" class="sheet-link"><i class="bi bi-stars"></i> Claude ulash</a> --}}
             <a href="{{ route('profile.edit') }}" class="sheet-link"><i class="bi bi-person-circle"></i> Profil</a>
             <div class="sheet-divider"></div>
             <a href="{{ route('logout') }}" class="sheet-link logout-link"

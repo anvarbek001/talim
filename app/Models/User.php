@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -21,10 +23,10 @@ use Spatie\Permission\Traits\HasRoles;
  * subscribed *to them* — buying full monthly access to all of the
  * teacher's sections and books at once (see PurchaseService).
  */
-class User extends Authenticatable implements Purchasable, Subscribable
+class User extends Authenticatable implements OAuthenticatable, Purchasable, Subscribable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, IsPurchasable, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, IsPurchasable, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -50,6 +52,7 @@ class User extends Authenticatable implements Purchasable, Subscribable
     protected $hidden = [
         'password',
         'remember_token',
+        'claude_api_key',
     ];
 
     /**
@@ -63,7 +66,26 @@ class User extends Authenticatable implements Purchasable, Subscribable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'balance' => 'integer',
+            'claude_api_key' => 'encrypted',
+            'claude_connected_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Foydalanuvchi o'z Claude API kalitini ulaganmi. Ulagan bo'lsa SI funksiyalari
+     * uning kaliti orqali ishlaydi — platforma premiumi va limitlari talab qilinmaydi.
+     */
+    public function hasOwnClaudeKey(): bool
+    {
+        return config('features.claude_connect_enabled') && filled($this->claude_api_key);
+    }
+
+    /**
+     * SI funksiyalaridan foydalana oladimi: o'z Claude kaliti bor yoki platforma SI'si yoqilgan.
+     */
+    public function canUseAi(): bool
+    {
+        return $this->hasOwnClaudeKey() || (bool) config('features.ai_enabled');
     }
 
     public function sections(): HasMany

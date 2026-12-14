@@ -77,7 +77,7 @@ class TeacherAiCurriculumController extends Controller
         $grade = Grade::query()->findOrFail($section?->grade_id ?? $validated['grade_id']);
 
         try {
-            $this->limiter->hit('curriculum', $request->user()->id, self::HOURLY_LIMIT);
+            $this->limiter->hit('curriculum', $request->user(), self::HOURLY_LIMIT);
 
             $sections = $this->generator->generate(
                 $science->title,

@@ -363,7 +363,7 @@
             </div>
         </div>
 
-        @if (config('features.ai_enabled'))
+        @if ((auth()->user()?->canUseAi() ?? false))
             @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('anagramma.ai-fill', $group), 'aiFillItems' => "so'z va maslahatlar"])
         @endif
 

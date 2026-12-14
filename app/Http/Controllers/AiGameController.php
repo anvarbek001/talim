@@ -71,7 +71,7 @@ class AiGameController extends Controller
         ]);
 
         try {
-            $this->limiter->hit('games', $request->user()->id, self::HOURLY_LIMIT);
+            $this->limiter->hit('games', $request->user(), self::HOURLY_LIMIT);
             $items = $this->generator->generate($kind, $validated['ai_topic'], (int) $validated['ai_count'], $existingCategories);
         } catch (AiException $e) {
             return back()->withInput()->with('ai_error', $e->getMessage());

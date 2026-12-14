@@ -45,4 +45,11 @@ return [
     */
     'games_free_for_testing' => env('FEATURE_GAMES_FREE_FOR_TESTING', false),
 
+    /*
+    | "Claude ulash": foydalanuvchi o'z Claude API kalitini ulab, SI'dan o'z
+    | hisobidan foydalanadi. O'chiq bo'lsa sahifa havola orqali ham ochilmaydi
+    | (404) va saqlangan kalitlar ishlatilmaydi.
+    */
+    'claude_connect_enabled' => env('FEATURE_CLAUDE_CONNECT_ENABLED', false),
+
 ];

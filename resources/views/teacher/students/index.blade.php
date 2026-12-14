@@ -82,7 +82,7 @@
                         </div>
 
                         <div class="student-attempts">
-                            @if (config('features.ai_enabled'))
+                            @if ((auth()->user()?->canUseAi() ?? false))
                                 <div style="padding:6px 4px 10px;">
                                     @include('layouts.partials.ai-insight', ['aiUrl' => route('teacher-ai.analysis'), 'aiLabel' => "SI: shu o'quvchini tahlil qilish", 'aiPayload' => ['student_id' => $student->id], 'aiSmall' => true])
                                 </div>

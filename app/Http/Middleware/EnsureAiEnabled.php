@@ -9,13 +9,14 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureAiEnabled
 {
     /**
-     * SI sinov bo'limi faqat config('features.ai_enabled') yoqilganda ochiladi.
+     * SI bo'limi platforma SI'si yoqilganda (features.ai_enabled) yoki foydalanuvchi
+     * o'z Claude kalitini ulaganda ochiladi.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless(config('features.ai_enabled'), 404);
+        abort_unless($request->user()?->canUseAi() ?? (bool) config('features.ai_enabled'), 404);
 
         return $next($request);
     }

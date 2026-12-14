@@ -75,4 +75,10 @@ return [
         'api_revision' => env('GEMINI_API_REVISION', '2026-05-20'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 90),
     ],
+
+    // Anthropic Claude — foydalanuvchilar o'z API kalitini profilida ulaydi (platform.claude.com).
+    'anthropic' => [
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 120),
+    ],
 ];

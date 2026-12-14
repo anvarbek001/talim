@@ -120,7 +120,7 @@ class AiInsightsController extends Controller
         }
 
         try {
-            $this->limiter->hit($feature, $request->user()->id, self::HOURLY_LIMIT);
+            $this->limiter->hit($feature, $request->user(), self::HOURLY_LIMIT);
             $result = $callback();
         } catch (AiException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

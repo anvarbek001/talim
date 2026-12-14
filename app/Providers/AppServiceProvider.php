@@ -21,11 +21,13 @@ use App\Repositories\SectionRepository;
 use App\Repositories\SertifikatTestRepository;
 use App\Repositories\TopicRepository;
 use App\Repositories\TopicTestRepository;
+use App\Services\Ai\ClaudeClientFactory;
 use App\Services\Ai\GeminiClient;
 use App\Services\TestQuestionImageService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
 use WeakMap;
 
 class AppServiceProvider extends ServiceProvider
@@ -44,8 +46,15 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(LanguageExamTestRepositoryInterface::class, LanguageExamTestRepository::class);
         $this->app->bind(BookRepositoryInterface::class, BookRepository::class);
 
-        // SI provayderi — boshqasiga o'tish uchun faqat shu qatorni almashtirish kifoya.
-        $this->app->bind(AiClient::class, GeminiClient::class);
+        // SI provayderi: foydalanuvchi o'z Claude kalitini ulagan bo'lsa — uning Claude'i,
+        // aks holda platformaning SI'si (Gemini).
+        $this->app->bind(AiClient::class, function ($app) {
+            $user = $app['auth']->user();
+
+            return $user?->hasOwnClaudeKey()
+                ? $app->make(ClaudeClientFactory::class)->make($user->claude_api_key)
+                : $app->make(GeminiClient::class);
+        });
     }
 
     /**
@@ -57,6 +66,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('partials.pagination');
 
         $this->deleteQuestionImagesOnCascade();
+
+        // Claude (MCP) ulanishida foydalanuvchiga ko'rsatiladigan ruxsat sahifasi.
+        Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
     }
 
     /**

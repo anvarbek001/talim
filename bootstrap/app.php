@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAiEnabled;
+use App\Http\Middleware\EnsureClaudeConnectEnabled;
 use App\Http\Middleware\EnsureGamesSubscription;
 use App\Http\Middleware\EnsureLessonsEnabled;
 use App\Http\Middleware\EnsureLiveLessonsEnabled;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'lessons.enabled' => EnsureLessonsEnabled::class,
             'live.enabled' => EnsureLiveLessonsEnabled::class,
+            'claude.connect' => EnsureClaudeConnectEnabled::class,
             'auth.customer' => Authenticate::class,
             'university' => EnsureUserIsUniversity::class,
             'platform' => EnsureUserIsPlatformMember::class,

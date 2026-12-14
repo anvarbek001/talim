@@ -11,7 +11,7 @@
                                      ['url' => ..., 'label' => ..., 'payload' => [...]]
 --}}
 @php
-    $aiIsLive = config('features.ai_enabled') && (! empty($aiLiveText) || ! empty($aiActionUrl) || ! empty($aiInsight));
+    $aiIsLive = (auth()->user()?->canUseAi() ?? false) && (! empty($aiLiveText) || ! empty($aiActionUrl) || ! empty($aiInsight));
 @endphp
 <div class="ai-soon fade-up">
     <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
@@ -38,9 +38,20 @@
             </div>
         @endif
     </div>
-    @if (! empty($aiActionUrl) && config('features.ai_enabled'))
+    @if (! empty($aiActionUrl) && (auth()->user()?->canUseAi() ?? false))
         <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> Sinab ko'rish (beta)</a>
     @endif
+    {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
+    @auth
+        @if (auth()->user()->hasOwnClaudeKey())
+            <span class="ai-soon-badge is-live" title="SI sizning Claude kalitingiz orqali ishlaydi"><i class="bi bi-plug-fill"></i> Claude'ingiz orqali</span>
+        @else
+            <a href="{{ route('ai-connection.edit') }}" class="ai-soon-btn" title="O'z Claude API kalitingizni ulab, SI'dan hozirdan foydalaning">
+                <i class="bi bi-plug"></i> Claude ulash
+            </a>
+        @endif
+    @endauth
+    --}}
     <button type="button" class="ai-soon-btn" data-suggestion-open title="SI'dan nimani kutayotganingizni yozing">
         <i class="bi bi-chat-heart"></i> Fikr bildirish
     </button>
