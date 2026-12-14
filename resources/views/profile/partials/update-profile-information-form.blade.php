@@ -1,74 +1,108 @@
 <section>
-    <header>
-        <h2>{{ __('Profile Information') }}</h2>
-        <p>{{ __("Update your account's profile information and email address.") }}</p>
-    </header>
+    <div class="set-head">
+        <span class="set-head-icon"><i class="bi bi-person-circle"></i></span>
+        <div>
+            <h2>Profil ma'lumotlari</h2>
+            <p>Ismingiz, emailingiz va profil rasmingiz o'quvchilarga shu ko'rinishda chiqadi.</p>
+        </div>
+    </div>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
+    <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data">
         @csrf
         @method('patch')
 
-        <div class="flex items-center gap-4">
-            @if ($user->avatarUrl())
-                <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover">
-            @else
-                <div class="w-16 h-16 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-200 flex items-center justify-center font-bold">
-                    {{ $user->initials() }}
+        <div class="set-fields">
+            <div class="set-field">
+                <label for="avatar">Profil rasmi</label>
+                <div class="set-avatar">
+                    @if ($user->avatarUrl())
+                        <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="set-avatar-img" id="avatarPreview">
+                    @else
+                        <span class="set-avatar-img" id="avatarPreview">{{ $user->initials() }}</span>
+                    @endif
+                    <div class="set-avatar-body">
+                        <label for="avatar" class="set-btn is-ghost is-sm" style="margin:0;">
+                            <i class="bi bi-upload"></i> Rasm tanlash
+                        </label>
+                        <input id="avatar" name="avatar" type="file" accept="image/*" class="set-file">
+                        <div class="set-avatar-name" id="avatarName">JPG yoki PNG, 2 MB gacha</div>
+                    </div>
                 </div>
-            @endif
-            <div>
-                <x-input-label for="avatar" :value="__('Profil rasmi')" />
-                <input id="avatar" name="avatar" type="file" accept="image/*" class="mt-1 block w-full text-sm text-gray-600 dark:text-gray-400" />
-                <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+                @error('avatar')
+                    <div class="set-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="set-fields is-2">
+                <div class="set-field">
+                    <label for="name">Ism familiya</label>
+                    <div class="set-input-wrap">
+                        <i class="bi bi-person"></i>
+                        <input id="name" name="name" type="text" class="set-input @error('name') is-invalid @enderror"
+                            value="{{ old('name', $user->name) }}" required autocomplete="name">
+                    </div>
+                    @error('name')
+                        <div class="set-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="set-field">
+                    <label for="email">Email</label>
+                    <div class="set-input-wrap">
+                        <i class="bi bi-envelope"></i>
+                        <input id="email" name="email" type="email" class="set-input @error('email') is-invalid @enderror"
+                            value="{{ old('email', $user->email) }}" required autocomplete="username">
+                    </div>
+                    @error('email')
+                        <div class="set-error">{{ $message }}</div>
+                    @enderror
+                </div>
             </div>
         </div>
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
-
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
-
-            @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
+        @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
+            <div class="set-note">
+                <i class="bi bi-exclamation-triangle-fill"></i>
                 <div>
-                    <p class="text-sm mt-2 text-gray-800 dark:text-gray-200">
-                        {{ __('Your email address is unverified.') }}
-
-                        <button form="send-verification" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
-
+                    Emailingiz hali tasdiqlanmagan.
+                    <button form="send-verification" class="set-link-btn">Tasdiqlash xatini qayta yuborish</button>
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600 dark:text-green-400">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
+                        <div class="set-hint" style="color:var(--mint);">Emailingizga yangi tasdiqlash havolasi yuborildi.</div>
                     @endif
                 </div>
-            @endif
-        </div>
+            </div>
+        @endif
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
+        <div class="set-actions">
+            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> Saqlash</button>
             @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
-                >{{ __('Saved.') }}</p>
+                <span class="set-saved"><i class="bi bi-check-circle-fill"></i> Saqlandi</span>
             @endif
         </div>
     </form>
+
+    <script>
+        (function () {
+            const input = document.getElementById('avatar');
+            const name = document.getElementById('avatarName');
+            const preview = document.getElementById('avatarPreview');
+
+            input?.addEventListener('change', () => {
+                const file = input.files[0];
+                if (!file) return;
+                name.textContent = file.name;
+
+                const img = document.createElement('img');
+                img.className = 'set-avatar-img';
+                img.id = 'avatarPreview';
+                img.alt = '';
+                img.src = URL.createObjectURL(file);
+                document.getElementById('avatarPreview').replaceWith(img);
+            });
+        })();
+    </script>
 </section>

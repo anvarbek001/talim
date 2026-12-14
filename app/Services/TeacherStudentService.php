@@ -22,10 +22,10 @@ class TeacherStudentService
      */
     public function studentsForTeacher(int $teacherId): Collection
     {
-        $topicTestIds = TopicTest::where('user_id', $teacherId)->pluck('id');
-        $dtmTestIds = DtmTest::where('user_id', $teacherId)->pluck('id');
-        $sertifikatTestIds = SertifikatTest::where('user_id', $teacherId)->pluck('id');
-        $languageExamTestIds = LanguageExamTest::where('user_id', $teacherId)->pluck('id');
+        $topicTestIds = TopicTest::select('id')->where('user_id', $teacherId);
+        $dtmTestIds = DtmTest::select('id')->where('user_id', $teacherId);
+        $sertifikatTestIds = SertifikatTest::select('id')->where('user_id', $teacherId);
+        $languageExamTestIds = LanguageExamTest::select('id')->where('user_id', $teacherId);
 
         $attempts = TestAttempt::with(['user', 'testable'])
             ->where('status', 'submitted')

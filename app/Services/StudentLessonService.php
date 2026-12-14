@@ -55,7 +55,7 @@ class StudentLessonService
      */
     public function lessonsByTeacherAndScience(Science $science, User $teacher): Collection
     {
-        return Lesson::with(['grade', 'section', 'lessonfiles'])
+        return Lesson::with(['science', 'user', 'grade', 'section', 'lessonfiles'])
             ->where('science_id', $science->id)
             ->where('user_id', $teacher->id)
             ->join('grades', 'grades.id', '=', 'lessons.grade_id')
@@ -92,7 +92,7 @@ class StudentLessonService
     {
         return User::findOrFail($userId)
             ->savedLessons()
-            ->with(['science', 'grade', 'section', 'topic', 'lessonfiles'])
+            ->with(['science', 'user', 'grade', 'section', 'topic', 'lessonfiles'])
             ->latest('saved_lessons.created_at')
             ->get();
     }

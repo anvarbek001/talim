@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ruxsat berish — {{ config('app.name', 'DarsQil') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style>
         :root { --bg: #0F1115; --card: #171A21; --line: #2A2F3A; --text: #ECEEF3; --muted: #9AA3B2; --brand: #7C5CFF; --claude: #D97757; --mint: #3ECF8E; }
         @media (prefers-color-scheme: light) { :root { --bg: #F5F6FA; --card: #FFFFFF; --line: #E3E6EE; --text: #161A23; --muted: #5E6778; } }

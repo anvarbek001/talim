@@ -26,6 +26,7 @@ use App\Services\Ai\GeminiClient;
 use App\Services\TestQuestionImageService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use WeakMap;
@@ -65,10 +66,30 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
 
+        $this->guardAgainstLazyLoading();
+
         $this->deleteQuestionImagesOnCascade();
 
         // Claude (MCP) ulanishida foydalanuvchiga ko'rsatiladigan ruxsat sahifasi.
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
+    }
+
+    /**
+     * N+1 so'rovlarni erta ushlash: production'dan tashqarida lazy loading
+     * taqiqlanadi. Testlarda bu exception tashlaydi, mahalliy muhitda esa
+     * sahifa ishlashda davom etadi va buzilish faqat logga yoziladi.
+     */
+    protected function guardAgainstLazyLoading(): void
+    {
+        Model::preventLazyLoading(! $this->app->environment('production'));
+
+        if (! $this->app->runningUnitTests()) {
+            Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation): void {
+                Log::warning('N+1: lazy loading ['.$relation.'] on ['.$model::class.']', [
+                    'url' => request()->fullUrl(),
+                ]);
+            });
+        }
     }
 
     /**

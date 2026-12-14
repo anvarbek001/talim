@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AiSettingController as AdminAiSettingController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
@@ -245,6 +246,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+
+        // Sun'iy intellektni hamma uchun yoqish/o'chirish.
+        Route::put('/ai', [AdminAiSettingController::class, 'update'])->name('ai.update');
 
         Route::controller(AdminUserController::class)->prefix('users')->name('users.')->group(function () {
             Route::get('/', 'index')->name('index');

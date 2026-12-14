@@ -81,11 +81,38 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
     }
 
     /**
-     * SI funksiyalaridan foydalana oladimi: o'z Claude kaliti bor yoki platforma SI'si yoqilgan.
+     * SI funksiyalaridan foydalana oladimi:
+     *  - admin SI'ni hamma uchun yoqqan bo'lsa (Setting::aiEnabled) — hamma;
+     *  - aks holda faqat obunachilar: Premium paketi faol o'qituvchi yoki kamida
+     *    bitta o'qituvchi obunasi faol o'quvchi. Admin har doim foydalana oladi.
+     * O'z Claude kalitini ulagan foydalanuvchi uchun bu shartlar talab qilinmaydi.
      */
     public function canUseAi(): bool
     {
-        return $this->hasOwnClaudeKey() || (bool) config('features.ai_enabled');
+        return $this->hasOwnClaudeKey()
+            || Setting::aiEnabled()
+            || $this->hasRole('admin')
+            || $this->hasSubscriberAiAccess();
+    }
+
+    /**
+     * SI yopiq bo'lganda ham obunachilarga ochiq: o'qituvchida Premium paket
+     * (oylik), o'quvchida kamida bitta o'qituvchining amaldagi obunasi.
+     */
+    public function hasSubscriberAiAccess(): bool
+    {
+        if ($this->hasRole('teacher')) {
+            return $this->hasAllAccess();
+        }
+
+        if ($this->isUniversityUser()) {
+            return false;
+        }
+
+        return Purchase::where('user_id', $this->id)
+            ->where('purchasable_type', self::class)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->exists();
     }
 
     public function sections(): HasMany

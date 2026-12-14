@@ -99,7 +99,7 @@ test('a teacher can create a topic test by uploading an excel file', function ()
     $response->assertRedirect(route('tests.index'));
     $response->assertSessionHasNoErrors();
 
-    $topicTest = TopicTest::first();
+    $topicTest = TopicTest::with('questions.options')->first();
     expect($topicTest)->not->toBeNull();
     expect($topicTest->questions)->toHaveCount(2);
     expect($topicTest->questions->first()->options)->toHaveCount(4);

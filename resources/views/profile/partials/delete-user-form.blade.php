@@ -1,50 +1,60 @@
-<section class="space-y-6">
-    <header>
-        <h2>{{ __('Delete Account') }}</h2>
-        <p>{{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}</p>
-    </header>
+<section>
+    <div class="set-head">
+        <span class="set-head-icon is-coral"><i class="bi bi-trash3"></i></span>
+        <div>
+            <h2>Hisobni o'chirish</h2>
+            <p>Hisob o'chirilgach, unga tegishli barcha darslar, testlar va ma'lumotlar butunlay o'chib ketadi. Kerakli ma'lumotlarni oldindan saqlab oling.</p>
+        </div>
+    </div>
 
-    <x-danger-button
-        x-data=""
-        x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+    <button type="button" class="set-btn is-ghost" id="deleteAccountOpen"
+        @if ($errors->userDeletion->isNotEmpty()) hidden @endif>
+        <i class="bi bi-trash3"></i> Hisobni o'chirish
+    </button>
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
-            @csrf
-            @method('delete')
+    <form method="post" action="{{ route('profile.destroy') }}" class="set-confirm" id="deleteAccountConfirm"
+        @if ($errors->userDeletion->isEmpty()) hidden @endif>
+        @csrf
+        @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
+        <p><strong>Rostdan ham hisobingizni o'chirmoqchimisiz?</strong> Bu amalni ortga qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.</p>
 
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+        <div class="set-field">
+            <label for="password">Parol</label>
+            <div class="set-input-wrap has-toggle">
+                <i class="bi bi-key"></i>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                    class="set-input {{ $errors->userDeletion->has('password') ? 'is-invalid' : '' }}" placeholder="Parolingiz">
+                <button type="button" class="set-eye" data-toggle-password="password" aria-label="Parolni ko'rsatish">
+                    <i class="bi bi-eye"></i>
+                </button>
             </div>
+            @foreach ($errors->userDeletion->get('password') as $message)
+                <div class="set-error">{{ $message }}</div>
+            @endforeach
+        </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
+        <div class="set-actions">
+            <button type="button" class="set-btn is-ghost" id="deleteAccountCancel">Bekor qilish</button>
+            <button type="submit" class="set-btn is-danger"><i class="bi bi-trash3"></i> Ha, hisobni o'chirish</button>
+        </div>
+    </form>
 
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
-            </div>
-        </form>
-    </x-modal>
+    <script>
+        (function () {
+            const open = document.getElementById('deleteAccountOpen');
+            const confirmForm = document.getElementById('deleteAccountConfirm');
+
+            open.addEventListener('click', () => {
+                open.hidden = true;
+                confirmForm.hidden = false;
+                document.getElementById('password').focus();
+            });
+
+            document.getElementById('deleteAccountCancel').addEventListener('click', () => {
+                confirmForm.hidden = true;
+                open.hidden = false;
+            });
+        })();
+    </script>
 </section>

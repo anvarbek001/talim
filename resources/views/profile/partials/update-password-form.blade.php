@@ -1,42 +1,44 @@
 <section>
-    <header>
-        <h2>{{ __('Update Password') }}</h2>
-        <p>{{ __('Ensure your account is using a long, random password to stay secure.') }}</p>
-    </header>
+    <div class="set-head">
+        <span class="set-head-icon is-mint"><i class="bi bi-shield-lock"></i></span>
+        <div>
+            <h2>Parolni o'zgartirish</h2>
+            <p>Hisobingiz xavfsiz bo'lishi uchun kamida 8 belgidan iborat, boshqa joyda ishlatilmagan parol tanlang.</p>
+        </div>
+    </div>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('password.update') }}">
         @csrf
         @method('put')
 
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
+        <div class="set-fields">
+            @foreach ([
+                ['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => 'Joriy parol', 'auto' => 'current-password'],
+                ['id' => 'update_password_password', 'name' => 'password', 'label' => 'Yangi parol', 'auto' => 'new-password'],
+                ['id' => 'update_password_password_confirmation', 'name' => 'password_confirmation', 'label' => 'Yangi parolni takrorlang', 'auto' => 'new-password'],
+            ] as $field)
+                <div class="set-field">
+                    <label for="{{ $field['id'] }}">{{ $field['label'] }}</label>
+                    <div class="set-input-wrap has-toggle">
+                        <i class="bi bi-key"></i>
+                        <input id="{{ $field['id'] }}" name="{{ $field['name'] }}" type="password"
+                            class="set-input {{ $errors->updatePassword->has($field['name']) ? 'is-invalid' : '' }}"
+                            autocomplete="{{ $field['auto'] }}">
+                        <button type="button" class="set-eye" data-toggle-password="{{ $field['id'] }}" aria-label="Parolni ko'rsatish">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    @foreach ($errors->updatePassword->get($field['name']) as $message)
+                        <div class="set-error">{{ $message }}</div>
+                    @endforeach
+                </div>
+            @endforeach
         </div>
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
+        <div class="set-actions">
+            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> Parolni yangilash</button>
             @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
-                >{{ __('Saved.') }}</p>
+                <span class="set-saved"><i class="bi bi-check-circle-fill"></i> Parol yangilandi</span>
             @endif
         </div>
     </form>

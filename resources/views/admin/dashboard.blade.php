@@ -10,6 +10,43 @@
                 komissiyasi hisoblanadi.</p>
         </div>
 
+        @if (session('success'))
+            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+                <i class="bi bi-check-circle"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @php
+            $aiEnabled = \App\Models\Setting::aiEnabled();
+        @endphp
+        <div class="ai-switch fade-up {{ $aiEnabled ? 'is-on' : '' }}">
+            <div class="ai-switch-icon"><i class="bi bi-stars"></i></div>
+            <div class="ai-switch-body">
+                <div class="ai-switch-title">
+                    Sun'iy intellekt
+                    <span class="ai-switch-badge">{{ $aiEnabled ? 'Hamma uchun ochiq' : 'Yopiq' }}</span>
+                </div>
+                <div class="ai-switch-text">
+                    @if ($aiEnabled)
+                        SI barcha o'qituvchi va o'quvchilarga ochiq. Bosh sahifada "SI ishga tushdi" banneri ko'rinadi.
+                    @else
+                        SI faqat Premium paketi faol o'qituvchilarga va kamida bitta o'qituvchi obunasi faol
+                        o'quvchilarga ochiq. Bosh sahifada "Tez orada" banneri ko'rinadi.
+                    @endif
+                </div>
+            </div>
+            <form method="POST" action="{{ route('admin.ai.update') }}"
+                onsubmit="return confirm('{{ $aiEnabled ? "SI hamma uchun yopilsinmi? Faqat obunachilarga ochiq qoladi." : "SI hamma uchun ochilsinmi?" }}')">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="enabled" value="{{ $aiEnabled ? 0 : 1 }}">
+                <button type="submit" class="ai-switch-btn">
+                    <i class="bi {{ $aiEnabled ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                    {{ $aiEnabled ? "SI'ni yopish" : "SI'ni hamma uchun ochish" }}
+                </button>
+            </form>
+        </div>
+
         <div class="stats-grid fade-up" style="animation-delay:.05s;">
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i class="bi bi-person-workspace"></i></div>
@@ -216,6 +253,18 @@
     </div>
 
     <style>
+        .ai-switch { display: flex; align-items: center; gap: 16px; padding: 18px 20px; margin-bottom: 20px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); }
+        .ai-switch.is-on { border-color: var(--mint); }
+        .ai-switch-icon { width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; color: #fff; background: linear-gradient(135deg, #7C5CFF, #F2A93B); }
+        .ai-switch-body { flex: 1; min-width: 0; }
+        .ai-switch-title { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .ai-switch-badge { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--line); color: var(--muted); }
+        .ai-switch.is-on .ai-switch-badge { background: var(--mint-soft); color: var(--mint); }
+        .ai-switch-text { font-size: .88rem; color: var(--muted); margin-top: 4px; }
+        .ai-switch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: 0; font-weight: 600; color: #fff; background: var(--primary); white-space: nowrap; cursor: pointer; }
+        .ai-switch.is-on .ai-switch-btn { background: var(--coral, #E8590C); }
+        .ai-switch-btn i { font-size: 1.15rem; }
+        @media (max-width: 640px) { .ai-switch { flex-wrap: wrap; } .ai-switch form, .ai-switch-btn { width: 100%; justify-content: center; } }
         .page-head { margin-bottom: 22px; }
         .page-head h1 { font-size: 1.5rem; margin: 4px 0 6px; }
         .page-sub { color: var(--muted); font-size: .88rem; margin: 0; max-width: 680px; }

@@ -20,14 +20,11 @@
         @endphp
         @include('partials.seo-meta')
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net">
         <link
-            href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+            href="{{ asset('vendor/fonts/fonts.css') }}"
             rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+        <link href="{{ asset('vendor/bootstrap-5.3.3/bootstrap.min.css') }}" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}">
 
         {{-- JSON-LD: Google va Yandex uchun structured data (rich snippet imkoniyati) --}}
         <script type="application/ld+json">
@@ -144,6 +141,19 @@
             }
 
             .btn-outline-navy:hover { background: var(--navy); color: #fff; }
+
+            .nav-profile-btn { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--navy); transition: .2s var(--ease); max-width: 100%; }
+            .nav-profile-btn:hover, .nav-profile-btn[aria-expanded="true"] { border-color: var(--navy); }
+            .nav-profile-avatar { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: .85rem; color: var(--navy-deep); background: var(--gold); text-transform: uppercase; }
+            .nav-profile-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+            .nav-profile-name { font-weight: 600; font-size: .9rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .nav-profile-role { font-size: .72rem; color: var(--muted); }
+            .nav-profile-caret { font-size: .75rem; color: var(--muted); transition: transform .2s var(--ease); }
+            .nav-profile-btn[aria-expanded="true"] .nav-profile-caret { transform: rotate(180deg); }
+            .nav-profile-menu { border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(12, 16, 36, .12); padding: 6px; min-width: 210px; }
+            .nav-profile-menu .dropdown-item { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 9px 12px; font-weight: 500; color: var(--ink); }
+            .nav-profile-menu .dropdown-item:hover { background: var(--paper); }
+            .nav-profile-menu .nav-profile-logout { color: #c0392b; }
 
             .btn-gold {
                 background: var(--gold);
@@ -791,17 +801,66 @@
                         <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">Imkoniyatlar</a></li>
                         <li class="nav-item">
                             <a class="nav-link nav-ai-link" href="#sun-iy-intellekt">
-                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">{{ config('features.ai_enabled') ? 'Yangi' : 'Tez orada' }}</span>
+                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">{{ \App\Models\Setting::aiEnabled() ? 'Yangi' : 'Tez orada' }}</span>
                             </a>
                         </li>
                         <li class="nav-item"><a class="nav-link" href="#fanlar">Fanlar</a></li>
                         <li class="nav-item"><a class="nav-link" href="#oqituvchilar">O'qituvchilar</a></li>
                         <li class="nav-item"><a class="nav-link" href="#fikrlar">Fikrlar</a></li>
                     </ul>
-                    <div class="d-flex gap-2 mt-3 mt-lg-0">
-                        <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">Kirish</a>
-                        <a href="{{ route('register') }}" class="btn btn-gold px-4">Ro'yxatdan o'tish</a>
-                    </div>
+                    @auth
+                        @php
+                            $navUser = auth()->user();
+                            $navRole = match (true) {
+                                $navUser->isUniversityUser() => 'OTM',
+                                $navUser->hasRole('admin') => 'Admin',
+                                $navUser->hasRole('teacher') => "O'qituvchi",
+                                default => "O'quvchi",
+                            };
+                        @endphp
+                        <div class="dropdown nav-profile mt-3 mt-lg-0">
+                            <button class="nav-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Profil menyusi">
+                                @if ($navUser->avatarUrl())
+                                    <img src="{{ $navUser->avatarUrl() }}" alt="" class="nav-profile-avatar">
+                                @else
+                                    <span class="nav-profile-avatar">{{ $navUser->initials() }}</span>
+                                @endif
+                                <span class="nav-profile-meta">
+                                    <span class="nav-profile-name">{{ $navUser->name }}</span>
+                                    <span class="nav-profile-role">{{ $navRole }}</span>
+                                </span>
+                                <i class="bi bi-chevron-down nav-profile-caret"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end nav-profile-menu">
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('dashboard') }}">
+                                        <i class="bi bi-grid-1x2"></i> Kabinetim
+                                    </a>
+                                </li>
+                                @unless ($navUser->isUniversityUser())
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                                            <i class="bi bi-person-gear"></i> Profil sozlamalari
+                                        </a>
+                                    </li>
+                                @endunless
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item nav-profile-logout">
+                                            <i class="bi bi-box-arrow-right"></i> Chiqish
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @else
+                        <div class="d-flex gap-2 mt-3 mt-lg-0">
+                            <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">Kirish</a>
+                            <a href="{{ route('register') }}" class="btn btn-gold px-4">Ro'yxatdan o'tish</a>
+                        </div>
+                    @endauth
                 </div>
             </div>
         </nav>
@@ -1199,7 +1258,7 @@
 
         <button type="button" class="back-to-top" id="backToTop" aria-label="Yuqoriga"><i class="bi bi-arrow-up"></i></button>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+        <script src="{{ asset('vendor/bootstrap-5.3.3/bootstrap.bundle.min.js') }}" defer></script>
         <script>
             (function () {
                 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

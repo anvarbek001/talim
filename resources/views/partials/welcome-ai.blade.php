@@ -1,9 +1,9 @@
 {{--
-    Bosh sahifa: sun'iy intellekt e'lon bo'limi. features.ai_enabled yoqilgan
+    Bosh sahifa: sun'iy intellekt e'lon bo'limi. admin SI'ni yoqqan (Setting::aiEnabled)
     bo'lsa "ishga tushdi", aks holda "tez orada" deb e'lon qiladi. O'ngdagi
     chat — qanday ishlashini ko'rsatuvchi namuna.
 --}}
-@php($aiLive = (bool) config('features.ai_enabled'))
+@php($aiLive = \App\Models\Setting::aiEnabled())
 <section id="sun-iy-intellekt" class="ai-section">
     <span class="ai-aurora a1"></span>
     <span class="ai-aurora a2"></span>

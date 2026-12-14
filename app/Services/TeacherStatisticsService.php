@@ -137,18 +137,14 @@ class TeacherStatisticsService
      */
     protected function teacherPurchasesQuery(int $teacherId)
     {
-        $sectionIds = Section::where('user_id', $teacherId)->pluck('id');
-        $bookIds = Book::where('user_id', $teacherId)->pluck('id');
-        $dtmIds = DtmTest::where('user_id', $teacherId)->pluck('id');
-        $sertifikatIds = SertifikatTest::where('user_id', $teacherId)->pluck('id');
-        $languageExamIds = LanguageExamTest::where('user_id', $teacherId)->pluck('id');
+        $ownedIds = fn (string $model) => $model::select('id')->where('user_id', $teacherId);
 
-        return Purchase::where(function ($query) use ($teacherId, $sectionIds, $bookIds, $dtmIds, $sertifikatIds, $languageExamIds) {
-            $query->where(fn ($q) => $q->where('purchasable_type', Section::class)->whereIn('purchasable_id', $sectionIds))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', Book::class)->whereIn('purchasable_id', $bookIds))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', DtmTest::class)->whereIn('purchasable_id', $dtmIds))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', SertifikatTest::class)->whereIn('purchasable_id', $sertifikatIds))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', LanguageExamTest::class)->whereIn('purchasable_id', $languageExamIds))
+        return Purchase::where(function ($query) use ($teacherId, $ownedIds) {
+            $query->where(fn ($q) => $q->where('purchasable_type', Section::class)->whereIn('purchasable_id', $ownedIds(Section::class)))
+                ->orWhere(fn ($q) => $q->where('purchasable_type', Book::class)->whereIn('purchasable_id', $ownedIds(Book::class)))
+                ->orWhere(fn ($q) => $q->where('purchasable_type', DtmTest::class)->whereIn('purchasable_id', $ownedIds(DtmTest::class)))
+                ->orWhere(fn ($q) => $q->where('purchasable_type', SertifikatTest::class)->whereIn('purchasable_id', $ownedIds(SertifikatTest::class)))
+                ->orWhere(fn ($q) => $q->where('purchasable_type', LanguageExamTest::class)->whereIn('purchasable_id', $ownedIds(LanguageExamTest::class)))
                 ->orWhere(fn ($q) => $q->where('purchasable_type', User::class)->where('purchasable_id', $teacherId));
         });
     }

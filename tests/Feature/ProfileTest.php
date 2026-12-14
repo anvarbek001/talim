@@ -77,8 +77,8 @@ test('a teacher sees the avatar upload and delete-account sections on the settin
 
     $response->assertOk();
     $response->assertSee('Profil rasmi');
-    $response->assertSee(__('Delete Account'));
-    $response->assertSee(__('Update Password'));
+    $response->assertSee("Hisobni o'chirish", false);
+    $response->assertSee("Parolni o'zgartirish", false);
 });
 
 test('a teacher can set their monthly subscription price', function () {
@@ -114,10 +114,10 @@ test('a student only sees the password and theme sections on the settings page',
     $response = $this->actingAs($student)->get(route('profile.edit'));
 
     $response->assertOk();
-    $response->assertSee(__('Update Password'));
-    $response->assertSee("Ko'rinish rejimi");
+    $response->assertSee("Parolni o'zgartirish", false);
+    $response->assertSee("Ko'rinish rejimi", false);
     $response->assertDontSee('Profil rasmi');
-    $response->assertDontSee(__('Delete Account'));
+    $response->assertDontSee("Hisobni o'chirish", false);
 });
 
 test('correct password must be provided to delete account', function () {
