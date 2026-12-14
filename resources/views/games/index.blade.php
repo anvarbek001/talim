@@ -278,6 +278,7 @@
             'aiTitle' => "SI bilan o'yin tuzish",
             'aiText' => "Mavzuni yozing — sun'iy intellekt bu o'yin uchun so'zlar, savollar va juftliklarni o'zi tayyorlab beradi.",
             'aiFeatures' => ["Bir bosishda to'plam", "Sinf darajasiga moslash", "Tahrirlash imkoni"],
+            'aiLiveText' => "To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi.",
         ])
 
         @if (session('success'))

@@ -53,7 +53,7 @@
             </a>
             <div class="field-hint mb-12">
                 Excel ustunlari: <strong>savol</strong>, <strong>variant_1..variant_4</strong>,
-                <strong>togri_variant</strong> (1-4 raqam). Word faylida esa savol "1. Savol matni?" ko'rinishida,
+                <strong>togri_variant</strong> (raqam 1-4, harf A-D yoki variant matni). Word faylida esa savol "1. Savol matni?" ko'rinishida,
                 variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> belgisi qo'yiladi.
                 Har bir blok/fan uchun alohida fayl yuklang — fayldagi savollar soni ko'rsatilgan miqdorga aniq mos kelishi kerak.
             </div>
@@ -88,7 +88,7 @@
             <div class="file-list" id="{{ $prefix }}_file_list"></div>
             <div class="field-hint">
                 Excel ustunlari: <strong>savol</strong>, <strong>variant_1..variant_4</strong>,
-                <strong>togri_variant</strong> (1-4 raqam). Word faylida esa savol "1. Savol matni?" ko'rinishida,
+                <strong>togri_variant</strong> (raqam 1-4, harf A-D yoki variant matni). Word faylida esa savol "1. Savol matni?" ko'rinishida,
                 variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> belgisi qo'yiladi.
             </div>
         </div>

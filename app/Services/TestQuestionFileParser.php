@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 
 class TestQuestionFileParser
 {
@@ -15,12 +16,14 @@ class TestQuestionFileParser
      * Picks the Excel or Word parser based on the uploaded file's extension.
      *
      * @return array<int, array{text: string, options: array<int, array{text: string}>, correct: int}>
+     *
+     * @throws ValidationException
      */
-    public function parse(UploadedFile $file): array
+    public function parse(UploadedFile $file, string $field = 'questions_file'): array
     {
         return $this->isWord($file)
-            ? $this->wordParser->parse($file)
-            : $this->excelParser->parse($file);
+            ? $this->wordParser->parse($file, $field)
+            : $this->excelParser->parse($file, $field);
     }
 
     protected function isWord(UploadedFile $file): bool

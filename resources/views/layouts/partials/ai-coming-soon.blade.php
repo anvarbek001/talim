@@ -5,15 +5,26 @@
     @param string $aiTitle     Sarlavha
     @param string $aiText      Qisqa tavsif
     @param array<int, string> $aiFeatures  Kichik "chip"lar ro'yxati
+    @param string|null $aiActionUrl  (ixtiyoriy) SI sinov rejimida ochiq bo'lsa — "Sinab ko'rish" havolasi
+    @param string|null $aiLiveText   (ixtiyoriy) SI yoqilganda (features.ai_enabled) ko'rsatiladigan matn
+    @param array|null  $aiInsight    (ixtiyoriy) SI yoqilganda banner ichidagi tahlil tugmasi:
+                                     ['url' => ..., 'label' => ..., 'payload' => [...]]
 --}}
+@php
+    $aiIsLive = config('features.ai_enabled') && (! empty($aiLiveText) || ! empty($aiActionUrl) || ! empty($aiInsight));
+@endphp
 <div class="ai-soon fade-up">
     <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
     <div class="ai-soon-body">
         <div class="ai-soon-head">
-            <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> Tez orada</span>
+            @if ($aiIsLive)
+                <span class="ai-soon-badge is-live"><i class="bi bi-lightning-charge-fill"></i> Beta · Ishlayapti</span>
+            @else
+                <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> Tez orada</span>
+            @endif
             <span class="ai-soon-title">{{ $aiTitle }}</span>
         </div>
-        <p class="ai-soon-text">{{ $aiText }}</p>
+        <p class="ai-soon-text">{{ $aiIsLive && ! empty($aiLiveText) ? $aiLiveText : $aiText }}</p>
         @if (! empty($aiFeatures))
             <div class="ai-soon-chips">
                 @foreach ($aiFeatures as $aiFeature)
@@ -21,7 +32,15 @@
                 @endforeach
             </div>
         @endif
+        @if ($aiIsLive && ! empty($aiInsight))
+            <div style="margin-top:10px;">
+                @include('layouts.partials.ai-insight', ['aiUrl' => $aiInsight['url'], 'aiLabel' => $aiInsight['label'], 'aiPayload' => $aiInsight['payload'] ?? []])
+            </div>
+        @endif
     </div>
+    @if (! empty($aiActionUrl) && config('features.ai_enabled'))
+        <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> Sinab ko'rish (beta)</a>
+    @endif
     <button type="button" class="ai-soon-btn" data-suggestion-open title="SI'dan nimani kutayotganingizni yozing">
         <i class="bi bi-chat-heart"></i> Fikr bildirish
     </button>
@@ -36,6 +55,7 @@
         @keyframes ai-soon-glow { 50% { box-shadow: 0 0 0 6px rgba(124, 92, 255, .15); } }
         .ai-soon-body { flex: 1 1 260px; min-width: 0; }
         .ai-soon-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .ai-soon-badge.is-live { background: var(--mint-soft); color: var(--mint); }
         .ai-soon-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: rgba(124, 92, 255, .14); color: #7C5CFF; }
         .ai-soon-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1rem; color: var(--text); }
         .ai-soon-text { margin: 0 0 8px; font-size: .86rem; color: var(--muted); line-height: 1.5; }
@@ -44,6 +64,8 @@
         .ai-soon-chip i { color: #12B886; }
         .ai-soon-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-weight: 700; font-size: .8rem; cursor: pointer; transition: .2s; }
         .ai-soon-btn:hover { border-color: #7C5CFF; color: #7C5CFF; }
+        .ai-soon-btn-primary { border: none; color: #fff; background: linear-gradient(90deg, #7C5CFF, #F2A93B); text-decoration: none; }
+        .ai-soon-btn-primary:hover { color: #fff; filter: brightness(1.08); }
         @media (max-width: 640px) { .ai-soon { padding: 14px; } .ai-soon-btn { width: 100%; justify-content: center; } }
     </style>
 @endonce

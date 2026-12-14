@@ -363,6 +363,10 @@
             </div>
         </div>
 
+        @if (config('features.ai_enabled'))
+            @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('anagramma.ai-fill', $group), 'aiFillItems' => "so'z va maslahatlar"])
+        @endif
+
         {{-- QR kod --}}
         <div class="card">
             <div class="card-head">

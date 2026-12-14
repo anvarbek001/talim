@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAiEnabled;
 use App\Http\Middleware\EnsureGamesSubscription;
 use App\Http\Middleware\EnsureLessonsEnabled;
 use App\Http\Middleware\EnsureLiveLessonsEnabled;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform' => EnsureUserIsPlatformMember::class,
             'interesting' => EnsureUserCanUseInterestingLessons::class,
             'games.subscribed' => EnsureGamesSubscription::class,
+            'ai.enabled' => EnsureAiEnabled::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));

@@ -183,7 +183,10 @@ class User extends Authenticatable implements Purchasable, Subscribable
      */
     public function canUsePremiumGames(): bool
     {
-        return $this->isUniversityUser() || $this->activeGamesSubscription() !== null || $this->hasAllAccess();
+        return config('features.games_free_for_testing')
+            || $this->isUniversityUser()
+            || $this->activeGamesSubscription() !== null
+            || $this->hasAllAccess();
     }
 
     /**

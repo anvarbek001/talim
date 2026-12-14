@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\TestController as AdminTestController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AiGameController;
+use App\Http\Controllers\AiInsightsController;
 use App\Http\Controllers\AnagrammaController;
 use App\Http\Controllers\AnagrammaPlayController;
 use App\Http\Controllers\BookController;
@@ -43,6 +45,8 @@ use App\Http\Controllers\StudentStatisticsController;
 use App\Http\Controllers\StudentTeacherController;
 use App\Http\Controllers\StudentTestController;
 use App\Http\Controllers\SuggestionController;
+use App\Http\Controllers\TeacherAiController;
+use App\Http\Controllers\TeacherAiCurriculumController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherPlanController;
 use App\Http\Controllers\TeacherStudentController;
@@ -154,6 +158,7 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::controller(TopicController::class)->group(function () {
+            Route::get('/topics', 'index')->name('topics.index');
             Route::put('/topic/update/{id}', 'update')->name('topic.update');
             Route::delete('/topic/delete/{topic}', 'delete')->name('topic.delete');
         });
@@ -211,6 +216,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::controller(StudentStatisticsController::class)->group(function () {
             Route::get('/student/statistics', 'index')->name('student-statistics.index');
+        });
+
+        // SI: o'quvchining shaxsiy tahlili va "Nega xato?" izohlari (config/features.php: ai_enabled).
+        Route::controller(AiInsightsController::class)->middleware(['auth', 'ai.enabled'])->group(function () {
+            Route::post('/student/statistics/ai-analysis', 'studentAnalysis')->name('student-ai.analysis');
+            Route::post('/student/tests/attempts/{attempt}/answers/{answer}/ai-explain', 'explainMistake')->name('student-ai.explain');
         });
 
         Route::controller(StudentPaymentController::class)->middleware('auth')->group(function () {
@@ -298,10 +309,29 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/teacher/students/attempts/{attempt}/answers/{answer}/grade', 'grade')->middleware(['auth'])->name('teacher-students.grade');
         });
 
+        Route::controller(AiInsightsController::class)->middleware(['auth', 'ai.enabled'])->group(function () {
+            Route::post('/teacher/students/ai-analysis', 'teacherAnalysis')->name('teacher-ai.analysis');
+            Route::post('/teacher/students/attempts/{attempt}/answers/{answer}/ai-score', 'suggestScore')->name('teacher-ai.score');
+        });
+
         // O'qituvchi o'z oylik obuna narxini shu yerda belgilaydi.
         Route::controller(TeacherSubscriptionController::class)->group(function () {
             Route::get('/teacher/subscription', 'index')->name('teacher-subscription.index');
             Route::put('/teacher/subscription', 'update')->name('teacher-subscription.update');
+        });
+
+        // SI bilan test tuzish — sinov rejimi (config/features.php: ai_enabled).
+        Route::controller(TeacherAiController::class)->middleware(['auth', 'ai.enabled'])->group(function () {
+            Route::get('/teacher/ai/test-generator', 'create')->name('teacher-ai.tests.create');
+            Route::post('/teacher/ai/test-generator', 'generate')->name('teacher-ai.tests.generate');
+            Route::post('/teacher/ai/test-generator/save', 'save')->name('teacher-ai.tests.save');
+        });
+
+        Route::controller(TeacherAiCurriculumController::class)->middleware(['auth', 'ai.enabled'])->group(function () {
+            Route::get('/teacher/ai/curriculum', 'create')->name('teacher-ai.curriculum.create');
+            Route::post('/teacher/ai/curriculum', 'generate')->name('teacher-ai.curriculum.generate');
+            Route::post('/teacher/ai/curriculum/save', 'save')->name('teacher-ai.curriculum.save');
+            Route::post('/teacher/ai/curriculum/discard', 'discard')->name('teacher-ai.curriculum.discard');
         });
 
         // O'qituvchi uchun barcha pullik tariflar (Premium paket + alohida tariflar) bitta sahifada.
@@ -418,6 +448,13 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/game-sets/{gameSet}/items', 'storeItem')->name('games.items.store');
             Route::put('/game-items/{gameItem}', 'updateItem')->name('games.items.update');
             Route::delete('/game-items/{gameItem}', 'destroyItem')->name('games.items.destroy');
+        });
+
+        // SI bilan o'yin to'plamini to'ldirish (config/features.php: ai_enabled).
+        Route::controller(AiGameController::class)->middleware('ai.enabled')->group(function () {
+            Route::post('/game-sets/{gameSet}/ai-fill', 'fillGameSet')->middleware('games.subscribed')->name('games.sets.ai-fill');
+            Route::post('/anagramma/groups/{group}/ai-fill', 'fillAnagramma')->name('anagramma.ai-fill');
+            Route::post('/yesno/groups/{group}/ai-fill', 'fillYesNo')->name('yesno.ai-fill');
         });
 
         Route::controller(YesNoController::class)->group(function () {

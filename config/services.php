@@ -65,4 +65,14 @@ return [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
+
+    // Google Gemini (Interactions API). Kalit: https://aistudio.google.com
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-4-hydrogen'),
+        'fallback_models' => array_filter(explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.8-flash'))),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'api_revision' => env('GEMINI_API_REVISION', '2026-05-20'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 90),
+    ],
 ];

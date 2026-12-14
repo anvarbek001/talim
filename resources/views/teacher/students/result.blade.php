@@ -100,12 +100,15 @@
                                 <form action="{{ route('teacher-students.grade', [$attempt, $answer]) }}" method="POST" class="grade-form">
                                     @csrf
                                     <label class="grade-label">Ball (maks. {{ $answer->max_score }})</label>
-                                    <input type="number" name="score" class="text-control grade-score-input" min="0"
+                                    <input type="number" name="score" id="grade-score-{{ $answer->id }}" class="text-control grade-score-input" min="0"
                                         max="{{ $answer->max_score }}" required>
                                     <button type="submit" class="btn-primary">
                                         <i class="bi bi-check-circle"></i> Baholash
                                     </button>
                                 </form>
+                                @if (config('features.ai_enabled'))
+                                    @include('layouts.partials.ai-insight', ['aiUrl' => route('teacher-ai.score', [$attempt, $answer]), 'aiLabel' => 'SI ball taklifi', 'aiFill' => '#grade-score-'.$answer->id, 'aiSmall' => true])
+                                @endif
                             @endif
                         </div>
                     </div>

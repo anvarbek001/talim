@@ -27,4 +27,22 @@ return [
     */
     'live_lessons_enabled' => env('FEATURE_LIVE_LESSONS_ENABLED', true),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sun'iy intellekt (SI) — sinov rejimi
+    |--------------------------------------------------------------------------
+    |
+    | Hozircha faqat lokal sinov uchun: yoqilganda o'qituvchi panelida
+    | "SI bilan test tuzish" sinov sahifasi ochiladi. Kalit va model
+    | config/services.php → gemini bo'limida. Standart holatda o'chiq.
+    |
+    */
+    'ai_enabled' => env('FEATURE_AI_ENABLED', false),
+
+    /*
+    | Sinov rejimi: pullik o'yinlar (GameType) obunasiz hammaga ochiq bo'ladi.
+    | Faqat lokal sinov uchun — productionda false bo'lishi shart.
+    */
+    'games_free_for_testing' => env('FEATURE_GAMES_FREE_FOR_TESTING', false),
+
 ];

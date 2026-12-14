@@ -26,6 +26,8 @@
             'aiTitle' => "SI bilan natijalar tahlili",
             'aiText' => "Sun'iy intellekt har bir o'quvchining natijalarini tahlil qilib, zaif mavzularni, ko'p takrorlanadigan xatolarni va nimaga e'tibor berish kerakligini ko'rsatadi.",
             'aiFeatures' => ["Zaif mavzular", "Guruh bo'yicha umumiy tahlil", "Yozma javoblarga ball taklifi"],
+            'aiLiveText' => "Barcha o'quvchilar bo'yicha umumiy tahlil uchun pastdagi tugmani bosing. Bitta o'quvchi tahlili — uning kartasini ochganda. Yozma javoblarga ball taklifi — natija sahifasida.",
+            'aiInsight' => $students->isNotEmpty() ? ['url' => route('teacher-ai.analysis'), 'label' => "Guruh bo'yicha umumiy tahlil"] : null,
         ])
 
         @if ($students->isEmpty())
@@ -80,6 +82,11 @@
                         </div>
 
                         <div class="student-attempts">
+                            @if (config('features.ai_enabled'))
+                                <div style="padding:6px 4px 10px;">
+                                    @include('layouts.partials.ai-insight', ['aiUrl' => route('teacher-ai.analysis'), 'aiLabel' => "SI: shu o'quvchini tahlil qilish", 'aiPayload' => ['student_id' => $student->id], 'aiSmall' => true])
+                                </div>
+                            @endif
                             @foreach ($row['attempts'] as $attempt)
                                 <a href="{{ route('teacher-students.result', $attempt) }}" class="attempt-row">
                                     <span class="attempt-type">{{ $typeLabel($attempt->testable_type) }}</span>

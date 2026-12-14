@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\AiClient;
 use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\BookRepository;
@@ -20,6 +21,7 @@ use App\Repositories\SectionRepository;
 use App\Repositories\SertifikatTestRepository;
 use App\Repositories\TopicRepository;
 use App\Repositories\TopicTestRepository;
+use App\Services\Ai\GeminiClient;
 use App\Services\TestQuestionImageService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
@@ -41,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SertifikatTestRepositoryInterface::class, SertifikatTestRepository::class);
         $this->app->bind(LanguageExamTestRepositoryInterface::class, LanguageExamTestRepository::class);
         $this->app->bind(BookRepositoryInterface::class, BookRepository::class);
+
+        // SI provayderi — boshqasiga o'tish uchun faqat shu qatorni almashtirish kifoya.
+        $this->app->bind(AiClient::class, GeminiClient::class);
     }
 
     /**

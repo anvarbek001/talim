@@ -30,7 +30,7 @@ class TopicService
             'grade_id' => $data['grade_id'],
             'section_id' => $section_id,
             'title' => $data['topic_title'],
-            'description' => $data['topic_description'],
+            'description' => $data['topic_description'] ?? null,
         ]);
     }
 
@@ -51,7 +51,7 @@ class TopicService
             'grade_id' => $data['grade_id'],
             'section_id' => $data['section_id'],
             'title' => $data['topic_title'],
-            'description' => $data['topic_description'],
+            'description' => $data['topic_description'] ?? null,
         ]);
     }
 

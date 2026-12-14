@@ -14,6 +14,8 @@
             'aiTitle' => "SI bilan test tuzish",
             'aiText' => "Mavzu matni, PDF yoki kitobni yuklang — sun'iy intellekt bir necha soniyada test savollari va javob variantlarini tayyorlaydi. Siz faqat tekshirib, tasdiqlaysiz.",
             'aiFeatures' => ["Mavzudan avtomatik savollar", "DTM va sertifikat formatida", "Har bir javobga izoh"],
+            'aiActionUrl' => config('features.ai_enabled') ? route('teacher-ai.tests.create') : null,
+            'aiLiveText' => "Mavzu matni yoki mavzu nomini yozing — SI savollar, javob variantlari va izohlarni tuzadi. Tekshirib, \"Testlarim\"ga saqlaysiz.",
         ])
 
         {{-- ========================================================= --}}
@@ -44,28 +46,19 @@
                 <div class="field">
                     <label class="field-label">Mavzu</label>
                     @if ($topics->count())
-                        <select name="topic_id" class="select-control" id="topic_test_topic_id" required>
-                            <option value="" disabled selected>Mavzu tanlang</option>
-                            @foreach ($topics as $topic)
-                                <option value="{{ $topic->id }}" data-science="{{ $topic->science_id }}"
-                                    data-grade="{{ $topic->grade_id }}" data-section="{{ $topic->section_id }}">
-                                    {{ $topic->science->title }} | {{ $topic->grade->title }} |
-                                    {{ $topic->section->title }} | {{ $topic->title }}
-                                </option>
-                            @endforeach
-                        </select>
+                        @include('layouts.partials.topic-picker', ['selectId' => 'topic_test_topic_id', 'withMeta' => true])
                         <input type="hidden" name="science_id" id="topic_test_science_id">
                         <input type="hidden" name="grade_id" id="topic_test_grade_id">
                         <input type="hidden" name="section_id" id="topic_test_section_id">
                         <div class="field-hint">
                             <i class="bi bi-info-circle"></i>
-                            Narx tanlangan mavzuning bo'limiga bog'liq — "Video dars joylash" sahifasidagi
-                            "Mavzular ro'yxati"dan boshqariladi.
+                            Mavzular fan · sinf · bo'lim bo'yicha guruhlangan. Narx bo'limga bog'liq —
+                            <a href="{{ route('topics.index') }}">"Bo'lim va mavzular"</a> sahifasidan boshqariladi.
                         </div>
                     @else
                         <div class="empty-hint">
                             <i class="bi bi-info-circle"></i>
-                            Hali mavzu yo'q — <a href="{{ route('lesson') }}">avval mavzu yarating</a>
+                            Hali mavzu yo'q — <a href="{{ route('topics.index') }}">avval mavzu yarating</a>
                         </div>
                     @endif
                 </div>
@@ -488,15 +481,7 @@
                     <div class="mb-16 form-grid form-grid-2">
                         <div class="field">
                             <label class="field-label">Mavzu</label>
-                            <select name="topic_id" class="select-control" id="edit_topic_test_topic_id" required>
-                                @foreach ($topics as $topic)
-                                    <option value="{{ $topic->id }}" data-science="{{ $topic->science_id }}"
-                                        data-grade="{{ $topic->grade_id }}" data-section="{{ $topic->section_id }}">
-                                        {{ $topic->science->title }} | {{ $topic->grade->title }} |
-                                        {{ $topic->section->title }} | {{ $topic->title }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            @include('layouts.partials.topic-picker', ['selectId' => 'edit_topic_test_topic_id', 'withMeta' => true, 'selected' => 0])
                             <input type="hidden" name="science_id" id="edit_topic_test_science_id">
                             <input type="hidden" name="grade_id" id="edit_topic_test_grade_id">
                             <input type="hidden" name="section_id" id="edit_topic_test_section_id">
@@ -2186,6 +2171,7 @@
 
             function fillTopicModal(payload) {
                 const form = document.getElementById('editTopicTestForm');
+                window.TopicPicker?.reset('edit_topic_test_topic_id');
                 document.getElementById('edit_topic_test_topic_id').value = payload.topic_id;
                 document.getElementById('edit_topic_test_science_id').value = payload.science_id;
                 document.getElementById('edit_topic_test_grade_id').value = payload.grade_id;

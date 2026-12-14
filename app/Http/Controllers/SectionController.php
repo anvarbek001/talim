@@ -26,7 +26,7 @@ class SectionController extends Controller
             $topic = $this->topicServ->create($validated, $request->section_id);
         }
 
-        return redirect()->route('lesson')->with('success', "Bo'lim va mavzu muvaffaqiyatli yaratildi");
+        return redirect()->route('topics.index')->with('success', "Bo'lim va mavzu muvaffaqiyatli yaratildi");
     }
 
     public function find(Request $request)
@@ -53,9 +53,9 @@ class SectionController extends Controller
         try {
             $this->sectionServ->update($section, $validated);
         } catch (Exception $e) {
-            return redirect()->route('lesson')->with('error', $e->getMessage());
+            return redirect()->route('topics.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('lesson')->with('success', "Bo'lim narxi yangilandi");
+        return redirect()->route('topics.index')->with('success', "Bo'lim narxi yangilandi");
     }
 }

@@ -29,7 +29,7 @@ test('a teacher can create a new section with a price', function () {
         'topic_description' => 'Mavzu tavsifi',
     ]);
 
-    $response->assertRedirect(route('lesson'));
+    $response->assertRedirect(route('topics.index'));
     $section = Section::first();
     expect($section)->not->toBeNull();
     expect($section->price)->toBe(20000);
@@ -65,7 +65,7 @@ test('a teacher can edit their own section price', function () {
         'price' => 30000,
     ]);
 
-    $response->assertRedirect(route('lesson'));
+    $response->assertRedirect(route('topics.index'));
     expect($section->fresh()->price)->toBe(30000);
 });
 

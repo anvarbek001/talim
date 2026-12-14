@@ -395,6 +395,10 @@
             </div>
         </div>
 
+        @if (config('features.ai_enabled'))
+            @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('yesno.ai-fill', $group), 'aiFillItems' => "tasdiqlar"])
+        @endif
+
         {{-- QR kod --}}
         <div class="card">
             <div class="card-head">

@@ -123,7 +123,13 @@
                 transition: background .35s ease, border-color .35s ease;
                 overflow-y: auto;
                 overscroll-behavior: contain;
-                scrollbar-width: thin;
+                /* Menyu uzun bo'lsa aylantirish ishlaydi, lekin scroll chizig'i ko'rinmaydi. */
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+
+            .sidebar::-webkit-scrollbar {
+                display: none;
             }
 
             /* ===== OTM bilan umumiy sahifalar (Qiziqarli darslar) komponentlari ===== */
@@ -1006,9 +1012,13 @@
                     <i class="bi bi-collection-play"></i> Mening darslarim
                 </a>
                 <a href="{{ route('lesson') }}" class="nav-link {{ request()->routeIs('lesson') ? 'active' : '' }}">
-                    <i class="bi bi-cloud-upload"></i> Dars joylash
+                    <i class="bi bi-cloud-upload"></i> Video dars joylash
                 </a>
             @endif
+            <a href="{{ route('topics.index') }}"
+                class="nav-link {{ request()->routeIs('topics.index', 'teacher-ai.curriculum.*') ? 'active' : '' }}">
+                <i class="bi bi-diagram-3"></i> Bo'lim va mavzular
+            </a>
             {{-- <a href="{{ route('book') }}" class="nav-link {{ request()->routeIs('book') ? 'active' : '' }}">
             <i class="bi bi-cloud-upload"></i> Yangi kitob joylash
         </a> --}}
@@ -1142,8 +1152,9 @@
             <a href="{{ route('dashboard') }}" class="sheet-link"><i class="bi bi-grid-1x2-fill"></i> Bosh sahifa</a>
             @if (config('features.lessons_enabled'))
                 <a href="{{ route('lessons.mine') }}" class="sheet-link"><i class="bi bi-collection-play"></i> Mening darslarim</a>
-                <a href="{{ route('lesson') }}" class="sheet-link"><i class="bi bi-cloud-upload"></i> Dars joylash</a>
+                <a href="{{ route('lesson') }}" class="sheet-link"><i class="bi bi-cloud-upload"></i> Video dars joylash</a>
             @endif
+            <a href="{{ route('topics.index') }}" class="sheet-link"><i class="bi bi-diagram-3"></i> Bo'lim va mavzular</a>
             <a href="{{ route('tests.index') }}" class="sheet-link"><i class="bi bi-patch-question"></i> Testlarim</a>
             <a href="{{ route('books.mine') }}" class="sheet-link"><i class="bi bi-journal-bookmark-fill"></i> Kitoblarim</a>
             <a href="{{ route('interesting.index') }}" class="sheet-link"><i class="bi bi-controller"></i> Qiziqarli darslar</a>

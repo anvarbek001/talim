@@ -23,6 +23,8 @@
             'aiTitle' => "SI shaxsiy tahlilchi",
             'aiText' => "Sun'iy intellekt natijalaringizni tahlil qilib, qaysi mavzularni takrorlash kerakligini aytadi va imtihongacha shaxsiy tayyorlanish rejasini tuzib beradi.",
             'aiFeatures' => ["Zaif mavzularingiz", "Shaxsiy tayyorlanish rejasi", "O'sish bo'yicha maslahatlar"],
+            'aiLiveText' => "Tugmani bosing — SI oxirgi test natijalaringizni tahlil qilib, zaif mavzularingizni va shaxsiy tayyorlanish rejasini ko'rsatadi.",
+            'aiInsight' => ['url' => route('student-ai.analysis'), 'label' => 'Natijalarimni tahlil qilish'],
         ])
 
         <div class="progress-tabs fade-up" style="animation-delay:.02s;">

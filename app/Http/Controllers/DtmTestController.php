@@ -120,7 +120,7 @@ class DtmTestController extends Controller implements HasMiddleware
         $questions = [];
 
         foreach ($slots as $slot) {
-            $parsed = $this->fileParser->parse($request->file($slot['file']));
+            $parsed = $this->fileParser->parse($request->file($slot['file']), $slot['file']);
 
             if (count($parsed) !== $slot['count']) {
                 throw ValidationException::withMessages([

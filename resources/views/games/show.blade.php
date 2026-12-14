@@ -413,6 +413,10 @@
             <div class="mine-alert"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
         @endif
 
+        @if (config('features.ai_enabled'))
+            @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('games.sets.ai-fill', $set), 'aiFillItems' => mb_strtolower($game->itemLabel()).'lar'])
+        @endif
+
         @if ($items->total() < $game->minItems())
             <div class="min-note">
                 <i class="bi bi-info-circle-fill"></i>

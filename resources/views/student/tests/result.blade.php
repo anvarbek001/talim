@@ -28,6 +28,7 @@
             'aiTitle' => "\"Nega xato?\" — SI tushuntiradi",
             'aiText' => "Tez orada har bir xato javobingiz uchun sun'iy intellekt qisqa va tushunarli izoh beradi: to'g'ri javob nima uchun to'g'ri va qayerda adashdingiz.",
             'aiFeatures' => ["Har bir xato uchun izoh", "Oddiy tilda", "Mavzuni takrorlash uchun maslahat"],
+            'aiLiveText' => "Har bir xato javob ostidagi \"Nega xato?\" tugmasini bosing — SI to'g'ri javobni sodda tilda tushuntirib beradi.",
         ])
 
         <div class="card fade-up score-card" style="animation-delay:.04s;">
@@ -74,6 +75,9 @@
                         <div class="review-answer">Sizning javobingiz: <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
                         @unless ($isCorrect)
                             <div class="review-correct">To'g'ri javob: <strong>{{ $correct?->option_text }}</strong></div>
+                            @if (config('features.ai_enabled') && $question)
+                                @include('layouts.partials.ai-insight', ['aiUrl' => route('student-ai.explain', [$attempt, $answer]), 'aiLabel' => 'Nega xato?', 'aiSmall' => true])
+                            @endif
                         @endunless
                     </div>
                 </div>

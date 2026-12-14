@@ -492,6 +492,7 @@
             'aiTitle' => "SI bilan o'yinlarni tez tuzish",
             'aiText' => "Tez orada mavzu nomini yozishning o'zi kifoya bo'ladi — anagramma so'zlari, viktorina savollari va boshqa o'yinlar to'plamini sun'iy intellekt tayyorlaydi.",
             'aiFeatures' => ["Barcha o'yin turlari uchun", "Fan atamalaridan so'zlar", "Vaqtingizni tejaydi"],
+            'aiLiveText' => "To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi.",
         ])
 
         @if (session('success'))
