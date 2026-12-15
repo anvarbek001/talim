@@ -33,6 +33,12 @@
                 </span>
                 <i class="bi bi-arrow-right ai-curriculum-arrow"></i>
             </a>
+        @else
+            @include('layouts.partials.ai-coming-soon', [
+                'aiTitle' => "SI bilan bo'lim va mavzular tuzish",
+                'aiText' => "Fan va sinfni tanlang — sun'iy intellekt butun o'quv rejani bo'lim va mavzular bilan tuzib beradi yoki mavjud bo'limga yangi mavzular taklif qiladi.",
+                'aiFeatures' => ["Butun reja bir bosishda", "Mavjud bo'limga mavzu qo'shish", "Tahrirlash imkoni"],
+            ])
         @endif
 
         <div class="topics-layout">

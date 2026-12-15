@@ -12,6 +12,9 @@
 --}}
 @php
     $aiIsLive = (auth()->user()?->canUseAi() ?? false) && (! empty($aiLiveText) || ! empty($aiActionUrl) || ! empty($aiInsight));
+    // SI admin tomonidan yoqilgan, lekin foydalanuvchida obuna yo'q — SI obunaga bonus ekanini aytamiz.
+    $aiLocked = ! $aiIsLive && auth()->check() && ! auth()->user()->canUseAi() && \App\Models\Setting::aiEnabled();
+    $aiLockedForTeacher = $aiLocked && auth()->user()->hasRole('teacher');
 @endphp
 <div class="ai-soon fade-up">
     <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
@@ -19,12 +22,24 @@
         <div class="ai-soon-head">
             @if ($aiIsLive)
                 <span class="ai-soon-badge is-live"><i class="bi bi-lightning-charge-fill"></i> Beta · Ishlayapti</span>
+            @elseif ($aiLocked)
+                <span class="ai-soon-badge is-premium"><i class="bi bi-gem"></i> Premium obunachilar uchun</span>
             @else
                 <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> Tez orada</span>
             @endif
             <span class="ai-soon-title">{{ $aiTitle }}</span>
         </div>
         <p class="ai-soon-text">{{ $aiIsLive && ! empty($aiLiveText) ? $aiLiveText : $aiText }}</p>
+        @if ($aiLocked)
+            <p class="ai-soon-text ai-soon-locked">
+                <i class="bi bi-lock-fill"></i>
+                @if ($aiLockedForTeacher)
+                    SI ishga tushdi va Premium paketga bonus sifatida beriladi. Premium'ni faollashtiring — SI shu yerda ochiladi.
+                @else
+                    SI ishga tushdi va o'qituvchi obunasiga bonus sifatida beriladi. Biror o'qituvchiga obuna bo'ling — obuna davomida SI ochiq bo'ladi.
+                @endif
+            </p>
+        @endif
         @if (! empty($aiFeatures))
             <div class="ai-soon-chips">
                 @foreach ($aiFeatures as $aiFeature)
@@ -43,6 +58,8 @@
     </div>
     @if (! empty($aiActionUrl) && (auth()->user()?->canUseAi() ?? false))
         <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> Sinab ko'rish (beta)</a>
+    @elseif ($aiLockedForTeacher)
+        <a href="{{ route('teacher-plans.index') }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> Premium olish</a>
     @endif
     {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
     @auth
@@ -70,6 +87,9 @@
         .ai-soon-body { flex: 1 1 260px; min-width: 0; }
         .ai-soon-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
         .ai-soon-badge.is-live { background: var(--mint-soft); color: var(--mint); }
+        .ai-soon-badge.is-premium { background: rgba(242, 169, 59, .16); color: #D98A10; }
+        .ai-soon-locked { color: var(--text); font-weight: 600; }
+        .ai-soon-locked i { color: #F2A93B; }
         .ai-soon-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: rgba(124, 92, 255, .14); color: #7C5CFF; }
         .ai-soon-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1rem; color: var(--text); }
         .ai-soon-text { margin: 0 0 8px; font-size: .86rem; color: var(--muted); line-height: 1.5; }

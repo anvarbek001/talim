@@ -181,3 +181,24 @@ test('the welcome page follows the admin ai switch', function () {
     Setting::setAiEnabled(false);
     $this->get(route('welcome'))->assertOk()->assertSee('Tez orada · Yangi imkoniyat')->assertDontSee('Yangi · Ishga tushdi');
 });
+
+test('the topics page shows the ai teaser when ai is off and the button for premium teachers when on', function () {
+    $plain = accessUser('teacher');
+    $premium = accessUser('teacher');
+    givePremium($premium);
+
+    Setting::setAiEnabled(false);
+    $this->actingAs($premium)->get(route('topics.index'))
+        ->assertOk()
+        ->assertSee('Tez orada')
+        ->assertDontSee(route('teacher-ai.curriculum.create'), false);
+
+    Setting::setAiEnabled(true);
+    $this->actingAs($premium)->get(route('topics.index'))
+        ->assertSee(route('teacher-ai.curriculum.create'), false);
+
+    $this->actingAs($plain)->get(route('topics.index'))
+        ->assertSee('Premium obunachilar uchun')
+        ->assertSee(route('teacher-plans.index'), false)
+        ->assertDontSee(route('teacher-ai.curriculum.create'), false);
+});
