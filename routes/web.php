@@ -117,6 +117,7 @@ Route::controller(LessonController::class)->middleware(['lessons.enabled', 'plat
     Route::get('/lesson', 'index')->name('lesson');
     Route::post('/lesson', 'store')->name('lessons.store');
     Route::get('/my-lessons', 'myLessons')->name('lessons.mine');
+    Route::put('/my-lessons/{lesson}', 'update')->name('lessons.update');
 });
 
 Route::get('/lesson-files/{lessonFile}/stream', [LessonFileController::class, 'stream'])

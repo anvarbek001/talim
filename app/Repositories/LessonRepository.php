@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Lesson;
 use App\Repositories\Contracts\LessonRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Override;
 
@@ -46,16 +47,20 @@ class LessonRepository implements LessonRepositoryInterface
      * @param  array{q?: string, per_page?: int}  $filters
      */
     #[Override]
-    public function forUser(int $userId, array $filters = []): LengthAwarePaginator
+    public function forUser(int $userId, array $filters = []): Collection
     {
         return $this
             ->model
-            ->where('user_id', $userId)
-            ->with(['science', 'grade', 'section', 'topic', 'lessonfiles'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
-            ->latest()
-            ->paginate($filters['per_page'] ?? 12)
-            ->withQueryString();
+            ->where('lessons.user_id', $userId)
+            ->with(['science', 'grade', 'section.topics:id,section_id', 'topic', 'lessonfiles'])
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('lessons.title', 'like', "%{$search}%"))
+            ->orderByRaw('lessons.section_id is null')
+            ->orderBy('lessons.grade_id')
+            ->orderBy('lessons.section_id')
+            ->orderByRaw('lessons.topic_id is null')
+            ->orderBy('lessons.topic_id')
+            ->orderBy('lessons.id')
+            ->get();
     }
 
     #[Override]

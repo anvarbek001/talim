@@ -8,6 +8,7 @@ use App\Models\Topic;
 use App\Repositories\Contracts\LessonRepositoryInterface;
 use App\Support\Youtube;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class LessonService
     /**
      * @param  array{q?: string}  $filters
      */
-    public function myLessons(int $userId, array $filters = []): LengthAwarePaginator
+    public function myLessons(int $userId, array $filters = []): Collection
     {
         return $this->lessonRepo->forUser($userId, $filters);
     }
@@ -42,6 +43,21 @@ class LessonService
         return $this->lessonRepo->update($lesson, [
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
+        ]);
+    }
+
+    /**
+     * @param  array{title: string, description?: string|null}  $data
+     */
+    public function updateTeacherLesson(Lesson $lesson, array $data, Topic $topic): Lesson
+    {
+        return $this->lessonRepo->update($lesson, [
+            'title' => $data['title'],
+            'description' => $data['description'] ?? '',
+            'topic_id' => $topic->id,
+            'section_id' => $topic->section_id,
+            'science_id' => $topic->science_id,
+            'grade_id' => $topic->grade_id,
         ]);
     }
 

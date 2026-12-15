@@ -4,6 +4,7 @@ namespace App\Repositories\Contracts;
 
 use App\Models\Lesson;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 interface LessonRepositoryInterface
 {
@@ -17,9 +18,13 @@ interface LessonRepositoryInterface
     public function find(int $id);
 
     /**
-     * @param  array{q?: string, per_page?: int}  $filters
+     * O'qituvchining darslari o'quv rejasi tartibida: sinf → bo'lim → mavzu
+     * (bo'lim ichida mavzular yaratilgan tartibda, ya'ni 1-mavzudan) → dars.
+     *
+     * @param  array{q?: string}  $filters
+     * @return Collection<int, Lesson>
      */
-    public function forUser(int $userId, array $filters = []): LengthAwarePaginator;
+    public function forUser(int $userId, array $filters = []): Collection;
 
     public function update(Lesson $lesson, array $data): Lesson;
 

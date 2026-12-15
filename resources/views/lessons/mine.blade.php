@@ -42,75 +42,224 @@
                 @endif
             </div>
         @else
-            <div class="mine-grid">
-                @foreach ($lessons as $index => $lesson)
+            @php
+                $sectionGroups = $lessons->groupBy(fn ($lesson) => $lesson->section_id ?? 0);
+            @endphp
+
+            <div class="mine-sections">
+                @foreach ($sectionGroups as $sectionId => $sectionLessons)
                     @php
-                        $videos = $lesson->lessonfiles->filter(fn($f) => $f->isVideo())->values();
-                        $primaryVideo = $videos->first(fn($f) => $f->embedUrl()) ?? $videos->first();
-                        $bookFiles = $lesson->lessonfiles->filter(fn($f) => !$f->isVideo());
-                        $accent = $lesson->science->color ?? '#6C5CE7';
+                        $section = $sectionLessons->first()->section;
+                        $firstLesson = $sectionLessons->first();
+                        $topicNumbers = $section
+                            ? $section->topics->sortBy('id')->values()->mapWithKeys(fn ($topic, $i) => [$topic->id => $i + 1])
+                            : collect();
+                        $sectionAccent = $firstLesson->science->color ?? '#6C5CE7';
                     @endphp
-                    <div class="lesson-card fade-up" style="animation-delay:{{ min($index * 0.06, 0.3) }}s;" data-lesson-card>
-                        <div class="lesson-video" data-lesson-video style="background:linear-gradient(135deg,{{ $accent }},#9C8CFF);">
-                            @include('lessons.partials._video-frame', ['video' => $primaryVideo, 'accent' => $accent])
-                        </div>
-
-                        <div class="lesson-card-body">
-                            <div class="lesson-card-title">{{ $lesson->title }}</div>
-
-                            <div class="lesson-chip-row">
-                                <span class="lesson-chip" style="background:{{ $accent }}1A;color:{{ $accent }};">
-                                    <i class="bi bi-book"></i> {{ $lesson->science->title ?? '—' }}
-                                </span>
-                                <span class="lesson-chip lesson-chip-muted">
-                                    <i class="bi bi-mortarboard"></i> {{ $lesson->grade->title ?? '—' }}
-                                </span>
-                                <span class="lesson-chip lesson-chip-muted">
-                                    <i class="bi bi-clock"></i> {{ $lesson->created_at->diffForHumans() }}
-                                </span>
+                    <section class="mine-section fade-up" style="--section-accent: {{ $sectionAccent }};">
+                        <div class="mine-section-head">
+                            <span class="mine-section-icon"><i class="bi bi-folder2-open"></i></span>
+                            <div class="mine-section-info">
+                                <div class="mine-section-title">{{ $section?->title ?? "Bo'limga biriktirilmagan darslar" }}</div>
+                                <div class="mine-section-meta">
+                                    <span><i class="bi bi-book"></i> {{ $firstLesson->science->title ?? '—' }}</span>
+                                    <span><i class="bi bi-mortarboard"></i> {{ $firstLesson->grade->title ?? '—' }}</span>
+                                </div>
                             </div>
-
-                            @if ($lesson->description)
-                                <div class="lesson-card-desc">{{ \Illuminate\Support\Str::limit($lesson->description, 110) }}</div>
-                            @endif
-
-                            @if ($videos->count() > 1)
-                                <div class="lesson-video-list">
-                                    @foreach ($videos as $video)
-                                        <button type="button"
-                                            class="lesson-video-item {{ $video->is($primaryVideo) ? 'is-active' : '' }}"
-                                            data-video-title="{{ $video->title ?: $lesson->title }}"
-                                            data-video-id="{{ $video->id }}"
-                                            data-video-status="{{ $video->status }}">
-                                            <i class="bi {{ $video->isPending() ? 'bi-arrow-repeat' : ($video->isFailed() ? 'bi-exclamation-triangle-fill' : 'bi-play-circle-fill') }}"></i>
-                                            <span>{{ $video->title ?: $lesson->title }}</span>
-                                        </button>
-                                    @endforeach
-                                </div>
-                            @elseif ($primaryVideo && $primaryVideo->title)
-                                <div class="lesson-video-single-title">{{ $primaryVideo->title }}</div>
-                            @endif
-
-                            @if ($bookFiles->isNotEmpty())
-                                <div class="lesson-files">
-                                    @foreach ($bookFiles as $file)
-                                        <a href="{{ route('lesson-files.stream', $file) }}" target="_blank"
-                                            class="lesson-file-chip">
-                                            <i class="bi bi-file-earmark-pdf"></i>
-                                            <span>{{ basename($file->lesson_file) }}</span>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            @endif
+                            <span class="mine-section-count">{{ $sectionLessons->count() }} ta dars</span>
                         </div>
-                    </div>
+
+                        <div class="mine-grid">
+                            @foreach ($sectionLessons as $index => $lesson)
+                            @php
+                                $videos = $lesson->lessonfiles->filter(fn($f) => $f->isVideo())->values();
+                                $primaryVideo = $videos->first(fn($f) => $f->embedUrl()) ?? $videos->first();
+                                $bookFiles = $lesson->lessonfiles->filter(fn($f) => !$f->isVideo());
+                                $accent = $lesson->science->color ?? '#6C5CE7';
+                            @endphp
+                            <div class="lesson-card fade-up" style="animation-delay:{{ min($index * 0.06, 0.3) }}s;" data-lesson-card>
+                                <div class="lesson-video" data-lesson-video style="background:linear-gradient(135deg,{{ $accent }},#9C8CFF);">
+                                    @include('lessons.partials._video-frame', ['video' => $primaryVideo, 'accent' => $accent])
+                                </div>
+
+                                <div class="lesson-card-body">
+                                    @if ($lesson->topic)
+                                        <div class="lesson-topic-badge">
+                                            <span class="lesson-topic-num">{{ $topicNumbers[$lesson->topic_id] ?? '•' }}-mavzu</span>
+                                            <span class="lesson-topic-name">{{ $lesson->topic->title }}</span>
+                                        </div>
+                                    @endif
+                                    <div class="lesson-card-title-row">
+                                        <div class="lesson-card-title">{{ $lesson->title }}</div>
+                                        <button type="button" class="lesson-edit-btn" title="Darsni tahrirlash"
+                                            data-edit-lesson
+                                            data-action="{{ route('lessons.update', $lesson) }}"
+                                            data-title="{{ $lesson->title }}"
+                                            data-description="{{ $lesson->description }}"
+                                            data-topic-id="{{ $lesson->topic_id }}">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="lesson-chip-row">
+                                        <span class="lesson-chip" style="background:{{ $accent }}1A;color:{{ $accent }};">
+                                            <i class="bi bi-book"></i> {{ $lesson->science->title ?? '—' }}
+                                        </span>
+                                        <span class="lesson-chip lesson-chip-muted">
+                                            <i class="bi bi-mortarboard"></i> {{ $lesson->grade->title ?? '—' }}
+                                        </span>
+                                        <span class="lesson-chip lesson-chip-muted">
+                                            <i class="bi bi-clock"></i> {{ $lesson->created_at->diffForHumans() }}
+                                        </span>
+                                    </div>
+
+                                    @if ($lesson->description)
+                                        <div class="lesson-card-desc">{{ \Illuminate\Support\Str::limit($lesson->description, 110) }}</div>
+                                    @endif
+
+                                    @if ($videos->count() > 1)
+                                        <div class="lesson-video-list">
+                                            @foreach ($videos as $video)
+                                                <button type="button"
+                                                    class="lesson-video-item {{ $video->is($primaryVideo) ? 'is-active' : '' }}"
+                                                    data-video-title="{{ $video->title ?: $lesson->title }}"
+                                                    data-video-id="{{ $video->id }}"
+                                                    data-video-status="{{ $video->status }}">
+                                                    <i class="bi {{ $video->isPending() ? 'bi-arrow-repeat' : ($video->isFailed() ? 'bi-exclamation-triangle-fill' : 'bi-play-circle-fill') }}"></i>
+                                                    <span>{{ $video->title ?: $lesson->title }}</span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @elseif ($primaryVideo && $primaryVideo->title)
+                                        <div class="lesson-video-single-title">{{ $primaryVideo->title }}</div>
+                                    @endif
+
+                                    @if ($bookFiles->isNotEmpty())
+                                        <div class="lesson-files">
+                                            @foreach ($bookFiles as $file)
+                                                <a href="{{ route('lesson-files.stream', $file) }}" target="_blank"
+                                                    class="lesson-file-chip">
+                                                    <i class="bi bi-file-earmark-pdf"></i>
+                                                    <span>{{ basename($file->lesson_file) }}</span>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </section>
                 @endforeach
             </div>
-            {{ $lessons->links() }}
         @endif
     </div>
 
+    <dialog class="lesson-edit-dialog" id="lessonEditDialog" aria-labelledby="lessonEditTitle">
+        <form method="POST" id="lessonEditForm" action="">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="q" value="{{ request('q') }}">
+            <input type="hidden" name="_lesson_action" id="lessonEditAction" value="{{ old('_lesson_action') }}">
+
+            <div class="lesson-edit-head">
+                <h2 id="lessonEditTitle"><i class="bi bi-pencil-square"></i> Darsni tahrirlash</h2>
+                <button type="button" class="lesson-edit-close" data-close-edit aria-label="Yopish"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            @if ($errors->any())
+                <div class="lesson-edit-errors">
+                    @foreach ($errors->all() as $error)
+                        <div><i class="bi bi-exclamation-circle"></i> {{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <label class="lesson-edit-label" for="lessonEditTitleInput">Dars nomi</label>
+            <input type="text" name="title" id="lessonEditTitleInput" class="lesson-edit-input" required minlength="3" maxlength="255"
+                value="{{ old('title') }}">
+
+            <label class="lesson-edit-label" for="lesson_edit_topic_id">Mavzu</label>
+            @include('layouts.partials.topic-picker', [
+                'topics' => $topics,
+                'selectId' => 'lesson_edit_topic_id',
+                'selectClass' => 'lesson-edit-input',
+                'selected' => (int) old('topic_id'),
+            ])
+            <div class="lesson-edit-hint">Mavzu almashtirilsa, dars yangi mavzuning bo'limiga o'tadi.</div>
+
+            <label class="lesson-edit-label" for="lessonEditDescription">Tavsif</label>
+            <textarea name="description" id="lessonEditDescription" class="lesson-edit-input" rows="4" maxlength="2000">{{ old('description') }}</textarea>
+
+            <div class="lesson-edit-actions">
+                <button type="button" class="lesson-edit-cancel" data-close-edit>Bekor qilish</button>
+                <button type="submit" class="btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        (function () {
+            const dialog = document.getElementById('lessonEditDialog');
+            const form = document.getElementById('lessonEditForm');
+            if (!dialog || !form) return;
+
+            document.querySelectorAll('[data-edit-lesson]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    form.action = button.dataset.action;
+                    document.getElementById('lessonEditAction').value = button.dataset.action;
+                    form.querySelector('[name="title"]').value = button.dataset.title;
+                    form.querySelector('[name="description"]').value = button.dataset.description || '';
+                    window.TopicPicker?.reset('lesson_edit_topic_id');
+                    document.getElementById('lesson_edit_topic_id').value = button.dataset.topicId;
+                    dialog.querySelector('.lesson-edit-errors')?.remove();
+                    dialog.showModal();
+                });
+            });
+
+            dialog.querySelectorAll('[data-close-edit]').forEach((el) => el.addEventListener('click', () => dialog.close()));
+            dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+
+            @if ($errors->any() && old('_lesson_action'))
+                form.action = @json(old('_lesson_action'));
+                dialog.showModal();
+            @endif
+        })();
+    </script>
+
     <style>
+        .lesson-card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .lesson-edit-btn { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; transition: .15s; }
+        .lesson-edit-btn:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+        .lesson-edit-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); border: 0; border-radius: 18px; padding: 0; background: var(--card); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+        .lesson-edit-dialog::backdrop { background: rgba(12, 16, 36, .5); }
+        .lesson-edit-dialog form { padding: 20px 22px 22px; }
+        .lesson-edit-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .lesson-edit-head h2 { font-size: 1.08rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
+        .lesson-edit-head h2 i { color: var(--primary); }
+        .lesson-edit-close { width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+        .lesson-edit-close:hover { background: var(--line); color: var(--text); }
+        .lesson-edit-label { display: block; font-size: .82rem; font-weight: 600; margin: 12px 0 6px; }
+        .lesson-edit-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg-soft, var(--card)); color: var(--text); font-size: .92rem; }
+        .lesson-edit-input:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+        textarea.lesson-edit-input { resize: vertical; }
+        .lesson-edit-hint { font-size: .76rem; color: var(--muted); margin-top: 5px; }
+        .lesson-edit-errors { padding: 10px 12px; border-radius: 12px; background: var(--coral-soft); color: var(--coral); font-size: .84rem; display: grid; gap: 4px; }
+        .lesson-edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .lesson-edit-cancel { padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
+        .mine-sections { display: grid; gap: 22px; }
+        .mine-section { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--section-accent); }
+        .mine-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .mine-section-icon { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; color: var(--section-accent); background: color-mix(in srgb, var(--section-accent) 12%, transparent); }
+        .mine-section-info { flex: 1; min-width: 0; }
+        .mine-section-title { font-weight: 700; font-size: 1.02rem; color: var(--text); overflow-wrap: anywhere; }
+        .mine-section-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); margin-top: 2px; }
+        .mine-section-meta i { margin-right: 3px; }
+        .mine-section-count { flex-shrink: 0; font-size: .78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: var(--muted); background: var(--bg-soft, var(--line)); }
+        .lesson-topic-badge { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .78rem; min-width: 0; }
+        .lesson-topic-num { flex-shrink: 0; font-weight: 700; padding: 2px 8px; border-radius: 8px; color: #fff; background: var(--section-accent, var(--primary)); }
+        .lesson-topic-name { color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (max-width: 640px) { .mine-section { padding: 14px; } .mine-section-head { flex-wrap: wrap; } }
         .page-head {
             margin-bottom: 22px;
         }

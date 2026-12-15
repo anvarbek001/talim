@@ -32,9 +32,11 @@ test('a teacher can filter their own lessons by title', function () {
 
     $response = $this->actingAs($teacher)->get(route('lessons.mine', ['q' => 'Kvadrat']));
 
+    // Mavzu nomlari tahrirlash oynasidagi mavzu ro'yxatida baribir chiqadi —
+    // shuning uchun dars kartochkasi sarlavhasi tekshiriladi.
     $response->assertOk();
-    $response->assertSee('Kvadrat tenglamalar');
-    $response->assertDontSee('Chiziqli tenglamalar');
+    $response->assertSee('lesson-card-title">Kvadrat tenglamalar', false);
+    $response->assertDontSee('lesson-card-title">Chiziqli tenglamalar', false);
 });
 
 test('a teacher can filter their own tests by title', function () {
