@@ -54,6 +54,9 @@ class LessonRepository implements LessonRepositoryInterface
             ->where('lessons.user_id', $userId)
             ->with(['science', 'grade', 'section.topics:id,section_id', 'topic', 'lessonfiles'])
             ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('lessons.title', 'like', "%{$search}%"))
+            ->when(array_key_exists('section_id', $filters), fn ($query) => $filters['section_id'] === 0
+                ? $query->whereNull('lessons.section_id')
+                : $query->where('lessons.section_id', $filters['section_id']))
             ->orderByRaw('lessons.section_id is null')
             ->orderBy('lessons.grade_id')
             ->orderBy('lessons.section_id')

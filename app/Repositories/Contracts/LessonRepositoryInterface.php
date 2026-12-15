@@ -21,7 +21,9 @@ interface LessonRepositoryInterface
      * O'qituvchining darslari o'quv rejasi tartibida: sinf → bo'lim → mavzu
      * (bo'lim ichida mavzular yaratilgan tartibda, ya'ni 1-mavzudan) → dars.
      *
-     * @param  array{q?: string}  $filters
+     * section_id berilsa — faqat shu bo'lim darslari (0 — bo'limsiz darslar).
+     *
+     * @param  array{q?: string, section_id?: int}  $filters
      * @return Collection<int, Lesson>
      */
     public function forUser(int $userId, array $filters = []): Collection;

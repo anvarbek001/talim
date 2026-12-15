@@ -9,6 +9,7 @@ use App\Services\LessonService;
 use App\Services\ReferenceDataService;
 use App\Services\SectionService;
 use App\Services\TopicService;
+use App\Support\Youtube;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,9 +51,24 @@ class LessonController extends Controller
 
     public function myLessons(Request $request)
     {
-        $lessons = $this->lessonServ->myLessons(Auth::id(), [
-            'q' => trim((string) $request->query('q', '')),
-        ]);
+        $q = trim((string) $request->query('q', ''));
+        $sectionTabs = $this->lessonServ->lessonSectionTabs(Auth::id());
+
+        // Bo'lim tanlanmagan bo'lsa birinchi bo'lim ochiladi; qidiruvda va
+        // "Hammasi" tanlanganda — barcha bo'limlar bo'yicha.
+        $requested = $request->query('section');
+        $activeSection = match (true) {
+            $requested === 'all' || ($requested === null && $q !== '') => 'all',
+            $requested !== null && $sectionTabs->contains('id', (int) $requested) => (int) $requested,
+            default => $sectionTabs->first()['id'] ?? 'all',
+        };
+
+        $filters = ['q' => $q];
+        if ($activeSection !== 'all') {
+            $filters['section_id'] = $activeSection;
+        }
+
+        $lessons = $this->lessonServ->myLessons(Auth::id(), $filters);
 
         $topics = Topic::with(['section', 'science', 'grade'])
             ->where('user_id', Auth::id())
@@ -60,7 +76,7 @@ class LessonController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('lessons.mine', compact('lessons', 'topics'));
+        return view('lessons.mine', compact('lessons', 'topics', 'sectionTabs', 'activeSection'));
     }
 
     /**
@@ -75,6 +91,16 @@ class LessonController extends Controller
             'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'topic_id' => ['required', 'integer', Rule::exists('topics', 'id')->where('user_id', Auth::id())],
+            'videos' => ['nullable', 'array', 'max:20'],
+            'videos.*.id' => ['nullable', 'integer'],
+            'videos.*.title' => ['nullable', 'string', 'max:255'],
+            'videos.*.url' => ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if (filled($value) && ! Youtube::extractVideoId($value)) {
+                    $fail("Havola to'g'ri YouTube video havolasi bo'lishi kerak.");
+                }
+            }],
+            'remove_videos' => ['nullable', 'array'],
+            'remove_videos.*' => ['integer'],
         ], [
             'title.required' => 'Dars nomini kiriting.',
             'title.min' => "Dars nomi kamida 3 ta belgidan iborat bo'lsin.",
@@ -84,6 +110,7 @@ class LessonController extends Controller
 
         $this->lessonServ->updateTeacherLesson($lesson, $data, Topic::findOrFail($data['topic_id']));
 
-        return redirect()->route('lessons.mine', $request->only('q'))->with('success', 'Video dars yangilandi');
+        return redirect()->route('lessons.mine', array_filter($request->only('q', 'section'), fn ($value) => $value !== null && $value !== ''))
+            ->with('success', 'Video dars yangilandi');
     }
 }

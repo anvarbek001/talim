@@ -25,7 +25,14 @@ class UploadLessonVideoToYoutube implements ShouldQueue
 
     public function handle(YoutubeUploadService $youtubeService): void
     {
-        $lessonFile = LessonFile::with('lesson')->findOrFail($this->lessonFileId);
+        $lessonFile = LessonFile::with('lesson')->find($this->lessonFileId);
+
+        // Navbatda turgan paytda o'qituvchi videoni o'chirgan yoki o'rniga
+        // tayyor YouTube havolasini qo'ygan bo'lsa — yuklash kerak emas.
+        if (! $lessonFile || ! $lessonFile->isPending() || blank($lessonFile->lesson_file)) {
+            return;
+        }
+
         $tempPath = $lessonFile->lesson_file;
 
         $youtubeId = $youtubeService->upload(
@@ -45,6 +52,6 @@ class UploadLessonVideoToYoutube implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        LessonFile::where('id', $this->lessonFileId)->update(['status' => 'failed']);
+        LessonFile::where('id', $this->lessonFileId)->where('status', 'pending')->update(['status' => 'failed']);
     }
 }

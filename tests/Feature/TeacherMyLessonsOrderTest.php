@@ -1,12 +1,15 @@
 <?php
 
+use App\Jobs\UploadLessonVideoToYoutube;
 use App\Models\Grade;
 use App\Models\Lesson;
 use App\Models\Science;
 use App\Models\Section;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\YoutubeUploadService;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     config(['features.lessons_enabled' => true]);
@@ -70,7 +73,7 @@ test('my lessons are grouped by section and ordered from the first topic', funct
     orderLesson($topic2, 'Dars B kasr');
     orderLesson($topic1, 'Dars A natural');
 
-    $this->actingAs($teacher)->get(route('lessons.mine'))
+    $this->actingAs($teacher)->get(route('lessons.mine', ['section' => 'all']))
         ->assertOk()
         ->assertSeeInOrder([
             'Algebra bolimi',
@@ -166,4 +169,146 @@ test('editing validates the title', function () {
     ])->assertSessionHasErrors('title');
 
     expect($lesson->fresh()->title)->toBe('Eski nom');
+});
+
+test('a teacher can replace a video link, add a new one and remove a video while editing', function () {
+    ['teacher' => $teacher, 'lesson' => $lesson, 'topic' => $topic] = editSetup();
+    $keep = $lesson->lessonfiles()->create(['title' => 'Birinchi', 'type' => 'youtube', 'youtube_id' => 'AAAAAAAAAAA', 'lesson_file' => '', 'status' => 'ready']);
+    $drop = $lesson->lessonfiles()->create(['title' => 'Ortiqcha', 'type' => 'youtube', 'youtube_id' => 'BBBBBBBBBBB', 'lesson_file' => '', 'status' => 'ready']);
+
+    $this->actingAs($teacher)->get(route('lessons.mine'))
+        ->assertOk()
+        ->assertSee('https:\/\/youtu.be\/AAAAAAAAAAA', false)
+        ->assertSee("Video qo'shish", false);
+
+    $this->actingAs($teacher)->put(route('lessons.update', $lesson), [
+        'title' => 'Eski nom',
+        'topic_id' => $topic->id,
+        'videos' => [
+            ['id' => $keep->id, 'title' => 'Yangilangan', 'url' => 'https://www.youtube.com/watch?v=CCCCCCCCCCC'],
+            ['id' => $drop->id, 'title' => 'Ortiqcha', 'url' => 'https://youtu.be/BBBBBBBBBBB'],
+            ['title' => 'Qo\'shimcha', 'url' => 'https://youtu.be/DDDDDDDDDDD'],
+        ],
+        'remove_videos' => [$drop->id],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $videos = $lesson->lessonfiles()->where('type', 'youtube')->orderBy('id')->get();
+
+    expect($videos->pluck('youtube_id')->all())->toBe(['CCCCCCCCCCC', 'DDDDDDDDDDD'])
+        ->and($videos->first()->title)->toBe('Yangilangan')
+        ->and($videos->last()->title)->toBe("Qo'shimcha");
+});
+
+test('a link replaces a video that is still uploading and the upload job then skips it', function () {
+    Storage::fake('local');
+    ['teacher' => $teacher, 'lesson' => $lesson, 'topic' => $topic] = editSetup();
+    Storage::disk('local')->put('lesson-videos/tmp.mp4', 'video');
+    $pending = $lesson->lessonfiles()->create(['title' => 'Yuklanmoqda', 'type' => 'youtube', 'youtube_id' => null, 'lesson_file' => 'lesson-videos/tmp.mp4', 'status' => 'pending']);
+
+    $this->actingAs($teacher)->put(route('lessons.update', $lesson), [
+        'title' => 'Eski nom',
+        'topic_id' => $topic->id,
+        'videos' => [['id' => $pending->id, 'title' => 'Yuklanmoqda', 'url' => 'https://youtu.be/EEEEEEEEEEE']],
+    ])->assertSessionHasNoErrors();
+
+    $pending->refresh();
+    expect($pending->youtube_id)->toBe('EEEEEEEEEEE')
+        ->and($pending->status)->toBe('ready');
+    Storage::disk('local')->assertMissing('lesson-videos/tmp.mp4');
+
+    $uploader = Mockery::mock(YoutubeUploadService::class);
+    $uploader->shouldNotReceive('upload');
+    (new UploadLessonVideoToYoutube($pending->id))->handle($uploader);
+
+    expect($pending->fresh()->youtube_id)->toBe('EEEEEEEEEEE');
+});
+
+test('an invalid video link is rejected', function () {
+    ['teacher' => $teacher, 'lesson' => $lesson, 'topic' => $topic] = editSetup();
+
+    $this->actingAs($teacher)->put(route('lessons.update', $lesson), [
+        'title' => 'Eski nom',
+        'topic_id' => $topic->id,
+        'videos' => [['url' => 'https://example.com/video']],
+    ])->assertSessionHasErrors('videos.0.url');
+
+    expect($lesson->lessonfiles()->count())->toBe(0);
+});
+
+test('a teacher cannot touch videos of another lesson through the edit form', function () {
+    ['teacher' => $teacher, 'lesson' => $lesson, 'topic' => $topic] = editSetup();
+    ['lesson' => $foreignLesson] = editSetup();
+    $foreignVideo = $foreignLesson->lessonfiles()->create(['title' => 'Begona', 'type' => 'youtube', 'youtube_id' => 'FFFFFFFFFFF', 'lesson_file' => '', 'status' => 'ready']);
+
+    $this->actingAs($teacher)->put(route('lessons.update', $lesson), [
+        'title' => 'Eski nom',
+        'topic_id' => $topic->id,
+        'videos' => [['id' => $foreignVideo->id, 'url' => 'https://youtu.be/GGGGGGGGGGG']],
+        'remove_videos' => [$foreignVideo->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($foreignVideo->fresh())->not->toBeNull()
+        ->and($foreignVideo->fresh()->youtube_id)->toBe('FFFFFFFFFFF')
+        ->and($lesson->lessonfiles()->count())->toBe(0);
+});
+
+function tabsSetup(): array
+{
+    $teacher = User::factory()->create();
+    $teacher->assignRole('teacher');
+
+    $science = new Science(['title' => 'Tarix', 'icon' => 'bi-hourglass']);
+    $science->color = '#F2A93B';
+    $science->save();
+    $grade = Grade::create(['title' => '6-sinf']);
+
+    $first = orderSection($teacher, $science, $grade, 'Qadimgi dunyo');
+    $second = orderSection($teacher, $science, $grade, 'Orta asrlar');
+    orderLesson(orderTopic($first, 'Misr'), 'Misr piramidalari darsi');
+    orderLesson(orderTopic($second, 'Temuriylar'), 'Amir Temur darsi');
+
+    return compact('teacher', 'first', 'second');
+}
+
+test('my lessons shows section tabs and opens the first section by default', function () {
+    ['teacher' => $teacher, 'first' => $first, 'second' => $second] = tabsSetup();
+
+    $this->actingAs($teacher)->get(route('lessons.mine'))
+        ->assertOk()
+        ->assertSee(route('lessons.mine', ['section' => $first->id]), false)
+        ->assertSee(route('lessons.mine', ['section' => $second->id]), false)
+        ->assertSee(route('lessons.mine', ['section' => 'all']), false)
+        ->assertSee('lesson-card-title">Misr piramidalari darsi', false)
+        ->assertDontSee('lesson-card-title">Amir Temur darsi', false);
+});
+
+test('clicking a section tab loads only that sections lessons', function () {
+    ['teacher' => $teacher, 'second' => $second] = tabsSetup();
+
+    $this->actingAs($teacher)->get(route('lessons.mine', ['section' => $second->id]))
+        ->assertOk()
+        ->assertSee('lesson-card-title">Amir Temur darsi', false)
+        ->assertDontSee('lesson-card-title">Misr piramidalari darsi', false);
+});
+
+test('the all tab and search look across every section', function () {
+    ['teacher' => $teacher] = tabsSetup();
+
+    $this->actingAs($teacher)->get(route('lessons.mine', ['section' => 'all']))
+        ->assertSee('lesson-card-title">Misr piramidalari darsi', false)
+        ->assertSee('lesson-card-title">Amir Temur darsi', false);
+
+    $this->actingAs($teacher)->get(route('lessons.mine', ['q' => 'Temur']))
+        ->assertSee('lesson-card-title">Amir Temur darsi', false)
+        ->assertDontSee('lesson-card-title">Misr piramidalari darsi', false);
+});
+
+test('a teacher cannot open another teachers section through the tab parameter', function () {
+    ['teacher' => $teacher] = tabsSetup();
+    ['second' => $foreignSection] = tabsSetup();
+
+    $this->actingAs($teacher)->get(route('lessons.mine', ['section' => $foreignSection->id]))
+        ->assertOk()
+        ->assertSee('lesson-card-title">Misr piramidalari darsi', false)
+        ->assertDontSee(route('lessons.mine', ['section' => $foreignSection->id]), false);
 });

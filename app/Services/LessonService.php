@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Jobs\UploadLessonVideoToYoutube;
 use App\Models\Lesson;
+use App\Models\LessonFile;
+use App\Models\Section;
 use App\Models\Topic;
 use App\Repositories\Contracts\LessonRepositoryInterface;
 use App\Support\Youtube;
@@ -21,6 +23,44 @@ class LessonService
 
     /**
      * @param  array{q?: string}  $filters
+     */
+    /**
+     * "Mening darslarim" tepasidagi bo'lim tugmalari: darsi bor bo'limlar
+     * (sinf → bo'lim tartibida) va har biridagi darslar soni. Bo'limsiz
+     * darslar bo'lsa, ular oxirida section_id = 0 bilan beriladi.
+     *
+     * @return \Illuminate\Support\Collection<int, array{id: int, title: string, science: string|null, grade: string|null, count: int}>
+     */
+    public function lessonSectionTabs(int $userId): \Illuminate\Support\Collection
+    {
+        $counts = Lesson::where('user_id', $userId)
+            ->selectRaw('section_id, count(*) as lessons_count')
+            ->groupBy('section_id')
+            ->pluck('lessons_count', 'section_id');
+
+        $tabs = Section::with(['science', 'grade'])
+            ->whereIn('id', $counts->keys()->filter())
+            ->orderBy('grade_id')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($section) => [
+                'id' => $section->id,
+                'title' => $section->title,
+                'science' => $section->science?->title,
+                'grade' => $section->grade?->title,
+                'count' => (int) $counts[$section->id],
+            ]);
+
+        $withoutSection = (int) ($counts[''] ?? 0);
+        if ($withoutSection > 0) {
+            $tabs->push(['id' => 0, 'title' => "Bo'limsiz", 'science' => null, 'grade' => null, 'count' => $withoutSection]);
+        }
+
+        return $tabs->values();
+    }
+
+    /**
+     * @param  array{q?: string, section_id?: int}  $filters
      */
     public function myLessons(int $userId, array $filters = []): Collection
     {
@@ -47,18 +87,81 @@ class LessonService
     }
 
     /**
-     * @param  array{title: string, description?: string|null}  $data
+     * O'qituvchi darsini tahrirlaydi: nom, tavsif, mavzu va videolar.
+     *  - videos[]: id bo'lsa — mavjud video nomi/havolasi yangilanadi (havola
+     *    bo'sh qolsa, video o'zgarmaydi, fonda yuklanayotgani ham davom etadi);
+     *    id bo'lmasa va havola bo'lsa — yangi YouTube video qo'shiladi.
+     *  - remove_videos[]: shu darsning olib tashlanadigan videolari.
+     *
+     * @param  array{title: string, description?: string|null, videos?: array<int, array{id?: int|null, title?: string|null, url?: string|null}>, remove_videos?: array<int, int>}  $data
      */
     public function updateTeacherLesson(Lesson $lesson, array $data, Topic $topic): Lesson
     {
-        return $this->lessonRepo->update($lesson, [
-            'title' => $data['title'],
-            'description' => $data['description'] ?? '',
-            'topic_id' => $topic->id,
-            'section_id' => $topic->section_id,
-            'science_id' => $topic->science_id,
-            'grade_id' => $topic->grade_id,
-        ]);
+        return DB::transaction(function () use ($lesson, $data, $topic) {
+            $this->lessonRepo->update($lesson, [
+                'title' => $data['title'],
+                'description' => $data['description'] ?? '',
+                'topic_id' => $topic->id,
+                'section_id' => $topic->section_id,
+                'science_id' => $topic->science_id,
+                'grade_id' => $topic->grade_id,
+            ]);
+
+            $videos = $lesson->lessonfiles()->where('type', 'youtube')->get()->keyBy('id');
+            $removeIds = collect($data['remove_videos'] ?? [])->map(fn ($id) => (int) $id);
+
+            foreach ($videos->only($removeIds->all()) as $video) {
+                $this->deleteVideoFile($video);
+            }
+
+            foreach ($data['videos'] ?? [] as $index => $row) {
+                $title = trim((string) ($row['title'] ?? ''));
+                $url = trim((string) ($row['url'] ?? ''));
+                $youtubeId = $url !== '' ? Youtube::extractVideoId($url) : null;
+                $video = isset($row['id']) ? $videos->get((int) $row['id']) : null;
+
+                // Boshqa darsga tegishli (yoki mavjud bo'lmagan) video id — e'tiborsiz.
+                if (isset($row['id']) && ! $video) {
+                    continue;
+                }
+
+                if ($video) {
+                    if ($removeIds->contains($video->id)) {
+                        continue;
+                    }
+
+                    $attributes = ['title' => $title ?: $video->title];
+
+                    if ($youtubeId && $youtubeId !== $video->youtube_id) {
+                        if ($video->isPending() && $video->lesson_file) {
+                            Storage::disk('local')->delete($video->lesson_file);
+                        }
+                        $attributes += ['youtube_id' => $youtubeId, 'lesson_file' => '', 'status' => 'ready'];
+                    }
+
+                    $video->update($attributes);
+                } elseif ($youtubeId) {
+                    $lesson->lessonfiles()->create([
+                        'title' => $title ?: $lesson->title.' — '.($index + 1).'-video',
+                        'type' => 'youtube',
+                        'youtube_id' => $youtubeId,
+                        'lesson_file' => '',
+                        'status' => 'ready',
+                    ]);
+                }
+            }
+
+            return $lesson->refresh();
+        });
+    }
+
+    protected function deleteVideoFile(LessonFile $video): void
+    {
+        if ($video->isPending() && $video->lesson_file) {
+            Storage::disk('local')->delete($video->lesson_file);
+        }
+
+        $video->delete();
     }
 
     public function deleteLesson(Lesson $lesson): bool

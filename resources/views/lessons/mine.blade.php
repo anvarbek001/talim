@@ -28,6 +28,30 @@
             @endif
         </form>
 
+        @if ($sectionTabs->isNotEmpty())
+            @php
+                $tabUrl = fn ($section) => route('lessons.mine', array_merge(['section' => $section], request('q') ? ['q' => request('q')] : []));
+            @endphp
+            <nav class="mine-tabs fade-up" aria-label="Bo'limlar">
+                @if ($sectionTabs->count() > 1)
+                    <a href="{{ $tabUrl('all') }}" class="mine-tab {{ $activeSection === 'all' ? 'is-active' : '' }}">
+                        <i class="bi bi-grid"></i> Hammasi
+                        <span class="mine-tab-count">{{ $sectionTabs->sum('count') }}</span>
+                    </a>
+                @endif
+                @foreach ($sectionTabs as $tab)
+                    <a href="{{ $tabUrl($tab['id']) }}" class="mine-tab {{ $activeSection === $tab['id'] ? 'is-active' : '' }}"
+                        title="{{ collect([$tab['science'], $tab['grade']])->filter()->implode(' · ') }}">
+                        <i class="bi bi-folder2"></i> {{ $tab['title'] }}
+                        @if ($tab['grade'])
+                            <span class="mine-tab-grade">{{ $tab['grade'] }}</span>
+                        @endif
+                        <span class="mine-tab-count">{{ $tab['count'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        @endif
+
         @if ($lessons->isEmpty())
             <div class="mine-empty fade-up">
                 <div class="mine-empty-icon"><i class="bi bi-camera-reels"></i></div>
@@ -96,7 +120,8 @@
                                             data-action="{{ route('lessons.update', $lesson) }}"
                                             data-title="{{ $lesson->title }}"
                                             data-description="{{ $lesson->description }}"
-                                            data-topic-id="{{ $lesson->topic_id }}">
+                                            data-topic-id="{{ $lesson->topic_id }}"
+                                            data-videos="{{ $videos->map(fn ($v) => ['id' => $v->id, 'title' => $v->title, 'url' => $v->youtube_id ? 'https://youtu.be/'.$v->youtube_id : '', 'status' => $v->status])->values()->toJson() }}">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
                                     </div>
@@ -160,6 +185,7 @@
             @csrf
             @method('PUT')
             <input type="hidden" name="q" value="{{ request('q') }}">
+            <input type="hidden" name="section" value="{{ request('section') }}">
             <input type="hidden" name="_lesson_action" id="lessonEditAction" value="{{ old('_lesson_action') }}">
 
             <div class="lesson-edit-head">
@@ -188,6 +214,14 @@
             ])
             <div class="lesson-edit-hint">Mavzu almashtirilsa, dars yangi mavzuning bo'limiga o'tadi.</div>
 
+            <div class="lesson-edit-label lesson-edit-videos-head">
+                <span>Videolar (YouTube havolasi)</span>
+                <button type="button" class="lesson-edit-add" id="lessonEditAddVideo"><i class="bi bi-plus-lg"></i> Video qo'shish</button>
+            </div>
+            <div class="lesson-edit-videos" id="lessonEditVideos"></div>
+            <div class="lesson-edit-hint">youtube.com/watch?v=..., youtu.be/... yoki shorts havolasini qo'ying. Havola almashtirilsa, darsdagi video ham almashadi.</div>
+            <div id="lessonEditRemoved"></div>
+
             <label class="lesson-edit-label" for="lessonEditDescription">Tavsif</label>
             <textarea name="description" id="lessonEditDescription" class="lesson-edit-input" rows="4" maxlength="2000">{{ old('description') }}</textarea>
 
@@ -204,6 +238,75 @@
             const form = document.getElementById('lessonEditForm');
             if (!dialog || !form) return;
 
+            const videosBox = document.getElementById('lessonEditVideos');
+            const removedBox = document.getElementById('lessonEditRemoved');
+            let rowIndex = 0;
+
+            const statusText = { pending: 'Yuklanmoqda…', failed: 'Yuklashda xato' };
+
+            function addVideoRow(video = {}) {
+                const i = rowIndex++;
+                const row = document.createElement('div');
+                row.className = 'lesson-edit-video';
+                row.innerHTML = `
+                    <span class="lesson-edit-video-icon"><i class="bi bi-youtube"></i></span>
+                    <div class="lesson-edit-video-fields">
+                        <input type="text" class="lesson-edit-input" placeholder="Video nomi (ixtiyoriy)" maxlength="255">
+                        <input type="url" class="lesson-edit-input" placeholder="https://youtu.be/..." maxlength="500">
+                        <div class="lesson-edit-video-status"></div>
+                    </div>
+                    <button type="button" class="lesson-edit-video-remove" title="Videoni olib tashlash"><i class="bi bi-trash3"></i></button>`;
+
+                const [titleInput, urlInput] = row.querySelectorAll('input');
+                titleInput.name = `videos[${i}][title]`;
+                titleInput.value = video.title || '';
+                urlInput.name = `videos[${i}][url]`;
+                urlInput.value = video.url || '';
+
+                if (video.id) {
+                    const idInput = document.createElement('input');
+                    idInput.type = 'hidden';
+                    idInput.name = `videos[${i}][id]`;
+                    idInput.value = video.id;
+                    row.appendChild(idInput);
+                }
+
+                if (statusText[video.status]) {
+                    row.querySelector('.lesson-edit-video-status').textContent =
+                        statusText[video.status] + ' — havola qo\'ysangiz, shu havola ishlatiladi.';
+                }
+
+                row.querySelector('.lesson-edit-video-remove').addEventListener('click', () => {
+                    if (video.id) {
+                        const removed = document.createElement('input');
+                        removed.type = 'hidden';
+                        removed.name = 'remove_videos[]';
+                        removed.value = video.id;
+                        removedBox.appendChild(removed);
+                    }
+                    row.remove();
+                });
+
+                videosBox.appendChild(row);
+            }
+
+            function renderVideos(videos, removedIds) {
+                videosBox.innerHTML = '';
+                removedBox.innerHTML = '';
+                rowIndex = 0;
+                videos.forEach((video) => addVideoRow(video));
+                removedIds.forEach((id) => {
+                    const removed = document.createElement('input');
+                    removed.type = 'hidden';
+                    removed.name = 'remove_videos[]';
+                    removed.value = id;
+                    removedBox.appendChild(removed);
+                });
+                if (!videos.length) addVideoRow();
+            }
+
+            document.getElementById('lessonEditAddVideo').addEventListener('click', () => addVideoRow());
+
             document.querySelectorAll('[data-edit-lesson]').forEach((button) => {
                 button.addEventListener('click', () => {
                     form.action = button.dataset.action;
@@ -213,6 +316,7 @@
                     window.TopicPicker?.reset('lesson_edit_topic_id');
                     document.getElementById('lesson_edit_topic_id').value = button.dataset.topicId;
                     dialog.querySelector('.lesson-edit-errors')?.remove();
+                    renderVideos(JSON.parse(button.dataset.videos || '[]'), []);
                     dialog.showModal();
                 });
             });
@@ -222,12 +326,20 @@
 
             @if ($errors->any() && old('_lesson_action'))
                 form.action = @json(old('_lesson_action'));
+                renderVideos(Object.values(@json(old('videos', []))), @json(old('remove_videos', [])));
                 dialog.showModal();
             @endif
         })();
     </script>
 
     <style>
+        .mine-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 14px; scrollbar-width: thin; }
+        .mine-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-weight: 600; font-size: .86rem; text-decoration: none; white-space: nowrap; transition: .15s; }
+        .mine-tab:hover { border-color: var(--primary); color: var(--primary); }
+        .mine-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .mine-tab-grade { font-size: .72rem; font-weight: 600; opacity: .75; }
+        .mine-tab-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: .74rem; text-align: center; background: var(--primary-soft); color: var(--primary); }
+        .mine-tab.is-active .mine-tab-count { background: rgba(255, 255, 255, .25); color: #fff; }
         .lesson-card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .lesson-edit-btn { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; transition: .15s; }
         .lesson-edit-btn:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
@@ -246,6 +358,16 @@
         .lesson-edit-hint { font-size: .76rem; color: var(--muted); margin-top: 5px; }
         .lesson-edit-errors { padding: 10px 12px; border-radius: 12px; background: var(--coral-soft); color: var(--coral); font-size: .84rem; display: grid; gap: 4px; }
         .lesson-edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .lesson-edit-videos-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .lesson-edit-add { border: 0; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: .78rem; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
+        .lesson-edit-videos { display: grid; gap: 10px; }
+        .lesson-edit-video { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+        .lesson-edit-video-icon { color: #FF0033; font-size: 1.3rem; line-height: 1; margin-top: 8px; }
+        .lesson-edit-video-fields { flex: 1; min-width: 0; display: grid; gap: 6px; }
+        .lesson-edit-video-status { font-size: .74rem; color: var(--amber); }
+        .lesson-edit-video-status:empty { display: none; }
+        .lesson-edit-video-remove { flex-shrink: 0; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; margin-top: 2px; }
+        .lesson-edit-video-remove:hover { color: var(--coral); background: var(--coral-soft); }
         .lesson-edit-cancel { padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
         .mine-sections { display: grid; gap: 22px; }
         .mine-section { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--section-accent); }
