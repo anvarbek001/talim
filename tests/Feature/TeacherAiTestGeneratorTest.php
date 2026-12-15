@@ -273,3 +273,49 @@ test('an invalid save keeps the teachers edits on the page', function () {
 
     expect(TopicTest::count())->toBe(0);
 });
+
+test('when one api key runs out of quota the next extra key is used', function () {
+    config([
+        'services.gemini.api_key' => 'key-one',
+        'services.gemini.extra_api_keys' => ['key-two', 'key-three'],
+        'services.gemini.fallback_models' => [],
+    ]);
+
+    Http::fakeSequence('generativelanguage.googleapis.com/*')
+        ->push(['error' => ['code' => 429, 'message' => 'quota']], 429)
+        ->push(['output_text' => geminiQuestionsJson(3)])
+        ->push(['output_text' => geminiQuestionsJson(3)]);
+
+    $teacher = aiGeneratorTeacher();
+    $payload = topicPayload(['topic_text' => "5-sinf uchun Ildizpoyali o'simliklar mavzusida savollar"]);
+
+    $this->actingAs($teacher)->post(route('teacher-ai.tests.generate'), $payload)
+        ->assertSessionHas('ai_questions', fn (array $questions) => count($questions) === 3);
+
+    // Limiti tugagan birinchi kalit keyingi so'rovda chetlab o'tiladi.
+    $this->actingAs($teacher)->post(route('teacher-ai.tests.generate'), $payload)
+        ->assertSessionHas('ai_questions');
+
+    $keys = Http::recorded()->map(fn (array $pair) => $pair[0]->header('x-goog-api-key')[0])->all();
+    expect($keys)->toBe(['key-one', 'key-two', 'key-two']);
+});
+
+test('extra keys also go through the fallback models before giving up', function () {
+    config([
+        'services.gemini.api_key' => 'key-one',
+        'services.gemini.extra_api_keys' => ['key-two'],
+        'services.gemini.fallback_models' => ['gemini-3.5-flash-lite'],
+    ]);
+
+    Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['code' => 429]], 429)]);
+
+    $this->actingAs(aiGeneratorTeacher())
+        ->post(route('teacher-ai.tests.generate'), topicPayload(['topic_text' => "5-sinf uchun Ildizpoyali o'simliklar mavzusida savollar"]))
+        ->assertSessionHas('error');
+
+    $attempts = Http::recorded()->map(fn (array $pair) => $pair[0]->header('x-goog-api-key')[0].'/'.$pair[0]['model'])->all();
+    expect($attempts)->toBe([
+        'key-one/gemini-4-hydrogen', 'key-one/gemini-3.5-flash-lite',
+        'key-two/gemini-4-hydrogen', 'key-two/gemini-3.5-flash-lite',
+    ]);
+});

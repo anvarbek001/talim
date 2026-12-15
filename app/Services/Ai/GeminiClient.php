@@ -6,6 +6,7 @@ use App\Contracts\AiClient;
 use App\Exceptions\AiException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -19,7 +20,7 @@ class GeminiClient implements AiClient
 {
     public function isConfigured(): bool
     {
-        return filled(config('services.gemini.api_key'));
+        return $this->apiKeys() !== [];
     }
 
     public function generateJson(string $systemInstruction, string $prompt, array $schema): array
@@ -28,19 +29,7 @@ class GeminiClient implements AiClient
             throw new AiException('SI sozlanmagan: .env faylida GEMINI_API_KEY qiymatini kiriting.');
         }
 
-        foreach ($this->models() as $index => $model) {
-            $response = $this->send($model, $systemInstruction, $prompt, $schema);
-
-            // Model band (503) yoki uning limiti tugagan (429) bo'lsa — keyingi zaxira modelga o'tamiz.
-            $isLastModel = $index === count($this->models()) - 1;
-            if (! $isLastModel && ($response->serverError() || $response->status() === 429)) {
-                Log::info('Gemini: model band, zaxira modelga o\'tilmoqda', ['model' => $model, 'status' => $response->status()]);
-
-                continue;
-            }
-
-            break;
-        }
+        $response = $this->sendWithRotation($systemInstruction, $prompt, $schema);
 
         if ($response->failed()) {
             throw new AiException($this->errorMessage($response));
@@ -66,6 +55,73 @@ class GeminiClient implements AiClient
     }
 
     /**
+     * Har bir kalit uchun avval asosiy, keyin zaxira modellar sinab ko'riladi. Limiti
+     * tugagan (429) yoki ishlamaydigan (401/403) kalit-model juftligi bir muddat
+     * "dam oladi" va keyingi so'rovlarda chetlab o'tiladi — keyingi kalitga o'tiladi.
+     * Hammasi dam olayotgan bo'lsa ham, baribir hammasi sinab ko'riladi.
+     *
+     * @param  array<string, mixed>  $schema
+     *
+     * @throws AiException
+     */
+    protected function sendWithRotation(string $systemInstruction, string $prompt, array $schema): Response
+    {
+        $attempts = [];
+        foreach ($this->apiKeys() as $keyIndex => $apiKey) {
+            foreach ($this->models() as $model) {
+                $attempts[] = [$keyIndex, $apiKey, $model];
+            }
+        }
+
+        $resting = fn (array $attempt): bool => Cache::has($this->cooldownKey($attempt[1], $attempt[2]));
+        $ordered = [
+            ...array_values(array_filter($attempts, fn (array $attempt): bool => ! $resting($attempt))),
+            ...array_values(array_filter($attempts, $resting)),
+        ];
+
+        foreach ($ordered as $position => [$keyIndex, $apiKey, $model]) {
+            $response = $this->send($apiKey, $model, $systemInstruction, $prompt, $schema);
+
+            $keyUnusable = in_array($response->status(), [401, 403, 429], true);
+            if ($keyUnusable) {
+                Cache::put($this->cooldownKey($apiKey, $model), true, now()->addMinutes(max(1, (int) config('services.gemini.key_cooldown_minutes', 10))));
+            }
+
+            $isLast = $position === count($ordered) - 1;
+            if (! $isLast && ($keyUnusable || $response->serverError())) {
+                Log::info('Gemini: keyingi kalit/modelga o\'tilmoqda', ['key' => $keyIndex + 1, 'model' => $model, 'status' => $response->status()]);
+
+                continue;
+            }
+
+            return $response;
+        }
+
+        return $response;
+    }
+
+    /**
+     * Asosiy kalit va qo'shimcha kalitlar (takrorlanmasdan).
+     *
+     * @return list<string>
+     */
+    protected function apiKeys(): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', [
+            (string) config('services.gemini.api_key'),
+            ...(array) config('services.gemini.extra_api_keys', []),
+        ]))));
+    }
+
+    /**
+     * Kalitning o'zi keshga yozilmaydi — faqat uning xeshi.
+     */
+    protected function cooldownKey(string $apiKey, string $model): string
+    {
+        return 'gemini:cooldown:'.substr(hash('sha256', $apiKey), 0, 16).':'.$model;
+    }
+
+    /**
      * Asosiy model va undan keyin zaxira modellar (takrorlanmasdan).
      *
      * @return list<string>
@@ -83,11 +139,11 @@ class GeminiClient implements AiClient
      *
      * @throws AiException
      */
-    protected function send(string $model, string $systemInstruction, string $prompt, array $schema): Response
+    protected function send(string $apiKey, string $model, string $systemInstruction, string $prompt, array $schema): Response
     {
         try {
             return Http::withHeaders([
-                'x-goog-api-key' => config('services.gemini.api_key'),
+                'x-goog-api-key' => $apiKey,
                 'Api-Revision' => config('services.gemini.api_revision'),
             ])
                 ->acceptJson()

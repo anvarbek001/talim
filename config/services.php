@@ -69,6 +69,9 @@ return [
     // Google Gemini (Interactions API). Kalit: https://aistudio.google.com
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
+        // Qo'shimcha kalitlar (vergul bilan): biri limitga yetsa navbatdagisi ishlatiladi.
+        'extra_api_keys' => array_filter(array_map('trim', explode(',', (string) env('GEMINI_EXTRA_API_KEYS', '')))),
+        'key_cooldown_minutes' => (int) env('GEMINI_KEY_COOLDOWN_MINUTES', 10),
         'model' => env('GEMINI_MODEL', 'gemini-4-hydrogen'),
         'fallback_models' => array_filter(explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.8-flash'))),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
