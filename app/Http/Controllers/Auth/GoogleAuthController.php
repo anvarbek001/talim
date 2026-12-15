@@ -27,6 +27,8 @@ use Throwable;
  *     shu rol bilan yaratiladi.
  *  4) umuman yangi email, "Kirish"dan kelgan (rol tanlanmagan) — kichik
  *     oraliq sahifa ko'rsatiladi, tanlangach hisob yaratiladi.
+ * Mavjud hisobning roli bo'lmasa (eski yoki chala ro'yxatdan o'tgan hisob),
+ * u ham kiritilishdan oldin rol tanlash sahifasiga yuboriladi.
  */
 class GoogleAuthController extends Controller
 {
@@ -67,6 +69,19 @@ class GoogleAuthController extends Controller
 
         if ($existing = $this->findExisting($profile)) {
             $this->linkIfNeeded($existing, $profile);
+
+            if ($this->needsRole($existing)) {
+                $role = $request->session()->pull('google_signup_role');
+
+                if (in_array($role, ['student', 'teacher'], true)) {
+                    $existing->assignRole($role);
+                } else {
+                    $request->session()->put('google_pending_user_id', $existing->id);
+
+                    return redirect()->route('google.choose-role');
+                }
+            }
+
             Auth::login($existing);
 
             return $this->redirectAfterAuthentication($request, $existing);
@@ -89,7 +104,7 @@ class GoogleAuthController extends Controller
 
     public function showChooseRole(Request $request): View|RedirectResponse
     {
-        if (! $request->session()->has('google_pending')) {
+        if (! $request->session()->has('google_pending') && ! $request->session()->has('google_pending_user_id')) {
             return redirect()->route('login')
                 ->with('error', "Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring.");
         }
@@ -105,6 +120,19 @@ class GoogleAuthController extends Controller
         $request->validate([
             'role' => ['required', 'string', 'in:student,teacher'],
         ]);
+
+        if ($pendingUserId = $request->session()->pull('google_pending_user_id')) {
+            $user = User::find($pendingUserId);
+
+            if ($user) {
+                if ($this->needsRole($user)) {
+                    $user->assignRole($request->string('role')->value());
+                }
+                Auth::login($user);
+
+                return $this->redirectAfterAuthentication($request, $user);
+            }
+        }
 
         $profile = $request->session()->get('google_pending');
 
@@ -137,6 +165,15 @@ class GoogleAuthController extends Controller
     {
         return User::where('google_id', $profile['id'])->first()
             ?? User::where('email', $profile['email'])->first();
+    }
+
+    /**
+     * Platforma hisobida o'quvchi/o'qituvchi/admin rollaridan hech biri yo'q.
+     * OTM hisoblari o'z bo'limida ishlaydi va bu rollarni talab qilmaydi.
+     */
+    protected function needsRole(User $user): bool
+    {
+        return ! $user->isUniversityUser() && ! $user->hasAnyRole(['student', 'teacher', 'admin']);
     }
 
     /**

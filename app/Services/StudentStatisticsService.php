@@ -69,8 +69,10 @@ class StudentStatisticsService
     }
 
     /**
-     * Ranks students by their total score across submitted attempts. Cached
-     * briefly since every student's dashboard visit triggers this query.
+     * Ranks students by their total score across submitted attempts. Only
+     * pure students take part: anyone who is also a teacher or admin, and
+     * university accounts, are left out. Cached briefly since every
+     * student's dashboard visit triggers this query.
      *
      * @return Collection<int, array{user: User, total_score: float, attempts_count: int}>
      */
@@ -81,7 +83,11 @@ class StudentStatisticsService
         }
 
         return Cache::remember("student.leaderboard.{$limit}", 120, function () use ($limit) {
+            $nonStudentRoles = Role::whereIn('name', ['teacher', 'admin'])->where('guard_name', 'web')->pluck('name')->all();
+
             return User::role('student')
+                ->when($nonStudentRoles, fn ($query) => $query->withoutRole($nonStudentRoles))
+                ->whereNull('university_id')
                 ->withSum(['testAttempts as total_score' => fn ($query) => $query->where('status', 'submitted')], 'score')
                 ->withCount(['testAttempts as attempts_count' => fn ($query) => $query->where('status', 'submitted')])
                 ->orderByDesc('total_score')

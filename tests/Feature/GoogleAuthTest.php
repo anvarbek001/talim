@@ -84,3 +84,41 @@ test('an existing account with the same email is logged in and linked to google'
     expect($existing->fresh()->google_id)->toBe('google-123')
         ->and(User::where('email', 'bor@gmail.com')->count())->toBe(1);
 });
+
+test('an existing account without a role is asked to choose one when signing in with google', function () {
+    $user = User::factory()->create(['email' => 'rolsiz@gmail.com']);
+    fakeGoogleUser('rolsiz@gmail.com');
+
+    $this->get(route('google.callback'))->assertRedirect(route('google.choose-role'));
+    $this->assertGuest();
+
+    $this->get(route('google.choose-role'))->assertOk();
+
+    $this->post(route('google.complete'), ['role' => 'teacher'])->assertRedirect();
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->hasRole('teacher'))->toBeTrue()
+        ->and(User::count())->toBe(1);
+});
+
+test('an existing account without a role gets the role chosen on the register page', function () {
+    $user = User::factory()->create(['email' => 'rolsiz@gmail.com']);
+    fakeGoogleUser('rolsiz@gmail.com');
+
+    $this->get(route('google.redirect', ['role' => 'student']));
+    $this->get(route('google.callback'))->assertRedirect();
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->hasRole('student'))->toBeTrue();
+});
+
+test('an existing account that already has a role is signed in without being asked', function () {
+    $user = User::factory()->create(['email' => 'bor@gmail.com']);
+    $user->assignRole('teacher');
+    fakeGoogleUser('bor@gmail.com');
+
+    $this->get(route('google.callback'))->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->getRoleNames()->all())->toBe(['teacher']);
+});

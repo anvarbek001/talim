@@ -7,7 +7,9 @@ use App\Models\TestAttempt;
 use App\Models\Topic;
 use App\Models\TopicTest;
 use App\Models\User;
+use App\Services\StudentStatisticsService;
 use App\Services\TopicTestService;
+use Database\Seeders\RolePermissionSeeder;
 use Spatie\Permission\Models\Role;
 
 function makeStatisticsTopicTest(User $teacher): TopicTest
@@ -107,4 +109,27 @@ test('the progress page shows tabs for overview, certificates and rating', funct
     $response->assertSee('Sertifikatlarim');
     $response->assertSee('Reyting');
     $response->assertSee("Hali sertifikat yo'q", false);
+});
+
+test('the leaderboard only ranks students, never teachers, admins or university accounts', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $student = User::factory()->create(['name' => 'Oddiy Oquvchi']);
+    $student->assignRole('student');
+
+    $teacherAlsoStudent = User::factory()->create(['name' => 'Oqituvchi Ham']);
+    $teacherAlsoStudent->assignRole(['student', 'teacher']);
+
+    $adminAlsoStudent = User::factory()->create(['name' => 'Admin Ham']);
+    $adminAlsoStudent->assignRole(['student', 'admin']);
+
+    $plainTeacher = User::factory()->create(['name' => 'Faqat Oqituvchi']);
+    $plainTeacher->assignRole('teacher');
+
+    $names = app(StudentStatisticsService::class)->leaderboard()->pluck('user.name');
+
+    expect($names)->toContain('Oddiy Oquvchi')
+        ->not->toContain('Oqituvchi Ham')
+        ->not->toContain('Admin Ham')
+        ->not->toContain('Faqat Oqituvchi');
 });
