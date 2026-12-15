@@ -67,7 +67,7 @@ test('the welcome page announces that AI is live when the feature is enabled', f
         ->assertSee('id="sun-iy-intellekt"', false)
         ->assertSee('Yangi · Ishga tushdi')
         ->assertSee("sun'iy intellekt</span> ishga tushdi", false)
-        ->assertSee('SI yordamchi hozir ishlayapti')
+        ->assertSee('SI test rejimida ishlayapti')
         ->assertDontSee('Tez orada · Yangi imkoniyat')
         ->assertDontSee('Namuna · tez orada')
         ->assertDontSee('SI ishga tushganda birinchilardan');

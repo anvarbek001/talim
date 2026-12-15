@@ -234,7 +234,7 @@
                     @foreach ($topicsByScience as $scienceId => $scienceTopics)
                         @php
                             $science = $scienceTopics->first()->science;
-                            $sectionsOfScience = $scienceTopics->sortBy([fn ($a, $b) => $a->grade_id <=> $b->grade_id, fn ($a, $b) => strcmp((string) $a->section?->title, (string) $b->section?->title)])->groupBy('section_id');
+                            $sectionsOfScience = $scienceTopics->sortBy([fn ($a, $b) => $a->grade_id <=> $b->grade_id, fn ($a, $b) => $a->section_id <=> $b->section_id, fn ($a, $b) => $a->id <=> $b->id])->groupBy('section_id');
                         @endphp
                         <div class="science-group" data-science-group="{{ $scienceId }}">
                             <div class="science-group-head">

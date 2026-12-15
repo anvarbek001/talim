@@ -64,7 +64,7 @@
                         </a>
                     @endauth
                     @if ($aiLive)
-                        <span class="ai-note"><i class="bi bi-check-circle-fill"></i> SI yordamchi hozir ishlayapti — testlar, o'yinlar va tahlil</span>
+                        <span class="ai-note"><i class="bi bi-check-circle-fill"></i> SI test rejimida ishlayapti — Premium obunachilar uchun bonus, har vazifadan kuniga {{ \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT }} marta</span>
                     @else
                         <span class="ai-note"><i class="bi bi-bell-fill"></i> SI ishga tushganda birinchilardan bo'lib foydalanasiz</span>
                     @endif

@@ -21,7 +21,7 @@
                         @if ($videoFile && $videoFile->embedUrl())
                             {{-- Havola sahifa manbasida yozilmaydi — JS sahifa yuklangach
                             /lesson-files/{id}/embed orqali (ruxsat tekshirilgach) so'raydi. --}}
-                            <div class="watch-video-placeholder" data-video-loading data-video-id="{{ $videoFile->id }}">
+                            <div class="watch-video-placeholder" data-video-loading data-video-id="{{ $videoFile->id }}" data-video-version="{{ substr(md5((string) $videoFile->youtube_id), 0, 8) }}">
                                 <i class="bi bi-arrow-repeat"></i>
                             </div>
                         @elseif ($pendingVideo)
@@ -174,6 +174,38 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             background: #000;
+        }
+
+        .video-facade {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            background: #000 center / cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-facade-play {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .65);
+            color: #fff;
+            font-size: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .15s, background .15s;
+        }
+
+        .video-facade:hover .video-facade-play {
+            transform: scale(1.08);
+            background: #ff0033;
         }
 
         .watch-video iframe {
@@ -482,6 +514,20 @@
                 <i class="bi bi-exclamation-triangle-fill"></i><span>${message}</span></div>`;
         }
 
+        // Sahifa ochilganda YouTube pleeri yuklanmaydi — faqat muqova (server
+        // keshidagi thumbnail) va ▶ tugmasi chiqadi, pleer bosilgandagina yuklanadi.
+        const thumbUrlTemplate = "{{ route('lesson-files.thumbnail', ['lessonFile' => '__ID__']) }}";
+        const embedCache = {};
+
+        function renderVideoPoster(videoId, version) {
+            const videoBox = document.querySelector('[data-lesson-video]');
+            if (!videoBox || !videoId) return;
+
+            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}" aria-label="Videoni ko'rish"
+                style="background-image:url('${thumbUrlTemplate.replace('__ID__', videoId)}?v=${version || ''}')">
+                <span class="video-facade-play"><i class="bi bi-play-fill"></i></span></button>`;
+        }
+
         async function loadVideo(videoId) {
             const videoBox = document.querySelector('[data-lesson-video]');
             if (!videoBox || !videoId) return;
@@ -489,14 +535,16 @@
             renderVideoLoading(videoBox);
 
             try {
-                const res = await fetch(embedUrlTemplate.replace('__ID__', videoId), {
-                    headers: {
-                        Accept: 'application/json'
-                    }
-                });
-                if (!res.ok) throw new Error();
-                const data = await res.json();
-                videoBox.innerHTML = `<iframe src="${data.embedUrl}" loading="lazy" allowfullscreen
+                if (!embedCache[videoId]) {
+                    const res = await fetch(embedUrlTemplate.replace('__ID__', videoId), {
+                        headers: {
+                            Accept: 'application/json'
+                        }
+                    });
+                    if (!res.ok) throw new Error();
+                    embedCache[videoId] = (await res.json()).embedUrl;
+                }
+                videoBox.innerHTML = `<iframe src="${embedCache[videoId]}&autoplay=1" allowfullscreen
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
             } catch (e) {
@@ -506,7 +554,12 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             const initial = document.querySelector('[data-video-loading]');
-            if (initial) loadVideo(initial.dataset.videoId);
+            if (initial) renderVideoPoster(initial.dataset.videoId, initial.dataset.videoVersion);
+        });
+
+        document.addEventListener('click', function(e) {
+            const poster = e.target.closest('[data-play-video]');
+            if (poster) loadVideo(poster.dataset.playVideo);
         });
 
         // Bitta darsda bir nechta video bo'lsa, ro'yxatdagi videoga bosilganda

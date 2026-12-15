@@ -25,7 +25,7 @@ function aiGeneratorTeacher(): User
     $teacher = User::factory()->create();
     $teacher->assignRole('teacher');
 
-    return $teacher;
+    return grantAiAccess($teacher);
 }
 
 function geminiQuestionsJson(int $count = 2): string
@@ -159,6 +159,7 @@ test('the tests page links to the generator when ai is enabled', function () {
 test('students cannot use the generator', function () {
     $student = User::factory()->create();
     $student->assignRole('student');
+    grantAiAccess($student);
 
     $this->actingAs($student)->get(route('teacher-ai.tests.create'))->assertForbidden();
 });

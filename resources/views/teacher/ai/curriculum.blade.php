@@ -22,6 +22,8 @@
             $mode = old('mode', $mySections->isEmpty() ? 'new' : (old('section_id') ? 'existing' : 'new'));
         @endphp
 
+        <div class="fade-up" style="margin-bottom:14px;">@include('layouts.partials.ai-test-mode-note')</div>
+
         <div class="ai-layout">
             <form method="POST" action="{{ route('teacher-ai.curriculum.generate') }}" class="card ai-form fade-up" id="aiForm">
                 @csrf

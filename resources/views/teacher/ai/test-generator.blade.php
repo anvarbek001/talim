@@ -25,6 +25,8 @@
             Bepul SI tarifida yuborilgan matn provayder tomonidan modelni yaxshilashga ishlatilishi mumkin.
             O'quvchilarning ism-familiyasi yoki boshqa shaxsiy ma'lumotlarni kiritmang.</div>
 
+        <div class="fade-up" style="margin-bottom:14px;">@include('layouts.partials.ai-test-mode-note')</div>
+
         <div class="ai-layout">
             <form method="POST" action="{{ route('teacher-ai.tests.generate') }}" class="card ai-form fade-up" id="aiForm">
                 @csrf

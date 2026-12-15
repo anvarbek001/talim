@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\PurchaseService;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -54,11 +55,19 @@ class LessonFileController extends Controller implements HasMiddleware
     {
         abort_unless($lessonFile->isVideo() && $lessonFile->youtube_id, 404);
 
-        $response = Http::timeout(10)->get("https://img.youtube.com/vi/{$lessonFile->youtube_id}/hqdefault.jpg");
+        $image = Cache::remember(
+            "youtube-thumbnail:{$lessonFile->youtube_id}",
+            now()->addDays(7),
+            function () use ($lessonFile): ?string {
+                $response = Http::timeout(10)->get("https://img.youtube.com/vi/{$lessonFile->youtube_id}/hqdefault.jpg");
 
-        abort_unless($response->successful(), 404);
+                return $response->successful() ? base64_encode($response->body()) : null;
+            },
+        );
 
-        return response($response->body(), 200, [
+        abort_unless($image, 404);
+
+        return response(base64_decode($image), 200, [
             'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'public, max-age=604800, immutable',
         ]);

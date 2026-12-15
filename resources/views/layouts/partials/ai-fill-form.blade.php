@@ -13,6 +13,8 @@
         </div>
     </div>
 
+    @include('layouts.partials.ai-test-mode-note')
+
     @if (session('ai_success'))
         <div class="ai-fill-alert"><i class="bi bi-check-circle-fill"></i> {{ session('ai_success') }}</div>
     @endif

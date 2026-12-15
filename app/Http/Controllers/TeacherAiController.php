@@ -6,11 +6,11 @@ use App\Contracts\AiClient;
 use App\Exceptions\AiException;
 use App\Models\Topic;
 use App\Services\Ai\AiTestGenerator;
+use App\Services\Ai\AiUsageLimiter;
 use App\Services\TopicService;
 use App\Services\TopicTestService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,6 +28,7 @@ class TeacherAiController extends Controller
         protected AiClient $client,
         protected TopicService $topicService,
         protected TopicTestService $topicTestService,
+        protected AiUsageLimiter $limiter,
     ) {}
 
     public function create(Request $request): View
@@ -58,17 +59,8 @@ class TeacherAiController extends Controller
             'count.between' => "Savollar soni 3 dan 15 gacha bo'lishi kerak.",
         ]);
 
-        $limiterKey = 'ai-test-generator:'.$request->user()->id;
-
-        if (RateLimiter::tooManyAttempts($limiterKey, self::HOURLY_LIMIT)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($limiterKey) / 60);
-
-            return back()->withInput()->with('error', "Soatlik limit tugadi. {$minutes} daqiqadan so'ng qayta urinib ko'ring.");
-        }
-
-        RateLimiter::hit($limiterKey, 3600);
-
         try {
+            $this->limiter->hit('tests', $request->user(), self::HOURLY_LIMIT);
             $questions = $this->generator->generate(
                 $validated['topic_text'],
                 (int) $validated['count'],

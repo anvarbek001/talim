@@ -1,9 +1,11 @@
 <?php
 
+use App\Exceptions\AiException;
 use App\Models\AllAccessPlan;
 use App\Models\Purchase;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Ai\AiUsageLimiter;
 use Database\Seeders\RolePermissionSeeder;
 
 beforeEach(function () {
@@ -64,7 +66,7 @@ test('an admin can switch ai off and on from the dashboard', function () {
         ->assertSessionHas('success');
     expect(Setting::aiEnabled())->toBeFalse();
 
-    $this->actingAs($admin)->get(route('admin.dashboard'))->assertSee("SI'ni hamma uchun ochish");
+    $this->actingAs($admin)->get(route('admin.dashboard'))->assertSee("SI'ni yoqish");
 
     $this->actingAs($admin)->put(route('admin.ai.update'), ['enabled' => 1]);
     expect(Setting::aiEnabled())->toBeTrue();
@@ -77,41 +79,93 @@ test('only admins can toggle ai', function () {
     expect(Setting::aiEnabled())->toBeTrue();
 });
 
-test('when ai is on everyone can use it', function () {
-    expect(accessUser('teacher')->canUseAi())->toBeTrue()
-        ->and(accessUser('student')->canUseAi())->toBeTrue();
+test('ai is never open to plain users, even when the admin switch is on', function () {
+    Setting::setAiEnabled(true);
+
+    $teacher = accessUser('teacher');
+    $student = accessUser('student');
+
+    expect($teacher->canUseAi())->toBeFalse()
+        ->and($student->canUseAi())->toBeFalse();
+
+    $this->actingAs($teacher)->get(route('teacher-ai.tests.create'))->assertNotFound();
 });
 
-test('when ai is off a teacher needs an active premium package', function () {
-    Setting::setAiEnabled(false);
+test('with ai on a teacher gets it only while the premium package is active', function () {
+    Setting::setAiEnabled(true);
 
-    $plain = accessUser('teacher');
     $premium = accessUser('teacher');
     givePremium($premium);
     $expired = accessUser('teacher');
     givePremium($expired, now()->subDay());
 
-    expect($plain->canUseAi())->toBeFalse()
-        ->and($premium->canUseAi())->toBeTrue()
+    expect($premium->canUseAi())->toBeTrue()
         ->and($expired->canUseAi())->toBeFalse();
 
-    $this->actingAs($plain)->get(route('teacher-ai.tests.create'))->assertNotFound();
     $this->actingAs($premium)->get(route('teacher-ai.tests.create'))->assertOk();
 });
 
-test('when ai is off a student needs an active subscription to at least one teacher', function () {
-    Setting::setAiEnabled(false);
+test('with ai on a student gets it only while a teacher subscription is active', function () {
+    Setting::setAiEnabled(true);
     $teacher = accessUser('teacher');
 
-    $plain = accessUser('student');
     $subscriber = accessUser('student');
     giveTeacherSubscription($subscriber, $teacher);
     $expired = accessUser('student');
     giveTeacherSubscription($expired, $teacher, now()->subDay());
 
-    expect($plain->canUseAi())->toBeFalse()
-        ->and($subscriber->canUseAi())->toBeTrue()
+    expect($subscriber->canUseAi())->toBeTrue()
         ->and($expired->canUseAi())->toBeFalse();
+});
+
+test('switching ai off closes it for subscribers too', function () {
+    Setting::setAiEnabled(false);
+
+    $premium = accessUser('teacher');
+    givePremium($premium);
+    $subscriber = accessUser('student');
+    giveTeacherSubscription($subscriber, accessUser('teacher'));
+
+    expect($premium->canUseAi())->toBeFalse()
+        ->and($subscriber->canUseAi())->toBeFalse();
+
+    $this->actingAs($premium)->get(route('teacher-ai.tests.create'))->assertNotFound();
+});
+
+test('each ai task can be used only a few times a day while ai is in test mode', function () {
+    $limiter = app(AiUsageLimiter::class);
+    $teacher = accessUser('teacher');
+
+    for ($i = 0; $i < AiUsageLimiter::DAILY_LIMIT; $i++) {
+        $limiter->hit('tests', $teacher, 100);
+    }
+
+    expect($limiter->remainingToday('tests', $teacher))->toBe(0)
+        ->and($limiter->remainingToday('games', $teacher))->toBe(AiUsageLimiter::DAILY_LIMIT)
+        ->and(fn () => $limiter->hit('tests', $teacher, 100))->toThrow(AiException::class, 'test rejimida');
+
+    $this->travelTo(now()->addDay()->startOfDay()->addMinute());
+    expect($limiter->remainingToday('tests', $teacher))->toBe(AiUsageLimiter::DAILY_LIMIT);
+});
+
+test('admins have no daily ai limit', function () {
+    $limiter = app(AiUsageLimiter::class);
+    $admin = accessUser('admin');
+
+    for ($i = 0; $i < 10; $i++) {
+        $limiter->hit('tests', $admin, 100);
+    }
+
+    expect($limiter->remainingToday('tests', $admin))->toBeNull();
+});
+
+test('ai pages show the test mode notice', function () {
+    $teacher = accessUser('teacher');
+    givePremium($teacher);
+
+    $this->actingAs($teacher)->get(route('teacher-ai.tests.create'))
+        ->assertOk()
+        ->assertSee('SI test rejimida ishlayapti.');
 });
 
 test('admins can always use ai', function () {

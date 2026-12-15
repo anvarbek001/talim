@@ -35,7 +35,7 @@ function aiUser(string $role): User
     $user = User::factory()->create();
     $user->assignRole($role);
 
-    return $user;
+    return grantAiAccess($user);
 }
 
 function fakeGemini(array $payload): void

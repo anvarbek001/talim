@@ -90,14 +90,13 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
     public function canUseAi(): bool
     {
         return $this->hasOwnClaudeKey()
-            || Setting::aiEnabled()
             || $this->hasRole('admin')
-            || $this->hasSubscriberAiAccess();
+            || (Setting::aiEnabled() && $this->hasSubscriberAiAccess());
     }
 
     /**
-     * SI yopiq bo'lganda ham obunachilarga ochiq: o'qituvchida Premium paket
-     * (oylik), o'quvchida kamida bitta o'qituvchining amaldagi obunasi.
+     * SI faqat obunaga bonus: o'qituvchida amaldagi Premium paket, o'quvchida
+     * kamida bitta o'qituvchining amaldagi obunasi. Obuna tugashi bilan SI ham yopiladi.
      */
     public function hasSubscriberAiAccess(): bool
     {

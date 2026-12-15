@@ -24,25 +24,26 @@
             <div class="ai-switch-body">
                 <div class="ai-switch-title">
                     Sun'iy intellekt
-                    <span class="ai-switch-badge">{{ $aiEnabled ? 'Hamma uchun ochiq' : 'Yopiq' }}</span>
+                    <span class="ai-switch-badge">{{ $aiEnabled ? 'Obunachilarga ochiq' : 'Yopiq' }}</span>
                 </div>
                 <div class="ai-switch-text">
                     @if ($aiEnabled)
-                        SI barcha o'qituvchi va o'quvchilarga ochiq. Bosh sahifada "SI ishga tushdi" banneri ko'rinadi.
+                        SI obunaga bonus sifatida ishlayapti: Premium paketi faol o'qituvchilar va kamida bitta
+                        o'qituvchi obunasi faol o'quvchilar foydalanadi (test rejimi — har vazifadan kuniga
+                        {{ \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT }} marta). Bosh sahifada "SI ishga tushdi" banneri ko'rinadi.
                     @else
-                        SI faqat Premium paketi faol o'qituvchilarga va kamida bitta o'qituvchi obunasi faol
-                        o'quvchilarga ochiq. Bosh sahifada "Tez orada" banneri ko'rinadi.
+                        SI hamma uchun yopiq, obunachilar uchun ham. Bosh sahifada "Tez orada" banneri ko'rinadi.
                     @endif
                 </div>
             </div>
             <form method="POST" action="{{ route('admin.ai.update') }}"
-                onsubmit="return confirm('{{ $aiEnabled ? "SI hamma uchun yopilsinmi? Faqat obunachilarga ochiq qoladi." : "SI hamma uchun ochilsinmi?" }}')">
+                onsubmit="return confirm('{{ $aiEnabled ? "SI yopilsinmi? Obunachilar ham foydalana olmaydi." : "SI obunachilar uchun yoqilsinmi?" }}')">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="enabled" value="{{ $aiEnabled ? 0 : 1 }}">
                 <button type="submit" class="ai-switch-btn">
                     <i class="bi {{ $aiEnabled ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
-                    {{ $aiEnabled ? "SI'ni yopish" : "SI'ni hamma uchun ochish" }}
+                    {{ $aiEnabled ? "SI'ni yopish" : "SI'ni yoqish" }}
                 </button>
             </form>
         </div>

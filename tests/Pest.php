@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\AllAccessPlan;
+use App\Models\Purchase;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +50,21 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * SI faqat obunaga bonus (User::canUseAi): o'qituvchiga amaldagi Premium paket,
+ * o'quvchiga boshqa bir o'qituvchining amaldagi obunasi beriladi.
+ */
+function grantAiAccess(User $user): User
+{
+    Purchase::create([
+        'user_id' => $user->id,
+        'purchasable_type' => $user->hasRole('teacher') ? AllAccessPlan::class : User::class,
+        'purchasable_id' => $user->hasRole('teacher') ? AllAccessPlan::current()->id : User::factory()->create()->id,
+        'price' => 50000,
+        'expires_at' => now()->addMonth(),
+    ]);
+
+    return $user;
 }

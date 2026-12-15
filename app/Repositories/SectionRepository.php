@@ -5,8 +5,8 @@ namespace App\Repositories;
 use App\Models\Section;
 use App\Repositories\Contracts\SectionRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Override;
 use Illuminate\Support\Facades\Auth;
+use Override;
 
 class SectionRepository implements SectionRepositoryInterface
 {
@@ -17,7 +17,7 @@ class SectionRepository implements SectionRepositoryInterface
     #[Override]
     public function all(): Collection
     {
-        $query = $this->model->with(['user', 'science', 'grade']);
+        $query = $this->model->with(['user', 'science', 'grade'])->orderBy('id');
 
         $user = Auth::user();
         if ($user && $user->hasRole('admin')) {

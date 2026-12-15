@@ -4,7 +4,7 @@
 @if ($video && $video->embedUrl())
     {{-- Havola sahifa manbasida yozilmaydi — JS sahifa yuklangach
     /lesson-files/{id}/embed orqali (ruxsat tekshirilgach) so'raydi. --}}
-    <div class="lesson-video-placeholder" data-video-loading data-video-id="{{ $video->id }}">
+    <div class="lesson-video-placeholder" data-video-loading data-video-id="{{ $video->id }}" data-video-version="{{ substr(md5((string) $video->youtube_id), 0, 8) }}">
         <i class="bi bi-arrow-repeat"></i>
     </div>
 @elseif ($video && $video->isPending())

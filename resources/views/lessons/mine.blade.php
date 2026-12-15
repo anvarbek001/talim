@@ -516,6 +516,38 @@
             border: 0;
         }
 
+        .video-facade {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            background: #000 center / cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-facade-play {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .65);
+            color: #fff;
+            font-size: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .15s, background .15s;
+        }
+
+        .video-facade:hover .video-facade-play {
+            transform: scale(1.08);
+            background: #ff0033;
+        }
+
         .lesson-video-placeholder {
             width: 100%;
             height: 100%;
@@ -710,20 +742,36 @@
                 <i class="bi bi-exclamation-triangle-fill"></i><span>${message}</span></div>`;
         }
 
+        // Sahifa ochilganda YouTube pleeri yuklanmaydi — faqat muqova (server
+        // keshidagi thumbnail) va ▶ tugmasi chiqadi. Pleer bosilgandagina
+        // yuklanadi: shu bilan sahifa yengil, serverga so'rov ham kam.
+        const thumbUrlTemplate = "{{ route('lesson-files.thumbnail', ['lessonFile' => '__ID__']) }}";
+        const embedCache = {};
+
+        function renderVideoPoster(videoId, videoBox, version) {
+            if (!videoBox || !videoId) return;
+
+            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}" aria-label="Videoni ko'rish"
+                style="background-image:url('${thumbUrlTemplate.replace('__ID__', videoId)}?v=${version || ''}')">
+                <span class="video-facade-play"><i class="bi bi-play-fill"></i></span></button>`;
+        }
+
         async function loadVideo(videoId, videoBox) {
             if (!videoBox || !videoId) return;
 
             videoBox.innerHTML = `<div class="lesson-video-placeholder"><i class="bi bi-arrow-repeat"></i></div>`;
 
             try {
-                const res = await fetch(embedUrlTemplate.replace('__ID__', videoId), {
-                    headers: {
-                        Accept: 'application/json'
-                    }
-                });
-                if (!res.ok) throw new Error();
-                const data = await res.json();
-                videoBox.innerHTML = `<iframe src="${data.embedUrl}" loading="lazy" allowfullscreen
+                if (!embedCache[videoId]) {
+                    const res = await fetch(embedUrlTemplate.replace('__ID__', videoId), {
+                        headers: {
+                            Accept: 'application/json'
+                        }
+                    });
+                    if (!res.ok) throw new Error();
+                    embedCache[videoId] = (await res.json()).embedUrl;
+                }
+                videoBox.innerHTML = `<iframe src="${embedCache[videoId]}&autoplay=1" allowfullscreen
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
             } catch (e) {
@@ -733,8 +781,15 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('[data-video-loading]').forEach(function(el) {
-                loadVideo(el.dataset.videoId, el.closest('[data-lesson-video]'));
+                renderVideoPoster(el.dataset.videoId, el.closest('[data-lesson-video]'), el.dataset.videoVersion);
             });
+        });
+
+        document.addEventListener('click', function(e) {
+            const poster = e.target.closest('[data-play-video]');
+            if (!poster) return;
+
+            loadVideo(poster.dataset.playVideo, poster.closest('[data-lesson-video]'));
         });
 
         // Bir darsda bir nechta video bo'lsa, ro'yxatdagi nomga bosilganda

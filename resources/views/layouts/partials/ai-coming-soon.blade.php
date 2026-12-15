@@ -32,6 +32,9 @@
                 @endforeach
             </div>
         @endif
+        @if ($aiIsLive)
+            @include('layouts.partials.ai-test-mode-note')
+        @endif
         @if ($aiIsLive && ! empty($aiInsight))
             <div style="margin-top:10px;">
                 @include('layouts.partials.ai-insight', ['aiUrl' => $aiInsight['url'], 'aiLabel' => $aiInsight['label'], 'aiPayload' => $aiInsight['payload'] ?? []])

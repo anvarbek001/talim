@@ -17,7 +17,7 @@ class TopicRepository implements TopicRepositoryInterface
     #[Override]
     public function all(): Collection
     {
-        $query = $this->model->with(['user', 'science', 'grade', 'section']);
+        $query = $this->model->with(['user', 'science', 'grade', 'section'])->orderBy('section_id')->orderBy('id');
 
         $user = Auth::user();
         if ($user && $user->hasRole('admin')) {

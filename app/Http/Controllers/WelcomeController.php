@@ -11,16 +11,28 @@ use App\Models\Science;
 use App\Models\SertifikatTest;
 use App\Models\TopicTest;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
 /**
  * Bosh sahifa — faqat bazadagi haqiqiy ma'lumotlar ko'rsatiladi (soxta
- * statistika, o'qituvchi yoki fikrlar yo'q).
+ * statistika, o'qituvchi yoki fikrlar yo'q). Barcha ma'lumotlar keshda
+ * turadi va kuniga bir marta yangilanadi — bosh sahifa bazaga so'rov yubormaydi.
  */
 class WelcomeController extends Controller
 {
+    public const CACHE_KEY = 'welcome:data';
+
     public function index(): View
+    {
+        return view('welcome', Cache::remember(self::CACHE_KEY, now()->addDay(), fn (): array => $this->data()));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function data(): array
     {
         $sciences = Science::has('lessons')
             ->withCount('lessons')
@@ -43,7 +55,7 @@ class WelcomeController extends Controller
 
         $feedbacks = Feedback::approved()->latest()->take(9)->get();
 
-        return view('welcome', [
+        return [
             'overview' => [
                 'lessons_count' => Lesson::count(),
                 'teachers_count' => $this->roleCount('teacher'),
@@ -58,7 +70,7 @@ class WelcomeController extends Controller
             'feedbacks' => $feedbacks,
             'averageRating' => $feedbacks->isNotEmpty() ? round((float) Feedback::approved()->avg('rating'), 1) : null,
             'feedbackCount' => $feedbacks->isNotEmpty() ? Feedback::approved()->count() : 0,
-        ]);
+        ];
     }
 
     /**

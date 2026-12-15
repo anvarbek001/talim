@@ -67,9 +67,15 @@ class TopicTestController extends Controller implements HasMiddleware
         $sertifikatTests = $this->sertifikatTestServ->myTests(Auth::id(), $filters);
         $languageExamTests = $this->languageExamTestServ->myTests(Auth::id(), $filters);
 
+        $testFilters = [
+            'science_id' => (int) $request->query('science_id', 0),
+            'section_id' => (int) $request->query('section_id', 0),
+            'type' => in_array($request->query('type'), ['topic', 'dtm', 'sertifikat', 'language_exam'], true) ? $request->query('type') : '',
+        ];
+
         return view('tests.index', compact(
             'sciences', 'grades', 'sections', 'topics',
-            'topicTests', 'dtmTests', 'sertifikatTests', 'languageExamTests'
+            'topicTests', 'dtmTests', 'sertifikatTests', 'languageExamTests', 'testFilters'
         ));
     }
 

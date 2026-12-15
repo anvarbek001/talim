@@ -332,10 +332,32 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('tests.index') }}" class="my-tests-filter-bar">
+            @php
+                $hasTestFilters = request('q') || $testFilters['science_id'] || $testFilters['section_id'] || $testFilters['type'];
+            @endphp
+            <form method="GET" action="{{ route('tests.index') }}" class="my-tests-filter-bar" data-tests-filter>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Test nomi bo'yicha qidirish..." class="my-tests-filter-input">
+                <select name="science_id" class="my-tests-filter-select" aria-label="Fan">
+                    <option value="">Barcha fanlar</option>
+                    @foreach ($sciences as $science)
+                        <option value="{{ $science->id }}" @selected($testFilters['science_id'] === $science->id)>{{ $science->title }}</option>
+                    @endforeach
+                </select>
+                <select name="section_id" class="my-tests-filter-select" aria-label="Bo'lim">
+                    <option value="">Barcha bo'limlar</option>
+                    @foreach ($sections as $section)
+                        @continue($testFilters['science_id'] && $section->science_id !== $testFilters['science_id'])
+                        <option value="{{ $section->id }}" @selected($testFilters['section_id'] === $section->id)>{{ $section->title }}{{ $section->grade ? ' · '.$section->grade->title : '' }}</option>
+                    @endforeach
+                </select>
+                <select name="type" class="my-tests-filter-select" aria-label="Test turi">
+                    <option value="">Barcha turlar</option>
+                    @foreach (['topic' => 'Mavzu testi', 'dtm' => 'DTM testi', 'sertifikat' => 'Sertifikat testi', 'language_exam' => 'Til imtihoni'] as $typeValue => $typeLabel)
+                        <option value="{{ $typeValue }}" @selected($testFilters['type'] === $typeValue)>{{ $typeLabel }}</option>
+                    @endforeach
+                </select>
                 <button type="submit" class="my-tests-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
-                @if (request('q'))
+                @if ($hasTestFilters)
                     <a href="{{ route('tests.index') }}" class="my-tests-filter-reset">Tozalash</a>
                 @endif
             </form>
@@ -365,7 +387,8 @@
                 $allTests = collect()
                     ->concat($topicTests->map(fn ($t) => [
                         'type' => 'Mavzu', 'kind' => 'topic', 'route' => 'topic-tests.destroy', 'updateRoute' => 'topic-tests.update',
-                        'model' => $t, 'science' => $t->science, 'extra' => $t->section->title.' | '.$t->topic->title,
+                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => $t->section, 'topicId' => $t->topic_id,
+                        'extra' => $t->section->title.' | '.$t->topic->title,
                         'edit' => [
                             'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes,
                             'topic_id' => $t->topic_id, 'science_id' => $t->science_id, 'grade_id' => $t->grade_id, 'section_id' => $t->section_id,
@@ -374,7 +397,8 @@
                     ]))
                     ->concat($dtmTests->map(fn ($t) => [
                         'type' => 'DTM', 'kind' => 'dtm', 'route' => 'dtm-tests.destroy', 'updateRoute' => 'dtm-tests.update',
-                        'model' => $t, 'science' => $t->block1Science, 'extra' => '2-blok: '.$t->block2Science->title,
+                        'model' => $t, 'science' => $t->block1Science, 'scienceIds' => [$t->block1_science_id, $t->block2_science_id], 'section' => null, 'topicId' => null,
+                        'extra' => '2-blok: '.$t->block2Science->title,
                         'edit' => [
                             'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
                             'block1_science_id' => $t->block1_science_id, 'block2_science_id' => $t->block2_science_id,
@@ -383,7 +407,8 @@
                     ]))
                     ->concat($sertifikatTests->map(fn ($t) => [
                         'type' => 'Sertifikat', 'kind' => 'sertifikat', 'route' => 'sertifikat-tests.destroy', 'updateRoute' => 'sertifikat-tests.update',
-                        'model' => $t, 'science' => $t->science, 'extra' => $t->level ?? '—',
+                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => null, 'topicId' => null,
+                        'extra' => $t->level ?? '—',
                         'edit' => [
                             'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
                             'science_id' => $t->science_id, 'level' => $t->level,
@@ -393,7 +418,8 @@
                     ]))
                     ->concat($languageExamTests->map(fn ($t) => [
                         'type' => 'Til imtihoni', 'kind' => 'language_exam', 'route' => 'language-exam-tests.destroy', 'updateRoute' => 'language-exam-tests.update',
-                        'model' => $t, 'science' => $t->science, 'extra' => $t->examTypeLabel().($t->level ? ' | '.$t->level : ''),
+                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => null, 'topicId' => null,
+                        'extra' => $t->examTypeLabel().($t->level ? ' | '.$t->level : ''),
                         'edit' => [
                             'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
                             'science_id' => $t->science_id, 'exam_type' => $t->exam_type, 'level' => $t->level,
@@ -401,14 +427,27 @@
                             'written_questions' => $t->writtenQuestions->map(fn ($w) => ['text' => $w->question, 'max_score' => $w->max_score])->values()->all(),
                         ],
                     ]))
-                    ->sortByDesc(fn ($row) => $row['model']->created_at);
+                    ->when($testFilters['type'], fn ($rows, $type) => $rows->where('kind', $type))
+                    ->when($testFilters['science_id'], fn ($rows, $scienceId) => $rows->filter(fn ($row) => in_array($scienceId, $row['scienceIds'], true)))
+                    ->when($testFilters['section_id'], fn ($rows, $sectionId) => $rows->filter(fn ($row) => $row['section']?->id === $sectionId))
+                    // Fan → (avval mavzu testlari) bo'lim → mavzu, ya'ni o'quv rejasi tartibida → yaratilgan tartib.
+                    ->sortBy([
+                        fn ($a, $b) => strcmp((string) ($a['science']->title ?? "\u{FFFF}"), (string) ($b['science']->title ?? "\u{FFFF}")),
+                        fn ($a, $b) => ($a['section'] ? 0 : 1) <=> ($b['section'] ? 0 : 1),
+                        fn ($a, $b) => ($a['section']?->grade_id ?? 0) <=> ($b['section']?->grade_id ?? 0),
+                        fn ($a, $b) => ($a['section']?->id ?? 0) <=> ($b['section']?->id ?? 0),
+                        fn ($a, $b) => ($a['topicId'] ?? 0) <=> ($b['topicId'] ?? 0),
+                        fn ($a, $b) => $a['model']->id <=> $b['model']->id,
+                    ])
+                    ->values();
+                $testGroups = $allTests->groupBy(fn ($row) => $row['science']->title ?? 'Fansiz');
             @endphp
 
             @if ($allTests->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
-                    @if (request('q'))
-                        "{{ request('q') }}" bo'yicha test topilmadi
+                    @if ($hasTestFilters)
+                        Tanlangan filtr bo'yicha test topilmadi
                     @else
                         Hali test yaratilmagan — yuqoridagi formalardan birini to'ldiring
                     @endif
@@ -429,7 +468,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($allTests as $row)
+                            @foreach ($testGroups as $scienceTitle => $groupRows)
+                                <tr class="tests-group-row">
+                                    <td colspan="8"><i class="bi bi-journal-bookmark"></i> {{ $scienceTitle }} <span>{{ $groupRows->count() }} ta test</span></td>
+                                </tr>
+                                @foreach ($groupRows->groupBy(fn ($row) => $row['section']?->id ?? 0) as $sectionId => $sectionRows)
+                                    @if ($sectionId)
+                                        <tr class="tests-section-row">
+                                            <td colspan="8"><i class="bi bi-folder2"></i> {{ $sectionRows->first()['section']->title }} <span>{{ $sectionRows->count() }} ta</span></td>
+                                        </tr>
+                                    @endif
+                                @foreach ($sectionRows as $row)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td><span class="topic-chip topic-chip-{{ $row['kind'] }}">{{ $row['type'] }}</span></td>
@@ -457,6 +506,8 @@
                                         </div>
                                     </td>
                                 </tr>
+                                @endforeach
+                                @endforeach
                             @endforeach
                         </tbody>
                     </table>
@@ -1369,6 +1420,13 @@
         }
 
         /* ===== TABLE ===== */
+        .my-tests-filter-select { min-width: 150px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: .85rem; }
+        .tests-group-row td { background: var(--bg-soft); font-family: 'Sora', sans-serif; font-weight: 800; color: var(--text); }
+        .tests-group-row td i { color: var(--primary); margin-right: 4px; }
+        .tests-section-row td { font-weight: 700; color: var(--text); padding-left: 22px !important; }
+        .tests-section-row td i { color: #F2A93B; margin-right: 4px; }
+        .tests-group-row span, .tests-section-row span { margin-left: 6px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+
         .table-wrap {
             overflow-x: auto;
         }
@@ -2322,6 +2380,18 @@
             @if ($errors->any())
                 setTimeout(() => showToast(@json($errors->first()), 'error'), delay);
             @endif
+        });
+    </script>
+    <script>
+        // Fan / bo'lim / tur tanlanishi bilan ro'yxat darhol filtrlanadi; fan
+        // almashsa boshqa fanning bo'limi tanlangan bo'lib qolmasin.
+        document.querySelectorAll('[data-tests-filter] select').forEach(function(select) {
+            select.addEventListener('change', function() {
+                if (select.name === 'science_id') {
+                    select.form.querySelector('[name="section_id"]').value = '';
+                }
+                select.form.submit();
+            });
         });
     </script>
 @endsection
