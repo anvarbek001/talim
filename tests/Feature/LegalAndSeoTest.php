@@ -21,8 +21,9 @@ test('sitemap is valid xml listing only public pages', function () {
         ->and(collect($locations)->filter(fn ($loc) => str_contains($loc, 'dashboard') || str_contains($loc, 'admin')))->toBeEmpty();
 });
 
-test('the sitemap template never contains a raw php short open tag', function () {
-    expect(file_get_contents(resource_path('views/sitemap.blade.php')))->not->toMatch('/^<\?xml/m');
+test('the sitemap starts with the xml declaration but the blade template never contains a php short open tag', function () {
+    expect(file_get_contents(resource_path('views/sitemap.blade.php')))->not->toContain('<?');
+    expect($this->get('/sitemap.xml')->getContent())->toStartWith('<?xml version="1.0" encoding="UTF-8"?>');
 });
 
 test('legal pages are public and show company requisites or a visible placeholder', function (string $route, string $title) {

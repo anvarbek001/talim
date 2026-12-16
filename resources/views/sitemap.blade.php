@@ -1,7 +1,4 @@
-{{-- XML sarlavhasi PHP satri sifatida chiqariladi: serverda short_open_tag
-     yoqilgan bo'lsa, shablondagi to'g'ridan-to'g'ri "<?xml" PHP kodi deb
-     o'qilib, sahifa 500 xato berardi. --}}
-{!! '<?xml version="1.0" encoding="UTF-8"?>' !!}
+{{-- XML sarlavhasini (xml version qatori) SitemapController qo'shadi — bu yerga yozilmasin. --}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 @foreach ($urls as $url)
     <url>

@@ -22,8 +22,12 @@ class SitemapController extends Controller
             ['loc' => route('legal.terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
 
-        return response()
-            ->view('sitemap', ['urls' => $urls, 'lastmod' => now()->toDateString()])
-            ->header('Content-Type', 'application/xml; charset=UTF-8');
+        // XML sarlavhasi shablonga yozilmaydi: serverda short_open_tag yoqilgan
+        // bo'lsa, kompilyatsiya qilingan Blade fayldagi "<?xml" PHP kodi deb
+        // o'qilib, sahifa 500 (ParseError) qaytarardi.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .view('sitemap', ['urls' => $urls, 'lastmod' => now()->toDateString()])->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }
