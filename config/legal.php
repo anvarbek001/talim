@@ -13,8 +13,8 @@ return [
     |
     */
 
-    'company_name' => env('LEGAL_COMPANY_NAME'),
-    'address' => env('LEGAL_ADDRESS'),
+    'company_name' => env('LEGAL_COMPANY_NAME', 'DarsQil'),
+    'address' => env('LEGAL_ADDRESS', 'Toshkent'),
     'email' => env('LEGAL_EMAIL', 'support@darsqil.uz'),
     'phone' => env('LEGAL_PHONE', '+998 93 873 18 09'),
     'telegram' => env('LEGAL_TELEGRAM', 'https://t.me/Anvarbek_Ergashev'),
