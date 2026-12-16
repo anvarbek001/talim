@@ -13,7 +13,7 @@
 @section('content')
     <div class="page">
         <a href="{{ $backUrl }}" class="back-link fade-up">
-            <i class="bi bi-arrow-left"></i> Orqaga
+            <i class="bi bi-arrow-left"></i> {{ __('Orqaga') }}
         </a>
 
         <div class="card fade-up locked-card">
@@ -32,35 +32,34 @@
                     <div class="alert-error">{{ session('error') }}</div>
                 @endif
 
-                <div class="locked-price">{{ number_format($purchasable->price, 0, '.', ' ') }} <span>so'm</span></div>
+                <div class="locked-price">{{ number_format($purchasable->price, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
 
                 <div class="locked-buy-row">
                     <form action="{{ route('student-purchases.store', [$type, $id]) }}" method="POST">
                         @csrf
                         <button type="submit" class="locked-buy-btn locked-buy-btn-outline">
-                            <i class="bi bi-wallet2"></i> Sotib olish (balans)
+                            <i class="bi bi-wallet2"></i> {{ __('Sotib olish (balans)') }}
                         </button>
                     </form>
                     <form action="{{ route('click.pay', [$type, $id]) }}" method="POST">
                         @csrf
                         <button type="submit" class="locked-buy-btn">
-                            <i class="bi bi-bag-check"></i> Sotib olish (Click)
+                            <i class="bi bi-bag-check"></i> {{ __('Sotib olish (Click)') }}
                         </button>
                     </form>
                 </div>
 
                 @if ($showTeacherSub)
                     <div class="locked-sub-alt">
-                        <div class="locked-sub-alt-divider"><span>yoki</span></div>
+                        <div class="locked-sub-alt-divider"><span>{{ __('yoki') }}</span></div>
                         <p class="locked-sub-alt-desc">
-                            <strong>{{ $subTeacher->name }}</strong>ga obuna bo'lib, uning barcha bo'lim va
-                            kitoblaridan 1 oy davomida to'liq foydalaning.
+                            <strong>{{ $subTeacher->name }}</strong>{{ __("ga obuna bo'lib, uning barcha bo'lim va kitoblaridan 1 oy davomida to'liq foydalaning.") }}
                         </p>
                         <form action="{{ route('student-purchases.store', ['teacher', $subTeacher->id]) }}" method="POST">
                             @csrf
                             <button type="submit" class="locked-buy-btn locked-buy-btn-alt">
                                 <i class="bi bi-stars"></i>
-                                Obuna bo'lish — {{ number_format($subTeacher->subscription_price, 0, '.', ' ') }} so'm/oy
+                                Obuna bo'lish — {{ __(":amount so'm/oy", ['amount' => number_format($subTeacher->subscription_price, 0, '.', ' ')]) }}
                             </button>
                         </form>
                     </div>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="uz" data-theme="light">
+<html lang="{{ app()->getLocale() }}" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>O'quvchi kabineti — DarsQil</title>
+    <title>{{ __("O'quvchi kabineti — DarsQil") }}</title>
 
     <link
         href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -985,44 +985,44 @@
             <div class="dot">D</div><span>DarsQil</span>
         </div>
 
-        <div class="nav-eyebrow">Umumiy</div>
+        <div class="nav-eyebrow">{{ __('Umumiy') }}</div>
         <a href="{{ route('student_dashboard') }}"
             class="nav-link {{ request()->routeIs('student_dashboard') ? 'active' : '' }}">
-            <i class="bi bi-grid-1x2-fill"></i> Bosh sahifa
+            <i class="bi bi-grid-1x2-fill"></i> {{ __('Bosh sahifa') }}
         </a>
         @if (config('features.lessons_enabled'))
             <a href="{{ route('student-lessons.index') }}"
                 class="nav-link {{ request()->routeIs('student-lessons.*') ? 'active' : '' }}">
-                <i class="bi bi-camera-reels"></i> Darslarim
+                <i class="bi bi-camera-reels"></i> {{ __('Darslarim') }}
             </a>
         @endif
         <a href="{{ route('student-tests.index') }}"
             class="nav-link {{ request()->routeIs('student-tests.*') ? 'active' : '' }}">
-            <i class="bi bi-patch-question"></i> Testlarim
+            <i class="bi bi-patch-question"></i> {{ __('Testlarim') }}
         </a>
         <a href="{{ route('student-books.index') }}"
             class="nav-link {{ request()->routeIs('student-books.*') ? 'active' : '' }}">
-            <i class="bi bi-journal-bookmark-fill"></i> Kitoblarim
+            <i class="bi bi-journal-bookmark-fill"></i> {{ __('Kitoblarim') }}
         </a>
         <a href="{{ route('student-teachers.index') }}"
             class="nav-link {{ request()->routeIs('student-teachers.*') ? 'active' : '' }}">
-            <i class="bi bi-person-video3"></i> O'qituvchilar
+            <i class="bi bi-person-video3"></i> {{ __("O'qituvchilar") }}
         </a>
         <a href="{{ route('student-statistics.index') }}"
             class="nav-link {{ request()->routeIs('student-statistics.*') ? 'active' : '' }}">
-            <i class="bi bi-graph-up"></i> Progressim
+            <i class="bi bi-graph-up"></i> {{ __('Progressim') }}
         </a>
         @if (config('features.live_lessons_enabled'))
             <a href="{{ route('student-groups.index') }}"
                 class="nav-link {{ request()->routeIs(['student-groups.*', 'groups.show']) ? 'active' : '' }}">
-                <i class="bi bi-camera-video-fill"></i> Guruhlarim
+                <i class="bi bi-camera-video-fill"></i> {{ __('Guruhlarim') }}
             </a>
         @endif
 
-        <div class="nav-eyebrow">Hisob</div>
+        <div class="nav-eyebrow">{{ __('Hisob') }}</div>
         <a href="{{ route('student-payments.index') }}"
             class="nav-link {{ request()->routeIs('student-payments.*') ? 'active' : '' }}">
-            <i class="bi bi-wallet2"></i> To'lovlarim
+            <i class="bi bi-wallet2"></i> {{ __("To'lovlarim") }}
         </a>
 
         {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
@@ -1039,7 +1039,7 @@
         </form>
         <a href="{{ route('logout') }}" class="nav-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="bi bi-box-arrow-right"></i> Chiqish
+            <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
         </a>
 
         <div class="sidebar-foot">
@@ -1052,9 +1052,9 @@
             </div>
             <div>
                 <div style="font-size:.85rem;font-weight:700;">{{ auth()->user()->name }}</div>
-                <div style="font-size:.72rem;color:var(--muted);">O'quvchi</div>
+                <div style="font-size:.72rem;color:var(--muted);">{{ __("O'quvchi") }}</div>
             </div>
-            <a href="#" class="logout-icon-btn" title="Chiqish"
+            <a href="#" class="logout-icon-btn" title="{{ __('Chiqish') }}"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="bi bi-box-arrow-right"></i>
             </a>
@@ -1064,16 +1064,17 @@
     <div class="main">
         <div class="topbar">
             <div class="greet">
-                <div class="greet-eyebrow">Xayrli kun</div>
-                <h1>Salom, {{ explode(' ', auth()->user()->name)[0] }}!</h1>
+                <div class="greet-eyebrow">{{ __('Xayrli kun') }}</div>
+                <h1>{{ __('Salom, :name!', ['name' => explode(' ', auth()->user()->name)[0]]) }}</h1>
             </div>
             <div class="topbar-right">
-                <button class="icon-btn theme-toggle" id="themeToggle" title="Rejimni almashtirish">
+                    @include('layouts.partials.locale-switch')
+                <button class="icon-btn theme-toggle" id="themeToggle" title="{{ __('Rejimni almashtirish') }}">
                     <i class="bi bi-moon-stars-fill"></i>
                     <i class="bi bi-sun-fill"></i>
                 </button>
                 @include('layouts.partials.suggestion-button')
-                <a href="{{ route('logout') }}" class="icon-btn logout-topbar-btn" title="Chiqish"
+                <a href="{{ route('logout') }}" class="icon-btn logout-topbar-btn" title="{{ __('Chiqish') }}"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
@@ -1095,13 +1096,13 @@
                     data-remaining="{{ $activeRemaining }}">
                     <div class="atb-icon"><i class="bi bi-hourglass-split"></i></div>
                     <div class="atb-body">
-                        <div class="atb-eyebrow">Yakunlanmagan test</div>
+                        <div class="atb-eyebrow">{{ __('Yakunlanmagan test') }}</div>
                         <div class="atb-title">{{ $activeAttempt->testable->title }}</div>
                         <div class="atb-note" id="activeTestNote">
                             @if ($activeRemaining === 0)
-                                Vaqt tugadi — belgilagan javoblaringiz bilan yakunlang.
+                                {{ __('Vaqt tugadi — belgilagan javoblaringiz bilan yakunlang.') }}
                             @else
-                                Vaqt to'xtamaydi, test ishlanmoqda. Javoblaringiz saqlangan.
+                                {{ __("Vaqt to'xtamaydi, test ishlanmoqda. Javoblaringiz saqlangan.") }}
                             @endif
                         </div>
                     </div>
@@ -1111,9 +1112,9 @@
                     </div>
                     <a href="{{ route('student-tests.show', $activeAttempt) }}" class="atb-btn" id="activeTestBtn">
                         @if ($activeRemaining === 0)
-                            <i class="bi bi-check2-circle"></i> Yakunlash
+                            <i class="bi bi-check2-circle"></i> {{ __('Yakunlash') }}
                         @else
-                            <i class="bi bi-play-fill"></i> Davom etish
+                            <i class="bi bi-play-fill"></i> {{ __('Davom etish') }}
                         @endif
                     </a>
                 </div>
@@ -1126,60 +1127,59 @@
     <nav class="bottom-nav">
         <a href="{{ route('student_dashboard') }}"
             class="bn-link {{ request()->routeIs('student_dashboard') ? 'active' : '' }}">
-            <i class="bi bi-grid-1x2-fill"></i><span>Bosh</span>
+            <i class="bi bi-grid-1x2-fill"></i><span>{{ __('Bosh') }}</span>
         </a>
         @if (config('features.lessons_enabled'))
             <a href="{{ route('student-lessons.index') }}"
                 class="bn-link {{ request()->routeIs('student-lessons.*') ? 'active' : '' }}">
-                <i class="bi bi-camera-reels"></i><span>Darslar</span>
+                <i class="bi bi-camera-reels"></i><span>{{ __('Darslar') }}</span>
             </a>
         @endif
         <a href="{{ route('student-tests.index') }}"
             class="bn-link {{ request()->routeIs('student-tests.*') ? 'active' : '' }}">
-            <i class="bi bi-patch-question"></i><span>Testlar</span>
+            <i class="bi bi-patch-question"></i><span>{{ __('Testlar') }}</span>
         </a>
         <a href="{{ route('student-books.index') }}"
             class="bn-link {{ request()->routeIs('student-books.*') ? 'active' : '' }}">
-            <i class="bi bi-journal-bookmark-fill"></i><span>Kitoblar</span>
+            <i class="bi bi-journal-bookmark-fill"></i><span>{{ __('Kitoblar') }}</span>
         </a>
         <a href="{{ route('student-statistics.index') }}"
             class="bn-link {{ request()->routeIs('student-statistics.*') ? 'active' : '' }}">
-            <i class="bi bi-graph-up"></i><span>Progress</span>
+            <i class="bi bi-graph-up"></i><span>{{ __('Progress') }}</span>
         </a>
         <button type="button" class="bn-link" id="moreBtn"><i
-                class="bi bi-grid-3x3-gap-fill"></i><span>Ko'proq</span></button>
+                class="bi bi-grid-3x3-gap-fill"></i><span>{{ __("Ko'proq") }}</span></button>
     </nav>
 
     <div class="sheet-overlay" id="sheetOverlay"></div>
     <div class="bottom-sheet" id="bottomSheet">
         <div class="sheet-handle"></div>
-        <div class="sheet-title">Barcha bo'limlar</div>
-        <a href="#" class="sheet-link"><i class="bi bi-bell"></i> Bildirishnomalar</a>
-        <a href="{{ route('student_dashboard') }}" class="sheet-link"><i class="bi bi-grid-1x2-fill"></i> Bosh
-            sahifa</a>
+        <div class="sheet-title">{{ __("Barcha bo'limlar") }}</div>
+        <a href="#" class="sheet-link"><i class="bi bi-bell"></i> {{ __('Bildirishnomalar') }}</a>
+        <a href="{{ route('student_dashboard') }}" class="sheet-link"><i class="bi bi-grid-1x2-fill"></i> {{ __('Bosh sahifa') }}</a>
         @if (config('features.lessons_enabled'))
             <a href="{{ route('student-lessons.index') }}" class="sheet-link"><i class="bi bi-camera-reels"></i>
-                Darslarim</a>
+                {{ __('Darslarim') }}</a>
         @endif
         <a href="{{ route('student-tests.index') }}" class="sheet-link"><i class="bi bi-patch-question"></i>
-            Testlarim</a>
+            {{ __('Testlarim') }}</a>
         <a href="{{ route('student-books.index') }}" class="sheet-link"><i class="bi bi-journal-bookmark-fill"></i>
-            Kitoblarim</a>
+            {{ __('Kitoblarim') }}</a>
         <a href="{{ route('student-teachers.index') }}" class="sheet-link"><i class="bi bi-person-video3"></i>
-            O'qituvchilar va obuna</a>
+            {{ __("O'qituvchilar va obuna") }}</a>
         <a href="{{ route('student-statistics.index') }}" class="sheet-link"><i class="bi bi-graph-up"></i>
-            Progressim</a>
+            {{ __('Progressim') }}</a>
         @if (config('features.live_lessons_enabled'))
             <a href="{{ route('student-groups.index') }}" class="sheet-link"><i class="bi bi-camera-video-fill"></i>
-                Guruhlarim</a>
+                {{ __('Guruhlarim') }}</a>
         @endif
         <a href="{{ route('student-payments.index') }}" class="sheet-link"><i class="bi bi-wallet2"></i>
-            To'lovlarim</a>
+            {{ __("To'lovlarim") }}</a>
         {{-- <a href="{{ route('ai-connection.edit') }}" class="sheet-link"><i class="bi bi-stars"></i> Claude ulash</a> --}}
         <div class="sheet-divider"></div>
         <a href="{{ route('logout') }}" class="sheet-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="bi bi-box-arrow-right"></i> Chiqish
+            <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
         </a>
     </div>
 

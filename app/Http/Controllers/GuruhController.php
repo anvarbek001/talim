@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Validators\ValidationException;
 
 class GuruhController extends Controller
 {
@@ -19,6 +20,7 @@ class GuruhController extends Controller
         $courses = Course::all();
         $guruhs = Guruh::where('user_id', Auth::id())->with(['user', 'course'])->get();
         $students = Student::where('user_id', Auth::id())->with(['course', 'guruh'])->orderBy('id', 'DESC')->get();
+
         return view('universities.guruhs.index', compact('courses', 'guruhs', 'students'));
     }
 
@@ -26,28 +28,28 @@ class GuruhController extends Controller
     {
         $request->validate([
             'course_id' => 'required',
-            'title' => 'required'
+            'title' => 'required',
         ]);
 
         Guruh::create([
             'user_id' => Auth::id(),
             'course_id' => $request->course_id,
-            'title' => $request->title
+            'title' => $request->title,
         ]);
 
-        return redirect()->route('guruhs.index')->with('success', "Guruh qo'shildi");
+        return redirect()->route('guruhs.index')->with('success', __("Guruh qo'shildi"));
     }
 
     public function edit($id)
     {
-        if (!$id) {
-            return back()->with('error', 'id topilmadi');
+        if (! $id) {
+            return back()->with('error', __('id topilmadi'));
         }
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $id])->first();
 
-        if (!$guruh) {
-            return back()->with('error', 'Guruh topilmadi');
+        if (! $guruh) {
+            return back()->with('error', __('Guruh topilmadi'));
         }
 
         $courses = Course::all();
@@ -64,19 +66,19 @@ class GuruhController extends Controller
 
         $guruh->update($request->only('course_id', 'title'));
 
-        return redirect()->route('guruhs.index')->with('success', 'Guruh yangilandi');
+        return redirect()->route('guruhs.index')->with('success', __('Guruh yangilandi'));
     }
 
     public function destroy($id)
     {
-        if (!$id) {
-            return back()->with('error', 'id topilmadi');
+        if (! $id) {
+            return back()->with('error', __('id topilmadi'));
         }
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $id])->first();
 
-        if (!$guruh) {
-            return back()->with('error', 'Guruh topilmadi');
+        if (! $guruh) {
+            return back()->with('error', __('Guruh topilmadi'));
         }
 
         $studentsCount = Student::where('guruh_id', $guruh->id)->count();
@@ -87,19 +89,19 @@ class GuruhController extends Controller
 
         $guruh->delete();
 
-        return redirect()->route('guruhs.index')->with('success', 'Guruh o\'chirildi');
+        return redirect()->route('guruhs.index')->with('success', __('Guruh o\'chirildi'));
     }
 
     public function showStudents($id)
     {
-        if (!$id) {
-            return back()->with('error', 'id topilmadi');
+        if (! $id) {
+            return back()->with('error', __('id topilmadi'));
         }
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $id])->with(['course'])->first();
 
-        if (!$guruh) {
-            return back()->with('error', 'Guruh topilmadi');
+        if (! $guruh) {
+            return back()->with('error', __('Guruh topilmadi'));
         }
 
         $students = Student::where(['user_id' => Auth::id(), 'course_id' => $guruh->course_id, 'guruh_id' => $guruh->id])->with(['course', 'guruh'])->orderBy('id', 'DESC')->paginate(20);
@@ -111,14 +113,14 @@ class GuruhController extends Controller
             ->groupBy('student_id')
             ->map(function ($rows) {
                 return [
-                    'avg'   => round($rows->avg('baho'), 1),
+                    'avg' => round($rows->avg('baho'), 1),
                     'count' => $rows->count(),
-                    'fans'  => $rows->groupBy('fan_id')->map(function ($items) {
+                    'fans' => $rows->groupBy('fan_id')->map(function ($items) {
                         return [
-                            'fan'    => $items->first()->fan->title ?? '—',
-                            'avg'    => round($items->avg('baho'), 1),
-                            'count'  => $items->count(),
-                            'grades' => $items->sortBy('dars_id')->map(fn($b) => [
+                            'fan' => $items->first()->fan->title ?? '—',
+                            'avg' => round($items->avg('baho'), 1),
+                            'count' => $items->count(),
+                            'grades' => $items->sortBy('dars_id')->map(fn ($b) => [
                                 'dars' => $b->dars->title ?? '—',
                                 'baho' => $b->baho,
                                 'date' => optional($b->dars?->created_at)->format('d.m.Y'),
@@ -139,8 +141,8 @@ class GuruhController extends Controller
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $guruhId])->first();
 
-        if (!$guruh) {
-            return back()->with('error', 'Guruh topilmadi');
+        if (! $guruh) {
+            return back()->with('error', __('Guruh topilmadi'));
         }
 
         try {
@@ -148,22 +150,22 @@ class GuruhController extends Controller
                 new StudentsImport($guruh->id, $guruh->course_id),
                 $request->file('excel_file')
             );
-        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+        } catch (ValidationException $e) {
             $failures = $e->failures();
             $messages = collect($failures)->map(function ($failure) {
-                return $failure->row() . '-qator: ' . implode(', ', $failure->errors());
+                return $failure->row().'-qator: '.implode(', ', $failure->errors());
             })->implode(' | ');
 
-            return back()->with('error', 'Import xatoliklari: ' . $messages);
+            return back()->with('error', 'Import xatoliklari: '.$messages);
         }
 
-        return back()->with('success', 'O\'quvchilar muvaffaqiyatli import qilindi');
+        return back()->with('success', __('O\'quvchilar muvaffaqiyatli import qilindi'));
     }
 
     public function studentsDestroy(Student $student)
     {
-        if (!$student) {
-            return back()->with('error', 'Student topilmadi');
+        if (! $student) {
+            return back()->with('error', __('Student topilmadi'));
         }
 
         if ($student->user_id === Auth::id()) {
@@ -173,9 +175,10 @@ class GuruhController extends Controller
             }
 
             $student->delete();
-            return back()->with('success', 'O\'quvchi muvaffaqiyatli o\'chirildi');
+
+            return back()->with('success', __('O\'quvchi muvaffaqiyatli o\'chirildi'));
         } else {
-            return back()->with('error', 'O\'quvchini o\'chirish huquqiga ega emassiz');
+            return back()->with('error', __('O\'quvchini o\'chirish huquqiga ega emassiz'));
         }
     }
 }

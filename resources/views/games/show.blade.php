@@ -414,13 +414,13 @@
         @endif
 
         @if ((auth()->user()?->canUseAi() ?? false))
-            @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('games.sets.ai-fill', $set), 'aiFillItems' => mb_strtolower($game->itemLabel()).'lar'])
+            @include('layouts.partials.ai-fill-form', ['aiFillUrl' => route('games.sets.ai-fill', $set), 'aiFillItems' => mb_strtolower(__($game->itemLabel().'lar'))])
         @endif
 
         @if ($items->total() < $game->minItems())
             <div class="min-note">
                 <i class="bi bi-info-circle-fill"></i>
-                O'yin boshlanishi uchun kamida {{ $game->minItems() }} ta {{ mb_strtolower($game->itemLabel()) }} qo'shing
+                {{ __("O'yin boshlanishi uchun kamida :count ta :item qo'shing", ['count' => $game->minItems(), 'item' => mb_strtolower(__($game->itemLabel()))]) }}
                 (hozir {{ $items->total() }} ta).
             </div>
         @endif
@@ -429,8 +429,8 @@
         <div class="card">
             <div class="card-head">
                 <div>
-                    <div class="card-title">O'quvchilar uchun QR kod</div>
-                    <div class="card-sub-text">Skanerlab, ism kiritib o'ynashadi — ro'yxatdan o'tish shart emas</div>
+                    <div class="card-title">{{ __("O'quvchilar uchun QR kod") }}</div>
+                    <div class="card-sub-text">{{ __("Skanerlab, ism kiritib o'ynashadi — ro'yxatdan o'tish shart emas") }}</div>
                 </div>
             </div>
 
@@ -439,17 +439,17 @@
 
                 <div style="flex:1; min-width:240px;">
                     <div class="field">
-                        <label>Havola</label>
+                        <label>{{ __('Havola') }}</label>
                         <input type="text" id="playUrl" value="{{ $playUrl }}" readonly>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="btn-ghost" id="copyBtn"><i class="bi bi-clipboard"></i> Nusxalash</button>
-                        <button type="button" class="btn-ghost" id="downloadQr"><i class="bi bi-download"></i> QR yuklab olish</button>
-                        <a href="{{ $playUrl }}" target="_blank" class="btn-ghost"><i class="bi bi-box-arrow-up-right"></i> Ochish</a>
+                        <button type="button" class="btn-ghost" id="copyBtn"><i class="bi bi-clipboard"></i> {{ __('Nusxalash') }}</button>
+                        <button type="button" class="btn-ghost" id="downloadQr"><i class="bi bi-download"></i> {{ __('QR yuklab olish') }}</button>
+                        <a href="{{ $playUrl }}" target="_blank" class="btn-ghost"><i class="bi bi-box-arrow-up-right"></i> {{ __('Ochish') }}</a>
                         <form action="{{ route('games.sets.regenerate', $set) }}" method="POST"
-                            onsubmit="return confirm('Eski QR kod ishlamay qoladi. Davom etasizmi?')">
+                            onsubmit="return confirm(@js(__('Eski QR kod ishlamay qoladi. Davom etasizmi?')))">
                             @csrf
-                            <button type="submit" class="btn-ghost"><i class="bi bi-arrow-repeat"></i> Yangilash</button>
+                            <button type="submit" class="btn-ghost"><i class="bi bi-arrow-repeat"></i> {{ __('Yangilash') }}</button>
                         </form>
                     </div>
                 </div>
@@ -462,7 +462,7 @@
             <div class="card">
                 <div class="card-head">
                     <div>
-                        <div class="card-title">Yangi {{ mb_strtolower($game->itemLabel()) }}</div>
+                        <div class="card-title">{{ __('Yangi :item', ['item' => mb_strtolower(__($game->itemLabel()))]) }}</div>
                         <div class="card-sub-text">{{ $game->label() }} uchun</div>
                     </div>
                 </div>
@@ -471,17 +471,17 @@
                     @csrf
                     @foreach ($fields as $field)
                         <div class="field">
-                            <label for="f_{{ $field['name'] }}">{{ $field['label'] }}@unless ($field['required']) <span style="text-transform:none; font-weight:500;">(ixtiyoriy)</span>@endunless</label>
+                            <label for="f_{{ $field['name'] }}">{{ __($field['label']) }}@unless ($field['required']) <span style="text-transform:none; font-weight:500;">{{ __('(ixtiyoriy)') }}</span>@endunless</label>
                             @if ($field['type'] === 'textarea')
                                 <textarea id="f_{{ $field['name'] }}" name="{{ $field['name'] }}" maxlength="{{ $field['max'] }}"
-                                    placeholder="{{ $field['placeholder'] }}" @required($field['required'])>{{ old($field['name']) }}</textarea>
+                                    placeholder="{{ __($field['placeholder']) }}" @required($field['required'])>{{ old($field['name']) }}</textarea>
                             @else
                                 <input type="text" id="f_{{ $field['name'] }}" name="{{ $field['name'] }}" value="{{ old($field['name']) }}"
-                                    maxlength="{{ $field['max'] }}" placeholder="{{ $field['placeholder'] }}"
+                                    maxlength="{{ $field['max'] }}" placeholder="{{ __($field['placeholder']) }}"
                                     @class(['word-input' => $field['upper'] ?? false]) @required($field['required'])>
                             @endif
                             @if (! empty($field['help']))
-                                <div class="help">{{ $field['help'] }}</div>
+                                <div class="help">{{ __($field['help']) }}</div>
                             @endif
                             @error($field['name'])
                                 <div class="field-error">{{ $message }}</div>
@@ -489,7 +489,7 @@
                         </div>
                     @endforeach
 
-                    <button type="submit" class="block btn-main"><i class="bi bi-plus-lg"></i> Qo'shish</button>
+                    <button type="submit" class="block btn-main"><i class="bi bi-plus-lg"></i> {{ __("Qo'shish") }}</button>
                 </form>
             </div>
 
@@ -497,7 +497,7 @@
             <div class="card" id="items">
                 <div class="card-head">
                     <div>
-                        <div class="card-title">{{ $game->itemLabel() }}lar ro'yxati</div>
+                        <div class="card-title">{{ __(":items ro'yxati", ['items' => __($game->itemLabel().'lar')]) }}</div>
                         <div class="card-sub-text">Jami: {{ $items->total() }} ta</div>
                     </div>
                 </div>
@@ -505,7 +505,7 @@
                 @if ($items->isEmpty())
                     <div class="empty">
                         <i class="bi {{ $game->icon() }}"></i>
-                        Hali hech narsa qo'shilmagan. Chapdagi formadan birinchisini qo'shing.
+                        {{ __("Hali hech narsa qo'shilmagan. Chapdagi formadan birinchisini qo'shing.") }}
                     </div>
                 @else
                     <div class="table-wrap">
@@ -514,7 +514,7 @@
                                 <tr>
                                     <th>#</th>
                                     @foreach ($tableFields as $field)
-                                        <th>{{ $field['label'] }}</th>
+                                        <th>{{ __($field['label']) }}</th>
                                     @endforeach
                                     <th style="width:90px;"></th>
                                 </tr>
@@ -530,17 +530,17 @@
                                         @endforeach
                                         <td>
                                             <div class="row-actions">
-                                                <button type="button" class="act-btn edit-btn" title="Tahrirlash"
+                                                <button type="button" class="act-btn edit-btn" title="{{ __('Tahrirlash') }}"
                                                     data-bs-toggle="modal" data-bs-target="#editModal"
                                                     data-action="{{ route('games.items.update', $item) }}"
                                                     data-item='@json($item->data)'>
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
                                                 <form action="{{ route('games.items.destroy', $item) }}" method="POST"
-                                                    onsubmit="return confirm('O\'chirilsinmi?')">
+                                                    onsubmit="return confirm(@js(__("O'chirilsinmi?")))">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="act-btn danger" title="O'chirish">
+                                                    <button type="submit" class="act-btn danger" title="{{ __("O'chirish") }}">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
@@ -560,7 +560,7 @@
         <div class="card" id="results">
             <div class="card-head">
                 <div>
-                    <div class="card-title">O'quvchilar natijalari</div>
+                    <div class="card-title">{{ __("O'quvchilar natijalari") }}</div>
                     <div class="card-sub-text">Ball bo'yicha tartiblangan, jami: {{ $results->total() }} ta natija</div>
                 </div>
             </div>
@@ -568,7 +568,7 @@
             @if ($results->isEmpty())
                 <div class="empty">
                     <i class="bi bi-trophy"></i>
-                    Hali hech kim o'ynamagan. QR kodni o'quvchilarga ko'rsating.
+                    {{ __("Hali hech kim o'ynamagan. QR kodni o'quvchilarga ko'rsating.") }}
                 </div>
             @else
                 <div class="table-wrap">
@@ -576,11 +576,11 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Ism</th>
-                                <th>Ball</th>
-                                <th>To'g'ri</th>
-                                <th>Xatolar</th>
-                                <th>Sana</th>
+                                <th>{{ __('Ism') }}</th>
+                                <th>{{ __('Ball') }}</th>
+                                <th>{{ __("To'g'ri") }}</th>
+                                <th>{{ __('Xatolar') }}</th>
+                                <th>{{ __('Sana') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -612,9 +612,9 @@
                                                     <table class="data-table" style="margin:0;">
                                                         <thead>
                                                             <tr>
-                                                                <th>Savol</th>
-                                                                <th>Javobi</th>
-                                                                <th>To'g'ri javob</th>
+                                                                <th>{{ __('Savol') }}</th>
+                                                                <th>{{ __('Javobi') }}</th>
+                                                                <th>{{ __("To'g'ri javob") }}</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -649,13 +649,13 @@
                     @csrf
                     @method('PUT')
                     <div class="modal-header">
-                        <h5 class="modal-title">Tahrirlash</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+                        <h5 class="modal-title">{{ __('Tahrirlash') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Yopish') }}"></button>
                     </div>
                     <div class="modal-body">
                         @foreach ($fields as $field)
                             <div class="field">
-                                <label for="e_{{ $field['name'] }}">{{ $field['label'] }}</label>
+                                <label for="e_{{ $field['name'] }}">{{ __($field['label']) }}</label>
                                 @if ($field['type'] === 'textarea')
                                     <textarea id="e_{{ $field['name'] }}" name="{{ $field['name'] }}" data-edit-field="{{ $field['name'] }}"
                                         maxlength="{{ $field['max'] }}" @required($field['required'])></textarea>
@@ -667,8 +667,8 @@
                         @endforeach
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-ghost" data-bs-dismiss="modal">Bekor qilish</button>
-                        <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> Saqlash</button>
+                        <button type="button" class="btn-ghost" data-bs-dismiss="modal">{{ __('Bekor qilish') }}</button>
+                        <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> {{ __('Saqlash') }}</button>
                     </div>
                 </form>
             </div>

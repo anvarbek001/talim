@@ -8,36 +8,35 @@
     <div class="page topics-page">
         <div class="page-head fade-up">
             <div>
-                <div class="page-eyebrow"><i class="bi bi-diagram-3"></i> O'quv rejasi</div>
-                <h1>Bo'lim va mavzular</h1>
-                <p class="page-sub">Fanlaringiz bo'yicha bo'lim va mavzularni yarating. Mavzular video dars, mavzu testi va
-                    kitob joylashda tanlanadi.</p>
+                <div class="page-eyebrow"><i class="bi bi-diagram-3"></i> {{ __("O'quv rejasi") }}</div>
+                <h1>{{ __("Bo'lim va mavzular") }}</h1>
+                <p class="page-sub">{{ __("Fanlaringiz bo'yicha bo'lim va mavzularni yarating. Mavzular video dars, mavzu testi va kitob joylashda tanlanadi.") }}</p>
             </div>
             @if (config('features.lessons_enabled'))
-                <a href="{{ route('lesson') }}" class="head-link"><i class="bi bi-camera-video"></i> Video dars joylash <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('lesson') }}" class="head-link"><i class="bi bi-camera-video"></i> {{ __('Video dars joylash') }} <i class="bi bi-arrow-right"></i></a>
             @endif
         </div>
 
         <div class="stat-strip fade-up">
-            <div class="stat-tile"><i class="bi bi-journal-bookmark"></i><div><b>{{ $scienceCount }}</b><span>fan</span></div></div>
-            <div class="stat-tile"><i class="bi bi-folder2-open"></i><div><b>{{ $sectionCount }}</b><span>bo'lim</span></div></div>
-            <div class="stat-tile"><i class="bi bi-bookmark-check"></i><div><b>{{ $topics->count() }}</b><span>mavzu</span></div></div>
+            <div class="stat-tile"><i class="bi bi-journal-bookmark"></i><div><b>{{ $scienceCount }}</b><span>{{ __('fan') }}</span></div></div>
+            <div class="stat-tile"><i class="bi bi-folder2-open"></i><div><b>{{ $sectionCount }}</b><span>{{ __("bo'lim") }}</span></div></div>
+            <div class="stat-tile"><i class="bi bi-bookmark-check"></i><div><b>{{ $topics->count() }}</b><span>{{ __('mavzu') }}</span></div></div>
         </div>
 
         @if ((auth()->user()?->canUseAi() ?? false))
             <a href="{{ route('teacher-ai.curriculum.create') }}" class="ai-curriculum-link fade-up">
                 <span class="ai-curriculum-icon"><i class="bi bi-stars"></i></span>
                 <span class="ai-curriculum-body">
-                    <span class="ai-curriculum-title">SI bilan bo'lim va mavzular tuzish <span class="ai-curriculum-beta">Beta</span></span>
-                    <span class="ai-curriculum-text">Fan va sinfni tanlang — SI butun reja tuzadi yoki mavjud bo'limga yangi mavzular taklif qiladi.</span>
+                    <span class="ai-curriculum-title">{{ __("SI bilan bo'lim va mavzular tuzish") }} <span class="ai-curriculum-beta">{{ __('Beta') }}</span></span>
+                    <span class="ai-curriculum-text">{{ __("Fan va sinfni tanlang — SI butun reja tuzadi yoki mavjud bo'limga yangi mavzular taklif qiladi.") }}</span>
                 </span>
                 <i class="bi bi-arrow-right ai-curriculum-arrow"></i>
             </a>
         @else
             @include('layouts.partials.ai-coming-soon', [
-                'aiTitle' => "SI bilan bo'lim va mavzular tuzish",
-                'aiText' => "Fan va sinfni tanlang — sun'iy intellekt butun o'quv rejani bo'lim va mavzular bilan tuzib beradi yoki mavjud bo'limga yangi mavzular taklif qiladi.",
-                'aiFeatures' => ["Butun reja bir bosishda", "Mavjud bo'limga mavzu qo'shish", "Tahrirlash imkoni"],
+                'aiTitle' => __("SI bilan bo'lim va mavzular tuzish"),
+                'aiText' => __("Fan va sinfni tanlang — sun'iy intellekt butun o'quv rejani bo'lim va mavzular bilan tuzib beradi yoki mavjud bo'limga yangi mavzular taklif qiladi."),
+                'aiFeatures' => [__("Butun reja bir bosishda"), __("Mavjud bo'limga mavzu qo'shish"), __("Tahrirlash imkoni")],
             ])
         @endif
 
@@ -52,16 +51,16 @@
             <div class="card-head">
                 <div class="step-badge"><i class="bi bi-plus-lg"></i></div>
                 <div>
-                    <div class="card-title">Bo'lim va mavzu yaratish</div>
-                    <div class="card-sub-text">Yangi bo'lim oching yoki mavjud bo'limga mavzu qo'shing</div>
+                    <div class="card-title">{{ __("Bo'lim va mavzu yaratish") }}</div>
+                    <div class="card-sub-text">{{ __("Yangi bo'lim oching yoki mavjud bo'limga mavzu qo'shing") }}</div>
                 </div>
             </div>
 
             <div class="form-grid form-grid-2 mb-16">
                 <div class="field">
-                    <label class="field-label">Fan</label>
+                    <label class="field-label">{{ __('Fan') }}</label>
                     <select name="science_id" id="science" class="select-control" required>
-                        <option value="" disabled selected>Fan tanlang</option>
+                        <option value="" disabled selected>{{ __('Fan tanlang') }}</option>
                         @foreach ($sciences as $science)
                             <option value="{{ $science->id }}" {{ old('science_id') == $science->id ? 'selected' : '' }}>
                                 {{ $science->title }}</option>
@@ -73,9 +72,9 @@
                 </div>
 
                 <div class="field">
-                    <label class="field-label">Sinf</label>
+                    <label class="field-label">{{ __('Sinf') }}</label>
                     <select name="grade_id" id="grade" class="select-control" required>
-                        <option value="" disabled selected>Sinf tanlang</option>
+                        <option value="" disabled selected>{{ __('Sinf tanlang') }}</option>
                         @foreach ($grades as $grade)
                             <option value="{{ $grade->id }}" {{ old('grade_id') == $grade->id ? 'selected' : '' }}>
                                 {{ $grade->title }}</option>
@@ -90,41 +89,41 @@
             <div class="split-row">
                 <div class="split-col">
                     <div class="split-col-head">
-                        <i class="bi bi-folder2"></i> Bo'lim
+                        <i class="bi bi-folder2"></i> {{ __("Bo'lim") }}
                         <div class="mode-toggle" id="sectionModeToggle">
-                            <button type="button" class="mode-btn active" data-mode="new">Yangi yaratish</button>
-                            <button type="button" class="mode-btn" data-mode="existing">Mavjudga qo'shish</button>
+                            <button type="button" class="mode-btn active" data-mode="new">{{ __('Yangi yaratish') }}</button>
+                            <button type="button" class="mode-btn" data-mode="existing">{{ __("Mavjudga qo'shish") }}</button>
                         </div>
                     </div>
 
                     {{-- YANGI BO'LIM --}}
                     <div id="sectionNewPanel" class="mode-panel">
                         <div class="field mb-12">
-                            <label class="field-label">Bo'lim nomi</label>
+                            <label class="field-label">{{ __("Bo'lim nomi") }}</label>
                             <input type="text" name="section_title" id="section_title" class="text-control"
-                                placeholder="Masalan: Algebra" value="{{ old('section_title') }}">
+                                placeholder="{{ __('Masalan: Algebra') }}" value="{{ old('section_title') }}">
                             @error('section_title')
                                 <div class="field-error">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="field mb-12">
-                            <label class="field-label">Bo'lim tavsifi</label>
+                            <label class="field-label">{{ __("Bo'lim tavsifi") }}</label>
                             <textarea name="section_description" id="section_description" class="text-control" rows="3"
-                                placeholder="Bo'lim haqida qisqacha...">{{ old('section_description') }}</textarea>
+                                placeholder="{{ __("Bo'lim haqida qisqacha...") }}">{{ old('section_description') }}</textarea>
                             @error('section_description')
                                 <div class="field-error">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="field mb-12">
-                            <label class="field-label">Narx turi</label>
+                            <label class="field-label">{{ __('Narx turi') }}</label>
                             <div class="mode-toggle" id="pricingModeToggle">
-                                <button type="button" class="mode-btn active" data-pricing-mode="free">Bepul</button>
-                                <button type="button" class="mode-btn" data-pricing-mode="paid">Pullik</button>
+                                <button type="button" class="mode-btn active" data-pricing-mode="free">{{ __('Bepul') }}</button>
+                                <button type="button" class="mode-btn" data-pricing-mode="paid">{{ __('Pullik') }}</button>
                             </div>
-                            <div class="field-hint">Bu bo'lim ostidagi barcha video darslar va mavzu testlari shu narx bilan sotiladi — narx 1 oy uchun amal qiladi, muddat tugagach o'quvchi qayta sotib olishi kerak bo'ladi.</div>
+                            <div class="field-hint">{{ __("Bu bo'lim ostidagi barcha video darslar va mavzu testlari shu narx bilan sotiladi — narx 1 oy uchun amal qiladi, muddat tugagach o'quvchi qayta sotib olishi kerak bo'ladi.") }}</div>
                         </div>
                         <div class="field" id="sectionPricePanel" style="display:none;">
-                            <label class="field-label">Narx (so'm) — 1 oylik</label>
+                            <label class="field-label">{{ __("Narx (so'm) — 1 oylik") }}</label>
                             <input type="number" name="price" id="section_price" class="text-control" min="0"
                                 value="{{ old('price', 0) }}">
                             @error('price')
@@ -136,9 +135,9 @@
                     {{-- MAVJUD BO'LIM --}}
                     <div id="sectionExistingPanel" class="mode-panel" style="display:none;">
                         <div class="field">
-                            <label class="field-label">Mavjud bo'limni tanlang</label>
+                            <label class="field-label">{{ __("Mavjud bo'limni tanlang") }}</label>
                             <select name="section_id" id="section_id_select" class="select-control">
-                                <option value="" disabled selected>Bo'lim tanlang</option>
+                                <option value="" disabled selected>{{ __("Bo'lim tanlang") }}</option>
                                 @foreach ($sections as $section)
                                     <option value="{{ $section->id }}" data-science="{{ $section->science_id }}"
                                         data-grade="{{ $section->grade_id }}"
@@ -150,8 +149,7 @@
                             @error('section_id')
                                 <div class="field-error">{{ $message }}</div>
                             @enderror
-                            <div class="field-hint" id="sectionExistingHint">Fan/sinf bilan mos bo'lmagan bo'limlar
-                                ham ko'rinadi — to'g'ri bo'limni o'zingiz tanlang.</div>
+                            <div class="field-hint" id="sectionExistingHint">{{ __("Fan/sinf bilan mos bo'lmagan bo'limlar ham ko'rinadi — to'g'ri bo'limni o'zingiz tanlang.") }}</div>
                         </div>
                     </div>
                 </div>
@@ -160,10 +158,10 @@
 
                 <div class="split-col">
                     <div class="split-col-head">
-                        <i class="bi bi-bookmark"></i> Mavzu
+                        <i class="bi bi-bookmark"></i> {{ __('Mavzu') }}
                     </div>
                     <div class="field mb-12">
-                        <label class="field-label">Mavzu nomi</label>
+                        <label class="field-label">{{ __('Mavzu nomi') }}</label>
                         <input type="text" name="topic_title" class="text-control"
                             placeholder="Masalan: Kvadrat tenglamalar" id="topic_title" value="{{ old('topic_title') }}"
                             required>
@@ -172,9 +170,9 @@
                         @enderror
                     </div>
                     <div class="field">
-                        <label class="field-label">Mavzu tavsifi</label>
+                        <label class="field-label">{{ __('Mavzu tavsifi') }}</label>
                         <textarea name="topic_description" class="text-control" id="topic_description" rows="3"
-                            placeholder="Mavzu haqida qisqacha...">{{ old('topic_description') }}</textarea>
+                            placeholder="{{ __('Mavzu haqida qisqacha...') }}">{{ old('topic_description') }}</textarea>
                         @error('topic_description')
                             <div class="field-error">{{ $message }}</div>
                         @enderror
@@ -184,7 +182,7 @@
 
             <div class="form-actions">
                 <button type="submit" id="submit_data" class="btn-primary">
-                    <i class="bi bi-check-circle"></i> Bo'lim va mavzuni saqlash
+                    <i class="bi bi-check-circle"></i> {{ __("Bo'lim va mavzuni saqlash") }}
                 </button>
             </div>
         </form>
@@ -195,8 +193,8 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-list-check"></i></div>
                 <div>
-                    <div class="card-title">Mavzular ro'yxati</div>
-                    <div class="card-sub-text">Yaratilgan barcha bo'lim va mavzularni shu yerdan boshqaring</div>
+                    <div class="card-title">{{ __("Mavzular ro'yxati") }}</div>
+                    <div class="card-sub-text">{{ __("Yaratilgan barcha bo'lim va mavzularni shu yerdan boshqaring") }}</div>
                 </div>
             </div>
 
@@ -210,7 +208,7 @@
                 <div class="topics-filter">
                     <div class="topics-filter-chips" role="tablist">
                         <button type="button" class="tf-chip is-active" data-filter-science="all">
-                            Barchasi <span>{{ $topics->count() }}</span>
+                            {{ __('Barchasi') }} <span>{{ $topics->count() }}</span>
                         </button>
                         @foreach ($topicsByScience as $scienceTopics)
                             <button type="button" class="tf-chip" data-filter-science="{{ $scienceTopics->first()->science_id }}">
@@ -220,17 +218,17 @@
                     </div>
                     <div class="topics-filter-row">
                         <select class="select-control tf-grade" data-filter-grade>
-                            <option value="all">Barcha sinflar</option>
+                            <option value="all">{{ __('Barcha sinflar') }}</option>
                             @foreach ($topicGrades as $grade)
                                 <option value="{{ $grade->id }}">{{ $grade->title }}</option>
                             @endforeach
                         </select>
                         <div class="tf-search">
                             <i class="bi bi-search"></i>
-                            <input type="search" class="text-control" placeholder="Bo'lim yoki mavzu nomi bo'yicha qidirish" data-filter-search>
+                            <input type="search" class="text-control" placeholder="{{ __("Bo'lim yoki mavzu nomi bo'yicha qidirish") }}" data-filter-search>
                         </div>
                         <button type="button" class="tf-toggle-all" data-toggle-all-sections>
-                            <i class="bi bi-arrows-expand"></i> <span>Hammasini ochish</span>
+                            <i class="bi bi-arrows-expand"></i> <span>{{ __('Hammasini ochish') }}</span>
                         </button>
                     </div>
                 </div>
@@ -255,7 +253,7 @@
                                 @endphp
                                 <div class="section-block" data-section-block data-section-id="{{ $section?->id }}" data-grade="{{ $section?->grade_id }}">
                                     <div class="section-block-head" data-section-toggle role="button" tabindex="0" aria-expanded="false"
-                                        title="Mavzularni ko'rsatish / yashirish">
+                                        title="{{ __("Mavzularni ko'rsatish / yashirish") }}">
                                         <i class="bi bi-chevron-right section-chevron"></i>
                                         <div class="section-block-info">
                                             <span class="section-block-title"><i class="bi bi-folder2"></i> {{ $section?->title }}</span>
@@ -267,7 +265,7 @@
                                                 <span class="section-block-count">{{ $sectionTopics->count() }} ta mavzu</span>
                                             </span>
                                         </div>
-                                        <button type="button" class="icon-btn icon-btn-edit" title="Bo'lim narxini tahrirlash"
+                                        <button type="button" class="icon-btn icon-btn-edit" title="{{ __("Bo'lim narxini tahrirlash") }}"
                                             data-action="edit-section-price" data-section-id="{{ $section?->id }}"
                                             data-section-title="{{ $section?->title }}"
                                             data-section-price="{{ $section?->price }}">
@@ -287,7 +285,7 @@
                                                     @endif
                                                 </div>
                                                 <div class="row-actions">
-                                                    <button type="button" class="icon-btn icon-btn-edit" title="Tahrirlash"
+                                                    <button type="button" class="icon-btn icon-btn-edit" title="{{ __('Tahrirlash') }}"
                                                         data-action="edit-topic" data-topic-id="{{ $topic->id }}"
                                                         data-update-url="{{ route('topic.update', $topic->id) }}"
                                                         data-topic-title="{{ $topic->title }}"
@@ -298,10 +296,10 @@
                                                         <i class="bi bi-pencil-square"></i>
                                                     </button>
                                                     <form action="{{ route('topic.delete', $topic) }}"
-                                                        onsubmit="return confirm('Mavzu o\'chirilsinmi?')" method="POST">
+                                                        onsubmit="return confirm(@js(__("Mavzu o'chirilsinmi?")))" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="icon-btn icon-btn-delete" title="O'chirish"
+                                                        <button type="submit" class="icon-btn icon-btn-delete" title="{{ __("O'chirish") }}"
                                                             data-action="delete-topic" data-topic-id="{{ $topic->id }}">
                                                             <i class="bi bi-trash3"></i>
                                                         </button>
@@ -317,7 +315,7 @@
                 </div>
 
                 <div class="empty-hint topics-no-match" data-topics-empty hidden>
-                    <i class="bi bi-search"></i> Tanlangan filtr bo'yicha mavzu topilmadi.
+                    <i class="bi bi-search"></i> {{ __("Tanlangan filtr bo'yicha mavzu topilmadi.") }}
                 </div>
 
                 {{-- MAVZUNI TAHRIRLASH MODALI — bitta, action tugmadan olinadi --}}
@@ -329,7 +327,7 @@
                             <input type="hidden" name="topic_id" id="edit_topic_id">
 
                             <div class="modal-head">
-                                <div class="modal-title"><i class="bi bi-pencil-square"></i> Mavzuni tahrirlash</div>
+                                <div class="modal-title"><i class="bi bi-pencil-square"></i> {{ __('Mavzuni tahrirlash') }}</div>
                                 <button type="button" class="modal-close" id="editTopicClose">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
@@ -338,7 +336,7 @@
                             <div class="modal-body">
                                 <div class="form-grid form-grid-2 mb-16">
                                     <div class="field">
-                                        <label class="field-label">Fan</label>
+                                        <label class="field-label">{{ __('Fan') }}</label>
                                         <select name="science_id" id="edit_science_id" class="select-control" required>
                                             @foreach ($sciences as $science)
                                                 <option value="{{ $science->id }}">{{ $science->title }}</option>
@@ -347,7 +345,7 @@
                                     </div>
 
                                     <div class="field">
-                                        <label class="field-label">Sinf</label>
+                                        <label class="field-label">{{ __('Sinf') }}</label>
                                         <select name="grade_id" id="edit_grade_id" class="select-control" required>
                                             @foreach ($grades as $grade)
                                                 <option value="{{ $grade->id }}">{{ $grade->title }}</option>
@@ -357,7 +355,7 @@
                                 </div>
 
                                 <div class="field mb-16">
-                                    <label class="field-label">Bo'lim</label>
+                                    <label class="field-label">{{ __("Bo'lim") }}</label>
                                     <select name="section_id" id="edit_section_id" class="select-control" required>
                                         @foreach ($sections as $section)
                                             <option value="{{ $section->id }}">{{ $section->title }}</option>
@@ -366,20 +364,20 @@
                                 </div>
 
                                 <div class="field mb-16">
-                                    <label class="field-label">Mavzu nomi</label>
+                                    <label class="field-label">{{ __('Mavzu nomi') }}</label>
                                     <input type="text" name="topic_title" id="edit_topic_title" class="text-control" required>
                                 </div>
 
                                 <div class="field">
-                                    <label class="field-label">Mavzu tavsifi</label>
+                                    <label class="field-label">{{ __('Mavzu tavsifi') }}</label>
                                     <textarea name="topic_description" id="edit_topic_description" class="text-control" rows="3"></textarea>
                                 </div>
                             </div>
 
                             <div class="modal-actions">
-                                <button type="button" class="btn-ghost" id="editTopicCancel">Bekor qilish</button>
+                                <button type="button" class="btn-ghost" id="editTopicCancel">{{ __('Bekor qilish') }}</button>
                                 <button type="submit" class="btn-primary">
-                                    <i class="bi bi-check-circle"></i> Saqlash
+                                    <i class="bi bi-check-circle"></i> {{ __('Saqlash') }}
                                 </button>
                             </div>
                         </form>
@@ -388,7 +386,7 @@
             @else
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
-                    Hali mavzu yaratilmagan — <a href="#sectionTopicForm">forma orqali qo'shing</a>
+                    {{ __('Hali mavzu yaratilmagan —') }} <a href="#sectionTopicForm">{{ __("forma orqali qo'shing") }}</a>
                 </div>
             @endif
         </div>
@@ -403,7 +401,7 @@
                     @method('PUT')
 
                     <div class="modal-head">
-                        <div class="modal-title"><i class="bi bi-cash-coin"></i> Bo'lim narxini tahrirlash</div>
+                        <div class="modal-title"><i class="bi bi-cash-coin"></i> {{ __("Bo'lim narxini tahrirlash") }}</div>
                         <button type="button" class="modal-close" id="editSectionPriceClose">
                             <i class="bi bi-x-lg"></i>
                         </button>
@@ -411,25 +409,25 @@
 
                     <div class="modal-body">
                         <div class="field mb-16">
-                            <label class="field-label" id="editSectionPriceLabel">Bo'lim</label>
+                            <label class="field-label" id="editSectionPriceLabel">{{ __("Bo'lim") }}</label>
                         </div>
                         <div class="field mb-16">
-                            <label class="field-label">Narx turi</label>
+                            <label class="field-label">{{ __('Narx turi') }}</label>
                             <div class="mode-toggle" id="editPricingModeToggle">
-                                <button type="button" class="mode-btn" data-pricing-mode="free">Bepul</button>
-                                <button type="button" class="mode-btn" data-pricing-mode="paid">Pullik</button>
+                                <button type="button" class="mode-btn" data-pricing-mode="free">{{ __('Bepul') }}</button>
+                                <button type="button" class="mode-btn" data-pricing-mode="paid">{{ __('Pullik') }}</button>
                             </div>
                         </div>
                         <div class="field" id="editSectionPricePanel">
-                            <label class="field-label">Narx (so'm) — 1 oylik</label>
+                            <label class="field-label">{{ __("Narx (so'm) — 1 oylik") }}</label>
                             <input type="number" name="price" id="edit_section_price" class="text-control" min="0">
-                            <div class="field-hint">Narx 1 oy uchun amal qiladi.</div>
+                            <div class="field-hint">{{ __('Narx 1 oy uchun amal qiladi.') }}</div>
                         </div>
                     </div>
 
                     <div class="modal-actions">
-                        <button type="button" class="btn-ghost" id="editSectionPriceCancel">Bekor qilish</button>
-                        <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> Saqlash</button>
+                        <button type="button" class="btn-ghost" id="editSectionPriceCancel">{{ __('Bekor qilish') }}</button>
+                        <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> {{ __('Saqlash') }}</button>
                     </div>
                 </form>
             </div>

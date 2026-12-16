@@ -8,7 +8,7 @@
 @section('content')
     <div class="page">
         <a href="{{ $isTeacherReader ? route('books.mine') : route('student-books.index') }}" class="back-link fade-up">
-            <i class="bi bi-arrow-left"></i> Orqaga
+            <i class="bi bi-arrow-left"></i> {{ __('Orqaga') }}
         </a>
 
         <div class="book-view-head fade-up">
@@ -19,12 +19,12 @@
 
             @if (auth()->check() && auth()->id() === $book->user_id)
                 <div style="margin-top:8px;display:flex;gap:8px;">
-                    <a href="{{ route('books.edit', $book) }}" class="btn-ghost">Tahrirlash</a>
+                    <a href="{{ route('books.edit', $book) }}" class="btn-ghost">{{ __('Tahrirlash') }}</a>
                     <form action="{{ route('books.destroy', $book) }}" method="POST"
-                        onsubmit="return confirm('Kitobni o\'chirmoqchimisiz?');">
+                        onsubmit="return confirm(@js(__("Kitobni o'chirmoqchimisiz?")));">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger">O'chirish</button>
+                        <button type="submit" class="btn-danger">{{ __("O'chirish") }}</button>
                     </form>
                 </div>
             @endif
@@ -35,11 +35,11 @@
                 <div class="pdf-wrap-head">
                     <i class="bi bi-file-earmark-pdf"></i> {{ $file->original_name }}
                     <div style="margin-left:auto">
-                        <button type="button" class="btn-ghost" onclick="openFullScreen(this)">To'liq ekran</button>
+                        <button type="button" class="btn-ghost" onclick="openFullScreen(this)">{{ __("To'liq ekran") }}</button>
                     </div>
                 </div>
                 <div class="pdf-frame-container" data-src="{{ route('books.stream', [$book, $file]) }}">
-                    <div class="pdf-loading">Yuklanmoqda...</div>
+                    <div class="pdf-loading">{{ __('Yuklanmoqda...') }}</div>
                 </div>
             </div>
         @endforeach

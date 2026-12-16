@@ -17,24 +17,24 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>O'quvchilarim</h1>
-                <p class="page-sub">Testlaringizni yechgan barcha o'quvchilar va ularning natijalari shu yerda.</p>
+                <h1>{{ __("O'quvchilarim") }}</h1>
+                <p class="page-sub">{{ __("Testlaringizni yechgan barcha o'quvchilar va ularning natijalari shu yerda.") }}</p>
             </div>
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "SI bilan natijalar tahlili",
-            'aiText' => "Sun'iy intellekt har bir o'quvchining natijalarini tahlil qilib, zaif mavzularni, ko'p takrorlanadigan xatolarni va nimaga e'tibor berish kerakligini ko'rsatadi.",
-            'aiFeatures' => ["Zaif mavzular", "Guruh bo'yicha umumiy tahlil", "Yozma javoblarga ball taklifi"],
-            'aiLiveText' => "Barcha o'quvchilar bo'yicha umumiy tahlil uchun pastdagi tugmani bosing. Bitta o'quvchi tahlili — uning kartasini ochganda. Yozma javoblarga ball taklifi — natija sahifasida.",
-            'aiInsight' => $students->isNotEmpty() ? ['url' => route('teacher-ai.analysis'), 'label' => "Guruh bo'yicha umumiy tahlil"] : null,
+            'aiTitle' => __("SI bilan natijalar tahlili"),
+            'aiText' => __("Sun'iy intellekt har bir o'quvchining natijalarini tahlil qilib, zaif mavzularni, ko'p takrorlanadigan xatolarni va nimaga e'tibor berish kerakligini ko'rsatadi."),
+            'aiFeatures' => [__("Zaif mavzular"), __("Guruh bo'yicha umumiy tahlil"), __("Yozma javoblarga ball taklifi")],
+            'aiLiveText' => __("Barcha o'quvchilar bo'yicha umumiy tahlil uchun pastdagi tugmani bosing. Bitta o'quvchi tahlili — uning kartasini ochganda. Yozma javoblarga ball taklifi — natija sahifasida."),
+            'aiInsight' => $students->isNotEmpty() ? ['url' => route('teacher-ai.analysis'), 'label' => __("Guruh bo'yicha umumiy tahlil")] : null,
         ])
 
         @if ($students->isEmpty())
             <div class="students-empty fade-up">
                 <div class="students-empty-icon"><i class="bi bi-mortarboard"></i></div>
-                <div class="students-empty-title">Hozircha natija yo'q</div>
-                <div class="students-empty-sub">O'quvchilar testlaringizni yechishi bilan ular shu yerda ko'rinadi.</div>
+                <div class="students-empty-title">{{ __("Hozircha natija yo'q") }}</div>
+                <div class="students-empty-sub">{{ __("O'quvchilar testlaringizni yechishi bilan ular shu yerda ko'rinadi.") }}</div>
             </div>
         @else
             <div class="students-summary fade-up">
@@ -42,7 +42,7 @@
                 <div class="summary-chip"><i class="bi bi-patch-question"></i> {{ $students->sum('attempts_count') }} ta urinish</div>
                 @if ($pendingGradingCount > 0)
                     <a href="{{ route('teacher-students.result', $firstPendingAttempt) }}" class="summary-chip summary-chip-alert">
-                        <i class="bi bi-pencil-square"></i> {{ $pendingGradingCount }} ta yozma javob baholash kerak
+                        <i class="bi bi-pencil-square"></i> {{ __(':v1 ta yozma javob baholash kerak', ['v1' => $pendingGradingCount]) }}
                         <i class="bi bi-arrow-right"></i>
                     </a>
                 @endif
@@ -69,11 +69,11 @@
                             <div class="student-stats">
                                 <div class="student-stat">
                                     <div class="student-stat-num">{{ $row['attempts_count'] }}</div>
-                                    <div class="student-stat-lbl">urinish</div>
+                                    <div class="student-stat-lbl">{{ __('urinish') }}</div>
                                 </div>
                                 <div class="student-stat">
                                     <div class="student-stat-num">{{ $row['average_percent'] }}%</div>
-                                    <div class="student-stat-lbl">o'rtacha</div>
+                                    <div class="student-stat-lbl">{{ __("o'rtacha") }}</div>
                                 </div>
                             </div>
                             <button type="button" class="toggle-btn">
@@ -93,7 +93,7 @@
                                     <div class="attempt-title">{{ $attempt->testable->title ?? "O'chirilgan test" }}</div>
                                     <div class="attempt-score">
                                         @if ($attempt->hasPendingGrading())
-                                            <span class="pending-badge"><i class="bi bi-pencil-square"></i> Baholash</span>
+                                            <span class="pending-badge"><i class="bi bi-pencil-square"></i> {{ __('Baholash') }}</span>
                                         @else
                                             {{ $attempt->score }} / {{ $attempt->max_score }}
                                         @endif

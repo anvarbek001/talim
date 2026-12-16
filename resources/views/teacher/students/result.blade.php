@@ -12,7 +12,7 @@
 
 @section('content')
     <div class="page">
-        <a href="{{ route('teacher-students.index') }}" class="card-link back-link"><i class="bi bi-arrow-left"></i> O'quvchilar ro'yxatiga qaytish</a>
+        <a href="{{ route('teacher-students.index') }}" class="card-link back-link"><i class="bi bi-arrow-left"></i> {{ __("O'quvchilar ro'yxatiga qaytish") }}</a>
 
         <div class="page-head fade-up">
             <div class="student-head-chip">
@@ -42,8 +42,8 @@
                 <div class="score-pending">
                     <div class="score-pending-icon"><i class="bi bi-hourglass-split"></i></div>
                     <div>
-                        <div class="score-pending-title">Yozma qism baholanmoqda</div>
-                        <div class="score-pending-sub">Test testlari (MCQ): <strong>{{ $mcqScore }} / {{ $mcqMax }}</strong> — yozma javoblarni baholab, yakuniy ball chiqadi.</div>
+                        <div class="score-pending-title">{{ __('Yozma qism baholanmoqda') }}</div>
+                        <div class="score-pending-sub">{{ __('Test testlari (MCQ):') }} <strong>{{ $mcqScore }} / {{ $mcqMax }}</strong> {{ __('— yozma javoblarni baholab, yakuniy ball chiqadi.') }}</div>
                     </div>
                 </div>
             @else
@@ -53,7 +53,7 @@
                     </div>
                     <div>
                         <div class="score-final-num">{{ $attempt->score }} / {{ $attempt->max_score }}</div>
-                        <div class="score-final-sub">Umumiy ball</div>
+                        <div class="score-final-sub">{{ __('Umumiy ball') }}</div>
                     </div>
                 </div>
             @endif
@@ -61,7 +61,7 @@
 
         <div class="card fade-up" style="animation-delay:.1s;">
             <div class="card-head">
-                <div class="card-title">Savollar bo'yicha natija</div>
+                <div class="card-title">{{ __("Savollar bo'yicha natija") }}</div>
             </div>
 
             @foreach ($mcqAnswers as $answer)
@@ -76,18 +76,18 @@
                     <div class="review-body">
                         <div class="review-question">{{ $loop->iteration }}. {{ $question?->question }}</div>
                         @if ($question?->imageUrl())
-                            <img src="{{ $question->imageUrl() }}" alt="Savol rasmi" class="question-image" loading="lazy">
+                            <img src="{{ $question->imageUrl() }}" alt="{{ __('Savol rasmi') }}" class="question-image" loading="lazy">
                         @endif
-                        <div class="review-answer">O'quvchi javobi: <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
+                        <div class="review-answer">{{ __("O'quvchi javobi:") }} <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
                         @unless ($isCorrect)
-                            <div class="review-correct">To'g'ri javob: <strong>{{ $correct?->option_text }}</strong></div>
+                            <div class="review-correct">{{ __("To'g'ri javob:") }} <strong>{{ $correct?->option_text }}</strong></div>
                         @endunless
                     </div>
                 </div>
             @endforeach
 
             @if ($writtenAnswers->isNotEmpty())
-                <div class="written-review-head"><i class="bi bi-pencil-square"></i> Yozma qism</div>
+                <div class="written-review-head"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }}</div>
                 @foreach ($writtenAnswers as $answer)
                     <div class="review-block is-written">
                         <div class="review-icon"><i class="bi bi-pencil-square"></i></div>
@@ -95,7 +95,7 @@
                             <div class="review-question">{{ $answer->questionable?->question }}</div>
                             <div class="review-answer-text">{{ $answer->answer_text ?: 'Javob berilmagan' }}</div>
                             @if ($answer->isGraded())
-                                <div class="review-score">Ball: <strong>{{ $answer->score }} / {{ $answer->max_score }}</strong></div>
+                                <div class="review-score">{{ __('Ball:') }} <strong>{{ $answer->score }} / {{ $answer->max_score }}</strong></div>
                             @else
                                 <form action="{{ route('teacher-students.grade', [$attempt, $answer]) }}" method="POST" class="grade-form">
                                     @csrf
@@ -103,7 +103,7 @@
                                     <input type="number" name="score" id="grade-score-{{ $answer->id }}" class="text-control grade-score-input" min="0"
                                         max="{{ $answer->max_score }}" required>
                                     <button type="submit" class="btn-primary">
-                                        <i class="bi bi-check-circle"></i> Baholash
+                                        <i class="bi bi-check-circle"></i> {{ __('Baholash') }}
                                     </button>
                                 </form>
                                 @if ((auth()->user()?->canUseAi() ?? false))

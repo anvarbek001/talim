@@ -42,7 +42,7 @@ class GameSetController extends Controller
             'token' => Str::random(32),
         ]);
 
-        return redirect()->route('games.sets.show', $set)->with('success', "To'plam yaratildi. Endi elementlarni qo'shing.");
+        return redirect()->route('games.sets.show', $set)->with('success', __("To'plam yaratildi. Endi elementlarni qo'shing."));
     }
 
     public function show(Request $request, GameSet $gameSet): View
@@ -68,7 +68,7 @@ class GameSetController extends Controller
         $game = $gameSet->game;
         $gameSet->delete();
 
-        return redirect()->route('games.index', $game)->with('success', "To'plam o'chirildi.");
+        return redirect()->route('games.index', $game)->with('success', __("To'plam o'chirildi."));
     }
 
     public function regenerate(Request $request, GameSet $gameSet): RedirectResponse
@@ -76,7 +76,7 @@ class GameSetController extends Controller
         $this->authorizeOwner($request, $gameSet);
         $gameSet->update(['token' => Str::random(32)]);
 
-        return back()->with('success', 'Yangi havola yaratildi. Eski QR kod endi ishlamaydi.');
+        return back()->with('success', __('Yangi havola yaratildi. Eski QR kod endi ishlamaydi.'));
     }
 
     public function storeItem(Request $request, GameSet $gameSet): RedirectResponse
@@ -86,7 +86,7 @@ class GameSetController extends Controller
 
         $gameSet->items()->create(['data' => $data]);
 
-        return back()->with('success', $gameSet->game->itemLabel()." qo'shildi.");
+        return back()->with('success', __(":item qo'shildi.", ['item' => __($gameSet->game->itemLabel())]));
     }
 
     public function updateItem(Request $request, GameItem $gameItem): RedirectResponse
@@ -96,7 +96,7 @@ class GameSetController extends Controller
 
         $gameItem->update(['data' => $data]);
 
-        return back()->with('success', $gameItem->gameSet->game->itemLabel().' yangilandi.');
+        return back()->with('success', __(':item yangilandi.', ['item' => __($gameItem->gameSet->game->itemLabel())]));
     }
 
     public function destroyItem(Request $request, GameItem $gameItem): RedirectResponse
@@ -104,7 +104,7 @@ class GameSetController extends Controller
         $this->authorizeOwner($request, $gameItem->gameSet);
         $gameItem->delete();
 
-        return back()->with('success', $gameItem->gameSet->game->itemLabel()." o'chirildi.");
+        return back()->with('success', __(":item o'chirildi.", ['item' => __($gameItem->gameSet->game->itemLabel())]));
     }
 
     protected function authorizeOwner(Request $request, GameSet $gameSet): void

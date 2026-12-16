@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>To'lovlar va Balans</title>
+    <title>{{ __("To'lovlar va Balans") }}</title>
     <!-- Google Fonts -->
     <link href="{{ asset('vendor/fonts/fonts.css') }}" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -20,8 +20,8 @@
                 <i class="bi bi-wallet2"></i>
             </div>
             <div>
-                <h1>To'lovlarim</h1>
-                <p class="page-sub">Sotib olgan bo'lim, kitob va testlaringiz uchun to'lov tarixi hamda balansni boshqarish.</p>
+                <h1>{{ __("To'lovlarim") }}</h1>
+                <p class="page-sub">{{ __("Sotib olgan bo'lim, kitob va testlaringiz uchun to'lov tarixi hamda balansni boshqarish.") }}</p>
             </div>
         </div>
 
@@ -43,11 +43,11 @@
         <div class="balance-card fade-up" style="animation-delay:.05s;">
             <div class="balance-content">
                 <div class="balance-info">
-                    <span class="balance-lbl">Joriy balansingiz</span>
-                    <div class="balance-num">{{ number_format($balance, 0, '.', ' ') }} <span>so'm</span></div>
+                    <span class="balance-lbl">{{ __('Joriy balansingiz') }}</span>
+                    <div class="balance-num">{{ number_format($balance, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
                 </div>
                 <div class="wallet-badge">
-                    <i class="bi bi-shield-check-fill"></span> Xavfsiz to'lov
+                    <i class="bi bi-shield-check-fill"></span> {{ __("Xavfsiz to'lov") }}
                 </div>
             </div>
 
@@ -55,21 +55,21 @@
                 @csrf
                 <div class="input-wrapper">
                     <span class="currency-prefix">UZS</span>
-                    <input type="number" name="amount" class="topup-input" placeholder="Summani kiriting"
+                    <input type="number" name="amount" class="topup-input" placeholder="{{ __('Summani kiriting') }}"
                         min="{{ $minTopUp }}" step="1000" value="{{ old('amount') }}" required>
                 </div>
                 <button type="submit" class="topup-btn">
-                    <i class="bi bi-plus-circle-fill"></i> Hisobni to'ldirish
+                    <i class="bi bi-plus-circle-fill"></i> {{ __("Hisobni to'ldirish") }}
                 </button>
             </form>
-            <div class="small text-muted mt-2">To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
+            <div class="small text-muted mt-2">{{ __("To'lov orqali") }} <a href="{{ route('legal.offer') }}" target="_blank">{{ __('Ommaviy oferta') }}</a> {{ __('shartlariga rozilik bildirasiz.') }}</div>
 
             @error('amount')
                 <div class="field-error"><i class="bi bi-info-circle"></i> {{ $message }}</div>
             @enderror
 
             <div class="topup-hint">
-                <i class="bi bi-lightning-charge-fill"></i> Click tizimi orqali onlayn to'lov — Eng kam miqdor: <strong>{{ number_format($minTopUp, 0, '.', ' ') }} so'm</strong>
+                <i class="bi bi-lightning-charge-fill"></i> {{ __("Click tizimi orqali onlayn to'lov — Eng kam miqdor:") }} <strong>{{ __(":amount so'm", ['amount' => number_format($minTopUp, 0, '.', ' ')]) }}</strong>
             </div>
         </div>
 
@@ -81,7 +81,7 @@
                 </div>
                 <div>
                     <div class="stat-num">{{ number_format($totalSpent, 0, '.', ' ') }}</div>
-                    <div class="stat-lbl">Jami sarflangan (so'm)</div>
+                    <div class="stat-lbl">{{ __("Jami sarflangan (so'm)") }}</div>
                 </div>
             </div>
             <div class="stat-card">
@@ -90,7 +90,7 @@
                 </div>
                 <div>
                     <div class="stat-num">{{ $purchasesCount }}</div>
-                    <div class="stat-lbl">Amalga oshirilgan xaridlar</div>
+                    <div class="stat-lbl">{{ __('Amalga oshirilgan xaridlar') }}</div>
                 </div>
             </div>
         </div>
@@ -98,15 +98,15 @@
         <!-- Asosiy jadval kartasi -->
         <div class="card fade-up" style="animation-delay:.15s;">
             <div class="card-head">
-                <div class="card-title"><i class="bi bi-clock-history"></i> To'lovlar tarixi</div>
+                <div class="card-title"><i class="bi bi-clock-history"></i> {{ __("To'lovlar tarixi") }}</div>
             </div>
 
             @if ($payments->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle-fill"></i> 
                     <div>
-                        <strong>Hali xaridlar mavjud emas</strong>
-                        <p>Siz hali hech qanday kurs, kitob yoki test sotib olmagansiz.</p>
+                        <strong>{{ __('Hali xaridlar mavjud emas') }}</strong>
+                        <p>{{ __('Siz hali hech qanday kurs, kitob yoki test sotib olmagansiz.') }}</p>
                     </div>
                 </div>
             @else
@@ -114,11 +114,11 @@
                     <table class="pay-table">
                         <thead>
                             <tr>
-                                <th>Nomi</th>
-                                <th>Turi</th>
-                                <th>Narxi</th>
-                                <th>Sana</th>
-                                <th>Amal qilish muddati</th>
+                                <th>{{ __('Nomi') }}</th>
+                                <th>{{ __('Turi') }}</th>
+                                <th>{{ __('Narxi') }}</th>
+                                <th>{{ __('Sana') }}</th>
+                                <th>{{ __('Amal qilish muddati') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -136,21 +136,21 @@
                                         </span>
                                     </td>
                                     <td data-label="Narxi" class="cell-price">
-                                        {{ number_format($payment->price, 0, '.', ' ') }} so'm
+                                        {{ __(":amount so'm", ['amount' => number_format($payment->price, 0, '.', ' ')]) }}
                                     </td>
                                     <td class="cell-muted" data-label="Sana">
                                         <i class="bi bi-calendar3"></i> {{ $payment->created_at->format('d.m.Y H:i') }}
                                     </td>
                                     <td data-label="Muddati">
                                         @if ($payment->expires_at === null)
-                                            <span class="expiry-badge expiry-badge-unlimited">Muddatsiz</span>
+                                            <span class="expiry-badge expiry-badge-unlimited">{{ __('Muddatsiz') }}</span>
                                         @elseif ($payment->isActive())
                                             <span class="expiry-badge expiry-badge-active">
                                                 <i class="bi bi-check2"></i> {{ $payment->expires_at->format('d.m.Y') }} gacha
                                             </span>
                                         @else
                                             <span class="expiry-badge expiry-badge-expired">
-                                                <i class="bi bi-x-circle"></i> Muddati tugagan
+                                                <i class="bi bi-x-circle"></i> {{ __('Muddati tugagan') }}
                                             </span>
                                         @endif
                                     </td>

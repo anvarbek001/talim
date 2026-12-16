@@ -50,7 +50,7 @@ class GroupController extends Controller
 
         $group = $this->groupServ->createGroup($request->validated(), Auth::id());
 
-        return redirect()->route('groups.show', $group)->with('success', "Guruh yaratildi. Endi o'quvchilarni taklif qiling.");
+        return redirect()->route('groups.show', $group)->with('success', __("Guruh yaratildi. Endi o'quvchilarni taklif qiling."));
     }
 
     public function show(Group $group)
@@ -84,7 +84,7 @@ class GroupController extends Controller
 
         $this->groupServ->removeMember($group, $member);
 
-        return back()->with('success', "O'quvchi guruhdan chiqarildi.");
+        return back()->with('success', __("O'quvchi guruhdan chiqarildi."));
     }
 
     public function destroy(Group $group)
@@ -93,7 +93,7 @@ class GroupController extends Controller
 
         $group->delete();
 
-        return redirect()->route('groups.index')->with('success', "Guruh o'chirildi.");
+        return redirect()->route('groups.index')->with('success', __("Guruh o'chirildi."));
     }
 
     protected function authorizeTeacher(Group $group): void
@@ -122,7 +122,7 @@ class GroupController extends Controller
         // response'ni to'g'ridan-to'g'ri qaytarib, controllerni to'xtatadi.
         throw new HttpResponseException(
             redirect()->route('group-plans.index')
-                ->with('error', 'Guruh yaratish uchun tarif tanlang yoki mavjud tarifingizni oshiring.')
+                ->with('error', __('Guruh yaratish uchun tarif tanlang yoki mavjud tarifingizni oshiring.'))
         );
     }
 }

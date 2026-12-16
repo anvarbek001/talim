@@ -235,7 +235,7 @@ test('dtm result shows a per-subject breakdown with weak subjects', function () 
 
     $this->actingAs($student)->get(route('student-tests.result', $attempt))
         ->assertOk()
-        ->assertSee("Fanlar bo'yicha tahlil", false)
+        ->assertSee("Fanlar bo'yicha tahlil")
         ->assertSeeInOrder(['Fizika', '0%', 'Matematika', '100%'])
         ->assertSee('Kuchaytirish kerak: <strong>Fizika</strong>', false);
 });

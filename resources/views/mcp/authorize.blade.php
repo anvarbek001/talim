@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ruxsat berish — {{ config('app.name', 'DarsQil') }}</title>
+    <title>{{ __('Ruxsat berish — :v1', ['v1' => config('app.name', 'DarsQil')]) }}</title>
     <link href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style>
         :root { --bg: #0F1115; --card: #171A21; --line: #2A2F3A; --text: #ECEEF3; --muted: #9AA3B2; --brand: #7C5CFF; --claude: #D97757; --mint: #3ECF8E; }
@@ -43,7 +43,7 @@
         </div>
 
         <h1>{{ $client->name }} DarsQil hisobingizga ulanmoqchi</h1>
-        <p class="sub">Ruxsat bersangiz, u sizning nomingizdan platformadagi ma'lumotlaringiz bilan ishlay oladi.</p>
+        <p class="sub">{{ __("Ruxsat bersangiz, u sizning nomingizdan platformadagi ma'lumotlaringiz bilan ishlay oladi.") }}</p>
 
         <div class="who">
             <i class="bi bi-person-circle"></i>
@@ -54,10 +54,10 @@
         </div>
 
         <ul>
-            <li><i class="bi bi-check-circle-fill"></i> Fan, sinf, bo'lim va mavzularingizni ko'rish va yangilarini qo'shish</li>
-            <li><i class="bi bi-check-circle-fill"></i> Mavzu testlarini ko'rish va yangi test yaratish</li>
-            <li><i class="bi bi-check-circle-fill"></i> Test natijalarini ko'rish (o'qituvchi — o'z o'quvchilariniki, o'quvchi — o'ziniki)</li>
-            <li><i class="bi bi-x-circle-fill"></i> To'lov qilish, parolni ko'rish yoki hisobni o'chirish mumkin emas</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ __("Fan, sinf, bo'lim va mavzularingizni ko'rish va yangilarini qo'shish") }}</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ __("Mavzu testlarini ko'rish va yangi test yaratish") }}</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ __("Test natijalarini ko'rish (o'qituvchi — o'z o'quvchilariniki, o'quvchi — o'ziniki)") }}</li>
+            <li><i class="bi bi-x-circle-fill"></i> {{ __("To'lov qilish, parolni ko'rish yoki hisobni o'chirish mumkin emas") }}</li>
         </ul>
 
         <div class="actions">
@@ -67,7 +67,7 @@
                 <input type="hidden" name="state" value="">
                 <input type="hidden" name="client_id" value="{{ $client->id }}">
                 <input type="hidden" name="auth_token" value="{{ $authToken }}">
-                <button type="submit" class="btn-deny"><i class="bi bi-x-lg"></i> Rad etish</button>
+                <button type="submit" class="btn-deny"><i class="bi bi-x-lg"></i> {{ __('Rad etish') }}</button>
             </form>
 
             <form method="POST" action="{{ route('passport.authorizations.approve') }}" id="authorizeForm">
@@ -75,11 +75,11 @@
                 <input type="hidden" name="state" value="">
                 <input type="hidden" name="client_id" value="{{ $client->id }}">
                 <input type="hidden" name="auth_token" value="{{ $authToken }}">
-                <button type="submit" class="btn-approve" id="authorizeButton"><i class="bi bi-shield-check"></i> <span id="authorizeText">Ruxsat berish</span></button>
+                <button type="submit" class="btn-approve" id="authorizeButton"><i class="bi bi-shield-check"></i> <span id="authorizeText">{{ __('Ruxsat berish') }}</span></button>
             </form>
         </div>
 
-        <p class="note">Ulanishni istalgan vaqtda uzishingiz mumkin. Faqat o'zingiz ishonadigan ilovaga ruxsat bering.</p>
+        <p class="note">{{ __("Ulanishni istalgan vaqtda uzishingiz mumkin. Faqat o'zingiz ishonadigan ilovaga ruxsat bering.") }}</p>
     </div>
 
     <script>

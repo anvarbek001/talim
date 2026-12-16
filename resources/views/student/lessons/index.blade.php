@@ -4,8 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Darslarim</h1>
-                <p class="page-sub">Fanni tanlang — o'qituvchilarni va ularning video darslarini ko'rasiz.</p>
+                <h1>{{ __('Darslarim') }}</h1>
+                <p class="page-sub">{{ __("Fanni tanlang — o'qituvchilarni va ularning video darslarini ko'rasiz.") }}</p>
             </div>
         </div>
 
@@ -17,18 +17,18 @@
 
         <div class="lessons-tabs fade-up" style="animation-delay:.04s;">
             <a href="{{ route('student-lessons.index') }}" class="lessons-tab active">
-                <i class="bi bi-book"></i> Fanlar
+                <i class="bi bi-book"></i> {{ __('Fanlar') }}
             </a>
             <a href="{{ route('student-lessons.index', ['saved' => 1]) }}" class="lessons-tab">
-                <i class="bi bi-bookmark-heart"></i> Saqlanganlar
+                <i class="bi bi-bookmark-heart"></i> {{ __('Saqlanganlar') }}
             </a>
         </div>
 
         <form method="GET" action="{{ route('student-lessons.index') }}" class="science-filter-bar fade-up" style="animation-delay:.05s;">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Fan nomi bo'yicha qidirish..." class="science-filter-input">
-            <button type="submit" class="science-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __("Fan nomi bo'yicha qidirish...") }}" class="science-filter-input">
+            <button type="submit" class="science-filter-btn"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
             @if (request('q'))
-                <a href="{{ route('student-lessons.index') }}" class="science-filter-reset">Tozalash</a>
+                <a href="{{ route('student-lessons.index') }}" class="science-filter-reset">{{ __('Tozalash') }}</a>
             @endif
         </form>
 
@@ -36,11 +36,11 @@
             <div class="lessons-empty fade-up">
                 <div class="lessons-empty-icon"><i class="bi bi-camera-reels"></i></div>
                 @if (request('q'))
-                    <div class="lessons-empty-title">"{{ request('q') }}" bo'yicha fan topilmadi</div>
-                    <div class="lessons-empty-sub">Boshqa nom bilan qidirib ko'ring.</div>
+                    <div class="lessons-empty-title">{{ __('":v1" bo\'yicha fan topilmadi', ['v1' => request('q')]) }}</div>
+                    <div class="lessons-empty-sub">{{ __("Boshqa nom bilan qidirib ko'ring.") }}</div>
                 @else
-                    <div class="lessons-empty-title">Hozircha dars yo'q</div>
-                    <div class="lessons-empty-sub">Yaqin orada yangi darslar joylanadi.</div>
+                    <div class="lessons-empty-title">{{ __("Hozircha dars yo'q") }}</div>
+                    <div class="lessons-empty-sub">{{ __('Yaqin orada yangi darslar joylanadi.') }}</div>
                 @endif
             </div>
         @else

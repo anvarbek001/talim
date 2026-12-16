@@ -28,7 +28,7 @@ class SertifikatTestController extends Controller implements HasMiddleware
         $data = $this->resolveQuestions($request, $request->validated());
         $this->sertifikatTestServ->create($data, Auth::id());
 
-        return redirect()->route('tests.index')->with('success', 'Sertifikat testi muvaffaqiyatli yaratildi');
+        return redirect()->route('tests.index')->with('success', __('Sertifikat testi muvaffaqiyatli yaratildi'));
     }
 
     public function update(SertifikatTestRequest $request, SertifikatTest $sertifikatTest)
@@ -41,7 +41,7 @@ class SertifikatTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', 'Sertifikat testi tahrirlandi');
+        return redirect()->route('tests.index')->with('success', __('Sertifikat testi tahrirlandi'));
     }
 
     public function destroy(SertifikatTest $sertifikatTest)
@@ -52,7 +52,7 @@ class SertifikatTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', "Sertifikat testi o'chirildi");
+        return redirect()->route('tests.index')->with('success', __("Sertifikat testi o'chirildi"));
     }
 
     /**

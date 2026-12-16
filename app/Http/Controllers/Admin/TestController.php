@@ -62,7 +62,7 @@ class TestController extends Controller implements HasMiddleware
             return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', "Mavzu testi o'chirildi");
+        return redirect()->route('admin.tests.index')->with('success', __("Mavzu testi o'chirildi"));
     }
 
     public function destroyDtm(DtmTest $dtmTest): RedirectResponse
@@ -73,7 +73,7 @@ class TestController extends Controller implements HasMiddleware
             return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', "DTM testi o'chirildi");
+        return redirect()->route('admin.tests.index')->with('success', __("DTM testi o'chirildi"));
     }
 
     public function destroySertifikat(SertifikatTest $sertifikatTest): RedirectResponse
@@ -84,7 +84,7 @@ class TestController extends Controller implements HasMiddleware
             return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', "Sertifikat testi o'chirildi");
+        return redirect()->route('admin.tests.index')->with('success', __("Sertifikat testi o'chirildi"));
     }
 
     public function destroyLanguageExam(LanguageExamTest $languageExamTest): RedirectResponse
@@ -95,6 +95,6 @@ class TestController extends Controller implements HasMiddleware
             return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', "Til imtihoni o'chirildi");
+        return redirect()->route('admin.tests.index')->with('success', __("Til imtihoni o'chirildi"));
     }
 }

@@ -62,7 +62,7 @@ class UserController extends Controller implements HasMiddleware
 
         $user->assignRole($data['role']);
 
-        return redirect()->route('admin.users.index')->with('success', 'Foydalanuvchi muvaffaqiyatli qo\'shildi');
+        return redirect()->route('admin.users.index')->with('success', __('Foydalanuvchi muvaffaqiyatli qo\'shildi'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -82,7 +82,7 @@ class UserController extends Controller implements HasMiddleware
 
         $user->syncRoles([$data['role']]);
 
-        return redirect()->route('admin.users.index')->with('success', 'Foydalanuvchi ma\'lumotlari yangilandi');
+        return redirect()->route('admin.users.index')->with('success', __('Foydalanuvchi ma\'lumotlari yangilandi'));
     }
 
     public function destroy(User $user): RedirectResponse
@@ -91,6 +91,6 @@ class UserController extends Controller implements HasMiddleware
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', "Foydalanuvchi o'chirildi");
+        return redirect()->route('admin.users.index')->with('success', __("Foydalanuvchi o'chirildi"));
     }
 }

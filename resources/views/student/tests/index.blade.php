@@ -3,8 +3,8 @@
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
-            <h1>Testlarim</h1>
-            <p class="page-sub">O'qituvchilar tomonidan yaratilgan testlarni yeching, natijalaringizni shu yerdan kuzating.</p>
+            <h1>{{ __('Testlarim') }}</h1>
+            <p class="page-sub">{{ __("O'qituvchilar tomonidan yaratilgan testlarni yeching, natijalaringizni shu yerdan kuzating.") }}</p>
         </div>
 
         @if (session('success'))
@@ -16,42 +16,42 @@
 
         <form method="GET" action="{{ route('student-tests.index') }}" class="test-filter-bar fade-up" style="animation-delay:.03s;">
             <input type="hidden" name="group" value="{{ $groupBy }}">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Test, fan yoki o'qituvchi bo'yicha qidirish..." class="test-filter-input">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __("Test, fan yoki o'qituvchi bo'yicha qidirish...") }}" class="test-filter-input">
             <select name="science" class="test-filter-select" onchange="this.form.submit()">
-                <option value="">Barcha fanlar</option>
+                <option value="">{{ __('Barcha fanlar') }}</option>
                 @foreach ($sciences as $science)
                     <option value="{{ $science->id }}" @selected((string) request('science') === (string) $science->id)>{{ $science->title }}</option>
                 @endforeach
             </select>
             <select name="teacher" class="test-filter-select" onchange="this.form.submit()">
-                <option value="">Barcha o'qituvchilar</option>
+                <option value="">{{ __("Barcha o'qituvchilar") }}</option>
                 @foreach ($teachers as $teacherOption)
                     <option value="{{ $teacherOption->id }}" @selected((string) request('teacher') === (string) $teacherOption->id)>{{ $teacherOption->name }}</option>
                 @endforeach
             </select>
             <select name="type" class="test-filter-select" onchange="this.form.submit()">
-                <option value="">Barcha turlar</option>
-                <option value="topic" @selected(request('type') === 'topic')>Mavzu testi</option>
-                <option value="dtm" @selected(request('type') === 'dtm')>DTM testi</option>
-                <option value="sertifikat" @selected(request('type') === 'sertifikat')>Sertifikat testi</option>
-                <option value="language_exam" @selected(request('type') === 'language_exam')>Til imtihoni</option>
+                <option value="">{{ __('Barcha turlar') }}</option>
+                <option value="topic" @selected(request('type') === 'topic')>{{ __('Mavzu testi') }}</option>
+                <option value="dtm" @selected(request('type') === 'dtm')>{{ __('DTM testi') }}</option>
+                <option value="sertifikat" @selected(request('type') === 'sertifikat')>{{ __('Sertifikat testi') }}</option>
+                <option value="language_exam" @selected(request('type') === 'language_exam')>{{ __('Til imtihoni') }}</option>
             </select>
-            <button type="submit" class="test-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
+            <button type="submit" class="test-filter-btn"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
             @if (request('q') || request('science') || request('teacher') || request('type'))
-                <a href="{{ route('student-tests.index', ['group' => $groupBy]) }}" class="test-filter-reset">Tozalash</a>
+                <a href="{{ route('student-tests.index', ['group' => $groupBy]) }}" class="test-filter-reset">{{ __('Tozalash') }}</a>
             @endif
         </form>
 
         <div class="card fade-up" style="animation-delay:.06s;">
             <div class="card-head catalog-head">
-                <div class="card-title">Mavjud testlar <span class="catalog-total">{{ $catalog->total() }}</span></div>
+                <div class="card-title">{{ __('Mavjud testlar') }} <span class="catalog-total">{{ $catalog->total() }}</span></div>
                 <div class="group-switch">
-                    <span>Guruhlash:</span>
+                    <span>{{ __('Guruhlash:') }}</span>
                     <a href="{{ request()->fullUrlWithQuery(['group' => 'science', 'page' => null]) }}" class="{{ $groupBy === 'science' ? 'active' : '' }}">
-                        <i class="bi bi-book"></i> Fanlar
+                        <i class="bi bi-book"></i> {{ __('Fanlar') }}
                     </a>
                     <a href="{{ request()->fullUrlWithQuery(['group' => 'teacher', 'page' => null]) }}" class="{{ $groupBy === 'teacher' ? 'active' : '' }}">
-                        <i class="bi bi-person-video3"></i> O'qituvchilar
+                        <i class="bi bi-person-video3"></i> {{ __("O'qituvchilar") }}
                     </a>
                 </div>
             </div>
@@ -59,9 +59,9 @@
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
                     @if (request('q') || request('science') || request('teacher') || request('type'))
-                        Qidiruv bo'yicha test topilmadi.
+                        {{ __("Qidiruv bo'yicha test topilmadi.") }}
                     @else
-                        Hozircha hech qanday test yaratilmagan.
+                        {{ __('Hozircha hech qanday test yaratilmagan.') }}
                     @endif
                 </div>
             @else
@@ -80,7 +80,7 @@
                                 <div class="group-avatar is-science"><i class="bi {{ $firstItem['science']?->icon ?? 'bi-book' }}"></i></div>
                                 <div class="group-info">
                                     <div class="group-title">{{ $firstItem['science']?->title ?? 'Fan belgilanmagan' }}</div>
-                                    <div class="group-sub">{{ $groupItems->count() }} ta test · {{ $groupItems->pluck('teacher.id')->unique()->count() }} ta o'qituvchi</div>
+                                    <div class="group-sub">{{ __(":tests ta test · :teachers ta o'qituvchi", ['tests' => $groupItems->count(), 'teachers' => $groupItems->pluck('teacher.id')->unique()->count()]) }}</div>
                                 </div>
                             </div>
                         @endif
@@ -97,7 +97,7 @@
                                             @endif
                                         </span>
                                         @if ($item['has_written'])
-                                            <span class="test-written-chip" title="Yozma qism mavjud"><i class="bi bi-pencil-square"></i></span>
+                                            <span class="test-written-chip" title="{{ __('Yozma qism mavjud') }}"><i class="bi bi-pencil-square"></i></span>
                                         @endif
                                     </div>
                                     <div class="test-card-title">{{ $item['title'] }}</div>
@@ -110,7 +110,7 @@
                                         <span><i class="bi bi-info-circle"></i> {{ $item['extra'] }}</span>
                                     </div>
                                     <div class="test-card-stats">
-                                        <span><i class="bi bi-patch-question"></i> {{ $item['questions_count'] }} savol</span>
+                                        <span><i class="bi bi-patch-question"></i> {{ __(':v1 savol', ['v1' => $item['questions_count']]) }}</span>
                                         <span><i class="bi bi-clock"></i> {{ \App\Models\TestAttempt::formatDuration((int) $item['duration_minutes']) }}</span>
                                     </div>
                                     <div class="card-foot">
@@ -119,12 +119,12 @@
                                             <i class="bi bi-patch-check-fill"></i> {{ $item['teacher']?->name }} obunasi orqali ochiq
                                         </div>
                                     @elseif ($item['price'] > 0 && $item['purchased'])
-                                        <div class="access-pill is-bought"><i class="bi bi-bag-check-fill"></i> Sotib olingan</div>
+                                        <div class="access-pill is-bought"><i class="bi bi-bag-check-fill"></i> {{ __('Sotib olingan') }}</div>
                                     @else
                                         @if ($item['price'] > 0)
-                                            <div class="access-pill is-price"><i class="bi bi-tag-fill"></i> {{ number_format($item['price'], 0, '.', ' ') }} so'm</div>
+                                            <div class="access-pill is-price"><i class="bi bi-tag-fill"></i> {{ __(":amount so'm", ['amount' => number_format($item['price'], 0, '.', ' ')]) }}</div>
                                         @else
-                                            <div class="access-pill is-free"><i class="bi bi-gift-fill"></i> Bepul</div>
+                                            <div class="access-pill is-free"><i class="bi bi-gift-fill"></i> {{ __('Bepul') }}</div>
                                         @endif
                                     @endif
                                     @if ($item['price'] > 0 && ! $item['purchased'])
@@ -135,7 +135,7 @@
                                             <form action="{{ route('student-purchases.store', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="btn-outline test-card-btn">
-                                                    <i class="bi bi-wallet2"></i> Sotib olish
+                                                    <i class="bi bi-wallet2"></i> {{ __('Sotib olish') }}
                                                 </button>
                                             </form>
                                             <form action="{{ route('click.pay', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
@@ -149,14 +149,14 @@
                                         @php($lastAttempt = $latestAttempts->get($item['type'].'-'.$item['id']))
                                         @if ($lastAttempt?->isInProgress())
                                             <a href="{{ route('student-tests.show', $lastAttempt) }}" class="btn-primary test-card-btn">
-                                                <i class="bi bi-play-fill"></i> Davom ettirish
+                                                <i class="bi bi-play-fill"></i> {{ __('Davom ettirish') }}
                                             </a>
                                         @elseif ($lastAttempt)
                                             <div class="last-result">
-                                                <span><i class="bi bi-clipboard-check"></i> Oxirgi natija:</span>
+                                                <span><i class="bi bi-clipboard-check"></i> {{ __('Oxirgi natija:') }}</span>
                                                 <strong>
                                                     @if ($lastAttempt->hasPendingGrading())
-                                                        Tekshirilmoqda
+                                                        {{ __('Tekshirilmoqda') }}
                                                     @else
                                                         {{ $lastAttempt->score }} / {{ $lastAttempt->max_score }}
                                                     @endif
@@ -164,12 +164,12 @@
                                             </div>
                                             <div class="buy-btn-row">
                                                 <a href="{{ route('student-tests.result', $lastAttempt) }}" class="btn-outline test-card-btn">
-                                                    <i class="bi bi-bar-chart"></i> Natija
+                                                    <i class="bi bi-bar-chart"></i> {{ __('Natija') }}
                                                 </a>
                                                 <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" class="btn-primary test-card-btn">
-                                                        <i class="bi bi-arrow-repeat"></i> Qayta ishlash
+                                                        <i class="bi bi-arrow-repeat"></i> {{ __('Qayta ishlash') }}
                                                     </button>
                                                 </form>
                                             </div>
@@ -177,7 +177,7 @@
                                             <form action="{{ route('student-tests.start', [$item['type'], $item['id']]) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="btn-primary test-card-btn">
-                                                    <i class="bi bi-play-fill"></i> Testni boshlash
+                                                    <i class="bi bi-play-fill"></i> {{ __('Testni boshlash') }}
                                                 </button>
                                             </form>
                                         @endif
@@ -194,24 +194,24 @@
 
         <div class="card fade-up" style="animation-delay:.12s;">
             <div class="card-head">
-                <div class="card-title">Mening urinishlarim</div>
+                <div class="card-title">{{ __('Mening urinishlarim') }}</div>
             </div>
 
             @if ($attempts->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
-                    Hali birorta test yechilmagan.
+                    {{ __('Hali birorta test yechilmagan.') }}
                 </div>
             @else
                 <div class="table-wrap">
                     <table class="attempts-table">
                         <thead>
                             <tr>
-                                <th>Test</th>
-                                <th>Holati</th>
-                                <th>Natija</th>
-                                <th>Sana</th>
-                                <th class="text-end">Amallar</th>
+                                <th>{{ __('Test') }}</th>
+                                <th>{{ __('Holati') }}</th>
+                                <th>{{ __('Natija') }}</th>
+                                <th>{{ __('Sana') }}</th>
+                                <th class="text-end">{{ __('Amallar') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -220,11 +220,11 @@
                                     <td class="attempt-title-cell" data-label="Test">{{ $attempt->testable->title ?? "O'chirilgan test" }}</td>
                                     <td data-label="Holati">
                                         @if ($attempt->isInProgress())
-                                            <span class="badge-pill wait">Jarayonda</span>
+                                            <span class="badge-pill wait">{{ __('Jarayonda') }}</span>
                                         @elseif ($attempt->hasPendingGrading())
-                                            <span class="badge-pill wait">Baholanmoqda</span>
+                                            <span class="badge-pill wait">{{ __('Baholanmoqda') }}</span>
                                         @else
-                                            <span class="badge-pill on">Yakunlangan</span>
+                                            <span class="badge-pill on">{{ __('Yakunlangan') }}</span>
                                         @endif
                                     </td>
                                     <td data-label="Natija">
@@ -237,9 +237,9 @@
                                     <td data-label="Sana">{{ $attempt->created_at->diffForHumans() }}</td>
                                     <td class="text-end" data-label="Amallar">
                                         @if ($attempt->isInProgress())
-                                            <a href="{{ route('student-tests.show', $attempt) }}" class="card-link">Davom ettirish</a>
+                                            <a href="{{ route('student-tests.show', $attempt) }}" class="card-link">{{ __('Davom ettirish') }}</a>
                                         @else
-                                            <a href="{{ route('student-tests.result', $attempt) }}" class="card-link">Natijani ko'rish</a>
+                                            <a href="{{ route('student-tests.result', $attempt) }}" class="card-link">{{ __("Natijani ko'rish") }}</a>
                                         @endif
                                     </td>
                                 </tr>

@@ -5,12 +5,11 @@
 
         <div class="page-head fade-up mine-head">
             <div>
-                <h1>Mening darslarim</h1>
-                <p class="page-sub">Joylagan video darslaringiz va ularga biriktirilgan kitob/qo'llanmalar shu yerda
-                    to'planadi.</p>
+                <h1>{{ __('Mening darslarim') }}</h1>
+                <p class="page-sub">{{ __("Joylagan video darslaringiz va ularga biriktirilgan kitob/qo'llanmalar shu yerda to'planadi.") }}</p>
             </div>
             <a href="{{ route('lesson') }}" class="btn-primary mine-add-btn">
-                <i class="bi bi-cloud-upload"></i> Yangi dars joylash
+                <i class="bi bi-cloud-upload"></i> {{ __('Yangi dars joylash') }}
             </a>
         </div>
 
@@ -21,10 +20,10 @@
         @endif
 
         <form method="GET" action="{{ route('lessons.mine') }}" class="mine-filter-bar fade-up">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Dars nomi bo'yicha qidirish..." class="mine-filter-input">
-            <button type="submit" class="btn-primary mine-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __("Dars nomi bo'yicha qidirish...") }}" class="mine-filter-input">
+            <button type="submit" class="btn-primary mine-filter-btn"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
             @if (request('q'))
-                <a href="{{ route('lessons.mine') }}" class="mine-filter-reset">Tozalash</a>
+                <a href="{{ route('lessons.mine') }}" class="mine-filter-reset">{{ __('Tozalash') }}</a>
             @endif
         </form>
 
@@ -32,10 +31,10 @@
             @php
                 $tabUrl = fn ($section) => route('lessons.mine', array_merge(['section' => $section], request('q') ? ['q' => request('q')] : []));
             @endphp
-            <nav class="mine-tabs fade-up" aria-label="Bo'limlar">
+            <nav class="mine-tabs fade-up" aria-label="{{ __("Bo'limlar") }}">
                 @if ($sectionTabs->count() > 1)
                     <a href="{{ $tabUrl('all') }}" class="mine-tab {{ $activeSection === 'all' ? 'is-active' : '' }}">
-                        <i class="bi bi-grid"></i> Hammasi
+                        <i class="bi bi-grid"></i> {{ __('Hammasi') }}
                         <span class="mine-tab-count">{{ $sectionTabs->sum('count') }}</span>
                     </a>
                 @endif
@@ -56,12 +55,12 @@
             <div class="mine-empty fade-up">
                 <div class="mine-empty-icon"><i class="bi bi-camera-reels"></i></div>
                 @if (request('q'))
-                    <div class="mine-empty-title">"{{ request('q') }}" bo'yicha dars topilmadi</div>
+                    <div class="mine-empty-title">{{ __('":v1" bo\'yicha dars topilmadi', ['v1' => request('q')]) }}</div>
                 @else
-                    <div class="mine-empty-title">Hali dars joylanmagan</div>
-                    <div class="mine-empty-sub">Birinchi video darsingizni joylab, shogirdlaringizga yetkazing.</div>
+                    <div class="mine-empty-title">{{ __('Hali dars joylanmagan') }}</div>
+                    <div class="mine-empty-sub">{{ __('Birinchi video darsingizni joylab, shogirdlaringizga yetkazing.') }}</div>
                     <a href="{{ route('lesson') }}" class="btn-primary">
-                        <i class="bi bi-cloud-upload"></i> Dars joylash
+                        <i class="bi bi-cloud-upload"></i> {{ __('Dars joylash') }}
                     </a>
                 @endif
             </div>
@@ -115,7 +114,7 @@
                                     @endif
                                     <div class="lesson-card-title-row">
                                         <div class="lesson-card-title">{{ $lesson->title }}</div>
-                                        <button type="button" class="lesson-edit-btn" title="Darsni tahrirlash"
+                                        <button type="button" class="lesson-edit-btn" title="{{ __('Darsni tahrirlash') }}"
                                             data-edit-lesson
                                             data-action="{{ route('lessons.update', $lesson) }}"
                                             data-title="{{ $lesson->title }}"
@@ -189,8 +188,8 @@
             <input type="hidden" name="_lesson_action" id="lessonEditAction" value="{{ old('_lesson_action') }}">
 
             <div class="lesson-edit-head">
-                <h2 id="lessonEditTitle"><i class="bi bi-pencil-square"></i> Darsni tahrirlash</h2>
-                <button type="button" class="lesson-edit-close" data-close-edit aria-label="Yopish"><i class="bi bi-x-lg"></i></button>
+                <h2 id="lessonEditTitle"><i class="bi bi-pencil-square"></i> {{ __('Darsni tahrirlash') }}</h2>
+                <button type="button" class="lesson-edit-close" data-close-edit aria-label="{{ __('Yopish') }}"><i class="bi bi-x-lg"></i></button>
             </div>
 
             @if ($errors->any())
@@ -201,33 +200,33 @@
                 </div>
             @endif
 
-            <label class="lesson-edit-label" for="lessonEditTitleInput">Dars nomi</label>
+            <label class="lesson-edit-label" for="lessonEditTitleInput">{{ __('Dars nomi') }}</label>
             <input type="text" name="title" id="lessonEditTitleInput" class="lesson-edit-input" required minlength="3" maxlength="255"
                 value="{{ old('title') }}">
 
-            <label class="lesson-edit-label" for="lesson_edit_topic_id">Mavzu</label>
+            <label class="lesson-edit-label" for="lesson_edit_topic_id">{{ __('Mavzu') }}</label>
             @include('layouts.partials.topic-picker', [
                 'topics' => $topics,
                 'selectId' => 'lesson_edit_topic_id',
                 'selectClass' => 'lesson-edit-input',
                 'selected' => (int) old('topic_id'),
             ])
-            <div class="lesson-edit-hint">Mavzu almashtirilsa, dars yangi mavzuning bo'limiga o'tadi.</div>
+            <div class="lesson-edit-hint">{{ __("Mavzu almashtirilsa, dars yangi mavzuning bo'limiga o'tadi.") }}</div>
 
             <div class="lesson-edit-label lesson-edit-videos-head">
-                <span>Videolar (YouTube havolasi)</span>
-                <button type="button" class="lesson-edit-add" id="lessonEditAddVideo"><i class="bi bi-plus-lg"></i> Video qo'shish</button>
+                <span>{{ __('Videolar (YouTube havolasi)') }}</span>
+                <button type="button" class="lesson-edit-add" id="lessonEditAddVideo"><i class="bi bi-plus-lg"></i> {{ __("Video qo'shish") }}</button>
             </div>
             <div class="lesson-edit-videos" id="lessonEditVideos"></div>
-            <div class="lesson-edit-hint">youtube.com/watch?v=..., youtu.be/... yoki shorts havolasini qo'ying. Havola almashtirilsa, darsdagi video ham almashadi.</div>
+            <div class="lesson-edit-hint">{{ __("youtube.com/watch?v=..., youtu.be/... yoki shorts havolasini qo'ying. Havola almashtirilsa, darsdagi video ham almashadi.") }}</div>
             <div id="lessonEditRemoved"></div>
 
-            <label class="lesson-edit-label" for="lessonEditDescription">Tavsif</label>
+            <label class="lesson-edit-label" for="lessonEditDescription">{{ __('Tavsif') }}</label>
             <textarea name="description" id="lessonEditDescription" class="lesson-edit-input" rows="4" maxlength="2000">{{ old('description') }}</textarea>
 
             <div class="lesson-edit-actions">
-                <button type="button" class="lesson-edit-cancel" data-close-edit>Bekor qilish</button>
-                <button type="submit" class="btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+                <button type="button" class="lesson-edit-cancel" data-close-edit>{{ __('Bekor qilish') }}</button>
+                <button type="submit" class="btn-primary"><i class="bi bi-check2"></i> {{ __('Saqlash') }}</button>
             </div>
         </form>
     </dialog>

@@ -12,12 +12,12 @@
                     <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i
                             class="bi bi-camera-reels"></i></div>
                     <div class="stat-num" data-count="{{ $stats['lessons_count'] }}">0</div>
-                    <div class="stat-lbl">Jami darslarim</div>
+                    <div class="stat-lbl">{{ __('Jami darslarim') }}</div>
                     <div class="stat-delta {{ $stats['lessons_delta'] > 0 ? 'up' : '' }}">
                         @if ($stats['lessons_delta'] > 0)
-                            <i class="bi bi-arrow-up-short"></i> +{{ $stats['lessons_delta'] }} shu oy
+                            <i class="bi bi-arrow-up-short"></i> {{ __('+:v1 shu oy', ['v1' => $stats['lessons_delta']]) }}
                         @else
-                            Shu oy qo'shilmagan
+                            {{ __("Shu oy qo'shilmagan") }}
                         @endif
                     </div>
                 </div>
@@ -26,12 +26,12 @@
                 <div class="stat-icon" style="background:var(--mint-soft);color:var(--mint);"><i class="bi bi-people"></i>
                 </div>
                 <div class="stat-num" data-count="{{ $stats['subscribers_count'] }}">0</div>
-                <div class="stat-lbl">Obunachilarim</div>
+                <div class="stat-lbl">{{ __('Obunachilarim') }}</div>
                 <div class="stat-delta {{ $stats['subscribers_delta'] > 0 ? 'up' : '' }}">
                     @if ($stats['subscribers_delta'] > 0)
-                        <i class="bi bi-arrow-up-short"></i> +{{ $stats['subscribers_delta'] }} shu oy
+                        <i class="bi bi-arrow-up-short"></i> {{ __('+:v1 shu oy', ['v1' => $stats['subscribers_delta']]) }}
                     @else
-                        Shu oy yangisi yo'q
+                        {{ __("Shu oy yangisi yo'q") }}
                     @endif
                 </div>
             </div>
@@ -39,20 +39,20 @@
                 <div class="stat-icon" style="background:var(--amber-soft);color:#8A6100;"><i class="bi bi-mortarboard"></i>
                 </div>
                 <div class="stat-num" data-count="{{ $stats['students_count'] }}">0</div>
-                <div class="stat-lbl">O'quvchilarim</div>
-                <div class="stat-delta" style="color:var(--muted);">Testga uringanlar soni</div>
+                <div class="stat-lbl">{{ __("O'quvchilarim") }}</div>
+                <div class="stat-delta" style="color:var(--muted);">{{ __('Testga uringanlar soni') }}</div>
             </div>
             <div class="stat-card fade-up" style="animation-delay:.2s;">
                 <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral);"><i
                         class="bi bi-wallet2"></i></div>
                 <div class="stat-num" data-count="{{ $stats['monthly_revenue'] }}">0</div>
-                <div class="stat-lbl">Oylik daromad (so'm)</div>
+                <div class="stat-lbl">{{ __("Oylik daromad (so'm)") }}</div>
                 <div class="stat-delta {{ $revenueUp ? 'up' : 'down' }}">
                     @if ($stats['revenue_delta_percent'] != 0)
                         <i class="bi bi-arrow-{{ $revenueUp ? 'up' : 'down' }}-short"></i>
                         {{ $revenueUp ? '+' : '' }}{{ $stats['revenue_delta_percent'] }}%
                     @else
-                        O'tgan oy bilan bir xil
+                        {{ __("O'tgan oy bilan bir xil") }}
                     @endif
                 </div>
             </div>
@@ -64,8 +64,8 @@
                 @if (config('features.lessons_enabled'))
                     <div class="card fade-up" style="animation-delay:.1s;">
                         <div class="card-head">
-                            <div class="card-title">So'nggi darslar</div>
-                            <a href="{{ route('lessons.mine') }}" class="card-link">Barchasini ko'rish</a>
+                            <div class="card-title">{{ __("So'nggi darslar") }}</div>
+                            <a href="{{ route('lessons.mine') }}" class="card-link">{{ __("Barchasini ko'rish") }}</a>
                         </div>
 
                         @forelse ($recentLessons as $lesson)
@@ -81,15 +81,15 @@
                                 <div class="lesson-views"><i class="bi bi-bookmark-fill"></i> {{ $lesson->saved_by_users_count }}</div>
                             </div>
                         @empty
-                            <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">Hali dars qo'shmagansiz.</p>
+                            <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">{{ __("Hali dars qo'shmagansiz.") }}</p>
                         @endforelse
                     </div>
                 @endif
 
                 <div class="card fade-up" style="animation-delay:.16s;">
                     <div class="card-head">
-                        <div class="card-title">Haftalik faollik</div>
-                        <span class="card-link" style="color:var(--muted);">Testga urinishlar soni</span>
+                        <div class="card-title">{{ __('Haftalik faollik') }}</div>
+                        <span class="card-link" style="color:var(--muted);">{{ __('Testga urinishlar soni') }}</span>
                     </div>
                     <div class="week-chart">
                         @foreach ($weeklyActivity as $i => $day)
@@ -108,7 +108,7 @@
             <div>
                 <div class="card fade-up" style="animation-delay:.14s;">
                     <div class="card-head">
-                        <div class="card-title">So'nggi xaridlar</div>
+                        <div class="card-title">{{ __("So'nggi xaridlar") }}</div>
                     </div>
 
                     @forelse ($recentPurchases as $purchase)
@@ -121,33 +121,33 @@
                                 <div class="comment-text">
                                     <strong>{{ $typeLabels[$purchase->purchasable_type] ?? '' }}</strong> —
                                     {{ $purchase->purchasable->title ?? '—' }}
-                                    ({{ number_format($purchase->price, 0, '.', ' ') }} so'm)
+                                    ({{ __(":amount so'm", ['amount' => number_format($purchase->price, 0, '.', ' ')]) }})
                                 </div>
                                 <div class="comment-meta">{{ $purchase->created_at->diffForHumans() }}</div>
                             </div>
                         </div>
                     @empty
-                        <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">Hali xarid bo'lmagan.</p>
+                        <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">{{ __("Hali xarid bo'lmagan.") }}</p>
                     @endforelse
                 </div>
 
                 <div class="card fade-up" style="animation-delay:.22s;">
                     <div class="card-head">
-                        <div class="card-title">Tezkor amallar</div>
+                        <div class="card-title">{{ __('Tezkor amallar') }}</div>
                     </div>
                     @if (config('features.lessons_enabled'))
                         <a href="{{ route('lessons.mine') }}" class="qa-btn">
                             <div class="qa-icon" style="background:var(--primary-soft);color:var(--primary);"><i
-                                    class="bi bi-cloud-upload"></i></div> Video yuklash
+                                    class="bi bi-cloud-upload"></i></div> {{ __('Video yuklash') }}
                         </a>
                     @endif
                     <a href="{{ route('tests.index') }}" class="qa-btn">
                         <div class="qa-icon" style="background:var(--mint-soft);color:var(--mint);"><i
-                                class="bi bi-patch-question"></i></div> Test yaratish
+                                class="bi bi-patch-question"></i></div> {{ __('Test yaratish') }}
                     </a>
                     <a href="{{ route('books.mine') }}" class="qa-btn">
                         <div class="qa-icon" style="background:var(--amber-soft);color:#8A6100;"><i
-                                class="bi bi-journal-bookmark"></i></div> Kitob yuklash
+                                class="bi bi-journal-bookmark"></i></div> {{ __('Kitob yuklash') }}
                     </a>
                 </div>
             </div>

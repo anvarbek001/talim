@@ -179,7 +179,7 @@ test('a teacher can replace a video link, add a new one and remove a video while
     $this->actingAs($teacher)->get(route('lessons.mine'))
         ->assertOk()
         ->assertSee('https:\/\/youtu.be\/AAAAAAAAAAA', false)
-        ->assertSee("Video qo'shish", false);
+        ->assertSee("Video qo'shish");
 
     $this->actingAs($teacher)->put(route('lessons.update', $lesson), [
         'title' => 'Eski nom',

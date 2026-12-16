@@ -4,9 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Yangi guruh yaratish</h1>
-                <p class="page-sub">Guruh yaratgach, o'quvchilarni taklif havolasi yoki email orqali qo'sha
-                    olasiz.</p>
+                <h1>{{ __('Yangi guruh yaratish') }}</h1>
+                <p class="page-sub">{{ __("Guruh yaratgach, o'quvchilarni taklif havolasi yoki email orqali qo'sha olasiz.") }}</p>
             </div>
         </div>
 
@@ -14,17 +13,17 @@
             @csrf
 
             <div class="form-group">
-                <label for="name">Guruh nomi</label>
-                <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Masalan: Matematika — 9-sinf, kechki guruh" required>
+                <label for="name">{{ __('Guruh nomi') }}</label>
+                <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="{{ __('Masalan: Matematika — 9-sinf, kechki guruh') }}" required>
                 @error('name')
                     <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="form-group">
-                <label for="science_id">Fan (ixtiyoriy)</label>
+                <label for="science_id">{{ __('Fan (ixtiyoriy)') }}</label>
                 <select id="science_id" name="science_id">
-                    <option value="">— Tanlanmagan —</option>
+                    <option value="">{{ __('— Tanlanmagan —') }}</option>
                     @foreach ($sciences as $science)
                         <option value="{{ $science->id }}" @selected(old('science_id') == $science->id)>{{ $science->title }}</option>
                     @endforeach
@@ -35,16 +34,16 @@
             </div>
 
             <div class="form-group">
-                <label for="description">Tavsif (ixtiyoriy)</label>
-                <textarea id="description" name="description" rows="3" placeholder="Guruh haqida qisqacha...">{{ old('description') }}</textarea>
+                <label for="description">{{ __('Tavsif (ixtiyoriy)') }}</label>
+                <textarea id="description" name="description" rows="3" placeholder="{{ __('Guruh haqida qisqacha...') }}">{{ old('description') }}</textarea>
                 @error('description')
                     <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="form-actions">
-                <a href="{{ route('groups.index') }}" class="btn-secondary">Bekor qilish</a>
-                <button type="submit" class="btn-primary"><i class="bi bi-check-lg"></i> Guruh yaratish</button>
+                <a href="{{ route('groups.index') }}" class="btn-secondary">{{ __('Bekor qilish') }}</a>
+                <button type="submit" class="btn-primary"><i class="bi bi-check-lg"></i> {{ __('Guruh yaratish') }}</button>
             </div>
         </form>
     </div>

@@ -5,27 +5,27 @@
 
         <div class="page-head fade-up">
             <div>
-                <h1>Testlarim</h1>
-                <p class="page-sub">Mavzu, DTM, sertifikat va til imtihoni testlarini shu yerdan yarating hamda boshqaring.</p>
+                <h1>{{ __('Testlarim') }}</h1>
+                <p class="page-sub">{{ __('Mavzu, DTM, sertifikat va til imtihoni testlarini shu yerdan yarating hamda boshqaring.') }}</p>
             </div>
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "SI bilan test tuzish",
-            'aiText' => "Mavzu matni, PDF yoki kitobni yuklang — sun'iy intellekt bir necha soniyada test savollari va javob variantlarini tayyorlaydi. Siz faqat tekshirib, tasdiqlaysiz.",
-            'aiFeatures' => ["Mavzudan avtomatik savollar", "DTM va sertifikat formatida", "Har bir javobga izoh"],
+            'aiTitle' => __("SI bilan test tuzish"),
+            'aiText' => __("Mavzu matni, PDF yoki kitobni yuklang — sun'iy intellekt bir necha soniyada test savollari va javob variantlarini tayyorlaydi. Siz faqat tekshirib, tasdiqlaysiz."),
+            'aiFeatures' => [__("Mavzudan avtomatik savollar"), __("DTM va sertifikat formatida"), __("Har bir javobga izoh")],
             'aiActionUrl' => (auth()->user()?->canUseAi() ?? false) ? route('teacher-ai.tests.create') : null,
-            'aiLiveText' => "Mavzu matni yoki mavzu nomini yozing — SI savollar, javob variantlari va izohlarni tuzadi. Tekshirib, \"Testlarim\"ga saqlaysiz.",
+            'aiLiveText' => __("Mavzu matni yoki mavzu nomini yozing — SI savollar, javob variantlari va izohlarni tuzadi. Tekshirib, \"Testlarim\"ga saqlaysiz."),
         ])
 
         {{-- ========================================================= --}}
         {{-- TAB TUGMALARI --}}
         {{-- ========================================================= --}}
         <div class="test-tabs fade-up" style="animation-delay:.04s;">
-            <button type="button" class="test-tab active" data-tab="topic"><i class="bi bi-bookmark"></i> Mavzu testi</button>
-            <button type="button" class="test-tab" data-tab="dtm"><i class="bi bi-mortarboard"></i> DTM testi</button>
-            <button type="button" class="test-tab" data-tab="sertifikat"><i class="bi bi-patch-check"></i> Sertifikat testi</button>
-            <button type="button" class="test-tab" data-tab="language_exam"><i class="bi bi-translate"></i> Til imtihoni</button>
+            <button type="button" class="test-tab active" data-tab="topic"><i class="bi bi-bookmark"></i> {{ __('Mavzu testi') }}</button>
+            <button type="button" class="test-tab" data-tab="dtm"><i class="bi bi-mortarboard"></i> {{ __('DTM testi') }}</button>
+            <button type="button" class="test-tab" data-tab="sertifikat"><i class="bi bi-patch-check"></i> {{ __('Sertifikat testi') }}</button>
+            <button type="button" class="test-tab" data-tab="language_exam"><i class="bi bi-translate"></i> {{ __('Til imtihoni') }}</button>
         </div>
 
         {{-- ========================================================= --}}
@@ -37,14 +37,14 @@
             <div class="card-head">
                 <div class="step-badge"><i class="bi bi-bookmark"></i></div>
                 <div>
-                    <div class="card-title">Mavzu testi yaratish</div>
-                    <div class="card-sub-text">Tanlangan mavzu bo'yicha savol-javoblardan iborat test tuzing</div>
+                    <div class="card-title">{{ __('Mavzu testi yaratish') }}</div>
+                    <div class="card-sub-text">{{ __("Tanlangan mavzu bo'yicha savol-javoblardan iborat test tuzing") }}</div>
                 </div>
             </div>
 
             <div class="mb-16 form-grid form-grid-2">
                 <div class="field">
-                    <label class="field-label">Mavzu</label>
+                    <label class="field-label">{{ __('Mavzu') }}</label>
                     @if ($topics->count())
                         @include('layouts.partials.topic-picker', ['selectId' => 'topic_test_topic_id', 'withMeta' => true])
                         <input type="hidden" name="science_id" id="topic_test_science_id">
@@ -52,18 +52,18 @@
                         <input type="hidden" name="section_id" id="topic_test_section_id">
                         <div class="field-hint">
                             <i class="bi bi-info-circle"></i>
-                            Mavzular fan · sinf · bo'lim bo'yicha guruhlangan. Narx bo'limga bog'liq —
-                            <a href="{{ route('topics.index') }}">"Bo'lim va mavzular"</a> sahifasidan boshqariladi.
+                            {{ __("Mavzular fan · sinf · bo'lim bo'yicha guruhlangan. Narx bo'limga bog'liq —") }}
+                            <a href="{{ route('topics.index') }}">{{ __('"Bo\'lim va mavzular"') }}</a> {{ __('sahifasidan boshqariladi.') }}
                         </div>
                     @else
                         <div class="empty-hint">
                             <i class="bi bi-info-circle"></i>
-                            Hali mavzu yo'q — <a href="{{ route('topics.index') }}">avval mavzu yarating</a>
+                            {{ __("Hali mavzu yo'q —") }} <a href="{{ route('topics.index') }}">{{ __('avval mavzu yarating') }}</a>
                         </div>
                     @endif
                 </div>
                 <div class="field">
-                    <label class="field-label">Davomiylik (daqiqa)</label>
+                    <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                     <input type="number" name="duration_minutes" class="text-control" min="1" max="180" value="20"
                         required>
                 </div>
@@ -71,13 +71,13 @@
 
             <div class="mb-16 form-grid">
                 <div class="mb-12 field">
-                    <label class="field-label">Test nomi</label>
-                    <input type="text" name="title" class="text-control" placeholder="Masalan: Kvadrat tenglamalar — 1-nazorat"
+                    <label class="field-label">{{ __('Test nomi') }}</label>
+                    <input type="text" name="title" class="text-control" placeholder="{{ __('Masalan: Kvadrat tenglamalar — 1-nazorat') }}"
                         required>
                 </div>
                 <div class="field">
-                    <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
-                    <textarea name="description" class="text-control" rows="2" placeholder="Test haqida qisqacha..."></textarea>
+                    <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <textarea name="description" class="text-control" rows="2" placeholder="{{ __('Test haqida qisqacha...') }}"></textarea>
                 </div>
             </div>
 
@@ -85,7 +85,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn-primary">
-                    <i class="bi bi-check-circle"></i> Mavzu testini saqlash
+                    <i class="bi bi-check-circle"></i> {{ __('Mavzu testini saqlash') }}
                 </button>
             </div>
         </form>
@@ -99,32 +99,32 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-mortarboard"></i></div>
                 <div>
-                    <div class="card-title">DTM testi yaratish</div>
-                    <div class="card-sub-text">3 blokdan iborat DTM uslubidagi test tuzing — 11-sinf uchun avtomatik</div>
+                    <div class="card-title">{{ __('DTM testi yaratish') }}</div>
+                    <div class="card-sub-text">{{ __('3 blokdan iborat DTM uslubidagi test tuzing — 11-sinf uchun avtomatik') }}</div>
                 </div>
             </div>
 
             <div class="mb-16 form-grid form-grid-3">
                 <div class="field">
-                    <label class="field-label">1-blok fani <span class="optional-tag">3.1 ball, 30 savol</span></label>
+                    <label class="field-label">{{ __('1-blok fani') }} <span class="optional-tag">{{ __('3.1 ball, 30 savol') }}</span></label>
                     <select name="block1_science_id" class="select-control" required>
-                        <option value="" disabled selected>Fan tanlang</option>
+                        <option value="" disabled selected>{{ __('Fan tanlang') }}</option>
                         @foreach ($sciences as $science)
                             <option value="{{ $science->id }}">{{ $science->title }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label class="field-label">2-blok fani <span class="optional-tag">2.1 ball, 30 savol</span></label>
+                    <label class="field-label">{{ __('2-blok fani') }} <span class="optional-tag">{{ __('2.1 ball, 30 savol') }}</span></label>
                     <select name="block2_science_id" class="select-control" required>
-                        <option value="" disabled selected>Fan tanlang</option>
+                        <option value="" disabled selected>{{ __('Fan tanlang') }}</option>
                         @foreach ($sciences as $science)
                             <option value="{{ $science->id }}">{{ $science->title }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label class="field-label">Davomiylik (daqiqa)</label>
+                    <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                     <input type="number" name="duration_minutes" class="text-control" min="1" max="180" value="30"
                         required>
                 </div>
@@ -136,18 +136,18 @@
 
             <div class="mb-16 empty-hint">
                 <i class="bi bi-info-circle"></i>
-                3-blok majburiy fanlar (Ona tili, Matematika, Tarix) avtomatik qo'shiladi — har biridan 10 tadan savol, 1.1 balldan.
+                {{ __("3-blok majburiy fanlar (Ona tili, Matematika, Tarix) avtomatik qo'shiladi — har biridan 10 tadan savol, 1.1 balldan.") }}
             </div>
 
             <div class="mb-16 form-grid">
                 <div class="mb-12 field">
-                    <label class="field-label">Test nomi</label>
-                    <input type="text" name="title" class="text-control" placeholder="Masalan: DTM — 2026-yil, 1-variant"
+                    <label class="field-label">{{ __('Test nomi') }}</label>
+                    <input type="text" name="title" class="text-control" placeholder="{{ __('Masalan: DTM — 2026-yil, 1-variant') }}"
                         required>
                 </div>
                 <div class="field">
-                    <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
-                    <textarea name="description" class="text-control" rows="2" placeholder="Test haqida qisqacha..."></textarea>
+                    <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <textarea name="description" class="text-control" rows="2" placeholder="{{ __('Test haqida qisqacha...') }}"></textarea>
                 </div>
             </div>
 
@@ -155,7 +155,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn-primary">
-                    <i class="bi bi-check-circle"></i> DTM testini saqlash
+                    <i class="bi bi-check-circle"></i> {{ __('DTM testini saqlash') }}
                 </button>
             </div>
         </form>
@@ -169,27 +169,27 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-patch-check"></i></div>
                 <div>
-                    <div class="card-title">Sertifikat testi yaratish</div>
-                    <div class="card-sub-text">Fan va daraja bo'yicha sertifikat testi tuzing</div>
+                    <div class="card-title">{{ __('Sertifikat testi yaratish') }}</div>
+                    <div class="card-sub-text">{{ __("Fan va daraja bo'yicha sertifikat testi tuzing") }}</div>
                 </div>
             </div>
 
             <div class="mb-16 form-grid form-grid-3">
                 <div class="field">
-                    <label class="field-label">Fan</label>
+                    <label class="field-label">{{ __('Fan') }}</label>
                     <select name="science_id" class="select-control" required>
-                        <option value="" disabled selected>Fan tanlang</option>
+                        <option value="" disabled selected>{{ __('Fan tanlang') }}</option>
                         @foreach ($sciences as $science)
                             <option value="{{ $science->id }}">{{ $science->title }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label class="field-label">Daraja <span class="optional-tag">ixtiyoriy</span></label>
-                    <input type="text" name="level" class="text-control" placeholder="Masalan: B1, B2">
+                    <label class="field-label">{{ __('Daraja') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <input type="text" name="level" class="text-control" placeholder="{{ __('Masalan: B1, B2') }}">
                 </div>
                 <div class="field">
-                    <label class="field-label">Davomiylik (daqiqa)</label>
+                    <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                     <input type="number" name="duration_minutes" class="text-control" min="1" max="180" value="40"
                         required>
                 </div>
@@ -201,13 +201,13 @@
 
             <div class="mb-16 form-grid">
                 <div class="mb-12 field">
-                    <label class="field-label">Test nomi</label>
-                    <input type="text" name="title" class="text-control" placeholder="Masalan: Ingliz tili sertifikati — B1"
+                    <label class="field-label">{{ __('Test nomi') }}</label>
+                    <input type="text" name="title" class="text-control" placeholder="{{ __('Masalan: Ingliz tili sertifikati — B1') }}"
                         required>
                 </div>
                 <div class="field">
-                    <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
-                    <textarea name="description" class="text-control" rows="2" placeholder="Test haqida qisqacha..."></textarea>
+                    <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <textarea name="description" class="text-control" rows="2" placeholder="{{ __('Test haqida qisqacha...') }}"></textarea>
                 </div>
             </div>
 
@@ -216,19 +216,19 @@
             <div class="wq-section">
                 <div class="wq-section-head">
                     <div>
-                        <div class="wq-section-title"><i class="bi bi-pencil-square"></i> Yozma qism <span class="optional-tag">ixtiyoriy</span></div>
-                        <div class="card-sub-text">Erkin javob talab qiladigan savollar — o'quvchi javobini o'qituvchi qo'lda baholaydi</div>
+                        <div class="wq-section-title"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></div>
+                        <div class="card-sub-text">{{ __("Erkin javob talab qiladigan savollar — o'quvchi javobini o'qituvchi qo'lda baholaydi") }}</div>
                     </div>
                 </div>
                 <div class="wq-list"></div>
                 <button type="button" class="mb-16 btn-ghost wq-add-question">
-                    <i class="bi bi-plus-lg"></i> Yozma savol qo'shish
+                    <i class="bi bi-plus-lg"></i> {{ __("Yozma savol qo'shish") }}
                 </button>
             </div>
 
             <div class="form-actions">
                 <button type="submit" class="btn-primary">
-                    <i class="bi bi-check-circle"></i> Sertifikat testini saqlash
+                    <i class="bi bi-check-circle"></i> {{ __('Sertifikat testini saqlash') }}
                 </button>
             </div>
         </form>
@@ -242,39 +242,39 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-translate"></i></div>
                 <div>
-                    <div class="card-title">Til imtihoni yaratish</div>
-                    <div class="card-sub-text">IELTS, CEFR va boshqa til imtihonlariga mos test tuzing</div>
+                    <div class="card-title">{{ __('Til imtihoni yaratish') }}</div>
+                    <div class="card-sub-text">{{ __('IELTS, CEFR va boshqa til imtihonlariga mos test tuzing') }}</div>
                 </div>
             </div>
 
             <div class="mb-16 form-grid form-grid-3">
                 <div class="field">
-                    <label class="field-label">Til</label>
+                    <label class="field-label">{{ __('Til') }}</label>
                     <select name="science_id" class="select-control" required>
-                        <option value="" disabled selected>Til tanlang</option>
+                        <option value="" disabled selected>{{ __('Til tanlang') }}</option>
                         @foreach ($sciences as $science)
                             <option value="{{ $science->id }}">{{ $science->title }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label class="field-label">Imtihon turi</label>
+                    <label class="field-label">{{ __('Imtihon turi') }}</label>
                     <select name="exam_type" class="select-control" required>
-                        <option value="" disabled selected>Imtihon turini tanlang</option>
+                        <option value="" disabled selected>{{ __('Imtihon turini tanlang') }}</option>
                         @foreach (\App\Models\LanguageExamTest::EXAM_TYPES as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label class="field-label">Daraja <span class="optional-tag">ixtiyoriy</span></label>
-                    <input type="text" name="level" class="text-control" placeholder="Masalan: B2, Band 6.5">
+                    <label class="field-label">{{ __('Daraja') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <input type="text" name="level" class="text-control" placeholder="{{ __('Masalan: B2, Band 6.5') }}">
                 </div>
             </div>
 
             <div class="mb-16 form-grid form-grid-2">
                 <div class="field">
-                    <label class="field-label">Davomiylik (daqiqa)</label>
+                    <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                     <input type="number" name="duration_minutes" class="text-control" min="1" max="240" value="60"
                         required>
                 </div>
@@ -286,13 +286,13 @@
 
             <div class="mb-16 form-grid">
                 <div class="mb-12 field">
-                    <label class="field-label">Test nomi</label>
-                    <input type="text" name="title" class="text-control" placeholder="Masalan: IELTS Academic — Reading"
+                    <label class="field-label">{{ __('Test nomi') }}</label>
+                    <input type="text" name="title" class="text-control" placeholder="{{ __('Masalan: IELTS Academic — Reading') }}"
                         required>
                 </div>
                 <div class="field">
-                    <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
-                    <textarea name="description" class="text-control" rows="2" placeholder="Test haqida qisqacha..."></textarea>
+                    <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
+                    <textarea name="description" class="text-control" rows="2" placeholder="{{ __('Test haqida qisqacha...') }}"></textarea>
                 </div>
             </div>
 
@@ -301,19 +301,19 @@
             <div class="wq-section">
                 <div class="wq-section-head">
                     <div>
-                        <div class="wq-section-title"><i class="bi bi-pencil-square"></i> Yozma qism <span class="optional-tag">ixtiyoriy</span></div>
-                        <div class="card-sub-text">Erkin javob talab qiladigan savollar — o'quvchi javobini o'qituvchi qo'lda baholaydi</div>
+                        <div class="wq-section-title"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></div>
+                        <div class="card-sub-text">{{ __("Erkin javob talab qiladigan savollar — o'quvchi javobini o'qituvchi qo'lda baholaydi") }}</div>
                     </div>
                 </div>
                 <div class="wq-list"></div>
                 <button type="button" class="mb-16 btn-ghost wq-add-question">
-                    <i class="bi bi-plus-lg"></i> Yozma savol qo'shish
+                    <i class="bi bi-plus-lg"></i> {{ __("Yozma savol qo'shish") }}
                 </button>
             </div>
 
             <div class="form-actions">
                 <button type="submit" class="btn-primary">
-                    <i class="bi bi-check-circle"></i> Til imtihonini saqlash
+                    <i class="bi bi-check-circle"></i> {{ __('Til imtihonini saqlash') }}
                 </button>
             </div>
         </form>
@@ -327,8 +327,8 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-list-check"></i></div>
                 <div>
-                    <div class="card-title">Mening testlarim</div>
-                    <div class="card-sub-text">Yaratilgan barcha testlaringiz shu yerda to'planadi</div>
+                    <div class="card-title">{{ __('Mening testlarim') }}</div>
+                    <div class="card-sub-text">{{ __("Yaratilgan barcha testlaringiz shu yerda to'planadi") }}</div>
                 </div>
             </div>
 
@@ -336,29 +336,29 @@
                 $hasTestFilters = request('q') || $testFilters['science_id'] || $testFilters['section_id'] || $testFilters['type'];
             @endphp
             <form method="GET" action="{{ route('tests.index') }}" class="my-tests-filter-bar" data-tests-filter>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Test nomi bo'yicha qidirish..." class="my-tests-filter-input">
-                <select name="science_id" class="my-tests-filter-select" aria-label="Fan">
-                    <option value="">Barcha fanlar</option>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __("Test nomi bo'yicha qidirish...") }}" class="my-tests-filter-input">
+                <select name="science_id" class="my-tests-filter-select" aria-label="{{ __('Fan') }}">
+                    <option value="">{{ __('Barcha fanlar') }}</option>
                     @foreach ($sciences as $science)
                         <option value="{{ $science->id }}" @selected($testFilters['science_id'] === $science->id)>{{ $science->title }}</option>
                     @endforeach
                 </select>
-                <select name="section_id" class="my-tests-filter-select" aria-label="Bo'lim">
-                    <option value="">Barcha bo'limlar</option>
+                <select name="section_id" class="my-tests-filter-select" aria-label="{{ __("Bo'lim") }}">
+                    <option value="">{{ __("Barcha bo'limlar") }}</option>
                     @foreach ($sections as $section)
                         @continue($testFilters['science_id'] && $section->science_id !== $testFilters['science_id'])
                         <option value="{{ $section->id }}" @selected($testFilters['section_id'] === $section->id)>{{ $section->title }}{{ $section->grade ? ' · '.$section->grade->title : '' }}</option>
                     @endforeach
                 </select>
-                <select name="type" class="my-tests-filter-select" aria-label="Test turi">
-                    <option value="">Barcha turlar</option>
+                <select name="type" class="my-tests-filter-select" aria-label="{{ __('Test turi') }}">
+                    <option value="">{{ __('Barcha turlar') }}</option>
                     @foreach (['topic' => 'Mavzu testi', 'dtm' => 'DTM testi', 'sertifikat' => 'Sertifikat testi', 'language_exam' => 'Til imtihoni'] as $typeValue => $typeLabel)
                         <option value="{{ $typeValue }}" @selected($testFilters['type'] === $typeValue)>{{ $typeLabel }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="my-tests-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
+                <button type="submit" class="my-tests-filter-btn"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
                 @if ($hasTestFilters)
-                    <a href="{{ route('tests.index') }}" class="my-tests-filter-reset">Tozalash</a>
+                    <a href="{{ route('tests.index') }}" class="my-tests-filter-reset">{{ __('Tozalash') }}</a>
                 @endif
             </form>
 
@@ -447,9 +447,9 @@
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
                     @if ($hasTestFilters)
-                        Tanlangan filtr bo'yicha test topilmadi
+                        {{ __("Tanlangan filtr bo'yicha test topilmadi") }}
                     @else
-                        Hali test yaratilmagan — yuqoridagi formalardan birini to'ldiring
+                        {{ __("Hali test yaratilmagan — yuqoridagi formalardan birini to'ldiring") }}
                     @endif
                 </div>
             @else
@@ -458,13 +458,13 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Turi</th>
-                                <th>Nomi</th>
-                                <th>Fan</th>
-                                <th>Tafsilot</th>
-                                <th>Savollar</th>
-                                <th>Davomiylik</th>
-                                <th class="text-end">Amallar</th>
+                                <th>{{ __('Turi') }}</th>
+                                <th>{{ __('Nomi') }}</th>
+                                <th>{{ __('Fan') }}</th>
+                                <th>{{ __('Tafsilot') }}</th>
+                                <th>{{ __('Savollar') }}</th>
+                                <th>{{ __('Davomiylik') }}</th>
+                                <th class="text-end">{{ __('Amallar') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -489,17 +489,17 @@
                                     <td>{{ \App\Models\TestAttempt::formatDuration((int) $row['model']->duration_minutes) }}</td>
                                     <td class="text-end">
                                         <div class="row-actions">
-                                            <button type="button" class="icon-btn-edit" title="Tahrirlash"
+                                            <button type="button" class="icon-btn-edit" title="{{ __('Tahrirlash') }}"
                                                 data-action="edit-test" data-kind="{{ $row['kind'] }}"
                                                 data-update-url="{{ route($row['updateRoute'], $row['model']) }}"
                                                 data-payload="{{ json_encode($row['edit']) }}">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                             <form action="{{ route($row['route'], $row['model']) }}" method="POST"
-                                                onsubmit="return confirm('Test o\'chirilsinmi?')">
+                                                onsubmit="return confirm(@js(__("Test o'chirilsinmi?")))">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="icon-btn icon-btn-delete" title="O'chirish">
+                                                <button type="submit" class="icon-btn icon-btn-delete" title="{{ __("O'chirish") }}">
                                                     <i class="bi bi-trash3"></i>
                                                 </button>
                                             </form>
@@ -525,42 +525,42 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
-                    <div class="modal-title"><i class="bi bi-bookmark"></i> Mavzu testini tahrirlash</div>
+                    <div class="modal-title"><i class="bi bi-bookmark"></i> {{ __('Mavzu testini tahrirlash') }}</div>
                     <button type="button" class="modal-close" data-modal-close="editTopicTestModal"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-16 form-grid form-grid-2">
                         <div class="field">
-                            <label class="field-label">Mavzu</label>
+                            <label class="field-label">{{ __('Mavzu') }}</label>
                             @include('layouts.partials.topic-picker', ['selectId' => 'edit_topic_test_topic_id', 'withMeta' => true, 'selected' => 0])
                             <input type="hidden" name="science_id" id="edit_topic_test_science_id">
                             <input type="hidden" name="grade_id" id="edit_topic_test_grade_id">
                             <input type="hidden" name="section_id" id="edit_topic_test_section_id">
                         </div>
                         <div class="field">
-                            <label class="field-label">Davomiylik (daqiqa)</label>
+                            <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                             <input type="number" name="duration_minutes" class="text-control" min="1" max="180" required
                                 id="edit_topic_test_duration">
                         </div>
                     </div>
                     <div class="mb-16 form-grid">
                         <div class="mb-12 field">
-                            <label class="field-label">Test nomi</label>
+                            <label class="field-label">{{ __('Test nomi') }}</label>
                             <input type="text" name="title" class="text-control" required id="edit_topic_test_title">
                         </div>
                         <div class="field">
-                            <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <textarea name="description" class="text-control" rows="2" id="edit_topic_test_description"></textarea>
                         </div>
                     </div>
                     <div class="qb-list"></div>
                     <button type="button" class="btn-ghost qb-add-question">
-                        <i class="bi bi-plus-lg"></i> Savol qo'shish
+                        <i class="bi bi-plus-lg"></i> {{ __("Savol qo'shish") }}
                     </button>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-ghost" data-modal-close="editTopicTestModal">Bekor qilish</button>
-                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> Saqlash</button>
+                    <button type="button" class="btn-ghost" data-modal-close="editTopicTestModal">{{ __('Bekor qilish') }}</button>
+                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> {{ __('Saqlash') }}</button>
                 </div>
             </form>
         </div>
@@ -572,13 +572,13 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
-                    <div class="modal-title"><i class="bi bi-mortarboard"></i> DTM testini tahrirlash</div>
+                    <div class="modal-title"><i class="bi bi-mortarboard"></i> {{ __('DTM testini tahrirlash') }}</div>
                     <button type="button" class="modal-close" data-modal-close="editDtmTestModal"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-16 form-grid form-grid-3">
                         <div class="field">
-                            <label class="field-label">1-blok fani <span class="optional-tag">3.1 ball</span></label>
+                            <label class="field-label">{{ __('1-blok fani') }} <span class="optional-tag">{{ __('3.1 ball') }}</span></label>
                             <select name="block1_science_id" class="select-control" required id="edit_dtm_test_block1_science_id">
                                 @foreach ($sciences as $science)
                                     <option value="{{ $science->id }}">{{ $science->title }}</option>
@@ -586,7 +586,7 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label class="field-label">2-blok fani <span class="optional-tag">2.1 ball</span></label>
+                            <label class="field-label">{{ __('2-blok fani') }} <span class="optional-tag">{{ __('2.1 ball') }}</span></label>
                             <select name="block2_science_id" class="select-control" required id="edit_dtm_test_block2_science_id">
                                 @foreach ($sciences as $science)
                                     <option value="{{ $science->id }}">{{ $science->title }}</option>
@@ -594,7 +594,7 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label class="field-label">Davomiylik (daqiqa)</label>
+                            <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                             <input type="number" name="duration_minutes" class="text-control" min="1" max="180" required
                                 id="edit_dtm_test_duration">
                         </div>
@@ -605,29 +605,29 @@
                     </div>
                     <div class="mb-16 form-grid">
                         <div class="mb-12 field">
-                            <label class="field-label">Test nomi</label>
+                            <label class="field-label">{{ __('Test nomi') }}</label>
                             <input type="text" name="title" class="text-control" required id="edit_dtm_test_title">
                         </div>
                         <div class="field">
-                            <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <textarea name="description" class="text-control" rows="2" id="edit_dtm_test_description"></textarea>
                         </div>
                     </div>
                     <div class="qb-block-counts" data-qb-block-counts>
-                        <span data-count="block1">1-blok: 0/30</span>
-                        <span data-count="block2">2-blok: 0/30</span>
-                        <span data-count="ona_tili">Ona tili: 0/10</span>
-                        <span data-count="matematika">Matematika: 0/10</span>
-                        <span data-count="tarix">Tarix: 0/10</span>
+                        <span data-count="block1">{{ __('1-blok: 0/30') }}</span>
+                        <span data-count="block2">{{ __('2-blok: 0/30') }}</span>
+                        <span data-count="ona_tili">{{ __('Ona tili: 0/10') }}</span>
+                        <span data-count="matematika">{{ __('Matematika: 0/10') }}</span>
+                        <span data-count="tarix">{{ __('Tarix: 0/10') }}</span>
                     </div>
                     <div class="qb-list"></div>
                     <button type="button" class="btn-ghost qb-add-question">
-                        <i class="bi bi-plus-lg"></i> Savol qo'shish
+                        <i class="bi bi-plus-lg"></i> {{ __("Savol qo'shish") }}
                     </button>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-ghost" data-modal-close="editDtmTestModal">Bekor qilish</button>
-                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> Saqlash</button>
+                    <button type="button" class="btn-ghost" data-modal-close="editDtmTestModal">{{ __('Bekor qilish') }}</button>
+                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> {{ __('Saqlash') }}</button>
                 </div>
             </form>
         </div>
@@ -639,13 +639,13 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
-                    <div class="modal-title"><i class="bi bi-patch-check"></i> Sertifikat testini tahrirlash</div>
+                    <div class="modal-title"><i class="bi bi-patch-check"></i> {{ __('Sertifikat testini tahrirlash') }}</div>
                     <button type="button" class="modal-close" data-modal-close="editSertifikatTestModal"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-16 form-grid form-grid-3">
                         <div class="field">
-                            <label class="field-label">Fan</label>
+                            <label class="field-label">{{ __('Fan') }}</label>
                             <select name="science_id" class="select-control" required id="edit_sertifikat_test_science_id">
                                 @foreach ($sciences as $science)
                                     <option value="{{ $science->id }}">{{ $science->title }}</option>
@@ -653,11 +653,11 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label class="field-label">Daraja <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Daraja') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <input type="text" name="level" class="text-control" id="edit_sertifikat_test_level">
                         </div>
                         <div class="field">
-                            <label class="field-label">Davomiylik (daqiqa)</label>
+                            <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                             <input type="number" name="duration_minutes" class="text-control" min="1" max="180" required
                                 id="edit_sertifikat_test_duration">
                         </div>
@@ -668,31 +668,31 @@
                     </div>
                     <div class="mb-16 form-grid">
                         <div class="mb-12 field">
-                            <label class="field-label">Test nomi</label>
+                            <label class="field-label">{{ __('Test nomi') }}</label>
                             <input type="text" name="title" class="text-control" required id="edit_sertifikat_test_title">
                         </div>
                         <div class="field">
-                            <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <textarea name="description" class="text-control" rows="2" id="edit_sertifikat_test_description"></textarea>
                         </div>
                     </div>
                     <div class="qb-list"></div>
                     <button type="button" class="mb-16 btn-ghost qb-add-question">
-                        <i class="bi bi-plus-lg"></i> Savol qo'shish
+                        <i class="bi bi-plus-lg"></i> {{ __("Savol qo'shish") }}
                     </button>
                     <div class="wq-section">
                         <div class="wq-section-head">
-                            <div class="wq-section-title"><i class="bi bi-pencil-square"></i> Yozma qism <span class="optional-tag">ixtiyoriy</span></div>
+                            <div class="wq-section-title"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></div>
                         </div>
                         <div class="wq-list"></div>
                         <button type="button" class="btn-ghost wq-add-question">
-                            <i class="bi bi-plus-lg"></i> Yozma savol qo'shish
+                            <i class="bi bi-plus-lg"></i> {{ __("Yozma savol qo'shish") }}
                         </button>
                     </div>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-ghost" data-modal-close="editSertifikatTestModal">Bekor qilish</button>
-                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> Saqlash</button>
+                    <button type="button" class="btn-ghost" data-modal-close="editSertifikatTestModal">{{ __('Bekor qilish') }}</button>
+                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> {{ __('Saqlash') }}</button>
                 </div>
             </form>
         </div>
@@ -704,13 +704,13 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-head">
-                    <div class="modal-title"><i class="bi bi-translate"></i> Til imtihonini tahrirlash</div>
+                    <div class="modal-title"><i class="bi bi-translate"></i> {{ __('Til imtihonini tahrirlash') }}</div>
                     <button type="button" class="modal-close" data-modal-close="editLanguageExamTestModal"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-16 form-grid form-grid-3">
                         <div class="field">
-                            <label class="field-label">Til</label>
+                            <label class="field-label">{{ __('Til') }}</label>
                             <select name="science_id" class="select-control" required id="edit_language_exam_test_science_id">
                                 @foreach ($sciences as $science)
                                     <option value="{{ $science->id }}">{{ $science->title }}</option>
@@ -718,7 +718,7 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label class="field-label">Imtihon turi</label>
+                            <label class="field-label">{{ __('Imtihon turi') }}</label>
                             <select name="exam_type" class="select-control" required id="edit_language_exam_test_exam_type">
                                 @foreach (\App\Models\LanguageExamTest::EXAM_TYPES as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -726,13 +726,13 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label class="field-label">Daraja <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Daraja') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <input type="text" name="level" class="text-control" id="edit_language_exam_test_level">
                         </div>
                     </div>
                     <div class="mb-16 form-grid form-grid-2">
                         <div class="field">
-                            <label class="field-label">Davomiylik (daqiqa)</label>
+                            <label class="field-label">{{ __('Davomiylik (daqiqa)') }}</label>
                             <input type="number" name="duration_minutes" class="text-control" min="1" max="240" required
                                 id="edit_language_exam_test_duration">
                         </div>
@@ -743,31 +743,31 @@
                     </div>
                     <div class="mb-16 form-grid">
                         <div class="mb-12 field">
-                            <label class="field-label">Test nomi</label>
+                            <label class="field-label">{{ __('Test nomi') }}</label>
                             <input type="text" name="title" class="text-control" required id="edit_language_exam_test_title">
                         </div>
                         <div class="field">
-                            <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
+                            <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                             <textarea name="description" class="text-control" rows="2" id="edit_language_exam_test_description"></textarea>
                         </div>
                     </div>
                     <div class="qb-list"></div>
                     <button type="button" class="mb-16 btn-ghost qb-add-question">
-                        <i class="bi bi-plus-lg"></i> Savol qo'shish
+                        <i class="bi bi-plus-lg"></i> {{ __("Savol qo'shish") }}
                     </button>
                     <div class="wq-section">
                         <div class="wq-section-head">
-                            <div class="wq-section-title"><i class="bi bi-pencil-square"></i> Yozma qism <span class="optional-tag">ixtiyoriy</span></div>
+                            <div class="wq-section-title"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></div>
                         </div>
                         <div class="wq-list"></div>
                         <button type="button" class="btn-ghost wq-add-question">
-                            <i class="bi bi-plus-lg"></i> Yozma savol qo'shish
+                            <i class="bi bi-plus-lg"></i> {{ __("Yozma savol qo'shish") }}
                         </button>
                     </div>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-ghost" data-modal-close="editLanguageExamTestModal">Bekor qilish</button>
-                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> Saqlash</button>
+                    <button type="button" class="btn-ghost" data-modal-close="editLanguageExamTestModal">{{ __('Bekor qilish') }}</button>
+                    <button type="submit" class="btn-primary"><i class="bi bi-check-circle"></i> {{ __('Saqlash') }}</button>
                 </div>
             </form>
         </div>
@@ -779,49 +779,49 @@
     <template id="qbQuestionTemplate">
         <div class="qb-question">
             <div class="qb-question-head">
-                <span class="qb-question-num">Savol</span>
-                <button type="button" class="qb-remove-question" title="Savolni o'chirish"><i class="bi bi-trash3"></i></button>
+                <span class="qb-question-num">{{ __('Savol') }}</span>
+                <button type="button" class="qb-remove-question" title="{{ __("Savolni o'chirish") }}"><i class="bi bi-trash3"></i></button>
             </div>
             <div class="mb-12 field">
-                <textarea class="text-control qb-question-text" rows="2" placeholder="Savol matnini kiriting" required></textarea>
+                <textarea class="text-control qb-question-text" rows="2" placeholder="{{ __('Savol matnini kiriting') }}" required></textarea>
             </div>
             <div class="mb-12 qb-image">
                 <div class="qb-image-preview" hidden>
-                    <img src="" alt="Savol rasmi">
-                    <button type="button" class="qb-image-remove" title="Rasmni olib tashlash"><i class="bi bi-x-lg"></i></button>
+                    <img src="" alt="{{ __('Savol rasmi') }}">
+                    <button type="button" class="qb-image-remove" title="{{ __('Rasmni olib tashlash') }}"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <label class="qb-image-pick">
-                    <i class="bi bi-image"></i> <span>Rasm qo'shish</span>
+                    <i class="bi bi-image"></i> <span>{{ __("Rasm qo'shish") }}</span>
                     <input type="file" class="qb-image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
                 </label>
-                <span class="qb-image-hint">JPG, PNG, GIF yoki WEBP — ko'pi bilan 2 MB</span>
+                <span class="qb-image-hint">{{ __("JPG, PNG, GIF yoki WEBP — ko'pi bilan 2 MB") }}</span>
                 <input type="hidden" class="qb-image-existing">
             </div>
             <div class="qb-options"></div>
-            <button type="button" class="qb-add-option"><i class="bi bi-plus-lg"></i> Variant qo'shish</button>
+            <button type="button" class="qb-add-option"><i class="bi bi-plus-lg"></i> {{ __("Variant qo'shish") }}</button>
         </div>
     </template>
 
     <template id="qbOptionTemplate">
         <div class="qb-option">
             <input type="radio" class="qb-option-radio" required>
-            <input type="text" class="text-control qb-option-text" placeholder="Variant matni" required>
-            <button type="button" class="qb-remove-option" title="Variantni o'chirish"><i class="bi bi-x-lg"></i></button>
+            <input type="text" class="text-control qb-option-text" placeholder="{{ __('Variant matni') }}" required>
+            <button type="button" class="qb-remove-option" title="{{ __("Variantni o'chirish") }}"><i class="bi bi-x-lg"></i></button>
         </div>
     </template>
 
     <template id="wqQuestionTemplate">
         <div class="wq-question">
             <div class="wq-question-head">
-                <span class="wq-question-num">Yozma savol</span>
-                <button type="button" class="wq-remove-question" title="Savolni o'chirish"><i class="bi bi-trash3"></i></button>
+                <span class="wq-question-num">{{ __('Yozma savol') }}</span>
+                <button type="button" class="wq-remove-question" title="{{ __("Savolni o'chirish") }}"><i class="bi bi-trash3"></i></button>
             </div>
             <div class="form-grid form-grid-wq">
                 <div class="mb-12 field">
-                    <textarea class="text-control wq-question-text" rows="2" placeholder="Yozma savol matnini kiriting" required></textarea>
+                    <textarea class="text-control wq-question-text" rows="2" placeholder="{{ __('Yozma savol matnini kiriting') }}" required></textarea>
                 </div>
                 <div class="field">
-                    <label class="field-label">Maksimal ball</label>
+                    <label class="field-label">{{ __('Maksimal ball') }}</label>
                     <input type="number" class="text-control wq-question-score" min="1" max="100" value="10">
                 </div>
             </div>

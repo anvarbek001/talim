@@ -16,7 +16,7 @@
     $selected = (int) ($selected ?? old($name));
     $selectClass ??= 'select-control';
     $withMeta ??= false;
-    $placeholder ??= 'Mavzu tanlang';
+    $placeholder ??= __('Mavzu tanlang');
     $topicGroups = $topics
         ->sortBy([
             fn ($a, $b) => strcmp((string) $a->science?->title, (string) $b->science?->title),
@@ -29,8 +29,8 @@
 <div class="topic-picker" data-topic-picker>
     <div class="topic-picker-search">
         <i class="bi bi-search"></i>
-        <input type="search" placeholder="Mavzuni izlash: nomi, fan, sinf yoki bo'lim..." autocomplete="off"
-            aria-label="Mavzuni izlash" aria-controls="{{ $selectId }}" data-topic-picker-search>
+        <input type="search" placeholder="{{ __("Mavzuni izlash: nomi, fan, sinf yoki bo'lim...") }}" autocomplete="off"
+            aria-label="{{ __('Mavzuni izlash') }}" aria-controls="{{ $selectId }}" data-topic-picker-search>
     </div>
     <select name="{{ $name }}" id="{{ $selectId }}" class="{{ $selectClass }}" required data-topic-picker-select>
         <option value="" disabled @selected(! $selected)>{{ $placeholder }}</option>

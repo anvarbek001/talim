@@ -12,22 +12,22 @@ class UniversityStydentsController extends Controller
 {
     public function store(Request $request, $id)
     {
-        if (!$id) {
-            return back()->with('error', "id topilmadi");
+        if (! $id) {
+            return back()->with('error', __('id topilmadi'));
         }
         $request->validate([
             'name' => 'required',
-            'photo' => 'nullable|image|max:2048'
+            'photo' => 'nullable|image|max:2048',
         ]);
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $id])->first();
 
-        if (!$guruh) {
-            return back()->with('error', "Guruh topilmadi");
+        if (! $guruh) {
+            return back()->with('error', __('Guruh topilmadi'));
         }
 
         if ($request->hasFile('photo')) {
-            $name = time() . '_' . $request->file('photo')->getClientOriginalName();
+            $name = time().'_'.$request->file('photo')->getClientOriginalName();
             $path = $request->file('photo')->storeAs('UniversityStudentPhotos', $name, 'public');
         }
 
@@ -39,23 +39,23 @@ class UniversityStydentsController extends Controller
             'photo' => $path ?? null,
         ]);
 
-        return back()->with('success', 'Talaba qo\'shildi');
+        return back()->with('success', __('Talaba qo\'shildi'));
     }
 
     public function update(Request $request, $id)
     {
-        if (!$id) {
-            return back()->with('error', "id topilmadi");
+        if (! $id) {
+            return back()->with('error', __('id topilmadi'));
         }
         $request->validate([
             'name' => 'required',
-            'photo' => 'nullable|image|max:2048'
+            'photo' => 'nullable|image|max:2048',
         ]);
 
         $student = Student::where(['user_id' => Auth::id(), 'id' => $id])->first();
 
-        if (!$student) {
-            return back()->with('error', "Talaba topilmadi");
+        if (! $student) {
+            return back()->with('error', __('Talaba topilmadi'));
         }
 
         $path = $student->photo;
@@ -66,7 +66,7 @@ class UniversityStydentsController extends Controller
                 Storage::disk('public')->delete($student->photo);
             }
 
-            $name = time() . '_' . $request->file('photo')->getClientOriginalName();
+            $name = time().'_'.$request->file('photo')->getClientOriginalName();
             $path = $request->file('photo')->storeAs('UniversityStudentPhotos', $name, 'public');
         }
 
@@ -78,6 +78,6 @@ class UniversityStydentsController extends Controller
             'photo' => $path ?? null,
         ]);
 
-        return back()->with('success', 'Talaba malumotlari tahrirlandi');
+        return back()->with('success', __('Talaba malumotlari tahrirlandi'));
     }
 }

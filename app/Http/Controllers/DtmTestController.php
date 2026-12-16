@@ -28,7 +28,7 @@ class DtmTestController extends Controller implements HasMiddleware
         $data = $this->resolveQuestions($request, $request->validated());
         $this->dtmTestServ->create($data, Auth::id());
 
-        return redirect()->route('tests.index')->with('success', 'DTM testi muvaffaqiyatli yaratildi');
+        return redirect()->route('tests.index')->with('success', __('DTM testi muvaffaqiyatli yaratildi'));
     }
 
     public function update(DtmTestRequest $request, DtmTest $dtmTest)
@@ -41,7 +41,7 @@ class DtmTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', 'DTM testi tahrirlandi');
+        return redirect()->route('tests.index')->with('success', __('DTM testi tahrirlandi'));
     }
 
     public function destroy(DtmTest $dtmTest)
@@ -52,7 +52,7 @@ class DtmTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', "DTM testi o'chirildi");
+        return redirect()->route('tests.index')->with('success', __("DTM testi o'chirildi"));
     }
 
     /**

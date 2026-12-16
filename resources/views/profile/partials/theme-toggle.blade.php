@@ -2,13 +2,13 @@
     <div class="set-head">
         <span class="set-head-icon"><i class="bi bi-circle-half"></i></span>
         <div>
-            <h2>Ko'rinish rejimi</h2>
-            <p>Tungi yoki kunduzgi rejimni tanlang. Tanlov shu qurilmada eslab qolinadi.</p>
+            <h2>{{ __("Ko'rinish rejimi") }}</h2>
+            <p>{{ __('Tungi yoki kunduzgi rejimni tanlang. Tanlov shu qurilmada eslab qolinadi.') }}</p>
         </div>
     </div>
 
     <label class="theme-switch-row">
-        <span class="theme-switch-label"><i class="bi bi-moon-stars-fill"></i> Tungi rejim</span>
+        <span class="theme-switch-label"><i class="bi bi-moon-stars-fill"></i> {{ __('Tungi rejim') }}</span>
         <span class="theme-switch">
             <input type="checkbox" id="settingsThemeToggle">
             <span class="theme-switch-track"></span>

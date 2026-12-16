@@ -57,6 +57,6 @@ class TeacherStudentController extends Controller implements HasMiddleware
             return redirect()->route('teacher-students.result', $attempt)->with('error', $e->getMessage());
         }
 
-        return redirect()->route('teacher-students.result', $attempt)->with('success', 'Javob baholandi');
+        return redirect()->route('teacher-students.result', $attempt)->with('success', __('Javob baholandi'));
     }
 }

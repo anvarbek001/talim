@@ -70,6 +70,6 @@ class SuggestionController extends Controller implements HasMiddleware
     {
         $suggestion->delete();
 
-        return back()->with('success', "Xabar o'chirildi");
+        return back()->with('success', __("Xabar o'chirildi"));
     }
 }

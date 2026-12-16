@@ -38,7 +38,7 @@ class ClickPaymentController extends Controller implements HasMiddleware
         ], [
             'amount.required' => "To'ldirish summasini kiriting.",
             'amount.integer' => "Summa butun son bo'lishi kerak.",
-            'amount.min' => 'Eng kamida :min so\'m kiritish kerak.',
+            'amount.min' => __('Eng kamida :min so\'m kiritish kerak.'),
         ]);
 
         // O'qituvchi to'lovdan keyin o'z "Hisobim" sahifasiga qaytadi.

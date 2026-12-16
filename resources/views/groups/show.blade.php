@@ -17,10 +17,10 @@
             </div>
             @if ($isTeacher)
                 <form method="POST" action="{{ route('groups.destroy', $group) }}"
-                    onsubmit="return confirm('Guruhni o\'chirmoqchimisiz? Bu amalni ortga qaytarib bo\'lmaydi.');">
+                    onsubmit="return confirm(@js(__("Guruhni o'chirmoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi.")));">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-danger-outline"><i class="bi bi-trash"></i> Guruhni o'chirish</button>
+                    <button type="submit" class="btn-danger-outline"><i class="bi bi-trash"></i> {{ __("Guruhni o'chirish") }}</button>
                 </form>
             @endif
         </div>
@@ -37,17 +37,17 @@
                 {{-- JONLI DARSLAR --}}
                 <div class="panel fade-up">
                     <div class="panel-head">
-                        <h2><i class="bi bi-camera-video-fill"></i> Jonli darslar</h2>
+                        <h2><i class="bi bi-camera-video-fill"></i> {{ __('Jonli darslar') }}</h2>
                     </div>
 
                     @if ($isTeacher)
                         <form method="POST" action="{{ route('live-sessions.store', $group) }}" class="session-form">
                             @csrf
-                            <input type="text" name="title" placeholder="Dars mavzusi (masalan: Kvadrat tenglamalar)" required value="{{ old('title') }}">
+                            <input type="text" name="title" placeholder="{{ __('Dars mavzusi (masalan: Kvadrat tenglamalar)') }}" required value="{{ old('title') }}">
                             <input type="datetime-local" name="scheduled_at" value="{{ old('scheduled_at') }}">
-                            <button type="submit" class="btn-primary"><i class="bi bi-lightning-fill"></i> Boshlash / rejalashtirish</button>
+                            <button type="submit" class="btn-primary"><i class="bi bi-lightning-fill"></i> {{ __('Boshlash / rejalashtirish') }}</button>
                         </form>
-                        <p class="hint-text">Vaqtni bo'sh qoldirsangiz, darsni darhol boshlaysiz. Vaqt tanlasangiz —
+                        <p class="hint-text">{{ __("Vaqtni bo'sh qoldirsangiz, darsni darhol boshlaysiz. Vaqt tanlasangiz —") }}
                             dars shu vaqtga rejalashtiriladi va istalgan payt "Boshlash" tugmasi bilan ochasiz.</p>
                         @error('title')
                             <div class="form-error">{{ $message }}</div>
@@ -58,7 +58,7 @@
                     @endif
 
                     @if ($sessions->isEmpty())
-                        <div class="empty-inline">Hali dars rejalashtirilmagan.</div>
+                        <div class="empty-inline">{{ __('Hali dars rejalashtirilmagan.') }}</div>
                     @else
                         <div class="session-list">
                             @foreach ($sessions as $session)
@@ -69,15 +69,15 @@
                                             <div class="session-item-title">{{ $session->title }}</div>
                                             <div class="session-item-meta">
                                                 @if ($session->status === 'live')
-                                                    Hozir jonli efirda
+                                                    {{ __('Hozir jonli efirda') }}
                                                 @elseif ($session->scheduled_at)
                                                     {{ $session->scheduled_at->translatedFormat('d-M, H:i') }} ga rejalashtirilgan
                                                 @elseif ($session->status === 'scheduled')
-                                                    Istalgan vaqtda boshlanishi mumkin
+                                                    {{ __('Istalgan vaqtda boshlanishi mumkin') }}
                                                 @elseif ($session->status === 'ended')
                                                     Yakunlangan · {{ $session->ended_at?->diffForHumans() }}
                                                 @else
-                                                    Bekor qilingan
+                                                    {{ __('Bekor qilingan') }}
                                                 @endif
                                             </div>
                                         </div>
@@ -85,20 +85,20 @@
                                     <div class="session-item-actions">
                                         @if ($session->canJoin())
                                             <a href="{{ route('live-sessions.room', $session) }}" class="btn-primary btn-sm">
-                                                <i class="bi bi-box-arrow-in-right"></i> Qo'shilish
+                                                <i class="bi bi-box-arrow-in-right"></i> {{ __("Qo'shilish") }}
                                             </a>
                                         @endif
                                         @if ($isTeacher && $session->status === 'scheduled')
                                             <form method="POST" action="{{ route('live-sessions.cancel', $session) }}">
                                                 @csrf
-                                                <button type="submit" class="btn-secondary btn-sm">Bekor qilish</button>
+                                                <button type="submit" class="btn-secondary btn-sm">{{ __('Bekor qilish') }}</button>
                                             </form>
                                         @endif
                                         @if ($isTeacher && $session->status === 'live')
                                             <form method="POST" action="{{ route('live-sessions.end', $session) }}"
-                                                onsubmit="return confirm('Darsni hammaga yakunlaysizmi?');">
+                                                onsubmit="return confirm(@js(__('Darsni hammaga yakunlaysizmi?')));">
                                                 @csrf
-                                                <button type="submit" class="btn-danger-outline btn-sm">Yakunlash</button>
+                                                <button type="submit" class="btn-danger-outline btn-sm">{{ __('Yakunlash') }}</button>
                                             </form>
                                         @endif
                                     </div>
@@ -113,22 +113,22 @@
                 @if ($isTeacher)
                     {{-- TAKLIF QILISH --}}
                     <div class="panel fade-up">
-                        <div class="panel-head"><h2><i class="bi bi-person-plus-fill"></i> O'quvchi qo'shish</h2></div>
+                        <div class="panel-head"><h2><i class="bi bi-person-plus-fill"></i> {{ __("O'quvchi qo'shish") }}</h2></div>
 
-                        <label class="hint-label">Taklif havolasi</label>
+                        <label class="hint-label">{{ __('Taklif havolasi') }}</label>
                         <div class="copy-row">
                             <input type="text" readonly value="{{ $inviteLink }}" id="invite-link-input">
                             <button type="button" class="btn-secondary btn-sm" onclick="darsqilCopyInviteLink()">
-                                <i class="bi bi-clipboard"></i> Nusxalash
+                                <i class="bi bi-clipboard"></i> {{ __('Nusxalash') }}
                             </button>
                         </div>
-                        <p class="hint-text">Bu havolani yuborgan har bir kishi (hisobi bo'lsa) guruhga qo'shiladi.</p>
+                        <p class="hint-text">{{ __("Bu havolani yuborgan har bir kishi (hisobi bo'lsa) guruhga qo'shiladi.") }}</p>
 
-                        <label class="hint-label" style="margin-top:16px;">Email orqali taklif</label>
+                        <label class="hint-label" style="margin-top:16px;">{{ __('Email orqali taklif') }}</label>
                         <form method="POST" action="{{ route('groups.members.add', $group) }}" class="copy-row">
                             @csrf
                             <input type="email" name="email" placeholder="o'quvchi@email.com" required>
-                            <button type="submit" class="btn-primary btn-sm"><i class="bi bi-send-fill"></i> Yuborish</button>
+                            <button type="submit" class="btn-primary btn-sm"><i class="bi bi-send-fill"></i> {{ __('Yuborish') }}</button>
                         </form>
                         @error('email')
                             <div class="form-error">{{ $message }}</div>
@@ -140,7 +140,7 @@
                 <div class="panel fade-up">
                     <div class="panel-head"><h2><i class="bi bi-people-fill"></i> A'zolar ({{ $group->members->count() }})</h2></div>
                     @if ($group->members->isEmpty())
-                        <div class="empty-inline">Hali o'quvchi qo'shilmagan.</div>
+                        <div class="empty-inline">{{ __("Hali o'quvchi qo'shilmagan.") }}</div>
                     @else
                         <div class="member-list">
                             @foreach ($group->members as $member)
@@ -152,10 +152,10 @@
                                     </div>
                                     @if ($isTeacher)
                                         <form method="POST" action="{{ route('groups.members.remove', [$group, $member]) }}"
-                                            onsubmit="return confirm('{{ $member->name }} guruhdan chiqarilsinmi?');">
+                                            onsubmit="return confirm(@js(__(':name guruhdan chiqarilsinmi?', ['name' => $member->name])));">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="icon-btn-sm" title="Chiqarish"><i class="bi bi-x-lg"></i></button>
+                                            <button type="submit" class="icon-btn-sm" title="{{ __('Chiqarish') }}"><i class="bi bi-x-lg"></i></button>
                                         </form>
                                     @endif
                                 </div>

@@ -3,12 +3,12 @@
 @section('content')
     <div class="page">
         <a href="{{ route('books.mine') }}" class="be-back fade-up">
-            <i class="bi bi-arrow-left"></i> Mening kitoblarim
+            <i class="bi bi-arrow-left"></i> {{ __('Mening kitoblarim') }}
         </a>
 
         <div class="page-head fade-up">
-            <h1>Kitobni tahrirlash</h1>
-            <p class="be-sub">Ma'lumotlarni yangilang, yangi PDF qo'shing yoki keraksiz fayllarni olib tashlang.</p>
+            <h1>{{ __('Kitobni tahrirlash') }}</h1>
+            <p class="be-sub">{{ __("Ma'lumotlarni yangilang, yangi PDF qo'shing yoki keraksiz fayllarni olib tashlang.") }}</p>
         </div>
 
         <form action="{{ route('books.update', $book) }}" method="POST" enctype="multipart/form-data" class="be-grid fade-up">
@@ -17,12 +17,12 @@
 
             {{-- CHAP: asosiy ma'lumotlar --}}
             <section class="be-card">
-                <div class="be-card-title"><i class="bi bi-journal-text"></i> Asosiy ma'lumotlar</div>
+                <div class="be-card-title"><i class="bi bi-journal-text"></i> {{ __("Asosiy ma'lumotlar") }}</div>
 
                 <div class="be-field">
-                    <label class="be-label" for="title">Kitob nomi</label>
+                    <label class="be-label" for="title">{{ __('Kitob nomi') }}</label>
                     <input type="text" id="title" name="title" class="be-input" maxlength="255"
-                        value="{{ old('title', $book->title) }}" placeholder="Masalan: Algebra asoslari" required>
+                        value="{{ old('title', $book->title) }}" placeholder="{{ __('Masalan: Algebra asoslari') }}" required>
                     @error('title')
                         <div class="be-error">{{ $message }}</div>
                     @enderror
@@ -30,22 +30,22 @@
 
                 <div class="be-field">
                     <div class="be-label-row">
-                        <label class="be-label" for="description">Tavsif</label>
+                        <label class="be-label" for="description">{{ __('Tavsif') }}</label>
                         <span class="be-counter"><span id="descCount">0</span> / 1000</span>
                     </div>
                     <textarea id="description" name="description" class="be-input" rows="6" maxlength="1000"
-                        placeholder="Kitob haqida qisqacha ma'lumot...">{{ old('description', $book->description) }}</textarea>
+                        placeholder="{{ __("Kitob haqida qisqacha ma'lumot...") }}">{{ old('description', $book->description) }}</textarea>
                     @error('description')
                         <div class="be-error">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="be-field">
-                    <label class="be-label" for="price">Narx</label>
+                    <label class="be-label" for="price">{{ __('Narx') }}</label>
                     <div class="be-input-group">
                         <input type="number" id="price" name="price" class="be-input" min="0" step="1"
                             value="{{ old('price', $book->price) }}" required>
-                        <span class="be-suffix">so'm</span>
+                        <span class="be-suffix">{{ __("so'm") }}</span>
                     </div>
                     @error('price')
                         <div class="be-error">{{ $message }}</div>
@@ -55,7 +55,7 @@
 
             {{-- O'NG: fayllar --}}
             <section class="be-card">
-                <div class="be-card-title"><i class="bi bi-files"></i> PDF fayllar</div>
+                <div class="be-card-title"><i class="bi bi-files"></i> {{ __('PDF fayllar') }}</div>
 
                 @if ($book->files->count())
                     <div class="be-label">Mavjud fayllar ({{ $book->files->count() }})</div>
@@ -67,26 +67,26 @@
                                     <div class="be-file-name" title="{{ $file->original_name }}">{{ $file->original_name }}
                                     </div>
                                     <a href="{{ route('books.view', $book) }}" target="_blank" class="be-file-link">
-                                        <i class="bi bi-eye"></i> Ko'rish
+                                        <i class="bi bi-eye"></i> {{ __("Ko'rish") }}
                                     </a>
                                 </div>
-                                <label class="be-del" title="O'chirish uchun belgilang">
+                                <label class="be-del" title="{{ __("O'chirish uchun belgilang") }}">
                                     <input type="checkbox" name="delete_file_ids[]" value="{{ $file->id }}"
                                         @checked(is_array(old('delete_file_ids')) && in_array($file->id, old('delete_file_ids')))>
-                                    <span><i class="bi bi-trash3"></i> O'chirish</span>
+                                    <span><i class="bi bi-trash3"></i> {{ __("O'chirish") }}</span>
                                 </label>
                             </div>
                         @endforeach
                     </div>
                 @else
-                    <div class="be-empty"><i class="bi bi-inbox"></i> Hozircha fayl yo'q</div>
+                    <div class="be-empty"><i class="bi bi-inbox"></i> {{ __("Hozircha fayl yo'q") }}</div>
                 @endif
 
-                <div class="be-label" style="margin-top:18px">Yangi fayl qo'shish</div>
+                <div class="be-label" style="margin-top:18px">{{ __("Yangi fayl qo'shish") }}</div>
                 <label class="be-drop" id="dropzone" for="bookInputEdit">
                     <i class="bi bi-cloud-arrow-up"></i>
-                    <div class="be-drop-text">Fayllarni shu yerga tashlang yoki <span>tanlash uchun bosing</span></div>
-                    <div class="be-drop-hint">Faqat PDF formatida, bir nechta fayl tanlash mumkin</div>
+                    <div class="be-drop-text">{{ __('Fayllarni shu yerga tashlang yoki') }} <span>{{ __('tanlash uchun bosing') }}</span></div>
+                    <div class="be-drop-hint">{{ __('Faqat PDF formatida, bir nechta fayl tanlash mumkin') }}</div>
                     <input type="file" name="book_files[]" id="bookInputEdit" accept="application/pdf" multiple hidden>
                 </label>
                 @error('book_files')
@@ -101,8 +101,8 @@
 
             {{-- Tugmalar --}}
             <div class="be-actions">
-                <a href="{{ route('books.mine') }}" class="btn-ghost">Bekor qilish</a>
-                <button type="submit" class="btn-primary"><i class="bi bi-check2-circle"></i> Saqlash</button>
+                <a href="{{ route('books.mine') }}" class="btn-ghost">{{ __('Bekor qilish') }}</a>
+                <button type="submit" class="btn-primary"><i class="bi bi-check2-circle"></i> {{ __('Saqlash') }}</button>
             </div>
         </form>
     </div>

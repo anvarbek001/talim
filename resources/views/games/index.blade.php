@@ -262,7 +262,7 @@
 
     <div class="page fade-up">
         <a href="{{ route('interesting.index') }}" class="back-link">
-            <i class="bi bi-arrow-left"></i> Barcha o'yinlar
+            <i class="bi bi-arrow-left"></i> {{ __("Barcha o'yinlar") }}
         </a>
 
         <div class="page-head">
@@ -270,15 +270,15 @@
                 <div class="greet-eyebrow">{{ $game->tag() }}</div>
                 <h1>{{ $game->label() }}</h1>
                 <p class="page-sub">{{ $game->description() }} Har bir sinf yoki mavzu uchun alohida to'plam yarating —
-                    har birining o'z QR kodi va natijalari bo'ladi.</p>
+                    {{ __("har birining o'z QR kodi va natijalari bo'ladi.") }}</p>
             </div>
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "SI bilan o'yin tuzish",
-            'aiText' => "Mavzuni yozing — sun'iy intellekt bu o'yin uchun so'zlar, savollar va juftliklarni o'zi tayyorlab beradi.",
-            'aiFeatures' => ["Bir bosishda to'plam", "Sinf darajasiga moslash", "Tahrirlash imkoni"],
-            'aiLiveText' => "To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi.",
+            'aiTitle' => __("SI bilan o'yin tuzish"),
+            'aiText' => __("Mavzuni yozing — sun'iy intellekt bu o'yin uchun so'zlar, savollar va juftliklarni o'zi tayyorlab beradi."),
+            'aiFeatures' => [__("Bir bosishda to'plam"), __("Sinf darajasiga moslash"), __("Tahrirlash imkoni")],
+            'aiLiveText' => __("To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi."),
         ])
 
         @if (session('success'))
@@ -288,8 +288,8 @@
         <div class="card">
             <div class="card-head">
                 <div>
-                    <div class="card-title">Yangi to'plam</div>
-                    <div class="card-sub-text">Masalan: 7-A sinf, Biologiya 3-mavzu</div>
+                    <div class="card-title">{{ __("Yangi to'plam") }}</div>
+                    <div class="card-sub-text">{{ __('Masalan: 7-A sinf, Biologiya 3-mavzu') }}</div>
                 </div>
             </div>
 
@@ -297,9 +297,9 @@
                 @csrf
                 <div class="input-wrap">
                     <i class="bi bi-collection"></i>
-                    <input type="text" name="name" value="{{ old('name') }}" placeholder="7-A sinf" required maxlength="100">
+                    <input type="text" name="name" value="{{ old('name') }}" placeholder="{{ __('7-A sinf') }}" required maxlength="100">
                 </div>
-                <button type="submit" class="btn-main"><i class="bi bi-plus-lg"></i> To'plam yaratish</button>
+                <button type="submit" class="btn-main"><i class="bi bi-plus-lg"></i> {{ __("To'plam yaratish") }}</button>
             </form>
             @error('name')
                 <div style="color:var(--coral); font-size:.82rem; margin-top:8px;">{{ $message }}</div>
@@ -309,8 +309,8 @@
         @if ($sets->isEmpty())
             <div class="empty">
                 <i class="bi {{ $game->icon() }}"></i>
-                <b>Hali to'plam yo'q</b>
-                Yuqoridagi forma orqali birinchi to'plamni yarating.
+                <b>{{ __("Hali to'plam yo'q") }}</b>
+                {{ __("Yuqoridagi forma orqali birinchi to'plamni yarating.") }}
             </div>
         @else
             <div class="groups-grid">
@@ -326,24 +326,24 @@
 
                         <div class="group-stats">
                             <div class="g-stat">
-                                <div class="lbl"><i class="bi bi-list-ul"></i> {{ $game->itemLabel() }}lar</div>
+                                <div class="lbl"><i class="bi bi-list-ul"></i> {{ __($game->itemLabel().'lar') }}</div>
                                 <div class="val">{{ $set->items_count }}</div>
                             </div>
                             <div class="g-stat">
-                                <div class="lbl"><i class="bi bi-trophy"></i> Natijalar</div>
+                                <div class="lbl"><i class="bi bi-trophy"></i> {{ __('Natijalar') }}</div>
                                 <div class="val">{{ $set->results_count }}</div>
                             </div>
                         </div>
 
                         <div class="group-actions">
                             <a href="{{ route('games.sets.show', $set) }}" class="btn-open">
-                                Ochish <i class="bi bi-arrow-right"></i>
+                                {{ __('Ochish') }} <i class="bi bi-arrow-right"></i>
                             </a>
                             <form action="{{ route('games.sets.destroy', $set) }}" method="POST"
-                                onsubmit="return confirm('To'plam, uning elementlari va natijalari o'chadi. Davom etasizmi?')">
+                                onsubmit="return confirm(@js(__("To'plam, uning elementlari va natijalari o'chadi. Davom etasizmi?")))">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="act-btn danger" title="O'chirish">
+                                <button type="submit" class="act-btn danger" title="{{ __("O'chirish") }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </form>

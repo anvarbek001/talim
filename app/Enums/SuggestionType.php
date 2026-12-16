@@ -14,9 +14,9 @@ enum SuggestionType: string
     public function label(): string
     {
         return match ($this) {
-            self::Suggestion => 'Taklif',
-            self::Bug => 'Kamchilik / xato',
-            self::Other => 'Boshqa',
+            self::Suggestion => __('Taklif'),
+            self::Bug => __('Kamchilik / xato'),
+            self::Other => __('Boshqa'),
         };
     }
 

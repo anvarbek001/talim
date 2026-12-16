@@ -4,9 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1><i class="bi bi-stars" style="color:#D97757;"></i> O'z Claude'ingizni ulang</h1>
-                <p class="page-sub">Claude API kalitingizni ulasangiz, platformadagi barcha SI funksiyalari (test tuzish,
-                    bo'lim va mavzular, o'yinlar, natijalar tahlili) sizning Claude'ingiz orqali ishlaydi — premium va kunlik limitlarsiz.</p>
+                <h1><i class="bi bi-stars" style="color:#D97757;"></i> {{ __("O'z Claude'ingizni ulang") }}</h1>
+                <p class="page-sub">{{ __("Claude API kalitingizni ulasangiz, platformadagi barcha SI funksiyalari (test tuzish, bo'lim va mavzular, o'yinlar, natijalar tahlili) sizning Claude'ingiz orqali ishlaydi — premium va kunlik limitlarsiz.") }}</p>
             </div>
         </div>
 
@@ -20,13 +19,13 @@
                     <div class="cc-status is-on">
                         <i class="bi bi-check-circle-fill"></i>
                         <div>
-                            <div class="cc-status-title">Claude ulangan</div>
+                            <div class="cc-status-title">{{ __('Claude ulangan') }}</div>
                             <div class="cc-status-sub">
-                                Kalit: <code>{{ $maskedKey }}</code>
+                                {{ __('Kalit:') }} <code>{{ $maskedKey }}</code>
                                 @if ($connectedAt)
-                                    · {{ $connectedAt->format('d.m.Y H:i') }} dan beri
+                                    · {{ __(':date dan beri', ['date' => $connectedAt->format('d.m.Y H:i')]) }}
                                 @endif
-                                · Model: <code>{{ $model }}</code>
+                                {{ __('· Model:') }} <code>{{ $model }}</code>
                             </div>
                         </div>
                     </div>
@@ -34,8 +33,8 @@
                     <div class="cc-status">
                         <i class="bi bi-plug"></i>
                         <div>
-                            <div class="cc-status-title">Claude ulanmagan</div>
-                            <div class="cc-status-sub">Hozir SI funksiyalari platformaning SI'si orqali ishlaydi (agar yoqilgan bo'lsa).</div>
+                            <div class="cc-status-title">{{ __('Claude ulanmagan') }}</div>
+                            <div class="cc-status-sub">{{ __("Hozir SI funksiyalari platformaning SI'si orqali ishlaydi (agar yoqilgan bo'lsa).") }}</div>
                         </div>
                     </div>
                 @endif
@@ -44,36 +43,35 @@
                     @csrf
                     @method('PUT')
                     <label class="cc-label" for="claude_api_key">{{ $isConnected ? 'Kalitni almashtirish' : 'Claude API kaliti' }}</label>
-                    <input type="password" name="claude_api_key" id="claude_api_key" class="cc-input" placeholder="sk-ant-api03-..."
+                    <input type="password" name="claude_api_key" id="claude_api_key" class="cc-input" placeholder="{{ __('sk-ant-api03-...') }}"
                         autocomplete="off" spellcheck="false" required>
                     @error('claude_api_key')
                         <div class="cc-error"><i class="bi bi-exclamation-circle"></i> {{ $message }}</div>
                     @enderror
-                    <div class="cc-hint"><i class="bi bi-shield-lock"></i> Kalit shifrlangan holda saqlanadi va faqat sizning SI so'rovlaringiz uchun ishlatiladi. Saqlashdan oldin u Claude'da tekshiriladi.</div>
+                    <div class="cc-hint"><i class="bi bi-shield-lock"></i> {{ __("Kalit shifrlangan holda saqlanadi va faqat sizning SI so'rovlaringiz uchun ishlatiladi. Saqlashdan oldin u Claude'da tekshiriladi.") }}</div>
                     <button type="submit" class="cc-btn"><i class="bi bi-link-45deg"></i> {{ $isConnected ? 'Yangi kalitni ulash' : 'Ulash' }}</button>
                 </form>
 
                 @if ($isConnected)
-                    <form method="POST" action="{{ route('ai-connection.destroy') }}" onsubmit="return confirm('Claude kaliti o\'chirilsinmi?');">
+                    <form method="POST" action="{{ route('ai-connection.destroy') }}" onsubmit="return confirm(@js(__("Claude kaliti o'chirilsinmi?")));">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="cc-btn cc-btn-ghost"><i class="bi bi-x-circle"></i> Kalitni o'chirish</button>
+                        <button type="submit" class="cc-btn cc-btn-ghost"><i class="bi bi-x-circle"></i> {{ __("Kalitni o'chirish") }}</button>
                     </form>
                 @endif
             </div>
 
             <div class="card cc-card cc-help fade-up">
-                <div class="cc-help-title"><i class="bi bi-question-circle"></i> Kalitni qanday olaman?</div>
+                <div class="cc-help-title"><i class="bi bi-question-circle"></i> {{ __('Kalitni qanday olaman?') }}</div>
                 <ol>
-                    <li><a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> saytiga kiring (Claude Console).</li>
-                    <li><strong>Billing</strong> bo'limida balansni to'ldiring — API ishlatganingizcha to'lanadi.</li>
-                    <li><strong>API Keys</strong> bo'limida yangi kalit yarating va shu yerga qo'ying.</li>
+                    <li><a href="https://platform.claude.com" target="_blank" rel="noopener">{{ __('platform.claude.com') }}</a> {{ __('saytiga kiring (Claude Console).') }}</li>
+                    <li><strong>{{ __('Billing') }}</strong> {{ __("bo'limida balansni to'ldiring — API ishlatganingizcha to'lanadi.") }}</li>
+                    <li><strong>{{ __('API Keys') }}</strong> {{ __("bo'limida yangi kalit yarating va shu yerga qo'ying.") }}</li>
                 </ol>
                 <div class="cc-note">
                     <i class="bi bi-info-circle"></i>
                     <div>
-                        <strong>Claude Pro / Max obunasi bu yerda ishlamaydi.</strong> claude.ai obunasi faqat Claude ilovasi uchun —
-                        boshqa saytlar uchun Anthropic alohida API kalit beradi. Xarajat to'g'ridan-to'g'ri Claude Console hisobingizdan yechiladi.
+                        <strong>{{ __('Claude Pro / Max obunasi bu yerda ishlamaydi.') }}</strong> {{ __("claude.ai obunasi faqat Claude ilovasi uchun — boshqa saytlar uchun Anthropic alohida API kalit beradi. Xarajat to'g'ridan-to'g'ri Claude Console hisobingizdan yechiladi.") }}
                     </div>
                 </div>
             </div>

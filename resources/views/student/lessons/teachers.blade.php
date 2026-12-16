@@ -3,13 +3,13 @@
 @section('content')
     <div class="page">
         <a href="{{ route('student-lessons.index') }}" class="back-link fade-up">
-            <i class="bi bi-arrow-left"></i> Fanlarga qaytish
+            <i class="bi bi-arrow-left"></i> {{ __('Fanlarga qaytish') }}
         </a>
 
         <div class="page-head fade-up">
             <div>
                 <h1>{{ $science->title }}</h1>
-                <p class="page-sub">Shu fandan dars beruvchi o'qituvchini tanlang.</p>
+                <p class="page-sub">{{ __("Shu fandan dars beruvchi o'qituvchini tanlang.") }}</p>
             </div>
         </div>
 
@@ -23,8 +23,8 @@
         @if ($teachers->isEmpty())
             <div class="lessons-empty fade-up">
                 <div class="lessons-empty-icon"><i class="bi bi-person-video3"></i></div>
-                <div class="lessons-empty-title">Hozircha o'qituvchi yo'q</div>
-                <div class="lessons-empty-sub">Yaqin orada bu fandan darslar joylanadi.</div>
+                <div class="lessons-empty-title">{{ __("Hozircha o'qituvchi yo'q") }}</div>
+                <div class="lessons-empty-sub">{{ __('Yaqin orada bu fandan darslar joylanadi.') }}</div>
             </div>
         @else
             <div class="teacher-grid">
@@ -45,14 +45,14 @@
 
                         @if ($isSubscribed)
                             <div class="teacher-sub-badge teacher-sub-badge-active">
-                                <i class="bi bi-patch-check-fill"></i> Obuna faol
+                                <i class="bi bi-patch-check-fill"></i> {{ __('Obuna faol') }}
                             </div>
                         @elseif ($teacher->subscription_price > 0)
                             <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST" class="teacher-sub-form">
                                 @csrf
                                 <button type="submit" class="teacher-sub-btn">
                                     <i class="bi bi-stars"></i>
-                                    Obuna — {{ number_format($teacher->subscription_price, 0, '.', ' ') }} so'm/oy
+                                    Obuna — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}
                                 </button>
                             </form>
                         @endif

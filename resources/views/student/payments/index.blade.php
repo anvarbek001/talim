@@ -4,8 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>To'lovlarim</h1>
-                <p class="page-sub">Sotib olgan bo'lim, kitob va testlaringiz uchun to'lov tarixi shu yerda ko'rinadi.</p>
+                <h1>{{ __("To'lovlarim") }}</h1>
+                <p class="page-sub">{{ __("Sotib olgan bo'lim, kitob va testlaringiz uchun to'lov tarixi shu yerda ko'rinadi.") }}</p>
             </div>
         </div>
 
@@ -19,55 +19,55 @@
         <div class="pay-overview">
         <div class="balance-card fade-up" style="animation-delay:.02s;">
             <div class="balance-info">
-                <div class="balance-lbl">Balansingiz</div>
-                <div class="balance-num">{{ number_format($balance, 0, '.', ' ') }} <span>so'm</span></div>
+                <div class="balance-lbl">{{ __('Balansingiz') }}</div>
+                <div class="balance-num">{{ number_format($balance, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
             </div>
             <form action="{{ route('click.topup') }}" method="POST" class="topup-form">
                 @csrf
-                <input type="number" name="amount" class="topup-input" placeholder="Summa (so'm)"
+                <input type="number" name="amount" class="topup-input" placeholder="{{ __("Summa (so'm)") }}"
                     min="{{ $minTopUp }}" step="1000" value="{{ old('amount') }}" required>
                 <button type="submit" class="topup-btn">
-                    <i class="bi bi-plus-circle"></i> Hisobni to'ldirish
+                    <i class="bi bi-plus-circle"></i> {{ __("Hisobni to'ldirish") }}
                 </button>
             </form>
             @error('amount')
                 <div class="field-error">{{ $message }}</div>
             @enderror
-            <div class="topup-hint">Click orqali to'lanadi — eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm.
-                To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
+            <div class="topup-hint">{{ __("Click orqali to'lanadi — eng kamida :v1 so'm.", ['v1' => number_format($minTopUp, 0, '.', ' ')]) }}
+                {{ __("To'lov orqali") }} <a href="{{ route('legal.offer') }}" target="_blank">{{ __('Ommaviy oferta') }}</a> {{ __('shartlariga rozilik bildirasiz.') }}</div>
         </div>
 
         <div class="stats-grid fade-up" style="animation-delay:.04s;">
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i class="bi bi-cash-stack"></i></div>
                 <div class="stat-num">{{ number_format($totalSpent, 0, '.', ' ') }}</div>
-                <div class="stat-lbl">Jami sarflangan (so'm)</div>
+                <div class="stat-lbl">{{ __("Jami sarflangan (so'm)") }}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--mint-soft);color:var(--mint);"><i class="bi bi-bag-check"></i></div>
                 <div class="stat-num">{{ $purchasesCount }}</div>
-                <div class="stat-lbl">Amalga oshirilgan xaridlar</div>
+                <div class="stat-lbl">{{ __('Amalga oshirilgan xaridlar') }}</div>
             </div>
         </div>
         </div>
 
         <div class="card fade-up" style="animation-delay:.08s;">
             <div class="card-head">
-                <div class="card-title">To'lovlar tarixi</div>
+                <div class="card-title">{{ __("To'lovlar tarixi") }}</div>
             </div>
 
             @if ($payments->isEmpty())
-                <div class="empty-hint"><i class="bi bi-info-circle"></i> Hali hech narsa sotib olinmagan.</div>
+                <div class="empty-hint"><i class="bi bi-info-circle"></i> {{ __('Hali hech narsa sotib olinmagan.') }}</div>
             @else
                 <div class="table-wrap">
                     <table class="pay-table">
                         <thead>
                             <tr>
-                                <th>Nomi</th>
-                                <th>Turi</th>
-                                <th>Narxi</th>
-                                <th>Sana</th>
-                                <th>Amal qilish muddati</th>
+                                <th>{{ __('Nomi') }}</th>
+                                <th>{{ __('Turi') }}</th>
+                                <th>{{ __('Narxi') }}</th>
+                                <th>{{ __('Sana') }}</th>
+                                <th>{{ __('Amal qilish muddati') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -75,15 +75,15 @@
                                 <tr>
                                     <td class="cell-strong" data-label="Nomi">{{ $payment->purchasable->title ?? '—' }}</td>
                                     <td class="cell-muted" data-label="Turi">{{ $typeLabels[$payment->purchasable_type] ?? class_basename($payment->purchasable_type) }}</td>
-                                    <td data-label="Narxi">{{ number_format($payment->price, 0, '.', ' ') }} so'm</td>
+                                    <td data-label="Narxi">{{ __(":amount so'm", ['amount' => number_format($payment->price, 0, '.', ' ')]) }}</td>
                                     <td class="cell-muted" data-label="Sana">{{ $payment->created_at->format('d.m.Y H:i') }}</td>
                                     <td data-label="Muddati">
                                         @if ($payment->expires_at === null)
-                                            <span class="cell-muted">Muddatsiz</span>
+                                            <span class="cell-muted">{{ __('Muddatsiz') }}</span>
                                         @elseif ($payment->isActive())
                                             <span class="expiry-badge expiry-badge-active">{{ $payment->expires_at->format('d.m.Y') }} gacha</span>
                                         @else
-                                            <span class="expiry-badge expiry-badge-expired">Muddati tugagan</span>
+                                            <span class="expiry-badge expiry-badge-expired">{{ __('Muddati tugagan') }}</span>
                                         @endif
                                     </td>
                                 </tr>

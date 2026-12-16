@@ -14,21 +14,21 @@
         <div class="page-head fade-up">
             <div>
                 <h1>{{ $attempt->testable->title ?? "O'chirilgan test" }}</h1>
-                <p class="page-sub">Natijalaringiz. Testni xohlagancha qayta ishlashingiz mumkin — oxirgi natija saqlanadi.</p>
+                <p class="page-sub">{{ __('Natijalaringiz. Testni xohlagancha qayta ishlashingiz mumkin — oxirgi natija saqlanadi.') }}</p>
             </div>
             @if ($retakeType)
                 <form action="{{ route('student-tests.start', [$retakeType, $attempt->testable_id]) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn-primary"><i class="bi bi-arrow-repeat"></i> Qayta ishlash</button>
+                    <button type="submit" class="btn-primary"><i class="bi bi-arrow-repeat"></i> {{ __('Qayta ishlash') }}</button>
                 </form>
             @endif
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "\"Nega xato?\" — SI tushuntiradi",
-            'aiText' => "Tez orada har bir xato javobingiz uchun sun'iy intellekt qisqa va tushunarli izoh beradi: to'g'ri javob nima uchun to'g'ri va qayerda adashdingiz.",
-            'aiFeatures' => ["Har bir xato uchun izoh", "Oddiy tilda", "Mavzuni takrorlash uchun maslahat"],
-            'aiLiveText' => "Har bir xato javob ostidagi \"Nega xato?\" tugmasini bosing — SI to'g'ri javobni sodda tilda tushuntirib beradi.",
+            'aiTitle' => __("\"Nega xato?\" — SI tushuntiradi"),
+            'aiText' => __("Tez orada har bir xato javobingiz uchun sun'iy intellekt qisqa va tushunarli izoh beradi: to'g'ri javob nima uchun to'g'ri va qayerda adashdingiz."),
+            'aiFeatures' => [__("Har bir xato uchun izoh"), __("Oddiy tilda"), __("Mavzuni takrorlash uchun maslahat")],
+            'aiLiveText' => __("Har bir xato javob ostidagi \"Nega xato?\" tugmasini bosing — SI to'g'ri javobni sodda tilda tushuntirib beradi."),
         ])
 
         <div class="card fade-up score-card" style="animation-delay:.04s;">
@@ -36,8 +36,8 @@
                 <div class="score-pending">
                     <div class="score-pending-icon"><i class="bi bi-hourglass-split"></i></div>
                     <div>
-                        <div class="score-pending-title">Yozma qism baholanmoqda</div>
-                        <div class="score-pending-sub">Test testlari (MCQ): <strong>{{ $mcqScore }} / {{ $mcqMax }}</strong> — yozma javoblaringiz o'qituvchi tomonidan ko'rib chiqilgach yakuniy ball chiqadi.</div>
+                        <div class="score-pending-title">{{ __('Yozma qism baholanmoqda') }}</div>
+                        <div class="score-pending-sub">{{ __('Test testlari (MCQ):') }} <strong>{{ $mcqScore }} / {{ $mcqMax }}</strong> {{ __("— yozma javoblaringiz o'qituvchi tomonidan ko'rib chiqilgach yakuniy ball chiqadi.") }}</div>
                     </div>
                 </div>
             @else
@@ -47,7 +47,7 @@
                     </div>
                     <div>
                         <div class="score-final-num">{{ $attempt->score }} / {{ $attempt->max_score }}</div>
-                        <div class="score-final-sub">Umumiy ball</div>
+                        <div class="score-final-sub">{{ __('Umumiy ball') }}</div>
                     </div>
                 </div>
             @endif
@@ -59,7 +59,7 @@
             @endphp
             <div class="card fade-up" style="animation-delay:.07s;">
                 <div class="card-head">
-                    <div class="card-title">Fanlar bo'yicha tahlil</div>
+                    <div class="card-title">{{ __("Fanlar bo'yicha tahlil") }}</div>
                 </div>
                 <div class="subject-breakdown">
                     @foreach ($subjectBreakdown as $row)
@@ -74,9 +74,9 @@
                 </div>
                 <p class="subject-advice">
                     @if ($weakSubjects->isNotEmpty())
-                        <i class="bi bi-lightbulb"></i> Kuchaytirish kerak: <strong>{{ $weakSubjects->join(', ') }}</strong>. Shu fanlar bo'yicha darslarni takrorlab, testni qayta ishlang.
+                        <i class="bi bi-lightbulb"></i> {{ __('Kuchaytirish kerak:') }} <strong>{{ $weakSubjects->join(', ') }}</strong>{{ __(". Shu fanlar bo'yicha darslarni takrorlab, testni qayta ishlang.") }}
                     @else
-                        <i class="bi bi-trophy"></i> Barcha fanlar bo'yicha natija yaxshi — davom eting!
+                        <i class="bi bi-trophy"></i> {{ __("Barcha fanlar bo'yicha natija yaxshi — davom eting!") }}
                     @endif
                 </p>
             </div>
@@ -84,7 +84,7 @@
 
         <div class="card fade-up" style="animation-delay:.1s;">
             <div class="card-head">
-                <div class="card-title">Savollar bo'yicha natija</div>
+                <div class="card-title">{{ __("Savollar bo'yicha natija") }}</div>
             </div>
 
             @foreach ($mcqAnswers as $answer)
@@ -99,11 +99,11 @@
                     <div class="review-body">
                         <div class="review-question">{{ $loop->iteration }}. {{ $question?->question }}</div>
                         @if ($question?->imageUrl())
-                            <img src="{{ $question->imageUrl() }}" alt="Savol rasmi" class="question-image" loading="lazy">
+                            <img src="{{ $question->imageUrl() }}" alt="{{ __('Savol rasmi') }}" class="question-image" loading="lazy">
                         @endif
-                        <div class="review-answer">Sizning javobingiz: <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
+                        <div class="review-answer">{{ __('Sizning javobingiz:') }} <strong>{{ $selected?->option_text ?? 'Javob berilmagan' }}</strong></div>
                         @unless ($isCorrect)
-                            <div class="review-correct">To'g'ri javob: <strong>{{ $correct?->option_text }}</strong></div>
+                            <div class="review-correct">{{ __("To'g'ri javob:") }} <strong>{{ $correct?->option_text }}</strong></div>
                             @if ((auth()->user()?->canUseAi() ?? false) && $question)
                                 @include('layouts.partials.ai-insight', ['aiUrl' => route('student-ai.explain', [$attempt, $answer]), 'aiLabel' => 'Nega xato?', 'aiSmall' => true])
                             @endif
@@ -113,7 +113,7 @@
             @endforeach
 
             @if ($writtenAnswers->isNotEmpty())
-                <div class="written-review-head"><i class="bi bi-pencil-square"></i> Yozma qism</div>
+                <div class="written-review-head"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }}</div>
                 @foreach ($writtenAnswers as $answer)
                     <div class="review-block is-written">
                         <div class="review-icon"><i class="bi bi-pencil-square"></i></div>
@@ -121,9 +121,9 @@
                             <div class="review-question">{{ $answer->questionable?->question }}</div>
                             <div class="review-answer-text">{{ $answer->answer_text ?: 'Javob berilmagan' }}</div>
                             @if ($answer->isGraded())
-                                <div class="review-score">Ball: <strong>{{ $answer->score }} / {{ $answer->max_score }}</strong></div>
+                                <div class="review-score">{{ __('Ball:') }} <strong>{{ $answer->score }} / {{ $answer->max_score }}</strong></div>
                             @else
-                                <div class="review-score pending"><i class="bi bi-hourglass-split"></i> Hali baholanmagan</div>
+                                <div class="review-score pending"><i class="bi bi-hourglass-split"></i> {{ __('Hali baholanmagan') }}</div>
                             @endif
                         </div>
                     </div>
@@ -131,7 +131,7 @@
             @endif
         </div>
 
-        <a href="{{ route('student-tests.index') }}" class="card-link back-link"><i class="bi bi-arrow-left"></i> Testlar ro'yxatiga qaytish</a>
+        <a href="{{ route('student-tests.index') }}" class="card-link back-link"><i class="bi bi-arrow-left"></i> {{ __("Testlar ro'yxatiga qaytish") }}</a>
     </div>
 
     <style>

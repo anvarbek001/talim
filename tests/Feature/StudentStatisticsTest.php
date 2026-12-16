@@ -108,7 +108,7 @@ test('the progress page shows tabs for overview, certificates and rating', funct
     $response->assertSee('Umumiy');
     $response->assertSee('Sertifikatlarim');
     $response->assertSee('Reyting');
-    $response->assertSee("Hali sertifikat yo'q", false);
+    $response->assertSee("Hali sertifikat yo'q");
 });
 
 test('the leaderboard only ranks students, never teachers, admins or university accounts', function () {

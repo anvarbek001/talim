@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
@@ -437,30 +437,30 @@
             <div class="play-card">
                 <div class="screen">
                     <div class="screen-icon" style="background: var(--bg-soft); color: var(--muted);"><i class="bi bi-lock"></i></div>
-                    <h2>O'yin vaqtincha yopiq</h2>
-                    <p>O'qituvchining obunasi muddati tugagan. O'qituvchingizga xabar bering.</p>
+                    <h2>{{ __("O'yin vaqtincha yopiq") }}</h2>
+                    <p>{{ __("O'qituvchining obunasi muddati tugagan. O'qituvchingizga xabar bering.") }}</p>
                 </div>
             </div>
         @elseif ($items->count() < $game->minItems())
             <div class="play-card">
                 <div class="screen">
                     <div class="screen-icon" style="background: var(--bg-soft); color: var(--muted);"><i class="bi bi-hourglass-split"></i></div>
-                    <h2>O'yin hali tayyor emas</h2>
-                    <p>O'qituvchi bu o'yinga hali yetarlicha ma'lumot qo'shmagan. Birozdan keyin qayta urinib ko'ring.</p>
+                    <h2>{{ __("O'yin hali tayyor emas") }}</h2>
+                    <p>{{ __("O'qituvchi bu o'yinga hali yetarlicha ma'lumot qo'shmagan. Birozdan keyin qayta urinib ko'ring.") }}</p>
                 </div>
             </div>
         @else
             <div class="stats-row">
                 <div class="mini-stat">
-                    <div class="lbl">Ball</div>
+                    <div class="lbl">{{ __('Ball') }}</div>
                     <div class="val primary" id="scoreVal">0</div>
                 </div>
                 <div class="mini-stat">
-                    <div class="lbl">To'g'ri</div>
+                    <div class="lbl">{{ __("To'g'ri") }}</div>
                     <div class="val mint" id="correctVal">0</div>
                 </div>
                 <div class="mini-stat">
-                    <div class="lbl">Vaqt</div>
+                    <div class="lbl">{{ __('Vaqt') }}</div>
                     <div class="val" id="timeVal">0:00</div>
                 </div>
             </div>
@@ -470,28 +470,28 @@
                     <div class="screen-icon"><i class="bi {{ $game->icon() }}"></i></div>
                     <h2>{{ $game->label() }}</h2>
                     <p>{{ $game->description() }}</p>
-                    <input type="text" id="playerName" class="name-input" maxlength="60" placeholder="Ism va familiyangiz"
+                    <input type="text" id="playerName" class="name-input" maxlength="60" placeholder="{{ __('Ism va familiyangiz') }}"
                         autocomplete="name">
-                    <div><button class="btn-game primary" id="startBtn"><i class="bi bi-play-fill"></i> Boshlash</button></div>
+                    <div><button class="btn-game primary" id="startBtn"><i class="bi bi-play-fill"></i> {{ __('Boshlash') }}</button></div>
                 </div>
 
                 <div class="hidden" id="stage"></div>
 
                 <div class="hidden screen" id="endScreen">
                     <div class="screen-icon" style="background: linear-gradient(135deg, var(--mint), #5eead4);"><i class="bi bi-trophy-fill"></i></div>
-                    <h2 id="endTitle">Barakalla!</h2>
+                    <h2 id="endTitle">{{ __('Barakalla!') }}</h2>
                     <p id="endText"></p>
                     <div class="result-grid">
                         <div class="mini-stat">
-                            <div class="lbl">Jami ball</div>
+                            <div class="lbl">{{ __('Jami ball') }}</div>
                             <div class="val primary" id="endScore">0</div>
                         </div>
                         <div class="mini-stat">
-                            <div class="lbl">To'g'ri</div>
+                            <div class="lbl">{{ __("To'g'ri") }}</div>
                             <div class="val" id="endCorrect">0</div>
                         </div>
                     </div>
-                    <button class="btn-game primary" id="restartBtn"><i class="bi bi-arrow-repeat"></i> Qayta o'ynash</button>
+                    <button class="btn-game primary" id="restartBtn"><i class="bi bi-arrow-repeat"></i> {{ __("Qayta o'ynash") }}</button>
                 </div>
             </div>
         @endif

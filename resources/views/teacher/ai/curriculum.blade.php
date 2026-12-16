@@ -4,11 +4,11 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1><i class="bi bi-stars" style="color:#7C5CFF;"></i> SI bilan bo'lim va mavzular <span class="ai-beta">Sinov</span></h1>
-                <p class="page-sub">Fan va sinfni tanlang — sun'iy intellekt bo'limlar va mavzular rejasini tuzadi.
-                    Mavjud bo'limga yangi mavzular ham taklif qila oladi. Tahrirlab, bir bosishda saqlaysiz.</p>
+                <h1><i class="bi bi-stars" style="color:#7C5CFF;"></i> {{ __("SI bilan bo'lim va mavzular") }} <span class="ai-beta">{{ __('Sinov') }}</span></h1>
+                <p class="page-sub">{{ __("Fan va sinfni tanlang — sun'iy intellekt bo'limlar va mavzular rejasini tuzadi.") }}
+                    {{ __("Mavjud bo'limga yangi mavzular ham taklif qila oladi. Tahrirlab, bir bosishda saqlaysiz.") }}</p>
             </div>
-            <a href="{{ route('topics.index') }}" class="ai-back"><i class="bi bi-arrow-left"></i> Bo'lim va mavzular</a>
+            <a href="{{ route('topics.index') }}" class="ai-back"><i class="bi bi-arrow-left"></i> {{ __("Bo'lim va mavzular") }}</a>
         </div>
 
         @if (session('error'))
@@ -28,16 +28,16 @@
             <form method="POST" action="{{ route('teacher-ai.curriculum.generate') }}" class="card ai-form fade-up" id="aiForm">
                 @csrf
                 <div class="ai-mode">
-                    <label class="ai-mode-opt"><input type="radio" name="mode" value="new" @checked($mode === 'new')> Yangi bo'limlar</label>
-                    <label class="ai-mode-opt {{ $mySections->isEmpty() ? 'is-disabled' : '' }}"><input type="radio" name="mode" value="existing" @checked($mode === 'existing') @disabled($mySections->isEmpty())> Mavjud bo'limga mavzular</label>
+                    <label class="ai-mode-opt"><input type="radio" name="mode" value="new" @checked($mode === 'new')> {{ __("Yangi bo'limlar") }}</label>
+                    <label class="ai-mode-opt {{ $mySections->isEmpty() ? 'is-disabled' : '' }}"><input type="radio" name="mode" value="existing" @checked($mode === 'existing') @disabled($mySections->isEmpty())> {{ __("Mavjud bo'limga mavzular") }}</label>
                 </div>
 
                 <div data-mode-panel="new">
                     <div class="ai-row">
                         <div>
-                            <label class="ai-label" for="science_id">Fan</label>
+                            <label class="ai-label" for="science_id">{{ __('Fan') }}</label>
                             <select name="science_id" id="science_id" class="ai-input">
-                                <option value="" disabled @selected(! old('science_id'))>Tanlang</option>
+                                <option value="" disabled @selected(! old('science_id'))>{{ __('Tanlang') }}</option>
                                 @foreach ($sciences as $science)
                                     <option value="{{ $science->id }}" @selected((int) old('science_id') === $science->id)>{{ $science->title }}</option>
                                 @endforeach
@@ -47,9 +47,9 @@
                             @enderror
                         </div>
                         <div>
-                            <label class="ai-label" for="grade_id">Sinf</label>
+                            <label class="ai-label" for="grade_id">{{ __('Sinf') }}</label>
                             <select name="grade_id" id="grade_id" class="ai-input">
-                                <option value="" disabled @selected(! old('grade_id'))>Tanlang</option>
+                                <option value="" disabled @selected(! old('grade_id'))>{{ __('Tanlang') }}</option>
                                 @foreach ($grades as $grade)
                                     <option value="{{ $grade->id }}" @selected((int) old('grade_id') === $grade->id)>{{ $grade->title }}</option>
                                 @endforeach
@@ -59,7 +59,7 @@
                             @enderror
                         </div>
                     </div>
-                    <label class="ai-label" for="sections_count">Bo'limlar soni</label>
+                    <label class="ai-label" for="sections_count">{{ __("Bo'limlar soni") }}</label>
                     <input type="number" name="sections_count" id="sections_count" class="ai-input" min="1" max="8" value="{{ old('sections_count', 3) }}" required>
                     @error('sections_count')
                         <div class="ai-field-error">{{ $message }}</div>
@@ -67,9 +67,9 @@
                 </div>
 
                 <div data-mode-panel="existing">
-                    <label class="ai-label" for="section_id">Bo'lim</label>
+                    <label class="ai-label" for="section_id">{{ __("Bo'lim") }}</label>
                     <select name="section_id" id="section_id" class="ai-input">
-                        <option value="" disabled @selected(! old('section_id'))>Bo'limni tanlang</option>
+                        <option value="" disabled @selected(! old('section_id'))>{{ __("Bo'limni tanlang") }}</option>
                         @foreach ($mySections as $section)
                             <option value="{{ $section->id }}" @selected((int) old('section_id') === $section->id)>
                                 {{ $section->science?->title }} | {{ $section->grade?->title }} | {{ $section->title }}
@@ -81,20 +81,20 @@
                     @enderror
                 </div>
 
-                <label class="ai-label" for="topics_count">Har bir bo'limda mavzular soni</label>
+                <label class="ai-label" for="topics_count">{{ __("Har bir bo'limda mavzular soni") }}</label>
                 <input type="number" name="topics_count" id="topics_count" class="ai-input" min="2" max="12" value="{{ old('topics_count', 5) }}" required>
                 @error('topics_count')
                     <div class="ai-field-error">{{ $message }}</div>
                 @enderror
 
-                <label class="ai-label" for="note">Qo'shimcha talab (ixtiyoriy)</label>
+                <label class="ai-label" for="note">{{ __("Qo'shimcha talab (ixtiyoriy)") }}</label>
                 <textarea name="note" id="note" class="ai-input" rows="3" maxlength="1000"
-                    placeholder="Masalan: 1-chorak uchun; DTMga tayyorlov; amaliy mashg'ulotlar ko'proq bo'lsin">{{ old('note') }}</textarea>
+                    placeholder="{{ __("Masalan: 1-chorak uchun; DTMga tayyorlov; amaliy mashg'ulotlar ko'proq bo'lsin") }}">{{ old('note') }}</textarea>
 
                 <button type="submit" class="ai-submit" id="aiSubmit">
-                    <i class="bi bi-stars"></i> <span>Reja tuzish</span>
+                    <i class="bi bi-stars"></i> <span>{{ __('Reja tuzish') }}</span>
                 </button>
-                <div class="ai-hint">Odatda 10–40 soniya davom etadi.</div>
+                <div class="ai-hint">{{ __('Odatda 10–40 soniya davom etadi.') }}</div>
             </form>
 
             <div class="ai-results fade-up">
@@ -103,11 +103,11 @@
                         @csrf
                         <div class="ai-review-note"><i class="bi bi-pencil-square"></i>
                             <div>
-                                <b>{{ $plan['science'] }} · {{ $plan['grade'] }}</b> — nomlarni tahrirlang, keraksizini o'chiring yoki o'zingiz mavzu qo'shing.
+                                <b>{{ $plan['science'] }} · {{ $plan['grade'] }}</b> {{ __("— nomlarni tahrirlang, keraksizini o'chiring yoki o'zingiz mavzu qo'shing.") }}
                                 @if ($plan['section_id'])
-                                    Mavzular tanlangan bo'limga qo'shiladi.
+                                    {{ __("Mavzular tanlangan bo'limga qo'shiladi.") }}
                                 @else
-                                    Bo'limlar bepul (narx 0) saqlanadi — narxni keyin belgilaysiz.
+                                    {{ __("Bo'limlar bepul (narx 0) saqlanadi — narxni keyin belgilaysiz.") }}
                                 @endif
                             </div>
                         </div>
@@ -120,11 +120,11 @@
                                         <div class="ai-section-fixed">{{ $section['title'] }}</div>
                                     @else
                                         <input type="text" name="sections[{{ $sIndex }}][title]" class="ai-input ai-section-title" value="{{ $section['title'] }}" required minlength="3" maxlength="255">
-                                        <button type="button" class="ai-icon-btn" data-remove-section title="Bo'limni o'chirish"><i class="bi bi-trash3"></i></button>
+                                        <button type="button" class="ai-icon-btn" data-remove-section title="{{ __("Bo'limni o'chirish") }}"><i class="bi bi-trash3"></i></button>
                                     @endif
                                 </div>
                                 @unless ($plan['section_id'])
-                                    <textarea name="sections[{{ $sIndex }}][description]" class="ai-input ai-desc" rows="2" maxlength="2000" placeholder="Bo'lim tavsifi">{{ $section['description'] }}</textarea>
+                                    <textarea name="sections[{{ $sIndex }}][description]" class="ai-input ai-desc" rows="2" maxlength="2000" placeholder="{{ __("Bo'lim tavsifi") }}">{{ $section['description'] }}</textarea>
                                 @endunless
 
                                 <div class="ai-topics" data-topics>
@@ -133,13 +133,13 @@
                                             <span class="ai-topic-num"></span>
                                             <div class="ai-topic-fields">
                                                 <input type="text" name="sections[{{ $sIndex }}][topics][{{ $tIndex }}][title]" class="ai-input ai-topic-title" value="{{ $topic['title'] }}" required minlength="3" maxlength="255">
-                                                <input type="text" name="sections[{{ $sIndex }}][topics][{{ $tIndex }}][description]" class="ai-input ai-topic-desc" value="{{ $topic['description'] }}" maxlength="2000" placeholder="Qisqa tavsif">
+                                                <input type="text" name="sections[{{ $sIndex }}][topics][{{ $tIndex }}][description]" class="ai-input ai-topic-desc" value="{{ $topic['description'] }}" maxlength="2000" placeholder="{{ __('Qisqa tavsif') }}">
                                             </div>
-                                            <button type="button" class="ai-icon-btn" data-remove-topic title="Mavzuni o'chirish"><i class="bi bi-x-lg"></i></button>
+                                            <button type="button" class="ai-icon-btn" data-remove-topic title="{{ __("Mavzuni o'chirish") }}"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     @endforeach
                                 </div>
-                                <button type="button" class="ai-add-topic" data-add-topic><i class="bi bi-plus-lg"></i> Mavzu qo'shish</button>
+                                <button type="button" class="ai-add-topic" data-add-topic><i class="bi bi-plus-lg"></i> {{ __("Mavzu qo'shish") }}</button>
                             </div>
                         @endforeach
 
@@ -147,19 +147,19 @@
                             @if ($errors->has('sections') || $errors->has('sections.*'))
                                 <div class="ai-field-error" style="margin-bottom:8px;">{{ $errors->first() }}</div>
                             @endif
-                            <button type="submit" class="ai-submit ai-save-btn"><i class="bi bi-check2-circle"></i> <span>Hammasini saqlash</span></button>
-                            <div class="ai-hint">Saqlangach, mavzular video dars, test va kitob yuklashda tanlanadigan bo'ladi.</div>
+                            <button type="submit" class="ai-submit ai-save-btn"><i class="bi bi-check2-circle"></i> <span>{{ __('Hammasini saqlash') }}</span></button>
+                            <div class="ai-hint">{{ __("Saqlangach, mavzular video dars, test va kitob yuklashda tanlanadigan bo'ladi.") }}</div>
                         </div>
                     </form>
                     <form method="POST" action="{{ route('teacher-ai.curriculum.discard') }}" style="text-align:center;">
                         @csrf
-                        <button type="submit" class="ai-discard"><i class="bi bi-x-circle"></i> Rejani bekor qilish</button>
+                        <button type="submit" class="ai-discard"><i class="bi bi-x-circle"></i> {{ __('Rejani bekor qilish') }}</button>
                     </form>
                 @else
                     <div class="card ai-empty">
                         <i class="bi bi-diagram-3"></i>
-                        <div>Bo'limlar va mavzular rejasi shu yerda paydo bo'ladi.</div>
-                        <small>Chapdagi formada fan va sinfni tanlab, "Reja tuzish" tugmasini bosing.</small>
+                        <div>{{ __("Bo'limlar va mavzular rejasi shu yerda paydo bo'ladi.") }}</div>
+                        <small>{{ __('Chapdagi formada fan va sinfni tanlab, "Reja tuzish" tugmasini bosing.') }}</small>
                     </div>
                 @endif
             </div>

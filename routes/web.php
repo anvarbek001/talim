@@ -36,6 +36,7 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\LiveSessionController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProfileController;
@@ -89,6 +90,9 @@ Route::prefix('ru')->name('ru.')->middleware('public.locale:ru')->group(function
     Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
     $publicPages();
 });
+
+// Kabinetdagi til almashtirgich (uz/ru).
+Route::post('/locale', LocaleController::class)->middleware('throttle:20,1')->name('locale.switch');
 
 // Bosh sahifadagi "SI'ni sinab ko'ring" — mehmonlar uchun (kunlik chegara controller ichida).
 Route::post('/si-sinov', GuestAiTrialController::class)

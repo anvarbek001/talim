@@ -2,8 +2,8 @@
     $isTeacher = auth()->user()->hasRole('teacher');
     $roleLabel = match (true) {
         $user->hasRole('admin') => 'Admin',
-        $isTeacher => "O'qituvchi",
-        default => "O'quvchi",
+        $isTeacher => __("O'qituvchi"),
+        default => __("O'quvchi"),
     };
 @endphp
 
@@ -13,8 +13,8 @@
     <div class="page settings-page">
         <div class="page-head fade-up">
             <div>
-                <h1>Sozlamalar</h1>
-                <p class="page-sub">Hisobingiz, xavfsizlik va ko'rinish sozlamalari shu yerda.</p>
+                <h1>{{ __('Sozlamalar') }}</h1>
+                <p class="page-sub">{{ __("Hisobingiz, xavfsizlik va ko'rinish sozlamalari shu yerda.") }}</p>
             </div>
         </div>
 
@@ -30,11 +30,11 @@
                 <div class="set-hero-tags">
                     <span class="set-tag is-primary"><i class="bi bi-person-badge"></i> {{ $roleLabel }}</span>
                     @if ($user->hasVerifiedEmail())
-                        <span class="set-tag is-mint"><i class="bi bi-patch-check"></i> Email tasdiqlangan</span>
+                        <span class="set-tag is-mint"><i class="bi bi-patch-check"></i> {{ __('Email tasdiqlangan') }}</span>
                     @else
-                        <span class="set-tag is-amber"><i class="bi bi-exclamation-circle"></i> Email tasdiqlanmagan</span>
+                        <span class="set-tag is-amber"><i class="bi bi-exclamation-circle"></i> {{ __('Email tasdiqlanmagan') }}</span>
                     @endif
-                    <span class="set-tag"><i class="bi bi-calendar3"></i> {{ $user->created_at?->format('d.m.Y') }} dan beri</span>
+                    <span class="set-tag"><i class="bi bi-calendar3"></i> {{ __(':date dan beri', ['date' => $user->created_at?->format('d.m.Y')]) }}</span>
                 </div>
             </div>
         </div>

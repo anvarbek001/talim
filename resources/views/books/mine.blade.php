@@ -5,11 +5,11 @@
 
         <div class="page-head fade-up mine-head">
             <div>
-                <h1>Kitoblarim</h1>
-                <p class="page-sub">Joylagan kitob va qo'llanmalaringiz shu yerda to'planadi.</p>
+                <h1>{{ __('Kitoblarim') }}</h1>
+                <p class="page-sub">{{ __("Joylagan kitob va qo'llanmalaringiz shu yerda to'planadi.") }}</p>
             </div>
             <a href="{{ route('book') }}" class="btn-primary mine-add-btn">
-                <i class="bi bi-cloud-upload"></i> Yangi kitob joylash
+                <i class="bi bi-cloud-upload"></i> {{ __('Yangi kitob joylash') }}
             </a>
         </div>
 
@@ -20,10 +20,10 @@
         @endif
 
         <form method="GET" action="{{ route('books.mine') }}" class="mine-filter-bar fade-up">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Kitob nomi bo'yicha qidirish..." class="mine-filter-input">
-            <button type="submit" class="btn-ghost"><i class="bi bi-search"></i> Qidirish</button>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __("Kitob nomi bo'yicha qidirish...") }}" class="mine-filter-input">
+            <button type="submit" class="btn-ghost"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
             @if (request('q'))
-                <a href="{{ route('books.mine') }}" class="mine-filter-reset">Tozalash</a>
+                <a href="{{ route('books.mine') }}" class="mine-filter-reset">{{ __('Tozalash') }}</a>
             @endif
         </form>
 
@@ -31,12 +31,12 @@
             <div class="mine-empty fade-up">
                 <div class="mine-empty-icon"><i class="bi bi-journal-bookmark"></i></div>
                 @if (request('q'))
-                    <div class="mine-empty-title">"{{ request('q') }}" bo'yicha kitob topilmadi</div>
+                    <div class="mine-empty-title">{{ __('":v1" bo\'yicha kitob topilmadi', ['v1' => request('q')]) }}</div>
                 @else
-                    <div class="mine-empty-title">Hali kitob joylanmagan</div>
-                    <div class="mine-empty-sub">Birinchi kitobingizni joylab, o'quvchilaringizga yetkazing.</div>
+                    <div class="mine-empty-title">{{ __('Hali kitob joylanmagan') }}</div>
+                    <div class="mine-empty-sub">{{ __("Birinchi kitobingizni joylab, o'quvchilaringizga yetkazing.") }}</div>
                     <a href="{{ route('book') }}" class="btn-primary">
-                        <i class="bi bi-cloud-upload"></i> Kitob joylash
+                        <i class="bi bi-cloud-upload"></i> {{ __('Kitob joylash') }}
                     </a>
                 @endif
             </div>
@@ -54,9 +54,9 @@
                             <div class="book-chip-row">
                                 <span class="book-chip {{ $book->isFree() ? 'book-chip-free' : 'book-chip-paid' }}">
                                     @if ($book->isFree())
-                                        <i class="bi bi-unlock"></i> Bepul
+                                        <i class="bi bi-unlock"></i> {{ __('Bepul') }}
                                     @else
-                                        <i class="bi bi-cash-coin"></i> {{ number_format($book->price, 0, '.', ' ') }} so'm
+                                        <i class="bi bi-cash-coin"></i> {{ __(":amount so'm", ['amount' => number_format($book->price, 0, '.', ' ')]) }}
                                     @endif
                                 </span>
                                 <span class="book-chip book-chip-muted">
@@ -73,17 +73,17 @@
 
                             <div class="book-actions">
                             <a href="{{ route('books.view', $book) }}" class="btn-ghost book-view-btn">
-                                <i class="bi bi-eye"></i> Ko'rish
+                                <i class="bi bi-eye"></i> {{ __("Ko'rish") }}
                             </a>
                             @if ($book->user_id === auth()->id() || auth()->user()->hasRole('admin'))
                                 <a href="{{ route('books.edit', $book) }}" class="btn-ghost book-edit-btn">
-                                    <i class="bi bi-pencil"></i> Tahrirlash
+                                    <i class="bi bi-pencil"></i> {{ __('Tahrirlash') }}
                                 </a>
                                 <form action="{{ route('books.destroy', $book) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-ghost book-delete-btn" onclick="return confirm('Kitobni o\'chirmoqchimisiz?')">
-                                        <i class="bi bi-trash"></i> O'chirish
+                                    <button type="submit" class="btn-ghost book-delete-btn" onclick="return confirm(@js(__("Kitobni o'chirmoqchimisiz?")))">
+                                        <i class="bi bi-trash"></i> {{ __("O'chirish") }}
                                     </button>
                                 </form>
                             @endif

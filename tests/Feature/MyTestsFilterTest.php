@@ -71,5 +71,5 @@ test('my tests can be filtered by science, section and type', function () {
 
     $this->actingAs($teacher)->get(route('tests.index', ['type' => 'dtm']))
         ->assertDontSee('topic-title-cell">Tenglama testi', false)
-        ->assertSee("Tanlangan filtr bo'yicha test topilmadi", false);
+        ->assertSee("Tanlangan filtr bo'yicha test topilmadi");
 });

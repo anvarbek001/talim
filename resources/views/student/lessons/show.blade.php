@@ -11,7 +11,7 @@
 @section('content')
     <div class="page">
         <a href="{{ route('student-lessons.index') }}" class="back-link fade-up">
-            <i class="bi bi-arrow-left"></i> Darslarga qaytish
+            <i class="bi bi-arrow-left"></i> {{ __('Darslarga qaytish') }}
         </a>
 
         <div class="watch-grid">
@@ -27,12 +27,12 @@
                         @elseif ($pendingVideo)
                             <div class="watch-video-placeholder">
                                 <i class="bi bi-arrow-repeat"></i>
-                                <span>Video YouTube'ga yuklanmoqda, biroz kuting...</span>
+                                <span>{{ __("Video YouTube'ga yuklanmoqda, biroz kuting...") }}</span>
                             </div>
                         @else
                             <div class="watch-video-placeholder">
                                 <i class="bi bi-camera-reels-fill"></i>
-                                <span>Bu darsda video mavjud emas</span>
+                                <span>{{ __('Bu darsda video mavjud emas') }}</span>
                             </div>
                         @endif
                     </div>
@@ -81,7 +81,7 @@
 
                         @if ($bookFiles->isNotEmpty())
                             <div class="watch-files">
-                                <div class="watch-files-title">Qo'shimcha materiallar</div>
+                                <div class="watch-files-title">{{ __("Qo'shimcha materiallar") }}</div>
                                 @foreach ($bookFiles as $file)
                                         <a href="#" data-stream-url="{{ route('lesson-files.stream', $file) }}" class="lesson-file-chip js-open-file">
                                             <i class="bi bi-file-earmark-pdf"></i>
@@ -98,7 +98,7 @@
                 @if ($videos->count() > 1)
                     <div class="card fade-up" style="animation-delay:.06s;margin-bottom:18px;">
                         <div class="card-head">
-                            <div class="card-title">Bu darsdagi videolar</div>
+                            <div class="card-title">{{ __('Bu darsdagi videolar') }}</div>
                         </div>
                         <div class="lesson-video-list">
                             @foreach ($videos as $video)
@@ -116,7 +116,7 @@
 
                 <div class="card fade-up" style="animation-delay:.1s;">
                     <div class="card-head">
-                        <div class="card-title">Shu mavzudagi boshqa darslar</div>
+                        <div class="card-title">{{ __('Shu mavzudagi boshqa darslar') }}</div>
                     </div>
                     @forelse ($related as $item)
                         <a href="{{ route('student-lessons.show', $item) }}" class="related-row">
@@ -129,7 +129,7 @@
                             </div>
                         </a>
                     @empty
-                        <div class="related-empty">Shu mavzuda boshqa dars yo'q.</div>
+                        <div class="related-empty">{{ __("Shu mavzuda boshqa dars yo'q.") }}</div>
                     @endforelse
                 </div>
             </div>
@@ -457,7 +457,7 @@
     <!-- In-site viewer modal for lesson attachments -->
     <div id="file-viewer-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1200;align-items:center;justify-content:center;">
         <div style="width:90%;height:90%;background:var(--card);border-radius:12px;overflow:hidden;position:relative;">
-            <button id="file-viewer-close" style="position:absolute;right:12px;top:12px;z-index:5;">Yopish ✕</button>
+            <button id="file-viewer-close" style="position:absolute;right:12px;top:12px;z-index:5;">{{ __('Yopish ✕') }}</button>
             <iframe id="file-viewer-iframe" src="" style="width:100%;height:100%;border:0;" sandbox="allow-same-origin allow-scripts"></iframe>
         </div>
     </div>

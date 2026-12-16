@@ -3,7 +3,7 @@
 @section('content')
     <div class="page">
         <a href="{{ route('student-lessons.teachers', $science) }}" class="back-link fade-up">
-            <i class="bi bi-arrow-left"></i> O'qituvchilarga qaytish
+            <i class="bi bi-arrow-left"></i> {{ __("O'qituvchilarga qaytish") }}
         </a>
 
         <div class="page-head fade-up teacher-head">
@@ -21,10 +21,10 @@
         </div>
 
         <form method="GET" action="{{ route('student-lessons.by-teacher', [$science, $teacher]) }}" class="science-filter-bar fade-up">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Dars nomi bo'yicha qidirish..." class="science-filter-input">
-            <button type="submit" class="science-filter-btn"><i class="bi bi-search"></i> Qidirish</button>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __("Dars nomi bo'yicha qidirish...") }}" class="science-filter-input">
+            <button type="submit" class="science-filter-btn"><i class="bi bi-search"></i> {{ __('Qidirish') }}</button>
             @if (request('q'))
-                <a href="{{ route('student-lessons.by-teacher', [$science, $teacher]) }}" class="science-filter-reset">Tozalash</a>
+                <a href="{{ route('student-lessons.by-teacher', [$science, $teacher]) }}" class="science-filter-reset">{{ __('Tozalash') }}</a>
             @endif
         </form>
 
@@ -32,9 +32,9 @@
             <div class="lessons-empty fade-up">
                 <div class="lessons-empty-icon"><i class="bi bi-camera-reels"></i></div>
                 @if (request('q'))
-                    <div class="lessons-empty-title">"{{ request('q') }}" bo'yicha dars topilmadi</div>
+                    <div class="lessons-empty-title">{{ __('":v1" bo\'yicha dars topilmadi', ['v1' => request('q')]) }}</div>
                 @else
-                    <div class="lessons-empty-title">Hozircha dars yo'q</div>
+                    <div class="lessons-empty-title">{{ __("Hozircha dars yo'q") }}</div>
                 @endif
             </div>
         @else

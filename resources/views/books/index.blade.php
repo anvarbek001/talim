@@ -4,9 +4,8 @@
     <div class="page">
 
         <div class="page-head fade-up">
-            <h1>Kitob joylash</h1>
-            <p class="page-sub">Kitob yoki qo'llanmangizni PDF formatida yuklang, narxini belgilang — bepul yoki pullik
-                qilib joylashingiz mumkin.</p>
+            <h1>{{ __('Kitob joylash') }}</h1>
+            <p class="page-sub">{{ __("Kitob yoki qo'llanmangizni PDF formatida yuklang, narxini belgilang — bepul yoki pullik qilib joylashingiz mumkin.") }}</p>
         </div>
 
         <form action="{{ route('books.store') }}" method="POST" enctype="multipart/form-data" class="card fade-up"
@@ -15,8 +14,8 @@
 
             <div class="form-grid mb-16">
                 <div class="field mb-16">
-                    <label class="field-label">Kitob nomi</label>
-                    <input type="text" name="title" class="text-control" placeholder="Masalan: Algebra masalalar to'plami"
+                    <label class="field-label">{{ __('Kitob nomi') }}</label>
+                    <input type="text" name="title" class="text-control" placeholder="{{ __("Masalan: Algebra masalalar to'plami") }}"
                         value="{{ old('title') }}" required>
                     @error('title')
                         <div class="field-error">{{ $message }}</div>
@@ -24,24 +23,24 @@
                 </div>
 
                 <div class="field mb-16">
-                    <label class="field-label">Tavsif <span class="optional-tag">ixtiyoriy</span></label>
+                    <label class="field-label">{{ __('Tavsif') }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></label>
                     <textarea name="description" class="text-control" rows="3"
-                        placeholder="Kitob haqida qisqacha...">{{ old('description') }}</textarea>
+                        placeholder="{{ __('Kitob haqida qisqacha...') }}">{{ old('description') }}</textarea>
                     @error('description')
                         <div class="field-error">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="field mb-16">
-                    <label class="field-label">Narx turi</label>
+                    <label class="field-label">{{ __('Narx turi') }}</label>
                     <div class="mode-toggle" id="pricingModeToggle">
-                        <button type="button" class="mode-btn active" data-pricing-mode="free">Bepul</button>
-                        <button type="button" class="mode-btn" data-pricing-mode="paid">Pullik</button>
+                        <button type="button" class="mode-btn active" data-pricing-mode="free">{{ __('Bepul') }}</button>
+                        <button type="button" class="mode-btn" data-pricing-mode="paid">{{ __('Pullik') }}</button>
                     </div>
-                    <div class="field-hint">Bu narx 1 oy uchun amal qiladi — muddat tugagach, o'quvchi qayta sotib olishi kerak bo'ladi.</div>
+                    <div class="field-hint">{{ __("Bu narx 1 oy uchun amal qiladi — muddat tugagach, o'quvchi qayta sotib olishi kerak bo'ladi.") }}</div>
                 </div>
                 <div class="field" id="pricePanel" style="display:none;">
-                    <label class="field-label">Narx (so'm) — 1 oylik</label>
+                    <label class="field-label">{{ __("Narx (so'm) — 1 oylik") }}</label>
                     <input type="number" name="price" id="price_input" class="text-control" min="0"
                         value="{{ old('price', 0) }}">
                     @error('price')
@@ -50,11 +49,11 @@
                 </div>
             </div>
 
-            <div class="field-label mb-8">PDF fayl(lar)</div>
+            <div class="field-label mb-8">{{ __('PDF fayl(lar)') }}</div>
             <label class="dropzone" id="bookDropzone" for="bookInput">
                 <div class="dropzone-icon"><i class="bi bi-file-earmark-pdf"></i></div>
-                <div class="dropzone-text">Fayllarni shu yerga tashlang yoki <span>tanlash uchun bosing</span></div>
-                <div class="dropzone-hint">Faqat PDF — bir nechta fayl, maksimal 50 MB har biri</div>
+                <div class="dropzone-text">{{ __('Fayllarni shu yerga tashlang yoki') }} <span>{{ __('tanlash uchun bosing') }}</span></div>
+                <div class="dropzone-hint">{{ __('Faqat PDF — bir nechta fayl, maksimal 50 MB har biri') }}</div>
                 <input type="file" name="book_files[]" id="bookInput" accept="application/pdf" multiple hidden>
             </label>
             <div class="file-list" id="bookFileList"></div>
@@ -66,9 +65,9 @@
             @enderror
 
             <div class="form-actions">
-                <a href="{{ route('books.mine') }}" class="btn-ghost">Bekor qilish</a>
+                <a href="{{ route('books.mine') }}" class="btn-ghost">{{ __('Bekor qilish') }}</a>
                 <button type="submit" class="btn-primary" id="submitBtn">
-                    <i class="bi bi-cloud-upload"></i> Kitobni joylash
+                    <i class="bi bi-cloud-upload"></i> {{ __('Kitobni joylash') }}
                 </button>
             </div>
         </form>

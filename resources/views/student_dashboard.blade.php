@@ -285,27 +285,27 @@
                     <div class="stat-icon" style="background:var(--mint-soft);color:var(--mint);"><i
                             class="bi bi-camera-reels"></i></div>
                     <div class="stat-num" data-count="{{ $stats['total_lessons'] }}">0</div>
-                    <div class="stat-lbl">Platformadagi darslar</div>
+                    <div class="stat-lbl">{{ __('Platformadagi darslar') }}</div>
                 </div>
             @endif
             <div class="stat-card fade-up" style="animation-delay:.08s;">
                 <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i
                         class="bi bi-patch-question"></i></div>
                 <div class="stat-num" data-count="{{ $stats['attempts_submitted'] }}">0</div>
-                <div class="stat-lbl">Topshirilgan testlar</div>
+                <div class="stat-lbl">{{ __('Topshirilgan testlar') }}</div>
             </div>
             <div class="stat-card fade-up" style="animation-delay:.14s;">
                 <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral);"><i
                         class="bi bi-graph-up-arrow"></i></div>
                 <div class="stat-num" data-count="{{ $stats['average_percent'] }}">0</div>
-                <div class="stat-lbl">O'rtacha ball (%)</div>
+                <div class="stat-lbl">{{ __("O'rtacha ball (%)") }}</div>
             </div>
             @if (config('features.lessons_enabled'))
                 <div class="stat-card fade-up" style="animation-delay:.2s;">
                     <div class="stat-icon" style="background:var(--amber-soft);color:#8A6100;"><i
                             class="bi bi-bookmark-heart"></i></div>
                     <div class="stat-num" data-count="{{ $stats['saved_lessons_count'] }}">0</div>
-                    <div class="stat-lbl">Saqlangan darslar</div>
+                    <div class="stat-lbl">{{ __('Saqlangan darslar') }}</div>
                 </div>
             @endif
         </div>
@@ -314,11 +314,11 @@
             <!-- SUBJECTS -->
             <div class="card fade-up" style="animation-delay:.06s;">
                 <div class="card-head">
-                    <div class="card-title">Fanlar</div>
-                    <a href="{{ route('student-lessons.index') }}" class="card-link">Barchasini ko'rish</a>
+                    <div class="card-title">{{ __('Fanlar') }}</div>
+                    <a href="{{ route('student-lessons.index') }}" class="card-link">{{ __("Barchasini ko'rish") }}</a>
                 </div>
                 @if ($sciences->isEmpty())
-                    <div style="font-size:.84rem;color:var(--muted);">Hozircha fan bo'yicha dars yo'q.</div>
+                    <div style="font-size:.84rem;color:var(--muted);">{{ __("Hozircha fan bo'yicha dars yo'q.") }}</div>
                 @else
                     <div class="subject-grid">
                         @foreach ($sciences as $science)
@@ -331,7 +331,7 @@
                                     <div class="subject-count">{{ $science->lessons_count }} ta dars</div>
                                 </a>
                                 <a href="{{ route('student-tests.index', ['science' => $science->id]) }}" class="subject-tests-link">
-                                    <i class="bi bi-patch-question"></i> Testlar
+                                    <i class="bi bi-patch-question"></i> {{ __('Testlar') }}
                                 </a>
                             </div>
                         @endforeach
@@ -342,11 +342,11 @@
             <!-- RECENT LESSONS -->
             <div class="card fade-up" style="animation-delay:.1s;">
                 <div class="card-head">
-                    <div class="card-title">So'nggi darslar</div>
-                    <a href="{{ route('student-lessons.index') }}" class="card-link">Barchasini ko'rish</a>
+                    <div class="card-title">{{ __("So'nggi darslar") }}</div>
+                    <a href="{{ route('student-lessons.index') }}" class="card-link">{{ __("Barchasini ko'rish") }}</a>
                 </div>
                 @if ($recentLessons->isEmpty())
-                    <div style="font-size:.84rem;color:var(--muted);">Hozircha dars yo'q.</div>
+                    <div style="font-size:.84rem;color:var(--muted);">{{ __("Hozircha dars yo'q.") }}</div>
                 @else
                     <div class="rec-scroll">
                         @foreach ($recentLessons as $item)
@@ -372,12 +372,12 @@
                 @if (config('features.lessons_enabled'))
                     <div class="card fade-up" style="animation-delay:.16s;">
                         <div class="card-head">
-                            <div class="card-title">Saqlangan darslarim</div>
-                            <a href="{{ route('student-lessons.index', ['saved' => 1]) }}" class="card-link">Ko'proq</a>
+                            <div class="card-title">{{ __('Saqlangan darslarim') }}</div>
+                            <a href="{{ route('student-lessons.index', ['saved' => 1]) }}" class="card-link">{{ __("Ko'proq") }}</a>
                         </div>
                         @if ($savedLessons->isEmpty())
                             <div style="font-size:.84rem;color:var(--muted);">
-                                Hali dars saqlamagansiz — <a href="{{ route('student-lessons.index') }}" style="color:var(--primary);font-weight:600;">darslarni ko'ring</a>.
+                                {{ __('Hali dars saqlamagansiz —') }} <a href="{{ route('student-lessons.index') }}" style="color:var(--primary);font-weight:600;">{{ __("darslarni ko'ring") }}</a>.
                             </div>
                         @else
                             <div class="rec-scroll">
@@ -400,8 +400,8 @@
 
                 <div class="card fade-up" style="animation-delay:.22s;">
                     <div class="card-head">
-                        <div class="card-title">So'nggi test urinishlari</div>
-                        <a href="{{ route('student-statistics.index') }}" class="card-link">Statistikam</a>
+                        <div class="card-title">{{ __("So'nggi test urinishlari") }}</div>
+                        <a href="{{ route('student-statistics.index') }}" class="card-link">{{ __('Statistikam') }}</a>
                     </div>
                     @forelse ($stats['recent_attempts']->take(4) as $attempt)
                         <div class="lb-row">
@@ -411,7 +411,7 @@
                             <div class="lb-name">{{ $attempt->testable->title ?? "O'chirilgan test" }}</div>
                             <div class="lb-pts">
                                 @if ($attempt->hasPendingGrading())
-                                    Baholanmoqda
+                                    {{ __('Baholanmoqda') }}
                                 @else
                                     {{ $attempt->score }} / {{ $attempt->max_score }}
                                 @endif
@@ -419,7 +419,7 @@
                         </div>
                     @empty
                         <div style="font-size:.84rem;color:var(--muted);">
-                            Hali test topshirmagansiz — <a href="{{ route('student-tests.index') }}" style="color:var(--primary);font-weight:600;">testlarni ko'ring</a>.
+                            {{ __('Hali test topshirmagansiz —') }} <a href="{{ route('student-tests.index') }}" style="color:var(--primary);font-weight:600;">{{ __("testlarni ko'ring") }}</a>.
                         </div>
                     @endforelse
                 </div>
@@ -429,18 +429,18 @@
             <div>
                 <div class="card fade-up" style="animation-delay:.14s;">
                     <div class="card-head">
-                        <div class="card-title">Reyting</div>
-                        <a href="{{ route('student-statistics.index') }}" class="card-link">To'liq</a>
+                        <div class="card-title">{{ __('Reyting') }}</div>
+                        <a href="{{ route('student-statistics.index') }}" class="card-link">{{ __("To'liq") }}</a>
                     </div>
                     @forelse ($leaderboard as $index => $row)
                         <div class="lb-row {{ $row['user']->id === auth()->id() ? 'me' : '' }}">
                             <div class="lb-rank">{{ $index + 1 }}</div>
                             <div class="lb-avatar" style="background:var(--primary-soft);color:var(--primary);">{{ mb_substr($row['user']->name, 0, 1) }}</div>
-                            <div class="lb-name">{{ $row['user']->id === auth()->id() ? 'Siz — '.$row['user']->name : $row['user']->name }}</div>
+                            <div class="lb-name">{{ $row['user']->id === auth()->id() ? __('Siz — :name', ['name' => $row['user']->name]) : $row['user']->name }}</div>
                             <div class="lb-pts">{{ $row['total_score'] }}</div>
                         </div>
                     @empty
-                        <div style="font-size:.84rem;color:var(--muted);">Hali reyting uchun ma'lumot yo'q.</div>
+                        <div style="font-size:.84rem;color:var(--muted);">{{ __("Hali reyting uchun ma'lumot yo'q.") }}</div>
                     @endforelse
                 </div>
 

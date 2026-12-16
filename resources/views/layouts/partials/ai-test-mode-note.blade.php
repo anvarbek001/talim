@@ -5,9 +5,9 @@
 <div class="ai-test-note" role="note">
     <i class="bi bi-info-circle-fill"></i>
     <span>
-        <b>SI test rejimida ishlayapti.</b>
-        Shu sababli har bir SI vazifasidan kuniga {{ \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT }} marta foydalanish mumkin.
-        SI Premium obunaga bonus sifatida beriladi — obuna tugasa SI ham yopiladi.
+        <b>{{ __('SI test rejimida ishlayapti.') }}</b>
+        {{ __('Shu sababli har bir SI vazifasidan kuniga :v1 marta foydalanish mumkin.', ['v1' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}
+        {{ __('SI Premium obunaga bonus sifatida beriladi — obuna tugasa SI ham yopiladi.') }}
     </span>
 </div>
 

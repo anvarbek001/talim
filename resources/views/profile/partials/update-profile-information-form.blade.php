@@ -2,8 +2,8 @@
     <div class="set-head">
         <span class="set-head-icon"><i class="bi bi-person-circle"></i></span>
         <div>
-            <h2>Profil ma'lumotlari</h2>
-            <p>Ismingiz, emailingiz va profil rasmingiz o'quvchilarga shu ko'rinishda chiqadi.</p>
+            <h2>{{ __("Profil ma'lumotlari") }}</h2>
+            <p>{{ __("Ismingiz, emailingiz va profil rasmingiz o'quvchilarga shu ko'rinishda chiqadi.") }}</p>
         </div>
     </div>
 
@@ -17,7 +17,7 @@
 
         <div class="set-fields">
             <div class="set-field">
-                <label for="avatar">Profil rasmi</label>
+                <label for="avatar">{{ __('Profil rasmi') }}</label>
                 <div class="set-avatar">
                     @if ($user->avatarUrl())
                         <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="set-avatar-img" id="avatarPreview">
@@ -26,10 +26,10 @@
                     @endif
                     <div class="set-avatar-body">
                         <label for="avatar" class="set-btn is-ghost is-sm" style="margin:0;">
-                            <i class="bi bi-upload"></i> Rasm tanlash
+                            <i class="bi bi-upload"></i> {{ __('Rasm tanlash') }}
                         </label>
                         <input id="avatar" name="avatar" type="file" accept="image/*" class="set-file">
-                        <div class="set-avatar-name" id="avatarName">JPG yoki PNG, 2 MB gacha</div>
+                        <div class="set-avatar-name" id="avatarName">{{ __('JPG yoki PNG, 2 MB gacha') }}</div>
                     </div>
                 </div>
                 @error('avatar')
@@ -39,7 +39,7 @@
 
             <div class="set-fields is-2">
                 <div class="set-field">
-                    <label for="name">Ism familiya</label>
+                    <label for="name">{{ __('Ism familiya') }}</label>
                     <div class="set-input-wrap">
                         <i class="bi bi-person"></i>
                         <input id="name" name="name" type="text" class="set-input @error('name') is-invalid @enderror"
@@ -68,19 +68,19 @@
             <div class="set-note">
                 <i class="bi bi-exclamation-triangle-fill"></i>
                 <div>
-                    Emailingiz hali tasdiqlanmagan.
-                    <button form="send-verification" class="set-link-btn">Tasdiqlash xatini qayta yuborish</button>
+                    {{ __('Emailingiz hali tasdiqlanmagan.') }}
+                    <button form="send-verification" class="set-link-btn">{{ __('Tasdiqlash xatini qayta yuborish') }}</button>
                     @if (session('status') === 'verification-link-sent')
-                        <div class="set-hint" style="color:var(--mint);">Emailingizga yangi tasdiqlash havolasi yuborildi.</div>
+                        <div class="set-hint" style="color:var(--mint);">{{ __('Emailingizga yangi tasdiqlash havolasi yuborildi.') }}</div>
                     @endif
                 </div>
             </div>
         @endif
 
         <div class="set-actions">
-            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> Saqlash</button>
+            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> {{ __('Saqlash') }}</button>
             @if (session('status') === 'profile-updated')
-                <span class="set-saved"><i class="bi bi-check-circle-fill"></i> Saqlandi</span>
+                <span class="set-saved"><i class="bi bi-check-circle-fill"></i> {{ __('Saqlandi') }}</span>
             @endif
         </div>
     </form>

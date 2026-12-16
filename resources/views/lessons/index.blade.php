@@ -4,13 +4,13 @@
     <div class="page lessons-page">
         <div class="page-head fade-up">
             <div>
-                <div class="page-eyebrow"><i class="bi bi-camera-video"></i> Video darslar</div>
-                <h1>Video dars joylash</h1>
-                <p class="page-sub">Mavzuni tanlang va YouTube'dagi videongizni biriktiring. O'quvchilar uni mavzu bo'yicha ko'radi.</p>
+                <div class="page-eyebrow"><i class="bi bi-camera-video"></i> {{ __('Video darslar') }}</div>
+                <h1>{{ __('Video dars joylash') }}</h1>
+                <p class="page-sub">{{ __("Mavzuni tanlang va YouTube'dagi videongizni biriktiring. O'quvchilar uni mavzu bo'yicha ko'radi.") }}</p>
             </div>
             <div class="head-actions">
-                <a href="{{ route('topics.index') }}" class="head-link"><i class="bi bi-diagram-3"></i> Bo'lim va mavzular</a>
-                <a href="{{ route('lessons.mine') }}" class="head-link"><i class="bi bi-collection-play"></i> Mening darslarim</a>
+                <a href="{{ route('topics.index') }}" class="head-link"><i class="bi bi-diagram-3"></i> {{ __("Bo'lim va mavzular") }}</a>
+                <a href="{{ route('lessons.mine') }}" class="head-link"><i class="bi bi-collection-play"></i> {{ __('Mening darslarim') }}</a>
             </div>
         </div>
 
@@ -26,19 +26,19 @@
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-camera-video"></i></div>
                 <div>
-                    <div class="card-title">Video dars joylash</div>
-                    <div class="card-sub-text">Mavzuni tanlang, YouTube havolasini qo'shing va kerak bo'lsa kitob/qo'llanma biriktiring</div>
+                    <div class="card-title">{{ __('Video dars joylash') }}</div>
+                    <div class="card-sub-text">{{ __("Mavzuni tanlang, YouTube havolasini qo'shing va kerak bo'lsa kitob/qo'llanma biriktiring") }}</div>
                 </div>
             </div>
 
             <div class="field mb-20">
-                <label class="field-label" for="lessonTopic">Mavzu</label>
+                <label class="field-label" for="lessonTopic">{{ __('Mavzu') }}</label>
                 @if ($topics->count())
                     @include('layouts.partials.topic-picker', ['selectId' => 'lessonTopic'])
                     <div class="field-hint">
                         <i class="bi bi-info-circle"></i>
-                        Mavzular fan · sinf · bo'lim bo'yicha guruhlangan. Narx bo'limga bog'liq —
-                        <a href="{{ route('topics.index') }}">"Bo'lim va mavzular"</a> sahifasidan o'zgartiriladi.
+                        {{ __("Mavzular fan · sinf · bo'lim bo'yicha guruhlangan. Narx bo'limga bog'liq —") }}
+                        <a href="{{ route('topics.index') }}">{{ __('"Bo\'lim va mavzular"') }}</a> {{ __("sahifasidan o'zgartiriladi.") }}
                     </div>
                     @error('topic_id')
                         <div class="field-error">{{ $message }}</div>
@@ -46,19 +46,19 @@
                 @else
                     <div class="empty-hint">
                         <i class="bi bi-info-circle"></i>
-                        Hali mavzu yo'q — <a href="{{ route('topics.index') }}">avval bo'lim va mavzu yarating</a>
+                        {{ __("Hali mavzu yo'q —") }} <a href="{{ route('topics.index') }}">{{ __("avval bo'lim va mavzu yarating") }}</a>
                     </div>
                 @endif
             </div>
 
             <div class="upload-grid">
                 <div class="upload-col">
-                    <div class="field-label mb-8">Video darslar <span class="optional-tag">bir nechtasini qo'shish mumkin</span></div>
+                    <div class="field-label mb-8">{{ __('Video darslar') }} <span class="optional-tag">{{ __("bir nechtasini qo'shish mumkin") }}</span></div>
 
                     <div id="videoRows"></div>
 
                     <button type="button" class="btn-ghost" id="addVideoRowBtn">
-                        <i class="bi bi-plus-lg"></i> Video qo'shish
+                        <i class="bi bi-plus-lg"></i> {{ __("Video qo'shish") }}
                     </button>
 
                     @error('videos')
@@ -67,11 +67,11 @@
                 </div>
 
                 <div class="upload-col">
-                    <div class="field-label mb-8">Kitob / qo'llanma <span class="optional-tag">ixtiyoriy</span></div>
+                    <div class="field-label mb-8">{{ __("Kitob / qo'llanma") }} <span class="optional-tag">{{ __('ixtiyoriy') }}</span></div>
                     <label class="dropzone dropzone-alt" id="bookDropzone" for="bookInput">
                         <div class="dropzone-icon"><i class="bi bi-file-earmark-pdf"></i></div>
-                        <div class="dropzone-text">Fayllarni tashlang yoki <span>tanlash uchun bosing</span></div>
-                        <div class="dropzone-hint">PDF, DOC, DOCX, PPTX — bir nechta fayl</div>
+                        <div class="dropzone-text">{{ __('Fayllarni tashlang yoki') }} <span>{{ __('tanlash uchun bosing') }}</span></div>
+                        <div class="dropzone-hint">{{ __('PDF, DOC, DOCX, PPTX — bir nechta fayl') }}</div>
                         <input type="file" name="lesson_files[]" id="bookInput" accept=".pdf,.doc,.docx,.ppt,.pptx"
                             multiple hidden>
                     </label>
@@ -84,8 +84,8 @@
                 <div class="video-row" data-video-row>
                     <div class="video-row-head">
                         <input type="text" name="video_titles[]" class="text-control video-title-input"
-                            placeholder="Video nomi (masalan: 1-qism kirish)">
-                        <button type="button" class="btn-icon-remove" data-remove-video-row title="O'chirish">
+                            placeholder="{{ __('Video nomi (masalan: 1-qism kirish)') }}">
+                        <button type="button" class="btn-icon-remove" data-remove-video-row title="{{ __("O'chirish") }}">
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
@@ -122,18 +122,18 @@
 
                     <div class="field video-url-panel" data-video-url-panel>
                         <input type="url" name="video_urls[]" class="text-control" data-video-url-input
-                            placeholder="https://www.youtube.com/watch?v=...">
+                            placeholder="{{ __('https://www.youtube.com/watch?v=...') }}">
                         <div class="field-hint">
-                            <i class="bi bi-youtube"></i> YouTube havolasi — video qayta yuklanmaydi, faqat biriktiriladi.
+                            <i class="bi bi-youtube"></i> {{ __('YouTube havolasi — video qayta yuklanmaydi, faqat biriktiriladi.') }}
                         </div>
                     </div>
                 </div>
             </template>
 
             <div class="form-actions">
-                <button type="button" class="btn-ghost" onclick="history.back()">Bekor qilish</button>
+                <button type="button" class="btn-ghost" onclick="history.back()">{{ __('Bekor qilish') }}</button>
                 <button type="submit" class="btn-primary" id="submitBtn">
-                    <i class="bi bi-cloud-upload"></i> Darsni joylash
+                    <i class="bi bi-cloud-upload"></i> {{ __('Darsni joylash') }}
                 </button>
             </div>
         </form>
@@ -141,19 +141,19 @@
 
             <aside class="lessons-layout-side fade-up">
                 <div class="side-card">
-                    <div class="side-card-title"><i class="bi bi-list-ol"></i> 3 qadamda</div>
+                    <div class="side-card-title"><i class="bi bi-list-ol"></i> {{ __('3 qadamda') }}</div>
                     <ol class="side-steps">
-                        <li><b>Mavzuni tanlang.</b> Ro'yxatda yo'q bo'lsa — <a href="{{ route('topics.index') }}">bo'lim va mavzu yarating</a>.</li>
-                        <li><b>YouTube havolasini qo'shing.</b> Bir mavzuga bir nechta video biriktirish mumkin.</li>
-                        <li><b>Kitob yoki qo'llanma</b> (PDF, DOCX, PPTX) — ixtiyoriy.</li>
+                        <li><b>{{ __('Mavzuni tanlang.') }}</b> {{ __("Ro'yxatda yo'q bo'lsa —") }} <a href="{{ route('topics.index') }}">{{ __("bo'lim va mavzu yarating") }}</a>.</li>
+                        <li><b>{{ __("YouTube havolasini qo'shing.") }}</b> {{ __('Bir mavzuga bir nechta video biriktirish mumkin.') }}</li>
+                        <li><b>{{ __("Kitob yoki qo'llanma") }}</b> {{ __('(PDF, DOCX, PPTX) — ixtiyoriy.') }}</li>
                     </ol>
                 </div>
 
                 <div class="side-card side-card-warning">
-                    <div class="side-card-title"><i class="bi bi-exclamation-triangle"></i> YouTube sozlamasi</div>
-                    <p>Video <b>Public</b> yoki <b>Unlisted</b> bo'lishi shart. <b>Private</b> videoni o'quvchilar ko'ra olmaydi.</p>
-                    <p><strong>Tavsiya:</strong> <b>Unlisted</b> — video YouTube qidiruvida chiqmaydi, faqat DarsQil orqali ko'rinadi.</p>
-                    <a href="https://claude.ai/code/artifact/e55c5b5e-8e23-475f-b2f7-a427c7603d8c" target="_blank" rel="noopener">Qadamma-qadam yo'riqnoma <i class="bi bi-box-arrow-up-right"></i></a>
+                    <div class="side-card-title"><i class="bi bi-exclamation-triangle"></i> {{ __('YouTube sozlamasi') }}</div>
+                    <p>{{ __('Video') }} <b>{{ __('Public') }}</b> {{ __('yoki') }} <b>{{ __('Unlisted') }}</b> {{ __("bo'lishi shart.") }} <b>{{ __('Private') }}</b> {{ __("videoni o'quvchilar ko'ra olmaydi.") }}</p>
+                    <p><strong>{{ __('Tavsiya:') }}</strong> <b>{{ __('Unlisted') }}</b> {{ __("— video YouTube qidiruvida chiqmaydi, faqat DarsQil orqali ko'rinadi.") }}</p>
+                    <a href="https://claude.ai/code/artifact/e55c5b5e-8e23-475f-b2f7-a427c7603d8c" target="_blank" rel="noopener">{{ __("Qadamma-qadam yo'riqnoma") }} <i class="bi bi-box-arrow-up-right"></i></a>
                 </div>
             </aside>
         </div>

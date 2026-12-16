@@ -4,9 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Guruhlarim</h1>
-                <p class="page-sub">O'qituvchilaringiz sizni qo'shgan guruhlar va jonli darslar shu yerda
-                    to'planadi.</p>
+                <h1>{{ __('Guruhlarim') }}</h1>
+                <p class="page-sub">{{ __("O'qituvchilaringiz sizni qo'shgan guruhlar va jonli darslar shu yerda to'planadi.") }}</p>
             </div>
         </div>
 
@@ -16,7 +15,7 @@
 
         @if ($upcomingSessions->isNotEmpty())
             <div class="panel fade-up" style="margin-bottom:22px;">
-                <div class="panel-head"><h2><i class="bi bi-camera-video-fill"></i> Yaqin/jonli darslar</h2></div>
+                <div class="panel-head"><h2><i class="bi bi-camera-video-fill"></i> {{ __('Yaqin/jonli darslar') }}</h2></div>
                 <div class="session-list">
                     @foreach ($upcomingSessions as $session)
                         <div class="session-item">
@@ -27,17 +26,17 @@
                                     <div class="session-item-meta">
                                         {{ $session->group->name }} ·
                                         @if ($session->status === 'live')
-                                            Hozir jonli efirda
+                                            {{ __('Hozir jonli efirda') }}
                                         @elseif ($session->scheduled_at)
                                             {{ $session->scheduled_at->translatedFormat('d-M, H:i') }} ga rejalashtirilgan
                                         @else
-                                            Istalgan vaqtda boshlanishi mumkin
+                                            {{ __('Istalgan vaqtda boshlanishi mumkin') }}
                                         @endif
                                     </div>
                                 </div>
                             </div>
                             <a href="{{ route('live-sessions.room', $session) }}" class="btn-primary btn-sm">
-                                <i class="bi bi-box-arrow-in-right"></i> Qo'shilish
+                                <i class="bi bi-box-arrow-in-right"></i> {{ __("Qo'shilish") }}
                             </a>
                         </div>
                     @endforeach
@@ -48,8 +47,8 @@
         @if ($groups->isEmpty())
             <div class="mine-empty fade-up">
                 <div class="mine-empty-icon"><i class="bi bi-people"></i></div>
-                <div class="mine-empty-title">Hali hech qanday guruhga qo'shilmagansiz</div>
-                <div class="mine-empty-sub">O'qituvchingizdan taklif havolasi yoki email orqali taklif so'rang.</div>
+                <div class="mine-empty-title">{{ __("Hali hech qanday guruhga qo'shilmagansiz") }}</div>
+                <div class="mine-empty-sub">{{ __("O'qituvchingizdan taklif havolasi yoki email orqali taklif so'rang.") }}</div>
             </div>
         @else
             <div class="group-grid">

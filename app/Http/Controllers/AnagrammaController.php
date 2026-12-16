@@ -3,17 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anagramma;
-use App\Models\AnagrammaResult;
+use App\Models\AnagrammaGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use App\Models\AnagrammaGroup;
 
 class AnagrammaController extends Controller
 {
     private function ownGroup(AnagrammaGroup $group): AnagrammaGroup
     {
         abort_unless($group->user_id === Auth::id(), 403);
+
         return $group;
     }
 
@@ -33,17 +33,18 @@ class AnagrammaController extends Controller
 
         $group = AnagrammaGroup::create([
             'user_id' => Auth::id(),
-            'name'    => $data['name'],
-            'token'   => Str::random(32),
+            'name' => $data['name'],
+            'token' => Str::random(32),
         ]);
 
-        return redirect()->route('anagramma.show', $group)->with('success', 'Guruh yaratildi.');
+        return redirect()->route('anagramma.show', $group)->with('success', __('Guruh yaratildi.'));
     }
 
     public function destroyGroup(AnagrammaGroup $group)
     {
         $this->ownGroup($group)->delete();
-        return redirect()->route('anagramma.index')->with('success', "Guruh o'chirildi.");
+
+        return redirect()->route('anagramma.index')->with('success', __("Guruh o'chirildi."));
     }
 
     // Bitta guruh sahifasi (sizning hozirgi index() ingiz)
@@ -68,7 +69,8 @@ class AnagrammaController extends Controller
     public function regenerate(AnagrammaGroup $group)
     {
         $this->ownGroup($group)->update(['token' => Str::random(32)]);
-        return back()->with('success', "Yangi havola yaratildi. Eski QR kod endi ishlamaydi.");
+
+        return back()->with('success', __('Yangi havola yaratildi. Eski QR kod endi ishlamaydi.'));
     }
 
     public function store(Request $request, AnagrammaGroup $group)
@@ -77,14 +79,15 @@ class AnagrammaController extends Controller
 
         $group->anagrams()->create($this->validated($request) + ['user_id' => Auth::id()]);
 
-        return back()->with('success', "So'z qo'shildi.");
+        return back()->with('success', __("So'z qo'shildi."));
     }
 
     public function update(Request $request, Anagramma $anagramma)
     {
         abort_unless($anagramma->user_id === Auth::id(), 403);
         $anagramma->update($this->validated($request));
-        return back()->with('success', "So'z yangilandi.");
+
+        return back()->with('success', __("So'z yangilandi."));
     }
 
     public function destroy(Anagramma $anagramma)
@@ -93,7 +96,7 @@ class AnagrammaController extends Controller
 
         $anagramma->delete();
 
-        return back()->with('success', "So'z o'chirildi.");
+        return back()->with('success', __("So'z o'chirildi."));
     }
 
     private function validated(Request $request): array
@@ -103,8 +106,8 @@ class AnagrammaController extends Controller
             'hint' => ['nullable', 'string', 'max:255'],
         ], [
             'word.required' => "So'zni kiriting.",
-            'word.min'      => "So'z kamida 3 harfdan iborat bo'lsin.",
-            'word.regex'    => "So'zda faqat harflar bo'lishi kerak (bo'sh joy va belgilarsiz).",
+            'word.min' => "So'z kamida 3 harfdan iborat bo'lsin.",
+            'word.regex' => "So'zda faqat harflar bo'lishi kerak (bo'sh joy va belgilarsiz).",
         ]);
 
         $data['word'] = mb_strtoupper($data['word']);

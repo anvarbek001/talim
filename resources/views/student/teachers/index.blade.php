@@ -4,8 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>O'qituvchilar</h1>
-                <p class="page-sub">O'qituvchiga oylik obuna bo'lsangiz, uning barcha pullik bo'lim va kitoblari 1 oy davomida siz uchun ochiladi.</p>
+                <h1>{{ __("O'qituvchilar") }}</h1>
+                <p class="page-sub">{{ __("O'qituvchiga oylik obuna bo'lsangiz, uning barcha pullik bo'lim va kitoblari 1 oy davomida siz uchun ochiladi.") }}</p>
             </div>
         </div>
 
@@ -15,24 +15,24 @@
         @if (session('error'))
             <div class="tch-alert tch-alert-error fade-up">
                 <i class="bi bi-exclamation-triangle-fill"></i> {{ session('error') }}
-                <a href="{{ route('student-payments.index') }}">Hisobni to'ldirish <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('student-payments.index') }}">{{ __("Hisobni to'ldirish") }} <i class="bi bi-arrow-right"></i></a>
             </div>
         @endif
 
         <div class="tch-toolbar fade-up">
             <div class="tch-balance">
                 <i class="bi bi-wallet2"></i>
-                Balansingiz: <strong>{{ number_format($balance, 0, '.', ' ') }} so'm</strong>
-                <a href="{{ route('student-payments.index') }}" class="tch-topup">To'ldirish</a>
+                {{ __('Balansingiz:') }} <strong>{{ __(":amount so'm", ['amount' => number_format($balance, 0, '.', ' ')]) }}</strong>
+                <a href="{{ route('student-payments.index') }}" class="tch-topup">{{ __("To'ldirish") }}</a>
             </div>
             <form method="GET" action="{{ route('student-teachers.index') }}" class="tch-search">
                 <i class="bi bi-search"></i>
-                <input type="search" name="q" value="{{ $search }}" placeholder="O'qituvchini qidirish...">
+                <input type="search" name="q" value="{{ $search }}" placeholder="{{ __("O'qituvchini qidirish...") }}">
             </form>
         </div>
 
         @if ($teachers->isEmpty())
-            <div class="card tch-empty fade-up">O'qituvchi topilmadi.</div>
+            <div class="card tch-empty fade-up">{{ __("O'qituvchi topilmadi.") }}</div>
         @else
             <div class="tch-grid">
                 @foreach ($teachers as $index => $teacher)
@@ -62,7 +62,7 @@
                             @if ($isActive)
                                 <div class="tch-active">
                                     <i class="bi bi-patch-check-fill"></i>
-                                    Obuna faol — {{ $subscription->expires_at?->format('d.m.Y') ?? 'muddatsiz' }} gacha
+                                    {{ __('Obuna faol — :date gacha', ['date' => $subscription->expires_at?->format('d.m.Y') ?? __('muddatsiz')]) }}
                                 </div>
                             @elseif ($teacher->subscription_price > 0)
                                 <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST">
@@ -70,14 +70,14 @@
                                     <button type="submit" class="tch-btn">
                                         <i class="bi bi-star-fill"></i>
                                         {{ $subscription ? 'Obunani yangilash' : "Obuna bo'lish" }} —
-                                        {{ number_format($teacher->subscription_price, 0, '.', ' ') }} so'm/oy
+                                        {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}
                                     </button>
                                 </form>
                                 @if ($subscription)
                                     <div class="tch-note">Oldingi obuna {{ $subscription->expires_at?->format('d.m.Y') }} da tugagan.</div>
                                 @endif
                             @else
-                                <div class="tch-note">Bu o'qituvchi obuna taklif qilmaydi — materiallarini alohida sotib olishingiz mumkin.</div>
+                                <div class="tch-note">{{ __("Bu o'qituvchi obuna taklif qilmaydi — materiallarini alohida sotib olishingiz mumkin.") }}</div>
                             @endif
                         </div>
                     </div>

@@ -28,7 +28,7 @@ class LanguageExamTestController extends Controller implements HasMiddleware
         $data = $this->resolveQuestions($request, $request->validated());
         $this->languageExamTestServ->create($data, Auth::id());
 
-        return redirect()->route('tests.index')->with('success', 'Til imtihoni muvaffaqiyatli yaratildi');
+        return redirect()->route('tests.index')->with('success', __('Til imtihoni muvaffaqiyatli yaratildi'));
     }
 
     public function update(LanguageExamTestRequest $request, LanguageExamTest $languageExamTest)
@@ -41,7 +41,7 @@ class LanguageExamTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', 'Til imtihoni tahrirlandi');
+        return redirect()->route('tests.index')->with('success', __('Til imtihoni tahrirlandi'));
     }
 
     public function destroy(LanguageExamTest $languageExamTest)
@@ -52,7 +52,7 @@ class LanguageExamTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', "Til imtihoni o'chirildi");
+        return redirect()->route('tests.index')->with('success', __("Til imtihoni o'chirildi"));
     }
 
     /**

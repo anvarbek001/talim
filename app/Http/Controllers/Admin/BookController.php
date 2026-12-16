@@ -42,13 +42,13 @@ class BookController extends Controller implements HasMiddleware
 
         $this->bookServ->updateBook($book, $data);
 
-        return redirect()->route('admin.books.index')->with('success', 'Kitob yangilandi');
+        return redirect()->route('admin.books.index')->with('success', __('Kitob yangilandi'));
     }
 
     public function destroy(Book $book): RedirectResponse
     {
         $this->bookServ->deleteBook($book);
 
-        return redirect()->route('admin.books.index')->with('success', "Kitob o'chirildi");
+        return redirect()->route('admin.books.index')->with('success', __("Kitob o'chirildi"));
     }
 }

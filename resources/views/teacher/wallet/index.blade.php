@@ -4,8 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Hisobim</h1>
-                <p class="page-sub">Balansingizni to'ldiring va undan obunalar uchun foydalaning. O'quvchilar bo'lim, kitob, test yoki obunangizni sotib olganda summa avtomatik hisobingizga tushadi.</p>
+                <h1>{{ __('Hisobim') }}</h1>
+                <p class="page-sub">{{ __("Balansingizni to'ldiring va undan obunalar uchun foydalaning. O'quvchilar bo'lim, kitob, test yoki obunangizni sotib olganda summa avtomatik hisobingizga tushadi.") }}</p>
             </div>
         </div>
 
@@ -18,32 +18,32 @@
 
         <div class="wal-grid">
             <div class="card fade-up">
-                <div class="wal-card-title"><i class="bi bi-wallet2"></i> Joriy balans</div>
-                <div class="wal-balance">{{ number_format($balance, 0, '.', ' ') }} <span>so'm</span></div>
+                <div class="wal-card-title"><i class="bi bi-wallet2"></i> {{ __('Joriy balans') }}</div>
+                <div class="wal-balance">{{ number_format($balance, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
 
                 <form action="{{ route('click.topup') }}" method="POST" class="wal-form">
                     @csrf
-                    <label for="amount" class="wal-label">Hisobni to'ldirish (Click)</label>
+                    <label for="amount" class="wal-label">{{ __("Hisobni to'ldirish (Click)") }}</label>
                     <div class="wal-input-row">
                         <input type="number" id="amount" name="amount" min="{{ $minTopUp }}" step="1000"
-                            class="wal-input" placeholder="Summa" value="{{ old('amount') }}" required>
-                        <button type="submit" class="wal-btn"><i class="bi bi-plus-lg"></i> To'ldirish</button>
+                            class="wal-input" placeholder="{{ __('Summa') }}" value="{{ old('amount') }}" required>
+                        <button type="submit" class="wal-btn"><i class="bi bi-plus-lg"></i> {{ __("To'ldirish") }}</button>
                     </div>
                     @error('amount')
                         <div class="wal-error">{{ $message }}</div>
                     @enderror
-                    <div class="wal-hint">Eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm. Balansdan
-                        <a href="{{ route('interesting.index') }}">Qiziqarli darslar</a> obunasi va boshqa tariflarni to'lashingiz mumkin.
-                        To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
+                    <div class="wal-hint">{{ __("Eng kamida :v1 so'm. Balansdan", ['v1' => number_format($minTopUp, 0, '.', ' ')]) }}
+                        <a href="{{ route('interesting.index') }}">{{ __('Qiziqarli darslar') }}</a> {{ __("obunasi va boshqa tariflarni to'lashingiz mumkin.") }}
+                        {{ __("To'lov orqali") }} <a href="{{ route('legal.offer') }}" target="_blank">{{ __('Ommaviy oferta') }}</a> {{ __('shartlariga rozilik bildirasiz.') }}</div>
                 </form>
             </div>
 
             <div class="card fade-up" style="animation-delay:.05s;">
-                <div class="wal-card-title"><i class="bi bi-info-circle-fill"></i> Daromad qanday olinadi?</div>
+                <div class="wal-card-title"><i class="bi bi-info-circle-fill"></i> {{ __('Daromad qanday olinadi?') }}</div>
                 <ol class="wal-steps">
-                    <li>O'quvchi pullik materialingizni yoki oylik obunangizni sotib oladi.</li>
-                    <li>Summa avtomatik ravishda balansingizga qo'shiladi va quyidagi ro'yxatda ko'rinadi.</li>
-                    <li>Admin hisobingizni ko'rib, daromadingizni sizga beradi — berilgan summa balansdan yechiladi.</li>
+                    <li>{{ __("O'quvchi pullik materialingizni yoki oylik obunangizni sotib oladi.") }}</li>
+                    <li>{{ __("Summa avtomatik ravishda balansingizga qo'shiladi va quyidagi ro'yxatda ko'rinadi.") }}</li>
+                    <li>{{ __("Admin hisobingizni ko'rib, daromadingizni sizga beradi — berilgan summa balansdan yechiladi.") }}</li>
                 </ol>
             </div>
         </div>
@@ -51,32 +51,32 @@
         <div class="wal-stats fade-up" style="animation-delay:.08s;">
             <div class="wal-stat">
                 <div class="wal-stat-num">{{ number_format($totalEarned, 0, '.', ' ') }}</div>
-                <div class="wal-stat-lbl">Jami daromad (so'm)</div>
+                <div class="wal-stat-lbl">{{ __("Jami daromad (so'm)") }}</div>
             </div>
             <div class="wal-stat">
                 <div class="wal-stat-num">{{ number_format($totalPaidOut, 0, '.', ' ') }}</div>
-                <div class="wal-stat-lbl">Sizga berilgan (so'm)</div>
+                <div class="wal-stat-lbl">{{ __("Sizga berilgan (so'm)") }}</div>
             </div>
             <div class="wal-stat">
                 <div class="wal-stat-num">{{ number_format($withdrawable, 0, '.', ' ') }}</div>
-                <div class="wal-stat-lbl">Olishingiz mumkin (so'm)</div>
+                <div class="wal-stat-lbl">{{ __("Olishingiz mumkin (so'm)") }}</div>
             </div>
         </div>
 
         <div class="card fade-up" style="animation-delay:.1s;margin-bottom:18px;">
-            <div class="wal-card-title"><i class="bi bi-graph-up-arrow"></i> Sotuvlar</div>
+            <div class="wal-card-title"><i class="bi bi-graph-up-arrow"></i> {{ __('Sotuvlar') }}</div>
 
             @if ($earnings->isEmpty())
-                <div class="wal-empty">Hozircha sotuvlar yo'q.</div>
+                <div class="wal-empty">{{ __("Hozircha sotuvlar yo'q.") }}</div>
             @else
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Sana</th>
-                                <th>O'quvchi</th>
-                                <th>Material</th>
-                                <th>Hisobingizga</th>
+                                <th>{{ __('Sana') }}</th>
+                                <th>{{ __("O'quvchi") }}</th>
+                                <th>{{ __('Material') }}</th>
+                                <th>{{ __('Hisobingizga') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -88,7 +88,7 @@
                                         <span class="cell-muted">{{ $typeLabels[$earning->purchasable_type] ?? class_basename($earning->purchasable_type) }}:</span>
                                         {{ $earning->purchasable instanceof \App\Models\User ? 'Oylik obuna' : ($earning->purchasable->title ?? '—') }}
                                     </td>
-                                    <td class="cell-strong" style="color:var(--mint);">+{{ number_format($earning->amount, 0, '.', ' ') }} so'm</td>
+                                    <td class="cell-strong" style="color:var(--mint);">+{{ __(":amount so'm", ['amount' => number_format($earning->amount, 0, '.', ' ')]) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -99,25 +99,25 @@
         </div>
 
         <div class="card fade-up" style="animation-delay:.12s;">
-            <div class="wal-card-title"><i class="bi bi-cash-coin"></i> Sizga berilgan pullar</div>
+            <div class="wal-card-title"><i class="bi bi-cash-coin"></i> {{ __('Sizga berilgan pullar') }}</div>
 
             @if ($payouts->isEmpty())
-                <div class="wal-empty">Hozircha pul berilmagan.</div>
+                <div class="wal-empty">{{ __('Hozircha pul berilmagan.') }}</div>
             @else
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Sana</th>
-                                <th>Summa</th>
-                                <th>Izoh</th>
+                                <th>{{ __('Sana') }}</th>
+                                <th>{{ __('Summa') }}</th>
+                                <th>{{ __('Izoh') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($payouts as $payout)
                                 <tr>
                                     <td class="cell-muted">{{ $payout->created_at->format('d.m.Y H:i') }}</td>
-                                    <td class="cell-strong">{{ number_format($payout->amount, 0, '.', ' ') }} so'm</td>
+                                    <td class="cell-strong">{{ __(":amount so'm", ['amount' => number_format($payout->amount, 0, '.', ' ')]) }}</td>
                                     <td>{{ $payout->note ?? '—' }}</td>
                                 </tr>
                             @endforeach

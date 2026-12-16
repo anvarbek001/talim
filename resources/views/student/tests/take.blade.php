@@ -11,7 +11,7 @@
         <div class="take-head" id="takeHead">
             <div class="take-head-top">
                 <div class="take-head-title">
-                    <div class="take-eyebrow">Test yechilmoqda</div>
+                    <div class="take-eyebrow">{{ __('Test yechilmoqda') }}</div>
                     <h1>{{ $testable->title }}</h1>
                     @if ($testable->user)
                         <div class="take-teacher-chip">
@@ -38,17 +38,17 @@
                 <span class="save-status" id="saveStatus" aria-live="polite"></span>
                 <span class="progress-label" id="progressLabel">0 / {{ $testable->questions->count() }} javob berildi</span>
                 <button type="button" class="qnav-toggle" id="qnavToggle">
-                    <i class="bi bi-grid-3x3-gap-fill"></i> Savollar
+                    <i class="bi bi-grid-3x3-gap-fill"></i> {{ __('Savollar') }}
                 </button>
                 <button type="button" class="qnav-next-empty" id="qnavNextEmpty">
-                    <i class="bi bi-skip-forward-fill"></i> Bo'shiga o'tish
+                    <i class="bi bi-skip-forward-fill"></i> {{ __("Bo'shiga o'tish") }}
                 </button>
             </div>
 
             <div class="qnav-panel" id="qnavPanel">
                 <div class="qnav-legend">
-                    <span><i class="qnav-dot is-answered"></i> Javob berilgan</span>
-                    <span><i class="qnav-dot"></i> Bo'sh</span>
+                    <span><i class="qnav-dot is-answered"></i> {{ __('Javob berilgan') }}</span>
+                    <span><i class="qnav-dot"></i> {{ __("Bo'sh") }}</span>
                 </div>
                 <div class="qnav-grid" id="qnavGrid"></div>
             </div>
@@ -79,13 +79,13 @@
 
             @if (($testable instanceof \App\Models\SertifikatTest || $testable instanceof \App\Models\LanguageExamTest) && $testable->writtenQuestions->isNotEmpty())
                 <div class="card fade-up q-card" style="animation-delay:.32s;">
-                    <div class="q-written-head"><i class="bi bi-pencil-square"></i> Yozma qism</div>
+                    <div class="q-written-head"><i class="bi bi-pencil-square"></i> {{ __('Yozma qism') }}</div>
                     @foreach ($testable->writtenQuestions as $writtenQuestion)
                         <div class="q-written-block" id="wq-{{ $loop->iteration }}">
                             <div class="q-num">{{ $loop->iteration }}-yozma savol <span class="q-written-score">({{ $writtenQuestion->max_score }} ball)</span></div>
                             <div class="q-text">{{ $writtenQuestion->question }}</div>
                             <textarea name="written_answers[{{ $writtenQuestion->id }}]" class="text-control" rows="4"
-                                placeholder="Javobingizni shu yerga yozing...">{{ $attempt->draftWrittenAnswerFor($writtenQuestion->id) }}</textarea>
+                                placeholder="{{ __('Javobingizni shu yerga yozing...') }}">{{ $attempt->draftWrittenAnswerFor($writtenQuestion->id) }}</textarea>
                         </div>
                     @endforeach
                 </div>
@@ -93,7 +93,7 @@
 
             <div class="form-actions fade-up">
                 <button type="submit" class="btn-primary" id="submitBtn">
-                    <i class="bi bi-check-circle"></i> Testni yakunlash
+                    <i class="bi bi-check-circle"></i> {{ __('Testni yakunlash') }}
                 </button>
             </div>
         </form>

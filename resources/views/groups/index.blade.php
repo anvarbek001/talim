@@ -5,23 +5,23 @@
 
         <div class="page-head fade-up mine-head">
             <div>
-                <h1>Guruhlarim</h1>
-                <p class="page-sub">O'quvchilaringizni guruhlarga birlashtiring va jonli video darslar o'tkazing.</p>
+                <h1>{{ __('Guruhlarim') }}</h1>
+                <p class="page-sub">{{ __("O'quvchilaringizni guruhlarga birlashtiring va jonli video darslar o'tkazing.") }}</p>
                 <p class="plan-slots-info">
-                    <i class="bi bi-diagram-3-fill"></i> {{ $slotsUsed }} / {{ $slotLimit }} guruh ishlatilgan
+                    <i class="bi bi-diagram-3-fill"></i> {{ __(':v1 / :v2 guruh ishlatilgan', ['v1' => $slotsUsed, 'v2' => $slotLimit]) }}
                     @unless ($hasActivePlan)
-                        <span class="free-tier-badge">bepul</span>
+                        <span class="free-tier-badge">{{ __('bepul') }}</span>
                     @endunless
-                    — <a href="{{ route('group-plans.index') }}">tariflarni ko'rish</a>
+                    — <a href="{{ route('group-plans.index') }}">{{ __("tariflarni ko'rish") }}</a>
                 </p>
             </div>
             @if ($slotsUsed < $slotLimit)
                 <a href="{{ route('groups.create') }}" class="btn-primary mine-add-btn">
-                    <i class="bi bi-plus-lg"></i> Yangi guruh
+                    <i class="bi bi-plus-lg"></i> {{ __('Yangi guruh') }}
                 </a>
             @else
                 <a href="{{ route('group-plans.index') }}" class="btn-upgrade mine-add-btn">
-                    <i class="bi bi-arrow-up-circle-fill"></i> Tarifni oshiring
+                    <i class="bi bi-arrow-up-circle-fill"></i> {{ __('Tarifni oshiring') }}
                 </a>
             @endif
         </div>
@@ -35,16 +35,15 @@
         @if ($groups->isEmpty())
             <div class="mine-empty fade-up">
                 <div class="mine-empty-icon"><i class="bi bi-people"></i></div>
-                <div class="mine-empty-title">Hali guruh yaratilmagan</div>
-                <div class="mine-empty-sub">Birinchi guruhingizni yarating, o'quvchilarni taklif qiling va jonli
-                    darslarni boshlang.</div>
+                <div class="mine-empty-title">{{ __('Hali guruh yaratilmagan') }}</div>
+                <div class="mine-empty-sub">{{ __("Birinchi guruhingizni yarating, o'quvchilarni taklif qiling va jonli darslarni boshlang.") }}</div>
                 @if ($slotsUsed < $slotLimit)
                     <a href="{{ route('groups.create') }}" class="btn-primary">
-                        <i class="bi bi-plus-lg"></i> Guruh yaratish
+                        <i class="bi bi-plus-lg"></i> {{ __('Guruh yaratish') }}
                     </a>
                 @else
                     <a href="{{ route('group-plans.index') }}" class="btn-upgrade">
-                        <i class="bi bi-arrow-up-circle-fill"></i> Tarif tanlash
+                        <i class="bi bi-arrow-up-circle-fill"></i> {{ __('Tarif tanlash') }}
                     </a>
                 @endif
             </div>

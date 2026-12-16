@@ -4,10 +4,10 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Guruh tariflari</h1>
-                <p class="page-sub">Bir vaqtning o'zida nechta guruh ochib turishingiz mumkinligini belgilaydi.
-                    Guruh (Telegram guruhi kabi) o'zingiz o'chirmaguningizcha doimiy turadi — o'chirilgan guruh
-                    joyi bo'shab, yangi guruh ochish imkoni tug'iladi.</p>
+                <h1>{{ __('Guruh tariflari') }}</h1>
+                <p class="page-sub">{{ __("Bir vaqtning o'zida nechta guruh ochib turishingiz mumkinligini belgilaydi.") }}
+                    {{ __("Guruh (Telegram guruhi kabi) o'zingiz o'chirmaguningizcha doimiy turadi — o'chirilgan guruh") }}
+                    {{ __("joyi bo'shab, yangi guruh ochish imkoni tug'iladi.") }}</p>
             </div>
         </div>
 
@@ -26,30 +26,29 @@
         @if ($bundlePurchase)
             <div class="plan-status fade-up">
                 <i class="bi bi-gem"></i>
-                <strong>Premium paket</strong> faol ({{ $bundlePurchase->expires_at?->format('d.m.Y') }} gacha) —
-                {{ $slotsUsed }} / {{ auth()->user()->groupSlotLimit() }} guruh ishlatilgan. Alohida tarif shart emas.
+                <strong>{{ __('Premium paket') }}</strong> {{ __('faol (:date gacha)', ['date' => $bundlePurchase->expires_at?->format('d.m.Y')]) }} —
+                {{ __(':v1 / :v2 guruh ishlatilgan', ['v1' => $slotsUsed, 'v2' => auth()->user()->groupSlotLimit()]) }}. {{ __('Alohida tarif shart emas.') }}
             </div>
         @else
             <a href="{{ route('teacher-plans.index') }}#premium" class="bundle-promo fade-up">
                 <i class="bi bi-gem"></i>
-                <span><strong>Premium paket</strong> — {{ $bundle->max_groups }} tagacha guruh + barcha pullik o'yinlar bitta
-                    obunada, atigi {{ number_format($bundle->price, 0, '.', ' ') }} so'm / oy.</span>
-                <span class="bundle-promo-arrow">Batafsil <i class="bi bi-arrow-right"></i></span>
+                <span><strong>{{ __('Premium paket') }}</strong> — {{ __(":groups tagacha guruh + barcha pullik o'yinlar bitta obunada, atigi :price so'm / oy.", ['groups' => $bundle->max_groups, 'price' => number_format($bundle->price, 0, '.', ' ')]) }}</span>
+                <span class="bundle-promo-arrow">{{ __('Batafsil') }} <i class="bi bi-arrow-right"></i></span>
             </a>
         @endif
 
         @if ($activePlan)
             <div class="plan-status fade-up">
                 <i class="bi bi-stars"></i>
-                Joriy tarifingiz: <strong>{{ $activePlan->name }}</strong> —
-                {{ $slotsUsed }} / {{ $activePlan->max_groups }} guruh ishlatilgan.
+                {{ __('Joriy tarifingiz:') }} <strong>{{ $activePlan->name }}</strong> —
+                {{ __(':v1 / :v2 guruh ishlatilgan', ['v1' => $slotsUsed, 'v2' => $activePlan->max_groups]) }}.
             </div>
         @else
             <div class="plan-status fade-up">
                 <i class="bi bi-gift-fill"></i>
-                Hozircha <strong>bepul tarifdasiz</strong> — {{ $slotsUsed }} /
-                {{ \App\Models\User::FREE_GROUP_SLOTS }} guruh ishlatilgan. Ko'proq guruh kerak bo'lsa,
-                pastdagi tariflardan birini tanlang.
+                {{ __('Hozircha') }} <strong>{{ __('bepul tarifdasiz') }}</strong> — {{ $slotsUsed }} /
+                {{ __(":v1 guruh ishlatilgan. Ko'proq guruh kerak bo'lsa,", ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}
+                {{ __('pastdagi tariflardan birini tanlang.') }}
             </div>
         @endif
 
@@ -58,24 +57,24 @@
                 @php $isActive = $activePlan && $activePlan->id === $plan->id; @endphp
                 <div class="plan-card fade-up @if ($isActive) is-active @endif">
                     @if ($isActive)
-                        <div class="plan-badge">Joriy tarif</div>
+                        <div class="plan-badge">{{ __('Joriy tarif') }}</div>
                     @endif
                     <div class="plan-name">{{ $plan->name }}</div>
-                    <div class="plan-price">{{ number_format($plan->price, 0, '.', ' ') }} <span>so'm / oy</span></div>
-                    <div class="plan-desc">Bir vaqtning o'zida <strong>{{ $plan->max_groups }} tagacha</strong>
-                        guruh ochib turish imkoni.</div>
+                    <div class="plan-price">{{ number_format($plan->price, 0, '.', ' ') }} <span>{{ __("so'm / oy") }}</span></div>
+                    <div class="plan-desc">{{ __("Bir vaqtning o'zida") }} <strong>{{ $plan->max_groups }} tagacha</strong>
+                        {{ __('guruh ochib turish imkoni.') }}</div>
 
                     <div class="plan-buy-row">
                         <form action="{{ route('student-purchases.store', ['group_plan', $plan->id]) }}" method="POST">
                             @csrf
                             <button type="submit" class="plan-buy-btn plan-buy-btn-outline">
-                                <i class="bi bi-wallet2"></i> Balansdan
+                                <i class="bi bi-wallet2"></i> {{ __('Balansdan') }}
                             </button>
                         </form>
                         <form action="{{ route('click.pay', ['group_plan', $plan->id]) }}" method="POST">
                             @csrf
                             <button type="submit" class="plan-buy-btn">
-                                <i class="bi bi-bag-check"></i> Click orqali
+                                <i class="bi bi-bag-check"></i> {{ __('Click orqali') }}
                             </button>
                         </form>
                     </div>

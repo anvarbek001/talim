@@ -724,14 +724,14 @@
                     <video id="prejoin-video" autoplay muted playsinline></video>
                     <div class="cam-off-msg" id="prejoin-cam-off" style="display:none;">
                         <i class="bi bi-camera-video-off fs-2"></i>
-                        <span>Kamera o'chirilgan</span>
+                        <span>{{ __("Kamera o'chirilgan") }}</span>
                     </div>
                 </div>
                 <div class="device-toggles">
-                    <button type="button" class="device-toggle" id="prejoin-mic-toggle" title="Mikrofon">
+                    <button type="button" class="device-toggle" id="prejoin-mic-toggle" title="{{ __('Mikrofon') }}">
                         <i class="bi bi-mic-fill"></i>
                     </button>
-                    <button type="button" class="device-toggle" id="prejoin-cam-toggle" title="Kamera">
+                    <button type="button" class="device-toggle" id="prejoin-cam-toggle" title="{{ __('Kamera') }}">
                         <i class="bi bi-camera-video-fill"></i>
                     </button>
                 </div>
@@ -740,10 +740,9 @@
                     <i class="bi bi-box-arrow-in-right"></i>
                     {{ $isModerator ? 'Darsni boshlash' : "Darsga qo'shilish" }}
                 </button>
-                <div class="prejoin-sub" id="prejoin-status">Kameraga ruxsat so'ralmoqda...</div>
+                <div class="prejoin-sub" id="prejoin-status">{{ __("Kameraga ruxsat so'ralmoqda...") }}</div>
                 @unless ($isModerator)
-                    <div class="prejoin-sub">Darsga jim (mikrofon o'chiq) holda qo'shilasiz. So'z olish uchun
-                        qo'lingizni ko'taring — domla ruxsat bersa, mikrofoningiz avtomatik yoqiladi.</div>
+                    <div class="prejoin-sub">{{ __("Darsga jim (mikrofon o'chiq) holda qo'shilasiz. So'z olish uchun qo'lingizni ko'taring — domla ruxsat bersa, mikrofoningiz avtomatik yoqiladi.") }}</div>
                 @endunless
             </div>
         </div>
@@ -753,8 +752,8 @@
             <header class="call-topbar">
                 <div class="call-title">
                     {{ $liveSession->title }}
-                    <span class="live-badge">JONLI</span>
-                    <span class="rec-badge" id="rec-badge"><span class="dot"></span> YOZILMOQDA <span id="rec-timer">00:00</span></span>
+                    <span class="live-badge">{{ __('JONLI') }}</span>
+                    <span class="rec-badge" id="rec-badge"><span class="dot"></span> {{ __('YOZILMOQDA') }} <span id="rec-timer">00:00</span></span>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <div class="call-timer" id="call-timer">00:00</div>
@@ -766,7 +765,7 @@
                     <div class="stage-wrap">
                         <div class="stage-main" id="stage-main">
                             <div class="video-grid" id="video-grid"></div>
-                            <button type="button" class="stage-fs-btn" id="stage-fs-btn" title="To'liq ekran (F)">
+                            <button type="button" class="stage-fs-btn" id="stage-fs-btn" title="{{ __("To'liq ekran (F)") }}">
                                 <i class="bi bi-fullscreen"></i>
                             </button>
                         </div>
@@ -775,43 +774,43 @@
                     <nav class="call-controls">
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-mic"><i class="bi bi-mic-fill"></i></button>
-                            <span class="ctrl-label">Mikrofon</span>
+                            <span class="ctrl-label">{{ __('Mikrofon') }}</span>
                         </div>
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-cam"><i class="bi bi-camera-video-fill"></i></button>
-                            <span class="ctrl-label">Kamera</span>
+                            <span class="ctrl-label">{{ __('Kamera') }}</span>
                         </div>
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-share"><i class="bi bi-display"></i></button>
-                            <span class="ctrl-label">Ekran</span>
+                            <span class="ctrl-label">{{ __('Ekran') }}</span>
                         </div>
                         @unless ($isModerator)
                             <div class="ctrl-item">
                                 <button type="button" class="ctrl-btn" id="btn-hand"><i class="bi bi-hand-index-thumb"></i></button>
-                                <span class="ctrl-label">Qo'l ko'tarish</span>
+                                <span class="ctrl-label">{{ __("Qo'l ko'tarish") }}</span>
                             </div>
                         @endunless
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-record"><i class="bi bi-record-circle"></i></button>
-                            <span class="ctrl-label">Yozib olish</span>
+                            <span class="ctrl-label">{{ __('Yozib olish') }}</span>
                         </div>
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-participants"><i class="bi bi-people-fill"></i></button>
-                            <span class="ctrl-label">Ishtirokchilar</span>
+                            <span class="ctrl-label">{{ __('Ishtirokchilar') }}</span>
                         </div>
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn" id="btn-fullscreen"><i class="bi bi-fullscreen"></i></button>
-                            <span class="ctrl-label">To'liq ekran</span>
+                            <span class="ctrl-label">{{ __("To'liq ekran") }}</span>
                         </div>
                         <span class="ctrl-divider"></span>
                         <div class="ctrl-item">
                             <button type="button" class="ctrl-btn leave-btn" id="btn-leave"><i class="bi bi-telephone-x-fill"></i></button>
-                            <span class="ctrl-label">Chiqish</span>
+                            <span class="ctrl-label">{{ __('Chiqish') }}</span>
                         </div>
                         @if ($isModerator)
                             <div class="ctrl-item">
-                                <button type="button" class="ctrl-btn end-btn" id="btn-end">Yakunlash</button>
-                                <span class="ctrl-label">Hamma uchun</span>
+                                <button type="button" class="ctrl-btn end-btn" id="btn-end">{{ __('Yakunlash') }}</button>
+                                <span class="ctrl-label">{{ __('Hamma uchun') }}</span>
                             </div>
                         @endif
                     </nav>
@@ -819,7 +818,7 @@
 
                 <aside class="participants-panel" id="participants-panel" hidden>
                     <div class="panel-head">
-                        <h3><i class="bi bi-people-fill"></i> Ishtirokchilar (<span id="participants-count">1</span>)</h3>
+                        <h3><i class="bi bi-people-fill"></i> {{ __('Ishtirokchilar (') }}<span id="participants-count">1</span>)</h3>
                         <button type="button" class="panel-close" id="participants-close"><i class="bi bi-x-lg"></i></button>
                     </div>
                     <div id="participants-list"></div>
@@ -831,7 +830,7 @@
         <div id="error-screen">
             <i class="bi bi-exclamation-triangle-fill"></i>
             <div id="error-message" class="h6" style="max-width:420px;"></div>
-            <a href="{{ route('groups.show', $group) }}" class="btn-gold" style="width:auto;">Guruhga qaytish</a>
+            <a href="{{ route('groups.show', $group) }}" class="btn-gold" style="width:auto;">{{ __('Guruhga qaytish') }}</a>
         </div>
 
         <div class="toast" id="toast"></div>

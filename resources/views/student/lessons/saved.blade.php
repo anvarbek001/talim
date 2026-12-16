@@ -4,8 +4,8 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Saqlangan darslarim</h1>
-                <p class="page-sub">Yoqqan darslaringiz shu yerda to'planadi.</p>
+                <h1>{{ __('Saqlangan darslarim') }}</h1>
+                <p class="page-sub">{{ __("Yoqqan darslaringiz shu yerda to'planadi.") }}</p>
             </div>
         </div>
 
@@ -17,20 +17,20 @@
 
         <div class="lessons-tabs fade-up" style="animation-delay:.04s;">
             <a href="{{ route('student-lessons.index') }}" class="lessons-tab">
-                <i class="bi bi-book"></i> Fanlar
+                <i class="bi bi-book"></i> {{ __('Fanlar') }}
             </a>
             <a href="{{ route('student-lessons.index', ['saved' => 1]) }}" class="lessons-tab active">
-                <i class="bi bi-bookmark-heart"></i> Saqlanganlar ({{ count($savedIds) }})
+                <i class="bi bi-bookmark-heart"></i> {{ __('Saqlanganlar (:v1)', ['v1' => count($savedIds)]) }}
             </a>
         </div>
 
         @if ($lessons->isEmpty())
             <div class="lessons-empty fade-up">
                 <div class="lessons-empty-icon"><i class="bi bi-bookmark-heart"></i></div>
-                <div class="lessons-empty-title">Hali dars saqlamagansiz</div>
+                <div class="lessons-empty-title">{{ __('Hali dars saqlamagansiz') }}</div>
                 <div class="lessons-empty-sub">
-                    Yoqqan darslaringizni bu yerga saqlab qo'yishingiz mumkin —
-                    <a href="{{ route('student-lessons.index') }}" style="color:var(--primary);font-weight:600;">fanlarni ko'ring</a>.
+                    {{ __("Yoqqan darslaringizni bu yerga saqlab qo'yishingiz mumkin —") }}
+                    <a href="{{ route('student-lessons.index') }}" style="color:var(--primary);font-weight:600;">{{ __("fanlarni ko'ring") }}</a>.
                 </div>
             </div>
         @else

@@ -31,7 +31,7 @@ test('a teacher sets the monthly subscription price from the Obuna page', functi
     $this->actingAs($teacher)
         ->get(route('teacher-subscription.index'))
         ->assertOk()
-        ->assertSee("Obuna o'chirilgan", false);
+        ->assertSee("Obuna o'chirilgan");
 
     $this->actingAs($teacher)
         ->put(route('teacher-subscription.update'), ['subscription_price' => 30000])
@@ -80,7 +80,7 @@ test('students see teachers with their subscription price and can subscribe from
         ->get(route('student-teachers.index'))
         ->assertOk()
         ->assertSee('Obunali Ustoz')
-        ->assertSee("20 000 so'm/oy", false)
+        ->assertSee("20 000 so'm/oy")
         ->assertSee(route('student-purchases.store', ['teacher', $teacher->id]), false)
         ->assertDontSee(route('student-purchases.store', ['teacher', $freeTeacher->id]), false);
 
@@ -107,7 +107,7 @@ test('a student without enough balance is told to top up', function () {
 
     $this->actingAs($student)
         ->get(route('student-teachers.index'))
-        ->assertSee("Hisobni to'ldirish", false);
+        ->assertSee("Hisobni to'ldirish");
 
     expect(Purchase::count())->toBe(0);
 });

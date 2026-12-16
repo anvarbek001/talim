@@ -62,6 +62,6 @@ class PurchaseController extends Controller implements HasMiddleware
     {
         $purchase->delete();
 
-        return redirect()->route('admin.purchases.index')->with('success', "Xarid yozuvi o'chirildi");
+        return redirect()->route('admin.purchases.index')->with('success', __("Xarid yozuvi o'chirildi"));
     }
 }

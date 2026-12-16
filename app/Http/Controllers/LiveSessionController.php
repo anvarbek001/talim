@@ -36,7 +36,7 @@ class LiveSessionController extends Controller
             return redirect()->route('live-sessions.room', $session);
         }
 
-        return redirect()->route('groups.show', $group)->with('success', 'Dars rejalashtirildi.');
+        return redirect()->route('groups.show', $group)->with('success', __('Dars rejalashtirildi.'));
     }
 
     public function start(LiveSession $liveSession)
@@ -55,7 +55,7 @@ class LiveSessionController extends Controller
 
         $this->liveSessionServ->end($liveSession);
 
-        return redirect()->route('groups.show', $liveSession->group)->with('success', 'Dars yakunlandi.');
+        return redirect()->route('groups.show', $liveSession->group)->with('success', __('Dars yakunlandi.'));
     }
 
     public function cancel(LiveSession $liveSession)
@@ -64,7 +64,7 @@ class LiveSessionController extends Controller
 
         $this->liveSessionServ->cancel($liveSession);
 
-        return redirect()->route('groups.show', $liveSession->group)->with('success', 'Dars bekor qilindi.');
+        return redirect()->route('groups.show', $liveSession->group)->with('success', __('Dars bekor qilindi.'));
     }
 
     /**

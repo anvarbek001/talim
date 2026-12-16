@@ -47,13 +47,13 @@ class LessonController extends Controller implements HasMiddleware
 
         $this->lessonServ->updateLesson($lesson, $data);
 
-        return redirect()->route('admin.lessons.index')->with('success', 'Video dars yangilandi');
+        return redirect()->route('admin.lessons.index')->with('success', __('Video dars yangilandi'));
     }
 
     public function destroy(Lesson $lesson): RedirectResponse
     {
         $this->lessonServ->deleteLesson($lesson);
 
-        return redirect()->route('admin.lessons.index')->with('success', "Video dars o'chirildi");
+        return redirect()->route('admin.lessons.index')->with('success', __("Video dars o'chirildi"));
     }
 }

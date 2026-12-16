@@ -115,7 +115,7 @@ class TeacherAiCurriculumController extends Controller
         $plan = $request->session()->get(self::SESSION_KEY);
 
         if (! is_array($plan)) {
-            return redirect()->route('teacher-ai.curriculum.create')->with('error', 'Avval SI bilan reja tuzing.');
+            return redirect()->route('teacher-ai.curriculum.create')->with('error', __('Avval SI bilan reja tuzing.'));
         }
 
         $existingSectionId = $plan['section_id'] ?? null;

@@ -46,7 +46,7 @@ class LessonController extends Controller
         $validated = $request->validated();
         $this->lessonServ->createLesson($validated, Auth::id());
 
-        return redirect()->route('lesson')->with('success', 'Video dars muvaffaqiyatli joylandi');
+        return redirect()->route('lesson')->with('success', __('Video dars muvaffaqiyatli joylandi'));
     }
 
     public function myLessons(Request $request)
@@ -111,6 +111,6 @@ class LessonController extends Controller
         $this->lessonServ->updateTeacherLesson($lesson, $data, Topic::findOrFail($data['topic_id']));
 
         return redirect()->route('lessons.mine', array_filter($request->only('q', 'section'), fn ($value) => $value !== null && $value !== ''))
-            ->with('success', 'Video dars yangilandi');
+            ->with('success', __('Video dars yangilandi'));
     }
 }

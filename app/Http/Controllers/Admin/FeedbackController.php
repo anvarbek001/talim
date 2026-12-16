@@ -53,14 +53,14 @@ class FeedbackController extends Controller implements HasMiddleware
     {
         Feedback::create($request->validated());
 
-        return redirect()->route('admin.feedback.index')->with('success', "Fikr qo'shildi");
+        return redirect()->route('admin.feedback.index')->with('success', __("Fikr qo'shildi"));
     }
 
     public function update(FeedbackRequest $request, Feedback $feedback): RedirectResponse
     {
         $feedback->update($request->validated());
 
-        return back()->with('success', 'Fikr yangilandi');
+        return back()->with('success', __('Fikr yangilandi'));
     }
 
     public function updateStatus(Request $request, Feedback $feedback): RedirectResponse
@@ -78,6 +78,6 @@ class FeedbackController extends Controller implements HasMiddleware
     {
         $feedback->delete();
 
-        return back()->with('success', "Fikr o'chirildi");
+        return back()->with('success', __("Fikr o'chirildi"));
     }
 }

@@ -214,7 +214,7 @@ test('topics and video lessons live on separate pages', function () {
 
     $this->actingAs($teacher)->get(route('topics.index'))
         ->assertOk()
-        ->assertSee("<h1>Bo'lim va mavzular</h1>", false)
+        ->assertSee('<h1>Bo&#039;lim va mavzular</h1>', false)
         ->assertSee('id="sectionTopicForm"', false)
         ->assertDontSee('id="lessonForm"', false);
 

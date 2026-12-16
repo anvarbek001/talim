@@ -5,9 +5,9 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Tariflar</h1>
-                <p class="page-sub">Platformadagi barcha pullik xizmatlar va narxlar bitta joyda. Hammasini birdaniga
-                    <strong>Premium paket</strong> bilan oling yoki keraklisini alohida tanlang.</p>
+                <h1>{{ __('Tariflar') }}</h1>
+                <p class="page-sub">{{ __('Platformadagi barcha pullik xizmatlar va narxlar bitta joyda. Hammasini birdaniga') }}
+                    <strong>{{ __('Premium paket') }}</strong> {{ __('bilan oling yoki keraklisini alohida tanlang.') }}</p>
             </div>
         </div>
 
@@ -21,38 +21,38 @@
         {{-- PREMIUM PAKET --}}
         <div class="tp-bundle fade-up {{ $bundlePurchase ? 'is-active' : '' }}" id="premium">
             <div class="tp-bundle-main">
-                <div class="tp-bundle-eyebrow"><i class="bi bi-gem"></i> Hammasi bitta obunada</div>
+                <div class="tp-bundle-eyebrow"><i class="bi bi-gem"></i> {{ __('Hammasi bitta obunada') }}</div>
                 <h2 class="tp-bundle-name">{{ $bundle->name }}</h2>
                 <ul class="tp-bundle-list">
                     @if ($liveEnabled)
-                        <li><i class="bi bi-check-circle-fill"></i> <strong>{{ $bundle->max_groups }} tagacha</strong> guruh va jonli darslar</li>
+                        <li><i class="bi bi-check-circle-fill"></i> <strong>{{ $bundle->max_groups }} tagacha</strong> {{ __('guruh va jonli darslar') }}</li>
                     @endif
-                    <li><i class="bi bi-check-circle-fill"></i> Barcha <strong>{{ $premiumGamesCount }} ta</strong> pullik o'yin (qiziqarli darslar)</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Bitta to'lov, bitta muddat — alohida-alohida yangilash shart emas</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Kelajakda qo'shiladigan pullik xizmatlar ham shu paketga kiradi</li>
+                    <li><i class="bi bi-check-circle-fill"></i> {{ __('Barcha') }} <strong>{{ $premiumGamesCount }} ta</strong> {{ __("pullik o'yin (qiziqarli darslar)") }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i> {{ __("Bitta to'lov, bitta muddat — alohida-alohida yangilash shart emas") }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i> {{ __("Kelajakda qo'shiladigan pullik xizmatlar ham shu paketga kiradi") }}</li>
                 </ul>
             </div>
             <div class="tp-bundle-side">
                 @if ($savings > 0)
-                    <div class="tp-old-price">{{ $money($separateTotal) }} so'm</div>
+                    <div class="tp-old-price">{{ __(":amount so'm", ['amount' => $money($separateTotal)]) }}</div>
                 @endif
-                <div class="tp-bundle-price">{{ $money($bundle->price) }} <span>so'm / oy</span></div>
+                <div class="tp-bundle-price">{{ $money($bundle->price) }} <span>{{ __("so'm / oy") }}</span></div>
                 @if ($savings > 0)
-                    <div class="tp-save">{{ $money($savings) }} so'm tejaysiz</div>
+                    <div class="tp-save">{{ __(":v1 so'm tejaysiz", ['v1' => $money($savings)]) }}</div>
                 @endif
 
                 @if ($bundlePurchase)
-                    <div class="tp-active-note"><i class="bi bi-patch-check-fill"></i> Faol —
+                    <div class="tp-active-note"><i class="bi bi-patch-check-fill"></i> {{ __('Faol —') }}
                         {{ $bundlePurchase->expires_at?->format('d.m.Y') }} gacha</div>
                 @else
                     <div class="tp-buy-row">
                         <form action="{{ route('click.pay', ['all_access', $bundle->id]) }}" method="POST">
                             @csrf
-                            <button type="submit" class="tp-btn tp-btn-gold"><i class="bi bi-bag-check"></i> Click orqali</button>
+                            <button type="submit" class="tp-btn tp-btn-gold"><i class="bi bi-bag-check"></i> {{ __('Click orqali') }}</button>
                         </form>
                         <form action="{{ route('student-purchases.store', ['all_access', $bundle->id]) }}" method="POST">
                             @csrf
-                            <button type="submit" class="tp-btn tp-btn-ghost"><i class="bi bi-wallet2"></i> Balansdan ({{ $money($balance) }})</button>
+                            <button type="submit" class="tp-btn tp-btn-ghost"><i class="bi bi-wallet2"></i> {{ __('Balansdan (:v1)', ['v1' => $money($balance)]) }}</button>
                         </form>
                     </div>
                 @endif
@@ -60,39 +60,39 @@
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "SI yordamchi — Premium paketga qo'shiladi",
-            'aiText' => "Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili tez orada ishga tushadi. Narxlar ishga tushganda e'lon qilinadi.",
-            'aiFeatures' => ["SI bilan test tuzish", "SI bilan o'yin tuzish", "Natijalar tahlili"],
+            'aiTitle' => __("SI yordamchi — Premium paketga qo'shiladi"),
+            'aiText' => __("Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili tez orada ishga tushadi. Narxlar ishga tushganda e'lon qilinadi."),
+            'aiFeatures' => [__("SI bilan test tuzish"), __("SI bilan o'yin tuzish"), __("Natijalar tahlili")],
         ])
 
         {{-- ALOHIDA TARIFLAR --}}
-        <h3 class="tp-section-title fade-up">Alohida tariflar</h3>
+        <h3 class="tp-section-title fade-up">{{ __('Alohida tariflar') }}</h3>
         <p class="tp-section-sub fade-up">
             @if ($bundlePurchase)
-                Premium paket faol — quyidagilarni alohida sotib olishingiz shart emas.
+                {{ __('Premium paket faol — quyidagilarni alohida sotib olishingiz shart emas.') }}
             @else
-                Faqat bitta xizmat kerak bo'lsa, uni alohida ham olishingiz mumkin.
+                {{ __("Faqat bitta xizmat kerak bo'lsa, uni alohida ham olishingiz mumkin.") }}
             @endif
         </p>
 
         <div class="tp-grid">
             <div class="tp-card fade-up {{ $gamesSubscription ? 'is-active' : '' }}">
                 @if ($gamesSubscription)
-                    <div class="tp-badge">Faol</div>
+                    <div class="tp-badge">{{ __('Faol') }}</div>
                 @endif
                 <div class="tp-card-icon"><i class="bi bi-controller"></i></div>
                 <div class="tp-card-name">{{ $gamePlan->name }}</div>
-                <div class="tp-card-price">{{ $money($gamePlan->price) }} <span>so'm / oy</span></div>
-                <div class="tp-card-desc">Anagramma va Ha/Yo'q bepul; obuna bilan yana {{ $premiumGamesCount }} ta o'yin ochiladi.</div>
+                <div class="tp-card-price">{{ $money($gamePlan->price) }} <span>{{ __("so'm / oy") }}</span></div>
+                <div class="tp-card-desc">{{ __("Anagramma va Ha/Yo'q bepul; obuna bilan yana :v1 ta o'yin ochiladi.", ['v1' => $premiumGamesCount]) }}</div>
                 @unless ($gamesSubscription || $bundlePurchase)
                     <div class="tp-buy-col">
                         <form action="{{ route('click.pay', ['game_plan', $gamePlan->id]) }}" method="POST">
                             @csrf
-                            <button type="submit" class="tp-btn tp-btn-primary"><i class="bi bi-bag-check"></i> Click orqali</button>
+                            <button type="submit" class="tp-btn tp-btn-primary"><i class="bi bi-bag-check"></i> {{ __('Click orqali') }}</button>
                         </form>
                         <form action="{{ route('student-purchases.store', ['game_plan', $gamePlan->id]) }}" method="POST">
                             @csrf
-                            <button type="submit" class="tp-btn tp-btn-outline"><i class="bi bi-wallet2"></i> Balansdan</button>
+                            <button type="submit" class="tp-btn tp-btn-outline"><i class="bi bi-wallet2"></i> {{ __('Balansdan') }}</button>
                         </form>
                     </div>
                 @endunless
@@ -102,22 +102,22 @@
                 @php($isActive = $activeGroupPlan && $activeGroupPlan->id === $plan->id)
                 <div class="tp-card fade-up {{ $isActive ? 'is-active' : '' }}">
                     @if ($isActive)
-                        <div class="tp-badge">Faol</div>
+                        <div class="tp-badge">{{ __('Faol') }}</div>
                     @endif
                     <div class="tp-card-icon"><i class="bi bi-camera-video-fill"></i></div>
                     <div class="tp-card-name">Guruh tarifi: {{ $plan->name }}</div>
-                    <div class="tp-card-price">{{ $money($plan->price) }} <span>so'm / oy</span></div>
-                    <div class="tp-card-desc">Bir vaqtda <strong>{{ $plan->max_groups }} tagacha</strong> guruh va jonli darslar
-                        (bepul: {{ \App\Models\User::FREE_GROUP_SLOTS }} ta).</div>
+                    <div class="tp-card-price">{{ $money($plan->price) }} <span>{{ __("so'm / oy") }}</span></div>
+                    <div class="tp-card-desc">{{ __('Bir vaqtda') }} <strong>{{ $plan->max_groups }} tagacha</strong> {{ __('guruh va jonli darslar') }}
+                        {{ __('(bepul: :v1 ta).', ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}</div>
                     @unless ($isActive || $bundlePurchase)
                         <div class="tp-buy-col">
                             <form action="{{ route('click.pay', ['group_plan', $plan->id]) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="tp-btn tp-btn-primary"><i class="bi bi-bag-check"></i> Click orqali</button>
+                                <button type="submit" class="tp-btn tp-btn-primary"><i class="bi bi-bag-check"></i> {{ __('Click orqali') }}</button>
                             </form>
                             <form action="{{ route('student-purchases.store', ['group_plan', $plan->id]) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="tp-btn tp-btn-outline"><i class="bi bi-wallet2"></i> Balansdan</button>
+                                <button type="submit" class="tp-btn tp-btn-outline"><i class="bi bi-wallet2"></i> {{ __('Balansdan') }}</button>
                             </form>
                         </div>
                     @endunless

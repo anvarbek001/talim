@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
@@ -104,20 +104,20 @@
         @endif
 
         @if ($alreadyMember)
-            <p class="text-muted small mb-4">Siz allaqachon shu guruh a'zosisiz.</p>
-            <a href="{{ route('groups.show', $group) }}" class="btn btn-gold w-100">Guruhga o'tish</a>
+            <p class="text-muted small mb-4">{{ __("Siz allaqachon shu guruh a'zosisiz.") }}</p>
+            <a href="{{ route('groups.show', $group) }}" class="btn btn-gold w-100">{{ __("Guruhga o'tish") }}</a>
         @elseif (auth()->check())
             <form method="POST" action="{{ route('group-invites.accept', $code) }}">
                 @csrf
                 <button type="submit" class="btn btn-gold w-100">
-                    <i class="bi bi-check-lg"></i> Guruhga qo'shilish
+                    <i class="bi bi-check-lg"></i> {{ __("Guruhga qo'shilish") }}
                 </button>
             </form>
         @else
-            <p class="text-muted small mb-4">Guruhga qo'shilish uchun avval hisobingiz bo'lishi kerak.</p>
+            <p class="text-muted small mb-4">{{ __("Guruhga qo'shilish uchun avval hisobingiz bo'lishi kerak.") }}</p>
             <div class="d-flex flex-column gap-2">
-                <a href="{{ route('register') }}" class="btn btn-gold">Ro'yxatdan o'tish</a>
-                <a href="{{ route('login') }}" class="btn btn-outline-navy">Hisobim bor, kirish</a>
+                <a href="{{ route('register') }}" class="btn btn-gold">{{ __("Ro'yxatdan o'tish") }}</a>
+                <a href="{{ route('login') }}" class="btn btn-outline-navy">{{ __('Hisobim bor, kirish') }}</a>
             </div>
         @endif
     </div>

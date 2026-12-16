@@ -30,6 +30,7 @@ class RegisteredUserController extends Controller
     public function registerUniversity(): View
     {
         $universities = University::all();
+
         return view('auth.registerUniversity', compact('universities'));
     }
 
@@ -42,7 +43,7 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:student,teacher'],
         ]);
@@ -52,6 +53,9 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        // Ro'yxatdan o'tgan tilda kabinet ham ochilsin (qarang: SetUserLocale).
+        $user->forceFill(['locale' => app()->getLocale()])->save();
 
         event(new Registered($user));
         $user->assignRole($request->role);
@@ -64,9 +68,9 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'university_id' => ['nullable']
+            'university_id' => ['nullable'],
         ]);
 
         $user = User::create([

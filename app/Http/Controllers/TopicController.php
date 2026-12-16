@@ -35,13 +35,13 @@ class TopicController extends Controller
         // dd($request->all());
         $this->topicServ->update($request->all(), $id);
 
-        return redirect()->route('topics.index')->with('success', 'Mavzu tahrirlandi');
+        return redirect()->route('topics.index')->with('success', __('Mavzu tahrirlandi'));
     }
 
     public function delete(Topic $topic)
     {
         $this->topicServ->delete($topic);
 
-        return redirect()->route('topics.index')->with('success', "Mavzu o'chirildi");
+        return redirect()->route('topics.index')->with('success', __("Mavzu o'chirildi"));
     }
 }

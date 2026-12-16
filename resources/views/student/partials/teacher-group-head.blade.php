@@ -18,14 +18,14 @@
         @if ($subscription)
             <span class="sub-pill is-active">
                 <i class="bi bi-patch-check-fill"></i>
-                Obunangiz faol — {{ $subscription->expires_at?->format('d.m.Y') ?? 'muddatsiz' }} gacha
+                {{ __('Obunangiz faol — :date gacha', ['date' => $subscription->expires_at?->format('d.m.Y') ?? __('muddatsiz')]) }}
             </span>
         @elseif ($teacher && $teacher->subscription_price > 0)
             <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST">
                 @csrf
                 <button type="submit" class="sub-pill is-offer">
                     <i class="bi bi-star-fill"></i>
-                    Obuna bo'lish — {{ number_format($teacher->subscription_price, 0, '.', ' ') }} so'm/oy
+                    Obuna bo'lish — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}
                 </button>
             </form>
         @endif

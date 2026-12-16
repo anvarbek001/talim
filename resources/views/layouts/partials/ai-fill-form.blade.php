@@ -8,8 +8,8 @@
     <div class="ai-fill-head">
         <span class="ai-fill-icon"><i class="bi bi-stars"></i></span>
         <div>
-            <div class="card-title">SI bilan to'ldirish <span class="ai-fill-beta">Beta</span></div>
-            <div class="card-sub-text">Mavzuni yozing — sun'iy intellekt {{ $aiFillItems }}ni tayyorlab, shu to'plamga qo'shadi. Keyin tahrirlashingiz mumkin.</div>
+            <div class="card-title">{{ __("SI bilan to'ldirish") }} <span class="ai-fill-beta">{{ __('Beta') }}</span></div>
+            <div class="card-sub-text">{{ __("Mavzuni yozing — sun'iy intellekt :v1ni tayyorlab, shu to'plamga qo'shadi. Keyin tahrirlashingiz mumkin.", ['v1' => $aiFillItems]) }}</div>
         </div>
     </div>
 
@@ -26,18 +26,18 @@
         @csrf
         <div class="ai-fill-topic">
             <input type="text" name="ai_topic" class="ai-fill-input" maxlength="2000" required value="{{ old('ai_topic') }}"
-                placeholder="Masalan: 7-sinf biologiya, Fotosintez">
+                placeholder="{{ __('Masalan: 7-sinf biologiya, Fotosintez') }}">
             @error('ai_topic', 'ai')
                 <div class="ai-fill-error">{{ $message }}</div>
             @enderror
         </div>
         <div class="ai-fill-count">
-            <input type="number" name="ai_count" class="ai-fill-input" min="3" max="20" required value="{{ old('ai_count', 8) }}" title="Nechta">
+            <input type="number" name="ai_count" class="ai-fill-input" min="3" max="20" required value="{{ old('ai_count', 8) }}" title="{{ __('Nechta') }}">
             @error('ai_count', 'ai')
                 <div class="ai-fill-error">{{ $message }}</div>
             @enderror
         </div>
-        <button type="submit" class="ai-fill-btn"><i class="bi bi-stars"></i> <span>Tuzish</span></button>
+        <button type="submit" class="ai-fill-btn"><i class="bi bi-stars"></i> <span>{{ __('Tuzish') }}</span></button>
     </form>
 </div>
 

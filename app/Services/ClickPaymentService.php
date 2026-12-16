@@ -67,8 +67,8 @@ class ClickPaymentService
             abort_unless($purchasable->hasRole('teacher'), 404);
         }
 
-        abort_if($purchasable->isFree(), 422, "Bu material bepul — to'lov qilish shart emas");
-        abort_if($purchasable->isPurchasedBy($user), 422, 'Bu material allaqachon sotib olingan');
+        abort_if($purchasable->isFree(), 422, __("Bu material bepul — to'lov qilish shart emas"));
+        abort_if($purchasable->isPurchasedBy($user), 422, __('Bu material allaqachon sotib olingan'));
 
         $transaction = ClickTransaction::create([
             'user_id' => $user->id,
@@ -89,7 +89,7 @@ class ClickPaymentService
      */
     public function initiateTopUp(User $user, int $amount, ?string $returnUrl = null): string
     {
-        abort_if($amount < self::MIN_TOPUP_AMOUNT, 422, 'Eng kamida '.number_format(self::MIN_TOPUP_AMOUNT, 0, '.', ' ')." so'm to'ldirish mumkin");
+        abort_if($amount < self::MIN_TOPUP_AMOUNT, 422, __("Eng kamida :amount so'm to'ldirish mumkin", ['amount' => number_format(self::MIN_TOPUP_AMOUNT, 0, '.', ' ')]));
 
         $transaction = ClickTransaction::create([
             'user_id' => $user->id,

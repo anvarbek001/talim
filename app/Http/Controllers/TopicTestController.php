@@ -84,7 +84,7 @@ class TopicTestController extends Controller implements HasMiddleware
         $data = $this->resolveQuestions($request, $request->validated());
         $this->topicTestServ->create($data, Auth::id());
 
-        return redirect()->route('tests.index')->with('success', 'Mavzu testi muvaffaqiyatli yaratildi');
+        return redirect()->route('tests.index')->with('success', __('Mavzu testi muvaffaqiyatli yaratildi'));
     }
 
     public function update(TopicTestRequest $request, TopicTest $topicTest)
@@ -97,7 +97,7 @@ class TopicTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', 'Mavzu testi tahrirlandi');
+        return redirect()->route('tests.index')->with('success', __('Mavzu testi tahrirlandi'));
     }
 
     public function destroy(TopicTest $topicTest)
@@ -108,7 +108,7 @@ class TopicTestController extends Controller implements HasMiddleware
             return redirect()->route('tests.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('tests.index')->with('success', "Mavzu testi o'chirildi");
+        return redirect()->route('tests.index')->with('success', __("Mavzu testi o'chirildi"));
     }
 
     /**

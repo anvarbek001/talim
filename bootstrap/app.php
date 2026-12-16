@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsPlatformMember;
 use App\Http\Middleware\EnsureUserIsUniversity;
 use App\Http\Middleware\SetPublicLocale;
+use App\Http\Middleware\SetUserLocale;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'ai.enabled' => EnsureAiEnabled::class,
             'public.locale' => SetPublicLocale::class,
         ]);
+
+        // Kabinet tili: foydalanuvchi tanlagan til (qarang: SetUserLocale, LocaleController).
+        $middleware->appendToGroup('web', SetUserLocale::class);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));
 

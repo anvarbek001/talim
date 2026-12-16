@@ -21,11 +21,11 @@
     <div class="ai-soon-body">
         <div class="ai-soon-head">
             @if ($aiIsLive)
-                <span class="ai-soon-badge is-live"><i class="bi bi-lightning-charge-fill"></i> Beta · Ishlayapti</span>
+                <span class="ai-soon-badge is-live"><i class="bi bi-lightning-charge-fill"></i> {{ __('Beta · Ishlayapti') }}</span>
             @elseif ($aiLocked)
-                <span class="ai-soon-badge is-premium"><i class="bi bi-gem"></i> Premium obunachilar uchun</span>
+                <span class="ai-soon-badge is-premium"><i class="bi bi-gem"></i> {{ __('Premium obunachilar uchun') }}</span>
             @else
-                <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> Tez orada</span>
+                <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> {{ __('Tez orada') }}</span>
             @endif
             <span class="ai-soon-title">{{ $aiTitle }}</span>
         </div>
@@ -34,9 +34,9 @@
             <p class="ai-soon-text ai-soon-locked">
                 <i class="bi bi-lock-fill"></i>
                 @if ($aiLockedForTeacher)
-                    SI ishga tushdi va Premium paketga bonus sifatida beriladi. Premium'ni faollashtiring — SI shu yerda ochiladi.
+                    {{ __("SI ishga tushdi va Premium paketga bonus sifatida beriladi. Premium'ni faollashtiring — SI shu yerda ochiladi.") }}
                 @else
-                    SI ishga tushdi va o'qituvchi obunasiga bonus sifatida beriladi. Biror o'qituvchiga obuna bo'ling — obuna davomida SI ochiq bo'ladi.
+                    {{ __("SI ishga tushdi va o'qituvchi obunasiga bonus sifatida beriladi. Biror o'qituvchiga obuna bo'ling — obuna davomida SI ochiq bo'ladi.") }}
                 @endif
             </p>
         @endif
@@ -57,9 +57,9 @@
         @endif
     </div>
     @if (! empty($aiActionUrl) && (auth()->user()?->canUseAi() ?? false))
-        <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> Sinab ko'rish (beta)</a>
+        <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> {{ __("Sinab ko'rish (beta)") }}</a>
     @elseif ($aiLockedForTeacher)
-        <a href="{{ route('teacher-plans.index') }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> Premium olish</a>
+        <a href="{{ route('teacher-plans.index') }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> {{ __('Premium olish') }}</a>
     @endif
     {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
     @auth
@@ -72,8 +72,8 @@
         @endif
     @endauth
     --}}
-    <button type="button" class="ai-soon-btn" data-suggestion-open title="SI'dan nimani kutayotganingizni yozing">
-        <i class="bi bi-chat-heart"></i> Fikr bildirish
+    <button type="button" class="ai-soon-btn" data-suggestion-open title="{{ __("SI'dan nimani kutayotganingizni yozing") }}">
+        <i class="bi bi-chat-heart"></i> {{ __('Fikr bildirish') }}
     </button>
 </div>
 

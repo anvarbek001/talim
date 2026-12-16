@@ -86,7 +86,7 @@ class TeacherStatisticsService
                 $date = now()->subDays($daysAgo);
 
                 return [
-                    'label' => self::UZ_WEEKDAYS[$date->dayOfWeekIso],
+                    'label' => __(self::UZ_WEEKDAYS[$date->dayOfWeekIso]),
                     'date' => $date->format('Y-m-d'),
                     'count' => $byDay->get($date->format('Y-m-d'), collect())->count(),
                 ];

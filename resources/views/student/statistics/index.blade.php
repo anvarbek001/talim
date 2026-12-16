@@ -14,28 +14,28 @@
     <div class="page">
         <div class="page-head fade-up">
             <div>
-                <h1>Progressim</h1>
-                <p class="page-sub">Testlar bo'yicha natijalaringiz, sertifikatlaringiz va reytingingiz shu yerda.</p>
+                <h1>{{ __('Progressim') }}</h1>
+                <p class="page-sub">{{ __("Testlar bo'yicha natijalaringiz, sertifikatlaringiz va reytingingiz shu yerda.") }}</p>
             </div>
         </div>
 
         @include('layouts.partials.ai-coming-soon', [
-            'aiTitle' => "SI shaxsiy tahlilchi",
-            'aiText' => "Sun'iy intellekt natijalaringizni tahlil qilib, qaysi mavzularni takrorlash kerakligini aytadi va imtihongacha shaxsiy tayyorlanish rejasini tuzib beradi.",
-            'aiFeatures' => ["Zaif mavzularingiz", "Shaxsiy tayyorlanish rejasi", "O'sish bo'yicha maslahatlar"],
-            'aiLiveText' => "Tugmani bosing — SI oxirgi test natijalaringizni tahlil qilib, zaif mavzularingizni va shaxsiy tayyorlanish rejasini ko'rsatadi.",
-            'aiInsight' => ['url' => route('student-ai.analysis'), 'label' => 'Natijalarimni tahlil qilish'],
+            'aiTitle' => __("SI shaxsiy tahlilchi"),
+            'aiText' => __("Sun'iy intellekt natijalaringizni tahlil qilib, qaysi mavzularni takrorlash kerakligini aytadi va imtihongacha shaxsiy tayyorlanish rejasini tuzib beradi."),
+            'aiFeatures' => [__("Zaif mavzularingiz"), __("Shaxsiy tayyorlanish rejasi"), __("O'sish bo'yicha maslahatlar")],
+            'aiLiveText' => __("Tugmani bosing — SI oxirgi test natijalaringizni tahlil qilib, zaif mavzularingizni va shaxsiy tayyorlanish rejasini ko'rsatadi."),
+            'aiInsight' => ['url' => route('student-ai.analysis'), 'label' => __('Natijalarimni tahlil qilish')],
         ])
 
         <div class="progress-tabs fade-up" style="animation-delay:.02s;">
             <button type="button" class="progress-tab is-active" data-tab-btn="umumiy">
-                <i class="bi bi-graph-up"></i> Umumiy
+                <i class="bi bi-graph-up"></i> {{ __('Umumiy') }}
             </button>
             <button type="button" class="progress-tab" data-tab-btn="sertifikat">
-                <i class="bi bi-award"></i> Sertifikatlarim
+                <i class="bi bi-award"></i> {{ __('Sertifikatlarim') }}
             </button>
             <button type="button" class="progress-tab" data-tab-btn="reyting">
-                <i class="bi bi-trophy"></i> Reyting
+                <i class="bi bi-trophy"></i> {{ __('Reyting') }}
             </button>
         </div>
 
@@ -44,28 +44,28 @@
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i class="bi bi-patch-question"></i></div>
                     <div class="stat-num">{{ $stats['attempts_submitted'] }}</div>
-                    <div class="stat-lbl">Topshirilgan testlar</div>
+                    <div class="stat-lbl">{{ __('Topshirilgan testlar') }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--mint-soft);color:var(--mint);"><i class="bi bi-graph-up-arrow"></i></div>
                     <div class="stat-num">{{ $stats['average_percent'] }}%</div>
-                    <div class="stat-lbl">O'rtacha ball</div>
+                    <div class="stat-lbl">{{ __("O'rtacha ball") }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral);"><i class="bi bi-bookmark-heart"></i></div>
                     <div class="stat-num">{{ $stats['saved_lessons_count'] }}</div>
-                    <div class="stat-lbl">Saqlangan darslar</div>
+                    <div class="stat-lbl">{{ __('Saqlangan darslar') }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--amber-soft);color:#8A6100;"><i class="bi bi-camera-reels"></i></div>
                     <div class="stat-num">{{ $stats['total_lessons'] }}</div>
-                    <div class="stat-lbl">Platformadagi darslar</div>
+                    <div class="stat-lbl">{{ __('Platformadagi darslar') }}</div>
                 </div>
             </div>
 
             <div class="card fade-up" style="animation-delay:.1s;">
                 <div class="card-head">
-                    <div class="card-title">Test turlari bo'yicha</div>
+                    <div class="card-title">{{ __("Test turlari bo'yicha") }}</div>
                 </div>
                 @forelse ($stats['by_type'] as $row)
                     <div class="type-row">
@@ -77,14 +77,14 @@
                         <div class="type-row-count">{{ $row['count'] }} ta</div>
                     </div>
                 @empty
-                    <div class="stats-empty">Hali birorta test topshirmagansiz.</div>
+                    <div class="stats-empty">{{ __('Hali birorta test topshirmagansiz.') }}</div>
                 @endforelse
             </div>
 
             <div class="card fade-up" style="animation-delay:.16s;">
                 <div class="card-head">
-                    <div class="card-title">So'nggi urinishlar</div>
-                    <a href="{{ route('student-tests.index') }}" class="card-link">Barcha testlar</a>
+                    <div class="card-title">{{ __("So'nggi urinishlar") }}</div>
+                    <a href="{{ route('student-tests.index') }}" class="card-link">{{ __('Barcha testlar') }}</a>
                 </div>
                 @forelse ($stats['recent_attempts'] as $attempt)
                     @php [$label, $color] = $typeChip($attempt->testable_type); @endphp
@@ -93,7 +93,7 @@
                         <div class="attempt-title">{{ $attempt->testable->title ?? "O'chirilgan test" }}</div>
                         <div class="attempt-score">
                             @if ($attempt->hasPendingGrading())
-                                <span class="pending-badge">Baholanmoqda</span>
+                                <span class="pending-badge">{{ __('Baholanmoqda') }}</span>
                             @else
                                 {{ $attempt->score }} / {{ $attempt->max_score }}
                             @endif
@@ -101,7 +101,7 @@
                         <div class="attempt-date">{{ $attempt->submitted_at?->format('d.m.Y') }}</div>
                     </div>
                 @empty
-                    <div class="stats-empty">Hali birorta test topshirmagansiz.</div>
+                    <div class="stats-empty">{{ __('Hali birorta test topshirmagansiz.') }}</div>
                 @endforelse
             </div>
         </div>
@@ -109,15 +109,15 @@
         <div data-tab-panel="sertifikat" hidden>
             <div class="card fade-up certs-empty">
                 <div class="certs-empty-icon"><i class="bi bi-award"></i></div>
-                <div class="certs-empty-title">Hali sertifikat yo'q</div>
-                <div class="certs-empty-sub">Testlarni yakunlab, birinchi sertifikatingizga ega bo'ling!</div>
+                <div class="certs-empty-title">{{ __("Hali sertifikat yo'q") }}</div>
+                <div class="certs-empty-sub">{{ __("Testlarni yakunlab, birinchi sertifikatingizga ega bo'ling!") }}</div>
             </div>
         </div>
 
         <div data-tab-panel="reyting" hidden>
             <div class="card fade-up">
                 <div class="card-head">
-                    <div class="card-title">Reyting</div>
+                    <div class="card-title">{{ __('Reyting') }}</div>
                 </div>
                 @forelse ($leaderboard as $index => $row)
                     <div class="lb-row {{ $row['user']->id === auth()->id() ? 'me' : '' }}">
@@ -126,12 +126,12 @@
                             {{ mb_substr($row['user']->name, 0, 1) }}
                         </div>
                         <div class="lb-name">
-                            {{ $row['user']->id === auth()->id() ? 'Siz — '.$row['user']->name : $row['user']->name }}
+                            {{ $row['user']->id === auth()->id() ? __('Siz — :name', ['name' => $row['user']->name]) : $row['user']->name }}
                         </div>
                         <div class="lb-pts">{{ $row['total_score'] }}</div>
                     </div>
                 @empty
-                    <div class="stats-empty">Hali reyting uchun ma'lumot yo'q.</div>
+                    <div class="stats-empty">{{ __("Hali reyting uchun ma'lumot yo'q.") }}</div>
                 @endforelse
             </div>
         </div>

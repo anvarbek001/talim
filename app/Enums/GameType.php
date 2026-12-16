@@ -26,44 +26,44 @@ enum GameType: string
     public function label(): string
     {
         return match ($this) {
-            self::Quiz => 'Viktorina',
-            self::Match => 'Juftlikni top',
-            self::Memory => "Xotira o'yini",
-            self::WordSearch => "So'z qidiruv",
-            self::FillBlank => "Bo'sh joyni to'ldiring",
-            self::Sentence => 'Gap tuzish',
-            self::Sort => 'Guruhlarga ajrating',
-            self::Hangman => "So'zni toping",
-            self::Balloon => 'Shar portlatish',
-            self::Wheel => "Omad g'ildiragi",
+            self::Quiz => __('Viktorina'),
+            self::Match => __('Juftlikni top'),
+            self::Memory => __("Xotira o'yini"),
+            self::WordSearch => __("So'z qidiruv"),
+            self::FillBlank => __("Bo'sh joyni to'ldiring"),
+            self::Sentence => __('Gap tuzish'),
+            self::Sort => __('Guruhlarga ajrating'),
+            self::Hangman => __("So'zni toping"),
+            self::Balloon => __('Shar portlatish'),
+            self::Wheel => __("Omad g'ildiragi"),
         };
     }
 
     public function tag(): string
     {
         return match ($this) {
-            self::Quiz, self::Balloon => 'Savol-javob',
-            self::Match, self::Memory => 'Juftliklar',
-            self::WordSearch, self::Hangman => "So'z o'yini",
-            self::FillBlank, self::Sentence => 'Gap bilan ishlash',
-            self::Sort => 'Tasniflash',
-            self::Wheel => 'Sinf o\'yini',
+            self::Quiz, self::Balloon => __('Savol-javob'),
+            self::Match, self::Memory => __('Juftliklar'),
+            self::WordSearch, self::Hangman => __("So'z o'yini"),
+            self::FillBlank, self::Sentence => __('Gap bilan ishlash'),
+            self::Sort => __('Tasniflash'),
+            self::Wheel => __('Sinf o\'yini'),
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::Quiz => "Vaqtga qarshi savollar: to'rtta variantdan to'g'risini tanlang.",
-            self::Match => "Atamani uning ta'rifi bilan juftlang. Xato qancha kam bo'lsa, ball shuncha yuqori.",
-            self::Memory => 'Kartalarni ochib, bir-biriga mos juftliklarni eslab qolib toping.',
-            self::WordSearch => "Harflar to'ridan yashiringan so'zlarni toping — boshi va oxirini bosing.",
-            self::FillBlank => "Gapdagi tushib qolgan so'zni to'g'ri variant bilan to'ldiring.",
-            self::Sentence => "Aralashtirilgan so'zlardan to'g'ri gapni yig'ing.",
-            self::Sort => "Har bir so'z yoki tushunchani o'z guruhiga joylashtiring.",
-            self::Hangman => "Maslahat yordamida so'zni harfma-harf toping, jonlaringizni asrang.",
-            self::Balloon => "Uchib ketayotgan sharlar ichidan to'g'ri javobli sharni portlating.",
-            self::Wheel => "G'ildirakni aylantiring va tushgan savolga javob bering.",
+            self::Quiz => __("Vaqtga qarshi savollar: to'rtta variantdan to'g'risini tanlang."),
+            self::Match => __("Atamani uning ta'rifi bilan juftlang. Xato qancha kam bo'lsa, ball shuncha yuqori."),
+            self::Memory => __('Kartalarni ochib, bir-biriga mos juftliklarni eslab qolib toping.'),
+            self::WordSearch => __("Harflar to'ridan yashiringan so'zlarni toping — boshi va oxirini bosing."),
+            self::FillBlank => __("Gapdagi tushib qolgan so'zni to'g'ri variant bilan to'ldiring."),
+            self::Sentence => __("Aralashtirilgan so'zlardan to'g'ri gapni yig'ing."),
+            self::Sort => __("Har bir so'z yoki tushunchani o'z guruhiga joylashtiring."),
+            self::Hangman => __("Maslahat yordamida so'zni harfma-harf toping, jonlaringizni asrang."),
+            self::Balloon => __("Uchib ketayotgan sharlar ichidan to'g'ri javobli sharni portlating."),
+            self::Wheel => __("G'ildirakni aylantiring va tushgan savolga javob bering."),
         };
     }
 

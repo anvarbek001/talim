@@ -98,7 +98,7 @@
 
     <footer class="pub-footer py-4 mt-5">
         <div class="container d-flex flex-wrap justify-content-between gap-3">
-            <span>© {{ date('Y') }} DarsQil</span>
+            <span>{{ __('© :v1 DarsQil', ['v1' => date('Y')]) }}</span>
             <span class="d-flex flex-wrap gap-3">
                 <a href="{{ Localized::route('catalog.index') }}">{{ __('Fanlar') }}</a>
                 <a href="{{ Localized::route('pricing') }}">{{ __('Narxlar') }}</a>

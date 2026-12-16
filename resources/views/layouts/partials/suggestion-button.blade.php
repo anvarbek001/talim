@@ -4,7 +4,7 @@
     Yuborilgan xabar admin panelida va Telegram botda ko'rinadi.
 --}}
 <button type="button" class="icon-btn suggestion-btn" id="suggestionOpenBtn"
-    title="Taklif yoki kamchilik haqida xabar berish" aria-haspopup="dialog">
+    title="{{ __('Taklif yoki kamchilik haqida xabar berish') }}" aria-haspopup="dialog">
     <i class="bi bi-lightbulb"></i>
 </button>
 
@@ -16,10 +16,10 @@
                 <input type="hidden" name="page_url" id="suggestionPageUrl" value="{{ url()->current() }}">
                 <div class="sg-head">
                     <div>
-                        <h3 id="suggestionTitle"><i class="bi bi-lightbulb"></i> Taklif yoki kamchilik</h3>
-                        <p>Platformani yaxshilashga yordam bering — xabaringiz to'g'ridan-to'g'ri administratorga boradi.</p>
+                        <h3 id="suggestionTitle"><i class="bi bi-lightbulb"></i> {{ __('Taklif yoki kamchilik') }}</h3>
+                        <p>{{ __("Platformani yaxshilashga yordam bering — xabaringiz to'g'ridan-to'g'ri administratorga boradi.") }}</p>
                     </div>
-                    <button type="button" class="sg-close" data-suggestion-close aria-label="Yopish"><i class="bi bi-x-lg"></i></button>
+                    <button type="button" class="sg-close" data-suggestion-close aria-label="{{ __('Yopish') }}"><i class="bi bi-x-lg"></i></button>
                 </div>
 
                 <div class="sg-types">
@@ -32,16 +32,16 @@
                 </div>
 
                 <textarea name="message" id="suggestionMessage" rows="5" maxlength="2000" required minlength="5"
-                    placeholder="Taklifingizni yoki qayerda, qanday kamchilik borligini yozing..."></textarea>
+                    placeholder="{{ __('Taklifingizni yoki qayerda, qanday kamchilik borligini yozing...') }}"></textarea>
                 <div class="sg-meta"><span id="suggestionError" class="sg-error"></span><span id="suggestionCounter">0 / 2000</span></div>
 
                 <div class="sg-success" id="suggestionSuccess" hidden>
-                    <i class="bi bi-check-circle-fill"></i> <span>Rahmat! Xabaringiz administratorga yuborildi.</span>
+                    <i class="bi bi-check-circle-fill"></i> <span>{{ __('Rahmat! Xabaringiz administratorga yuborildi.') }}</span>
                 </div>
 
                 <div class="sg-actions">
-                    <button type="button" class="sg-btn sg-btn-outline" data-suggestion-close>Bekor qilish</button>
-                    <button type="submit" class="sg-btn sg-btn-primary" id="suggestionSubmit"><i class="bi bi-send"></i> Yuborish</button>
+                    <button type="button" class="sg-btn sg-btn-outline" data-suggestion-close>{{ __('Bekor qilish') }}</button>
+                    <button type="submit" class="sg-btn sg-btn-primary" id="suggestionSubmit"><i class="bi bi-send"></i> {{ __('Yuborish') }}</button>
                 </div>
             </form>
         </div>

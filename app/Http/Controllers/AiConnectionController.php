@@ -50,7 +50,7 @@ class AiConnectionController extends Controller
             'claude_connected_at' => now(),
         ])->save();
 
-        return redirect()->route('ai-connection.edit')->with('success', 'Claude ulandi! Endi SI funksiyalari sizning Claude kalitingiz orqali ishlaydi.');
+        return redirect()->route('ai-connection.edit')->with('success', __('Claude ulandi! Endi SI funksiyalari sizning Claude kalitingiz orqali ishlaydi.'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -60,7 +60,7 @@ class AiConnectionController extends Controller
             'claude_connected_at' => null,
         ])->save();
 
-        return redirect()->route('ai-connection.edit')->with('success', "Claude kaliti o'chirildi.");
+        return redirect()->route('ai-connection.edit')->with('success', __("Claude kaliti o'chirildi."));
     }
 
     protected function mask(string $apiKey): string
