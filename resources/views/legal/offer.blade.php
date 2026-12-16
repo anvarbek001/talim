@@ -46,9 +46,10 @@
 
     <h2>5. Pulni qaytarish</h2>
     <ul>
-        <li>Balansdagi ishlatilmagan mablag' Foydalanuvchining yozma so'rovi asosida, to'lov tizimi komissiyasi chegirilgan holda, 10 (o'n) ish kuni ichida qaytariladi.</li>
-        <li>Kirish ochilgan raqamli xizmatlar uchun to'langan summa, odatda, qaytarilmaydi. Texnik nosozlik tufayli xizmat ko'rsatilmagan hollarda summa balansga qaytariladi.</li>
-        <li>So'rovlar quyidagi rekvizitlardagi email yoki telefon orqali qabul qilinadi.</li>
+        <li>Balansga to'langan mablag', shu jumladan ishlatilmagan qoldiq, naqd pulga yoki kartaga qaytarilmaydi. U faqat Platformadagi xizmatlar uchun ishlatiladi. Balansni to'ldirishdan oldin summani diqqat bilan tanlang.</li>
+        <li>Kirish ochilgan raqamli xizmatlar uchun to'langan summa qaytarilmaydi.</li>
+        <li>Texnik nosozlik tufayli to'langan xizmat ko'rsatilmagan hollarda summa Foydalanuvchi balansiga qaytariladi.</li>
+        <li>Texnik nosozlik bo'yicha murojaatlar quyidagi rekvizitlardagi email yoki telefon orqali qabul qilinadi.</li>
     </ul>
 
     <h2>6. Tomonlarning huquq va majburiyatlari</h2>
