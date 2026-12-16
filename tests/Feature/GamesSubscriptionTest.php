@@ -27,13 +27,13 @@ function subscribeToGames(User $teacher): void
         'user_id' => $teacher->id,
         'purchasable_type' => GamePlan::class,
         'purchasable_id' => GamePlan::current()->id,
-        'price' => 45000,
+        'price' => 15000,
         'expires_at' => now()->addMonth(),
     ]);
 }
 
-test('the monthly games plan costs 45 000 som', function () {
-    expect(GamePlan::current()->price)->toBe(45000);
+test('the monthly games plan costs 15 000 som', function () {
+    expect(GamePlan::current()->price)->toBe(15000);
 });
 
 test('interesting page lists free games and ten locked premium games without subscription', function () {
@@ -43,7 +43,7 @@ test('interesting page lists free games and ten locked premium games without sub
 
     expect(GameType::cases())->toHaveCount(10);
     $response->assertSee('Bepul')
-        ->assertSee('45 000')
+        ->assertSee('15 000')
         ->assertSee(route('anagramma.index'), false)
         ->assertDontSee(route('games.index', GameType::Quiz), false);
 
@@ -86,7 +86,7 @@ test('teacher buys the games subscription from balance and every game opens', fu
         ->assertRedirect(route('interesting.index'))
         ->assertSessionHas('success');
 
-    expect($teacher->fresh()->balance)->toBe(5000)
+    expect($teacher->fresh()->balance)->toBe(35000)
         ->and($teacher->fresh()->activeGamesSubscription()->expires_at->isFuture())->toBeTrue();
 
     foreach (GameType::cases() as $game) {

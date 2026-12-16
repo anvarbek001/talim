@@ -179,6 +179,18 @@ test('pricing page explains what is free and what is paid', function () {
         ->assertSee('Ommaviy oferta');
 });
 
+test('pricing page shows the lowered plan prices with the premium discount', function () {
+    $this->get(route('pricing'))
+        ->assertOk()
+        ->assertSee('<s>230 000 so&#039;m</s>', false)
+        ->assertSee("chegirma 20 000 so'm")
+        ->assertSee("210 000 so'm")
+        ->assertSee("15 000 so'm")
+        ->assertSee("80 000 so'm")
+        ->assertSee("150 000 so'm")
+        ->assertSee("215 000 so'm");
+});
+
 test('dtm trial page lists only free dtm tests', function () {
     $teacher = User::factory()->create();
     $block1 = catalogScience('Matematika');

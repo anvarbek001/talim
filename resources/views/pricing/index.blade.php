@@ -89,6 +89,13 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pub-card h-100 border-warning border-2">
                         <span class="pub-chip mb-2"><i class="bi bi-star-fill"></i> {{ $premium->name }}</span>
+                        @php
+                            $premiumSeparateTotal = (int) ($gamePlan?->price ?? 0)
+                                + (int) ($groupPlans->sortBy('max_groups')->firstWhere('max_groups', '>=', $premium->max_groups)?->price ?? 0);
+                        @endphp
+                        @if ($premiumSeparateTotal > (int) $premium->price)
+                            <div class="text-muted small"><s>{{ $money($premiumSeparateTotal) }}</s> · {{ __('chegirma :amount', ['amount' => $money($premiumSeparateTotal - (int) $premium->price)]) }}</div>
+                        @endif
                         <div class="fs-3 fw-bold">{{ $money((int) $premium->price) }} <span class="fs-6 fw-normal text-muted">/ {{ __('oy') }}</span></div>
                         <ul class="pricing-list">
                             <li>{{ __(':count tagacha guruh', ['count' => $premium->max_groups]) }}</li>

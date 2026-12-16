@@ -50,7 +50,7 @@ function aiSubscribedTeacher(): User
         'user_id' => $teacher->id,
         'purchasable_type' => GamePlan::class,
         'purchasable_id' => GamePlan::current()->id,
-        'price' => 45000,
+        'price' => 15000,
         'expires_at' => now()->addMonth(),
     ]);
 

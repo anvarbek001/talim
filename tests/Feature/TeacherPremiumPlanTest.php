@@ -22,10 +22,10 @@ function premiumTeacher(int $balance = 0): User
     return $teacher;
 }
 
-test('the premium plan bundles 15 groups and games for 315 000 som', function () {
+test('the premium plan bundles 15 groups and games for 210 000 som', function () {
     $bundle = AllAccessPlan::current();
 
-    expect($bundle->price)->toBe(315000)
+    expect($bundle->price)->toBe(210000)
         ->and($bundle->max_groups)->toBe(15)
         ->and($bundle->price)->toBeLessThan(GroupPlan::max('price') + GamePlan::current()->price);
 });
@@ -36,12 +36,12 @@ test('the plans page shows the premium plan and every separate plan with prices'
     $this->actingAs($teacher)->get(route('teacher-plans.index'))
         ->assertOk()
         ->assertSee('Premium paket')
-        ->assertSee('315 000')
-        ->assertSee('345 000')
-        ->assertSee('30 000')
-        ->assertSee('45 000')
-        ->assertSee('100 000')
-        ->assertSee('300 000')
+        ->assertSee('210 000')
+        ->assertSee('230 000')
+        ->assertSee('20 000')
+        ->assertSee('15 000')
+        ->assertSee('80 000')
+        ->assertSee('215 000')
         ->assertSee(route('student-purchases.store', ['all_access', AllAccessPlan::current()->id]), false);
 });
 
@@ -64,7 +64,7 @@ test('buying the premium plan from balance unlocks premium games and the group l
         ->assertSessionHas('success');
 
     $teacher->refresh();
-    expect($teacher->balance)->toEqual(85000)
+    expect($teacher->balance)->toEqual(190000)
         ->and($teacher->hasAllAccess())->toBeTrue()
         ->and($teacher->canUsePremiumGames())->toBeTrue()
         ->and($teacher->groupSlotLimit())->toBe(15);
@@ -91,7 +91,7 @@ test('an existing separate group plan keeps working next to the premium plan', f
         'user_id' => $teacher->id,
         'purchasable_type' => AllAccessPlan::class,
         'purchasable_id' => AllAccessPlan::current()->id,
-        'price' => 315000,
+        'price' => 210000,
         'expires_at' => now()->addMonth(),
     ]);
 
@@ -106,7 +106,7 @@ test('an expired premium plan no longer grants access', function () {
         'user_id' => $teacher->id,
         'purchasable_type' => AllAccessPlan::class,
         'purchasable_id' => AllAccessPlan::current()->id,
-        'price' => 315000,
+        'price' => 210000,
         'expires_at' => now()->subDay(),
     ]);
 
@@ -123,5 +123,5 @@ test('the premium plan can be paid with click', function () {
         ->post(route('click.pay', ['all_access', AllAccessPlan::current()->id]))
         ->assertRedirect();
 
-    expect(ClickTransaction::where('purchasable_type', AllAccessPlan::class)->where('amount', 315000)->exists())->toBeTrue();
+    expect(ClickTransaction::where('purchasable_type', AllAccessPlan::class)->where('amount', 210000)->exists())->toBeTrue();
 });
