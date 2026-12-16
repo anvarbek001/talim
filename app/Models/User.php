@@ -312,6 +312,14 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
         return Attribute::make(get: fn () => $this->name);
     }
 
+    /**
+     * O'qituvchining ochiq sahifasi manzili uchun: "12-anvarbek-ergashev".
+     */
+    public function publicSlug(): string
+    {
+        return $this->id.'-'.Science::slugify((string) $this->name);
+    }
+
     public function avatarUrl(): ?string
     {
         return $this->avatar ? asset('storage/'.$this->avatar) : null;

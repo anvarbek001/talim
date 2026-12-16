@@ -79,7 +79,7 @@ test('the welcome page no longer shows made up testimonials', function () {
         ->assertOk()
         ->assertDontSee('Zilola, ona')
         ->assertDontSee('Jasur, talaba')
-        ->assertSee("birinchi bo'lib fikringizni qoldiring", false)
+        ->assertSee("birinchi bo'lib fikringizni qoldiring")
         ->assertSee(route('feedback.store'), false);
 });
 

@@ -49,7 +49,7 @@ class PasswordResetLinkController extends Controller
         // Google tugmasidan foydalanishni tavsiya qilamiz.
         if ($user && $user->google_id) {
             return back()->withInput($request->only('email'))->withErrors([
-                'email' => "Bu hisob Google orqali ro'yxatdan o'tgan. Parolni tiklash shart emas — kirish sahifasidagi \"Google orqali kirish\" tugmasidan foydalaning.",
+                'email' => __("Bu hisob Google orqali ro'yxatdan o'tgan. Parolni tiklash shart emas — kirish sahifasidagi \"Google orqali kirish\" tugmasidan foydalaning."),
             ]);
         }
 
@@ -66,7 +66,7 @@ class PasswordResetLinkController extends Controller
             Log::error('Parolni tiklash xati yuborilmadi', ['error' => $e->getMessage()]);
 
             return back()->withInput($request->only('email'))->withErrors([
-                'email' => "Xatni yuborib bo'lmadi — pochta xizmatida vaqtinchalik nosozlik. Birozdan so'ng qayta urinib ko'ring yoki administrator bilan bog'laning.",
+                'email' => __("Xatni yuborib bo'lmadi — pochta xizmatida vaqtinchalik nosozlik. Birozdan so'ng qayta urinib ko'ring yoki administrator bilan bog'laning."),
             ]);
         } catch (UniqueConstraintViolationException) {
             // Forma tez-tez (masalan ikki marta bosilib) yuborilganda, ikkita
@@ -92,6 +92,6 @@ class PasswordResetLinkController extends Controller
 
     protected function disabledMessage(): string
     {
-        return "Parolni tiklash funksiyasi hozircha texnik ishlar tufayli mavjud emas. Yordam uchun administrator bilan bog'laning.";
+        return __("Parolni tiklash funksiyasi hozircha texnik ishlar tufayli mavjud emas. Yordam uchun administrator bilan bog'laning.");
     }
 }

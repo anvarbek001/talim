@@ -1,24 +1,21 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
         @php
-            $seoTitle =
-                "DarsQil — Video darslar orqali onlayn ta'lim platformasi | Matematika, Fizika, DTM tayyorgarlik";
-            $seoDescription =
-                "DarsQil'da tajribali o'qituvchilardan video darslarni tomosha qiling: matematika, " .
-                "fizika, dasturlash va boshqa fanlar. Obuna orqali onlayn ta'lim oling, DTM va sertifikat " .
-                "testlariga tayyorgarlik ko'ring. " .
-                number_format($overview['lessons_count'], 0, '.', ' ') .
-                ' ta video dars, ' .
-                number_format($overview['teachers_count'], 0, '.', ' ') .
-                " ta o'qituvchi.";
-            $seoUrl = rtrim(config('seo.url'), '/') . '/';
+            $seoTitle = __("DarsQil — Video darslar orqali onlayn ta'lim platformasi | Matematika, Fizika, DTM tayyorgarlik");
+            $seoDescription = __("DarsQil'da tajribali o'qituvchilardan video darslarni tomosha qiling: matematika, fizika, dasturlash va boshqa fanlar. Obuna orqali onlayn ta'lim oling, DTM va sertifikat testlariga tayyorgarlik ko'ring. :lessons ta video dars, :teachers ta o'qituvchi.", [
+                'lessons' => number_format($overview['lessons_count'], 0, '.', ' '),
+                'teachers' => number_format($overview['teachers_count'], 0, '.', ' '),
+            ]);
+            $seoUrl = \App\Support\Localized::route('welcome');
+            $welcomeAlternates = \App\Support\Localized::alternates();
         @endphp
         @include('partials.seo-meta')
+        @include('partials.hreflang', ['alternates' => $welcomeAlternates])
 
         <link
             href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -32,7 +29,7 @@
             '@context' => 'https://schema.org',
             '@type' => 'EducationalOrganization',
             'name' => 'DarsQil',
-            'alternateName' => "DarsQil — onlayn ta'lim platformasi",
+            'alternateName' => __("DarsQil — onlayn ta'lim platformasi"),
             'url' => rtrim(config('seo.url'), '/') . '/',
             'logo' => asset('favicon.ico'),
             'description' => $seoDescription,
@@ -49,7 +46,7 @@
             '@type' => 'WebSite',
             'name' => 'DarsQil',
             'url' => rtrim(config('seo.url'), '/') . '/',
-            'inLanguage' => 'uz',
+            'inLanguage' => ['uz', 'ru'],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
     </script>
 
@@ -69,6 +66,10 @@
             }
 
             html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+            .upcoming-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #eceaf3; color: #5f5e6b; font-size: .82rem; font-weight: 600; }
+            .welcome-lang a { color: var(--muted); font-weight: 700; font-size: .8rem; text-decoration: none; padding: 3px 7px; border-radius: 6px; }
+            .welcome-lang a.active { background: var(--navy); color: #fff; }
 
             body {
                 font-family: "Inter", sans-serif;
@@ -765,48 +766,55 @@
             $formatNumber = fn (int $value): string => number_format($value, 0, '.', ' ');
             $maxScienceLessons = max(1, (int) $sciences->max('lessons_count'));
             $features = [
-                ['icon' => 'bi-camera-reels', 'bg' => '#e6e9fb', 'fg' => '#2f3b73', 'title' => 'Video darslar', 'text' => "Bo'lim va mavzular bo'yicha tartiblangan darslarni istalgan vaqtda qayta tomosha qiling."],
-                ['icon' => 'bi-ui-checks-grid', 'bg' => '#d9f2ea', 'fg' => '#1f8a70', 'title' => 'DTM va sertifikat testlari', 'text' => "Mavzu testlari, DTM, sertifikat va til imtihonlari — natija va xatolar tahlili bilan."],
-                ['icon' => 'bi-journal-bookmark', 'bg' => '#fcebc7', 'fg' => '#8A6100', 'title' => 'Elektron kitoblar', 'text' => "O'qituvchilar tayyorlagan qo'llanma va kitoblarni platformaning o'zida o'qing."],
-                ['icon' => 'bi-controller', 'bg' => '#fde4ec', 'fg' => '#b23a63', 'title' => "Qiziqarli o'yinlar", 'text' => "Anagramma, viktorina, xotira o'yini kabi interaktiv mashqlar bilan bilimni mustahkamlang."],
+                ['icon' => 'bi-camera-reels', 'bg' => '#e6e9fb', 'fg' => '#2f3b73', 'title' => __('Video darslar'), 'text' => __("Bo'lim va mavzular bo'yicha tartiblangan darslarni istalgan vaqtda qayta tomosha qiling.")],
+                ['icon' => 'bi-ui-checks-grid', 'bg' => '#d9f2ea', 'fg' => '#1f8a70', 'title' => __('DTM va sertifikat testlari'), 'text' => __("Mavzu testlari, DTM, sertifikat va til imtihonlari — natija va xatolar tahlili bilan.")],
+                ['icon' => 'bi-journal-bookmark', 'bg' => '#fcebc7', 'fg' => '#8A6100', 'title' => __('Elektron kitoblar'), 'text' => __("O'qituvchilar tayyorlagan qo'llanma va kitoblarni platformaning o'zida o'qing.")],
+                ['icon' => 'bi-controller', 'bg' => '#fde4ec', 'fg' => '#b23a63', 'title' => __("Qiziqarli o'yinlar"), 'text' => __("Anagramma, viktorina, xotira o'yini kabi interaktiv mashqlar bilan bilimni mustahkamlang.")],
                 config('features.live_lessons_enabled')
-                    ? ['icon' => 'bi-broadcast', 'bg' => '#e8f1fd', 'fg' => '#2563eb', 'title' => 'Jonli guruh darslari', 'text' => "O'qituvchi guruhiga qo'shilib, jonli video darslarda bevosita ishtirok eting."]
-                    : ['icon' => 'bi-person-check', 'bg' => '#e8f1fd', 'fg' => '#2563eb', 'title' => "O'qituvchiga obuna", 'text' => "Bitta oylik obuna bilan o'qituvchining barcha pullik bo'lim va kitoblarini oching."],
-                ['icon' => 'bi-graph-up-arrow', 'bg' => '#efe7fb', 'fg' => '#6d3fc0', 'title' => 'Shaxsiy statistika', 'text' => "Ishlagan testlaringiz, ballaringiz va o'sishingizni bir sahifada kuzating."],
+                    ? ['icon' => 'bi-broadcast', 'bg' => '#e8f1fd', 'fg' => '#2563eb', 'title' => __('Jonli guruh darslari'), 'text' => __("O'qituvchi guruhiga qo'shilib, jonli video darslarda bevosita ishtirok eting.")]
+                    : ['icon' => 'bi-person-check', 'bg' => '#e8f1fd', 'fg' => '#2563eb', 'title' => __("O'qituvchiga obuna"), 'text' => __("Bitta oylik obuna bilan o'qituvchining barcha pullik bo'lim va kitoblarini oching.")],
+                ['icon' => 'bi-graph-up-arrow', 'bg' => '#efe7fb', 'fg' => '#6d3fc0', 'title' => __('Shaxsiy statistika'), 'text' => __("Ishlagan testlaringiz, ballaringiz va o'sishingizni bir sahifada kuzating.")],
             ];
             $steps = [
-                ['title' => "Ro'yxatdan o'ting", 'text' => 'Bir necha daqiqada hisob yarating — Google orqali ham kirish mumkin.'],
-                ['title' => "Fan va o'qituvchi tanlang", 'text' => "Kerakli fanlarni toping, bepul darslar bilan tanishing va mos materialni oching."],
-                ['title' => "O'rganing va sinang", 'text' => 'Darslarni tomosha qiling, testlar ishlang va natijalaringizni kuzating.'],
+                ['title' => __("Ro'yxatdan o'ting"), 'text' => __('Bir necha daqiqada hisob yarating — Google orqali ham kirish mumkin.')],
+                ['title' => __("Fan va o'qituvchi tanlang"), 'text' => __("Kerakli fanlarni toping, bepul darslar bilan tanishing va mos materialni oching.")],
+                ['title' => __("O'rganing va sinang"), 'text' => __('Darslarni tomosha qiling, testlar ishlang va natijalaringizni kuzating.')],
             ];
             $stats = [
-                ['value' => $overview['lessons_count'], 'label' => 'Video darslar'],
-                ['value' => $overview['teachers_count'], 'label' => "O'qituvchilar"],
-                ['value' => $overview['students_count'], 'label' => "O'quvchilar"],
-                ['value' => $overview['tests_count'], 'label' => 'Testlar'],
-                ['value' => $sciencesCount, 'label' => "Fan yo'nalishi"],
+                ['value' => $overview['lessons_count'], 'label' => __('Video darslar')],
+                ['value' => $overview['teachers_count'], 'label' => __("O'qituvchilar")],
+                ['value' => $overview['students_count'], 'label' => __("O'quvchilar")],
+                ['value' => $overview['tests_count'], 'label' => __('Testlar')],
+                ['value' => $sciencesCount, 'label' => __("Fan yo'nalishi")],
             ];
         @endphp
 
         <!-- NAVBAR -->
         <nav class="navbar navbar-expand-lg py-3 sticky-top" id="mainNav">
             <div class="container">
-                <a class="navbar-brand" href="{{ route('welcome') }}">Dars<span>Qil</span></a>
+                <a class="navbar-brand" href="{{ \App\Support\Localized::route('welcome') }}">Dars<span>Qil</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
-                    aria-label="Menyu">
+                    aria-label="{{ __('Menyu') }}">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navMenu">
                     <ul class="navbar-nav mx-auto gap-lg-3">
-                        <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">Imkoniyatlar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">{{ __('Imkoniyatlar') }}</a></li>
                         <li class="nav-item">
                             <a class="nav-link nav-ai-link" href="#sun-iy-intellekt">
-                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">{{ \App\Models\Setting::aiEnabled() ? 'Yangi' : 'Tez orada' }}</span>
+                                <i class="bi bi-stars"></i> SI <span class="nav-ai-badge">{{ \App\Models\Setting::aiEnabled() ? __('Yangi') : __('Tez orada') }}</span>
                             </a>
                         </li>
-                        <li class="nav-item"><a class="nav-link" href="#fanlar">Fanlar</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#oqituvchilar">O'qituvchilar</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#fikrlar">Fikrlar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ \App\Support\Localized::route('catalog.index') }}">{{ __('Fanlar') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ \App\Support\Localized::route('pricing') }}">{{ __('Narxlar') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ \App\Support\Localized::route('dtm-trial') }}">{{ __('DTM sinov testi') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#fikrlar">{{ __('Fikrlar') }}</a></li>
+                        @if ($welcomeAlternates)
+                            <li class="nav-item d-flex align-items-center gap-1 welcome-lang">
+                                <a href="{{ $welcomeAlternates['uz'] }}" @class(['active' => app()->getLocale() === 'uz']) hreflang="uz">UZ</a>
+                                <a href="{{ $welcomeAlternates['ru'] }}" @class(['active' => app()->getLocale() === 'ru']) hreflang="ru">RU</a>
+                            </li>
+                        @endif
                     </ul>
                     @auth
                         @php
@@ -814,12 +822,12 @@
                             $navRole = match (true) {
                                 $navUser->isUniversityUser() => 'OTM',
                                 $navUser->hasRole('admin') => 'Admin',
-                                $navUser->hasRole('teacher') => "O'qituvchi",
-                                default => "O'quvchi",
+                                $navUser->hasRole('teacher') => __("O'qituvchi"),
+                                default => __("O'quvchi"),
                             };
                         @endphp
                         <div class="dropdown nav-profile mt-3 mt-lg-0">
-                            <button class="nav-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Profil menyusi">
+                            <button class="nav-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Profil menyusi') }}">
                                 @if ($navUser->avatarUrl())
                                     <img src="{{ $navUser->avatarUrl() }}" alt="" class="nav-profile-avatar">
                                 @else
@@ -834,13 +842,13 @@
                             <ul class="dropdown-menu dropdown-menu-end nav-profile-menu">
                                 <li>
                                     <a class="dropdown-item" href="{{ route('dashboard') }}">
-                                        <i class="bi bi-grid-1x2"></i> Kabinetim
+                                        <i class="bi bi-grid-1x2"></i> {{ __('Kabinetim') }}
                                     </a>
                                 </li>
                                 @unless ($navUser->isUniversityUser())
                                     <li>
                                         <a class="dropdown-item" href="{{ route('profile.edit') }}">
-                                            <i class="bi bi-person-gear"></i> Profil sozlamalari
+                                            <i class="bi bi-person-gear"></i> {{ __('Profil sozlamalari') }}
                                         </a>
                                     </li>
                                 @endunless
@@ -849,7 +857,7 @@
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
                                         <button type="submit" class="dropdown-item nav-profile-logout">
-                                            <i class="bi bi-box-arrow-right"></i> Chiqish
+                                            <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
                                         </button>
                                     </form>
                                 </li>
@@ -857,8 +865,8 @@
                         </div>
                     @else
                         <div class="d-flex gap-2 mt-3 mt-lg-0">
-                            <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">Kirish</a>
-                            <a href="{{ route('register') }}" class="btn btn-gold px-4">Ro'yxatdan o'tish</a>
+                            <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">{{ __('Kirish') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-gold px-4">{{ __("Ro'yxatdan o'tish") }}</a>
                         </div>
                     @endauth
                 </div>
@@ -873,24 +881,23 @@
             <div class="container position-relative">
                 <div class="row align-items-center gy-5">
                     <div class="col-lg-6">
-                        <div class="eyebrow-chip mb-3 reveal"><span class="pulse-dot"></span> Onlayn ta'lim platformasi</div>
+                        <div class="eyebrow-chip mb-3 reveal"><span class="pulse-dot"></span> {{ __("Onlayn ta'lim platformasi") }}</div>
                         <h1 class="mb-3 reveal" style="--d:.1s;">
-                            O'qituvchilardan <span class="text-gradient">video darslar</span>, testlar va kitoblar — bir joyda
+                            {!! __("O'qituvchilardan :highlight, testlar va kitoblar — bir joyda", ['highlight' => '<span class="text-gradient">'.e(__('video darslar')).'</span>']) !!}
                         </h1>
                         <p class="lead mb-4 reveal" style="--d:.2s;">
-                            Tajribali o'qituvchilarning darslarini o'z sur'atingizda tomosha qiling, DTM va sertifikat
-                            testlarida o'zingizni sinang, natijalaringizni kuzatib boring.
+                            {{ __("Tajribali o'qituvchilarning darslarini o'z sur'atingizda tomosha qiling, DTM va sertifikat testlarida o'zingizni sinang, natijalaringizni kuzatib boring.") }}
                         </p>
                         <div class="d-flex flex-wrap gap-3 reveal" style="--d:.3s;">
                             <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4">
-                                Boshlash <i class="bi bi-arrow-right ms-1"></i>
+                                {{ __('Boshlash') }} <i class="bi bi-arrow-right ms-1"></i>
                             </a>
-                            <a href="#fanlar" class="btn btn-outline-light btn-lg px-4">Fanlarni ko'rish</a>
+                            <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="btn btn-outline-light btn-lg px-4">{{ __("Fanlarni ko'rish") }}</a>
                         </div>
                         <div class="d-flex gap-2 mt-4 flex-wrap reveal" style="--d:.4s;">
-                            <span class="hero-chip"><i class="bi bi-camera-reels"></i> {{ $formatNumber($overview['lessons_count']) }} video dars</span>
-                            <span class="hero-chip"><i class="bi bi-people"></i> {{ $formatNumber($overview['teachers_count']) }} o'qituvchi</span>
-                            <span class="hero-chip"><i class="bi bi-ui-checks"></i> {{ $formatNumber($overview['tests_count']) }} test</span>
+                            <span class="hero-chip"><i class="bi bi-camera-reels"></i> {{ __(':count video dars', ['count' => $formatNumber($overview['lessons_count'])]) }}</span>
+                            <span class="hero-chip"><i class="bi bi-people"></i> {{ __(":count o'qituvchi", ['count' => $formatNumber($overview['teachers_count'])]) }}</span>
+                            <span class="hero-chip"><i class="bi bi-ui-checks"></i> {{ __(':count test', ['count' => $formatNumber($overview['tests_count'])]) }}</span>
                         </div>
                     </div>
                     <div class="col-lg-6">
@@ -902,23 +909,23 @@
                                         <div class="play-btn"><i class="bi bi-play-fill"></i></div>
                                         <div style="min-width:0;">
                                             @if ($latestLesson)
-                                                <div class="small text-uppercase" style="color:var(--gold);letter-spacing:.06em;font-weight:700;">Eng yangi dars</div>
+                                                <div class="small text-uppercase" style="color:var(--gold);letter-spacing:.06em;font-weight:700;">{{ __('Eng yangi dars') }}</div>
                                                 <div class="fw-semibold text-truncate">{{ $latestLesson->title }}</div>
                                                 <div class="small text-truncate" style="color:#c7cbe0;">
-                                                    {{ $latestLesson->science?->title ?? 'Fan' }}@if ($latestLesson->user) · {{ $latestLesson->user->name }}@endif
+                                                    {{ $latestLesson->science?->title ?? __('Fan') }}@if ($latestLesson->user) · {{ $latestLesson->user->name }}@endif
                                                 </div>
                                             @else
                                                 <div class="small text-uppercase" style="color:var(--gold);letter-spacing:.06em;font-weight:700;">DarsQil</div>
-                                                <div class="fw-semibold">Video darslar tez orada</div>
-                                                <div class="small" style="color:#c7cbe0;">O'qituvchilar darslarini joylashmoqda</div>
+                                                <div class="fw-semibold">{{ __('Video darslar tez orada') }}</div>
+                                                <div class="small" style="color:#c7cbe0;">{{ __("O'qituvchilar darslarini joylashmoqda") }}</div>
                                             @endif
                                         </div>
                                     </div>
                                 </div>
                                 <div class="p-4">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <div class="fw-bold display-font">Fanlar bo'yicha darslar</div>
-                                        <span class="badge rounded-pill" style="background:var(--gold-soft);color:var(--navy);">{{ $formatNumber($sciencesCount) }} fan</span>
+                                        <div class="fw-bold display-font">{{ __("Fanlar bo'yicha darslar") }}</div>
+                                        <span class="badge rounded-pill" style="background:var(--gold-soft);color:var(--navy);">{{ __(':count fan', ['count' => $formatNumber($sciencesCount)]) }}</span>
                                     </div>
                                     @forelse ($sciences->take(4) as $science)
                                         <div class="bar-row">
@@ -930,20 +937,20 @@
                                             <span class="bar-num">{{ (int) $science->lessons_count }}</span>
                                         </div>
                                     @empty
-                                        <div class="text-muted small">Hozircha fanlar qo'shilmagan.</div>
+                                        <div class="text-muted small">{{ __("Hozircha fanlar qo'shilmagan.") }}</div>
                                     @endforelse
                                 </div>
                             </div>
                             @if ($overview['books_count'] > 0)
                                 <div class="float-badge b1">
                                     <i class="bi bi-journal-bookmark-fill" style="background:var(--gold-soft);color:#8A6100;"></i>
-                                    {{ $formatNumber($overview['books_count']) }} ta kitob
+                                    {{ __(':count ta kitob', ['count' => $formatNumber($overview['books_count'])]) }}
                                 </div>
                             @endif
                             @if ($overview['students_count'] > 0)
                                 <div class="float-badge b2">
                                     <i class="bi bi-mortarboard-fill" style="background:#d9f2ea;color:var(--teal);"></i>
-                                    {{ $formatNumber($overview['students_count']) }} o'quvchi
+                                    {{ __(":count o'quvchi", ['count' => $formatNumber($overview['students_count'])]) }}
                                 </div>
                             @endif
                         </div>
@@ -970,8 +977,8 @@
         <section id="imkoniyatlar">
             <div class="container">
                 <div class="text-center mb-5 reveal">
-                    <div class="section-eyebrow">Imkoniyatlar</div>
-                    <h2 class="mt-2 section-title">O'rganish uchun kerakli hamma narsa</h2>
+                    <div class="section-eyebrow">{{ __('Imkoniyatlar') }}</div>
+                    <h2 class="mt-2 section-title">{{ __("O'rganish uchun kerakli hamma narsa") }}</h2>
                 </div>
                 <div class="row g-4">
                     @foreach ($features as $feature)
@@ -996,8 +1003,8 @@
         <section class="bg-white border-top border-bottom" style="border-color:var(--line) !important;">
             <div class="container">
                 <div class="text-center mb-5 reveal">
-                    <div class="section-eyebrow">Qanday ishlaydi</div>
-                    <h2 class="mt-2 section-title">Uch qadamda o'rganishni boshlang</h2>
+                    <div class="section-eyebrow">{{ __('Qanday ishlaydi') }}</div>
+                    <h2 class="mt-2 section-title">{{ __("Uch qadamda o'rganishni boshlang") }}</h2>
                 </div>
                 <div class="row g-4 position-relative">
                     <div class="steps-line d-none d-md-block"></div>
@@ -1018,26 +1025,39 @@
         <section id="fanlar">
             <div class="container">
                 <div class="text-center mb-5 reveal">
-                    <div class="section-eyebrow">Fanlar</div>
-                    <h2 class="mt-2 section-title">Har bir fan bo'yicha darslar</h2>
+                    <div class="section-eyebrow">{{ __('Fanlar') }}</div>
+                    <h2 class="mt-2 section-title">{{ __("Har bir fan bo'yicha darslar") }}</h2>
                 </div>
                 <div class="row g-3 g-md-4 justify-content-center">
                     @forelse ($sciences as $science)
                         <div class="col-6 col-md-4 col-lg-2">
-                            <a href="{{ route('register') }}" class="subject-pill d-block text-decoration-none text-reset reveal zoom"
+                            <a href="{{ \App\Support\Localized::route('catalog.science', $science->slug()) }}" class="subject-pill d-block text-decoration-none text-reset reveal zoom"
                                 style="--d:{{ ($loop->index % 6) * 0.06 }}s;">
                                 <div class="icon" style="background:{{ $science->color ?: 'var(--navy)' }};color:#fff;">
                                     <i class="bi {{ $science->icon ?: 'bi-book' }}"></i>
                                 </div>
                                 <div class="fw-semibold">{{ $science->title }}</div>
                                 @if ($science->lessons_count)
-                                    <div class="text-muted small">{{ $science->lessons_count }} ta dars</div>
+                                    <div class="text-muted small">{{ __(':count ta dars', ['count' => $science->lessons_count]) }}</div>
                                 @endif
                             </a>
                         </div>
                     @empty
-                        <div class="col-12 text-center text-muted">Hozircha fanlar qo'shilmagan.</div>
+                        <div class="col-12 text-center text-muted">{{ __("Hozircha fanlar qo'shilmagan.") }}</div>
                     @endforelse
+                </div>
+                @if ($upcomingSciences->isNotEmpty())
+                    <div class="text-center mt-4 reveal">
+                        <div class="small text-muted mb-2">{{ __('Tez kunda') }}</div>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            @foreach ($upcomingSciences as $science)
+                                <span class="upcoming-chip"><i class="bi {{ $science->icon ?: 'bi-book' }}"></i> {{ $science->title }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                <div class="text-center mt-4">
+                    <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="btn btn-outline-navy px-4">{{ __('Barcha fanlar va bepul darslar') }} <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
             </div>
         </section>
@@ -1046,25 +1066,25 @@
         <section id="oqituvchilar" class="bg-white border-top border-bottom" style="border-color:var(--line) !important;">
             <div class="container">
                 <div class="text-center mb-5 reveal">
-                    <div class="section-eyebrow">O'qituvchilar</div>
-                    <h2 class="mt-2 section-title">Tajribali mutaxassislardan o'rganing</h2>
+                    <div class="section-eyebrow">{{ __("O'qituvchilar") }}</div>
+                    <h2 class="mt-2 section-title">{{ __("Tajribali mutaxassislardan o'rganing") }}</h2>
                 </div>
                 <div class="row g-4 justify-content-center">
                     @forelse ($teachers as $teacher)
                         <div class="col-md-3 col-6">
-                            <div class="teacher-card reveal" style="--d:{{ $loop->index * 0.1 }}s;">
+                            <a href="{{ \App\Support\Localized::route('catalog.teacher', $teacher->publicSlug()) }}" class="teacher-card d-block text-decoration-none text-reset reveal" style="--d:{{ $loop->index * 0.1 }}s;">
                                 <div class="teacher-avatar"><span>{{ $teacher->initials() }}</span></div>
                                 <div class="p-3">
                                     <div class="fw-semibold">{{ $teacher->name }}</div>
                                     <div class="text-muted small">
-                                        {{ $teacher->lessons->first()?->science?->title ?? "O'qituvchi" }}
-                                        · {{ $teacher->lessons_count }} ta dars
+                                        {{ __(':count ta dars', ['count' => (int) $teacher->lessons_count]) }}
+                                        · {{ __(":count ta bo'lim", ['count' => (int) $teacher->sections_count]) }}
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     @empty
-                        <div class="col-12 text-center text-muted">Hozircha o'qituvchilar qo'shilmagan.</div>
+                        <div class="col-12 text-center text-muted">{{ __("Hozircha o'qituvchilar qo'shilmagan.") }}</div>
                     @endforelse
                 </div>
             </div>
@@ -1074,8 +1094,8 @@
         <section id="fikrlar">
             <div class="container">
                 <div class="text-center mb-5 reveal">
-                    <div class="section-eyebrow">Fikrlar</div>
-                    <h2 class="mt-2 section-title">Foydalanuvchilarimiz nima deydi</h2>
+                    <div class="section-eyebrow">{{ __('Fikrlar') }}</div>
+                    <h2 class="mt-2 section-title">{{ __('Foydalanuvchilarimiz nima deydi') }}</h2>
                     @if ($averageRating)
                         <div class="rating-summary mt-3">
                             <span class="stars">
@@ -1083,7 +1103,7 @@
                                     <i class="bi {{ $i <= round($averageRating) ? 'bi-star-fill' : 'bi-star' }}"></i>
                                 @endfor
                             </span>
-                            {{ number_format($averageRating, 1) }} / 5 · {{ $feedbackCount }} ta fikr
+                            {{ number_format($averageRating, 1) }} / 5 · {{ __(':count ta fikr', ['count' => $feedbackCount]) }}
                         </div>
                     @endif
                 </div>
@@ -1116,7 +1136,7 @@
                 @else
                     <div class="empty-feedback mb-5 reveal">
                         <i class="bi bi-chat-heart"></i>
-                        Hozircha fikrlar yo'q — birinchi bo'lib fikringizni qoldiring!
+                        {{ __("Hozircha fikrlar yo'q — birinchi bo'lib fikringizni qoldiring!") }}
                     </div>
                 @endif
 
@@ -1125,11 +1145,10 @@
                     <span class="orb orb-2"></span>
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-5">
-                            <div class="eyebrow-chip mb-3"><i class="bi bi-chat-quote"></i> Fikr qoldiring</div>
-                            <h3 class="fw-bold mb-3">Platforma haqida fikringiz biz uchun muhim</h3>
+                            <div class="eyebrow-chip mb-3"><i class="bi bi-chat-quote"></i> {{ __('Fikr qoldiring') }}</div>
+                            <h3 class="fw-bold mb-3">{{ __('Platforma haqida fikringiz biz uchun muhim') }}</h3>
                             <p style="color:#c7cbe0;" class="mb-0">
-                                Taklif, tanqid yoki minnatdorchiligingizni yozing. Fikringiz admin tomonidan tekshirilgach,
-                                shu sahifada ko'rinadi.
+                                {{ __("Taklif, tanqid yoki minnatdorchiligingizni yozing. Fikringiz admin tomonidan tekshirilgach, shu sahifada ko'rinadi.") }}
                             </p>
                         </div>
                         <div class="col-lg-7">
@@ -1144,30 +1163,30 @@
                                 </div>
                                 <div class="row g-3">
                                     <div class="col-sm-6">
-                                        <label for="fb-name" class="form-label-light">Ismingiz</label>
+                                        <label for="fb-name" class="form-label-light">{{ __('Ismingiz') }}</label>
                                         <input type="text" id="fb-name" name="name" maxlength="100"
                                             class="form-control @error('name') is-invalid @enderror"
-                                            value="{{ old('name', auth()->user()?->name) }}" placeholder="Masalan: Madina" required>
+                                            value="{{ old('name', auth()->user()?->name) }}" placeholder="{{ __('Masalan: Madina') }}" required>
                                         @error('name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="col-sm-6">
-                                        <label for="fb-role" class="form-label-light">Kimsiz? <span style="color:#8f95b2;">(ixtiyoriy)</span></label>
+                                        <label for="fb-role" class="form-label-light">{{ __('Kimsiz?') }} <span style="color:#8f95b2;">({{ __('ixtiyoriy') }})</span></label>
                                         <input type="text" id="fb-role" name="role" maxlength="100"
                                             class="form-control @error('role') is-invalid @enderror"
-                                            value="{{ old('role') }}" placeholder="11-sinf o'quvchisi, o'qituvchi...">
+                                            value="{{ old('role') }}" placeholder="{{ __("11-sinf o'quvchisi, o'qituvchi...") }}">
                                         @error('role')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="col-12">
-                                        <span class="form-label-light">Bahoingiz</span>
-                                        <div class="star-input" role="radiogroup" aria-label="Baho">
+                                        <span class="form-label-light">{{ __('Bahoingiz') }}</span>
+                                        <div class="star-input" role="radiogroup" aria-label="{{ __('Baho') }}">
                                             @for ($i = 5; $i >= 1; $i--)
                                                 <input type="radio" name="rating" id="star{{ $i }}" value="{{ $i }}"
                                                     {{ (int) old('rating', 5) === $i ? 'checked' : '' }}>
-                                                <label for="star{{ $i }}" title="{{ $i }} yulduz"><i class="bi bi-star-fill"></i></label>
+                                                <label for="star{{ $i }}" title="{{ __(':count yulduz', ['count' => $i]) }}"><i class="bi bi-star-fill"></i></label>
                                             @endfor
                                         </div>
                                         @error('rating')
@@ -1175,10 +1194,10 @@
                                         @enderror
                                     </div>
                                     <div class="col-12">
-                                        <label for="fb-message" class="form-label-light">Fikringiz</label>
+                                        <label for="fb-message" class="form-label-light">{{ __('Fikringiz') }}</label>
                                         <textarea id="fb-message" name="message" rows="4" maxlength="1000" minlength="10"
                                             class="form-control @error('message') is-invalid @enderror"
-                                            placeholder="Platforma sizga qanday yordam berdi?" required>{{ old('message') }}</textarea>
+                                            placeholder="{{ __('Platforma sizga qanday yordam berdi?') }}" required>{{ old('message') }}</textarea>
                                         <div class="d-flex justify-content-between gap-2">
                                             <div>
                                                 @error('message')
@@ -1190,7 +1209,7 @@
                                     </div>
                                     <div class="col-12">
                                         <button type="submit" class="btn btn-gold btn-lg px-4">
-                                            <i class="bi bi-send me-1"></i> Yuborish
+                                            <i class="bi bi-send me-1"></i> {{ __('Yuborish') }}
                                         </button>
                                     </div>
                                 </div>
@@ -1207,11 +1226,11 @@
                 <div class="final-cta text-center reveal zoom">
                     <span class="orb orb-1"></span>
                     <span class="orb orb-2"></span>
-                    <h2 class="mb-3">Bugundan o'rganishni boshlang</h2>
-                    <p class="mb-4" style="color:#c7cbe0;">Ro'yxatdan o'ting va o'qituvchilarning bepul darslari bilan tanishing.</p>
+                    <h2 class="mb-3">{{ __("Bugundan o'rganishni boshlang") }}</h2>
+                    <p class="mb-4" style="color:#c7cbe0;">{{ __("Ro'yxatdan o'ting va o'qituvchilarning bepul darslari bilan tanishing.") }}</p>
                     <div class="d-flex gap-3 justify-content-center flex-wrap">
-                        <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4">Ro'yxatdan o'tish</a>
-                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-4">Kirish</a>
+                        <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4">{{ __("Ro'yxatdan o'tish") }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-4">{{ __('Kirish') }}</a>
                     </div>
                 </div>
             </div>
@@ -1223,40 +1242,40 @@
                 <div class="row gy-4">
                     <div class="col-lg-4">
                         <h5 class="text-white mb-3">Dars<span style="color:var(--gold);">Qil</span></h5>
-                        <p class="small mb-0">O'qituvchilar video darslar, testlar va kitoblar joylaydigan, o'quvchilar esa
-                            o'z sur'atida o'rganadigan ta'lim platformasi.</p>
+                        <p class="small mb-0">{{ __("O'qituvchilar video darslar, testlar va kitoblar joylaydigan, o'quvchilar esa o'z sur'atida o'rganadigan ta'lim platformasi.") }}</p>
                     </div>
                     <div class="col-lg-2 col-6">
-                        <h6 class="mb-3">Platforma</h6>
+                        <h6 class="mb-3">{{ __('Platforma') }}</h6>
                         <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-                            <li><a href="#imkoniyatlar">Imkoniyatlar</a></li>
-                            <li><a href="#fanlar">Fanlar</a></li>
-                            <li><a href="#oqituvchilar">O'qituvchilar</a></li>
-                            <li><a href="#fikrlar">Fikrlar</a></li>
+                            <li><a href="#imkoniyatlar">{{ __('Imkoniyatlar') }}</a></li>
+                            <li><a href="{{ \App\Support\Localized::route('catalog.index') }}">{{ __('Fanlar') }}</a></li>
+                            <li><a href="{{ \App\Support\Localized::route('pricing') }}">{{ __('Narxlar') }}</a></li>
+                            <li><a href="{{ \App\Support\Localized::route('dtm-trial') }}">{{ __('DTM sinov testi') }}</a></li>
+                            <li><a href="#fikrlar">{{ __('Fikrlar') }}</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3 col-6">
-                        <h6 class="mb-3">Aloqa</h6>
+                        <h6 class="mb-3">{{ __('Aloqa') }}</h6>
                         <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
                             <li><a href="https://t.me/Anvarbek_Ergashev" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> Telegram</a></li>
                             <li><a href="tel:+998938731809"><i class="bi bi-telephone me-1"></i> +998 93 873 18 09</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3">
-                        <h6 class="mb-3">O'qituvchi bo'lishni xohlaysizmi?</h6>
-                        <p class="small mb-3">Darslaringizni joylang va o'quvchilarga bilim ulashing.</p>
-                        <a href="{{ route('register') }}" class="btn btn-outline-light btn-sm">Ro'yxatdan o'tish</a>
+                        <h6 class="mb-3">{{ __("O'qituvchi bo'lishni xohlaysizmi?") }}</h6>
+                        <p class="small mb-3">{{ __("Darslaringizni joylang va o'quvchilarga bilim ulashing.") }}</p>
+                        <a href="{{ route('register') }}" class="btn btn-outline-light btn-sm">{{ __("Ro'yxatdan o'tish") }}</a>
                     </div>
                 </div>
                 <hr class="my-4" style="border-color:#2A3157;">
                 <div class="d-flex justify-content-between flex-wrap gap-2 small">
-                    <span>© {{ date('Y') }} DarsQil. Barcha huquqlar himoyalangan.</span>
+                    <span>© {{ date('Y') }} DarsQil. {{ __('Barcha huquqlar himoyalangan.') }}</span>
                     <span class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('legal.offer') }}">Ommaviy oferta</a>
-                        <a href="{{ route('legal.privacy') }}">Maxfiylik siyosati</a>
-                        <a href="{{ route('legal.terms') }}">Foydalanish shartlari</a>
+                        <a href="{{ route('legal.offer') }}">{{ __('Ommaviy oferta') }}</a>
+                        <a href="{{ route('legal.privacy') }}">{{ __('Maxfiylik siyosati') }}</a>
+                        <a href="{{ route('legal.terms') }}">{{ __('Foydalanish shartlari') }}</a>
                     </span>
-                    <span>Muallif: <a href="https://t.me/Anvarbek_Ergashev" target="_blank" rel="noopener">Anvarbek Ergashev</a></span>
+                    <span>{{ __('Muallif:') }} <a href="https://t.me/Anvarbek_Ergashev" target="_blank" rel="noopener">Anvarbek Ergashev</a></span>
                 </div>
             </div>
         </footer>

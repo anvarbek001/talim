@@ -209,6 +209,7 @@ class StudentTestController extends Controller implements HasMiddleware
         return view('student.tests.result', [
             'attempt' => $attempt,
             'retakeType' => $attempt->testable ? $this->studentTestServ->typeOf($attempt->testable) : null,
+            'subjectBreakdown' => $this->studentTestServ->subjectBreakdown($attempt),
         ]);
     }
 }

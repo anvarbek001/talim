@@ -58,4 +58,15 @@ return [
     */
     'password_reset_enabled' => env('FEATURE_PASSWORD_RESET_ENABLED', true),
 
+    /*
+    | Mehmonlar uchun SI sinovi (bosh sahifa): ro'yxatdan o'tmagan foydalanuvchi
+    | bir IP'dan kuniga guest_ai_trial_per_ip marta mavzu bo'yicha 3 ta test
+    | savoli oladi. guest_ai_trial_daily_cap — butun sayt bo'yicha kunlik
+    | chegara (Gemini limitini mehmonlar tugatib qo'ymasligi uchun).
+    | Admin SI'ni o'chirsa (Setting::aiEnabled) sinov ham yopiladi.
+    */
+    'guest_ai_trial_enabled' => env('FEATURE_GUEST_AI_TRIAL_ENABLED', true),
+    'guest_ai_trial_per_ip' => (int) env('GUEST_AI_TRIAL_PER_IP', 2),
+    'guest_ai_trial_daily_cap' => (int) env('GUEST_AI_TRIAL_DAILY_CAP', 100),
+
 ];

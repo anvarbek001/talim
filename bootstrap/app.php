@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureUserCanUseInterestingLessons;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsPlatformMember;
 use App\Http\Middleware\EnsureUserIsUniversity;
+use App\Http\Middleware\SetPublicLocale;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'interesting' => EnsureUserCanUseInterestingLessons::class,
             'games.subscribed' => EnsureGamesSubscription::class,
             'ai.enabled' => EnsureAiEnabled::class,
+            'public.locale' => SetPublicLocale::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));

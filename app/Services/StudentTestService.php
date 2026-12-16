@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\DB;
 
 class StudentTestService
 {
+    /** Fan bo'yicha shu foizdan past natija — "zaif fan" (DTM tahlili). */
+    public const WEAK_SUBJECT_PERCENT = 60;
+
     /** @var array<string, class-string<Model>> */
     protected const TYPE_MAP = [
         'topic' => TopicTest::class,
@@ -334,6 +337,46 @@ class StudentTestService
         $this->authorizeAttempt($attempt, $userId);
 
         return $attempt->load(['answers.questionable', 'testable']);
+    }
+
+    /**
+     * DTM urinishi uchun fanlar kesimidagi natija — qaysi fan zaif ekanini
+     * ko'rsatish uchun (to'g'ri javoblar ulushi WEAK_SUBJECT_PERCENT dan
+     * past bo'lsa — zaif). DTM bo'lmagan testlar uchun bo'sh to'plam.
+     *
+     * @return Collection<int, array{subject: string, score: float, max: float, percent: int, isWeak: bool}>
+     */
+    public function subjectBreakdown(TestAttempt $attempt): Collection
+    {
+        if ($attempt->testable_type !== DtmTest::class) {
+            return collect();
+        }
+
+        $answers = $attempt->answers->where('questionable_type', DtmTestQuestion::class);
+
+        $questions = DtmTestQuestion::query()
+            ->whereIn('id', $answers->pluck('questionable_id'))
+            ->with('science:id,title')
+            ->get(['id', 'science_id', 'block'])
+            ->keyBy('id');
+
+        return $answers
+            ->groupBy(fn (TestAttemptAnswer $answer) => $questions->get($answer->questionable_id)?->science?->title ?? __('Boshqa'))
+            ->map(function (Collection $subjectAnswers, string $subject): array {
+                $score = (float) $subjectAnswers->sum('score');
+                $max = (float) $subjectAnswers->sum('max_score');
+                $percent = $max > 0 ? (int) round($score / $max * 100) : 0;
+
+                return [
+                    'subject' => $subject,
+                    'score' => round($score, 2),
+                    'max' => round($max, 2),
+                    'percent' => $percent,
+                    'isWeak' => $percent < self::WEAK_SUBJECT_PERCENT,
+                ];
+            })
+            ->sortBy('percent')
+            ->values();
     }
 
     public function pendingWrittenAnswers(int $teacherId): EloquentCollection

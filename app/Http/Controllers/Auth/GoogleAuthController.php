@@ -58,7 +58,7 @@ class GoogleAuthController extends Controller
             $googleUser = $this->googleDriver()->user();
         } catch (Throwable) {
             return redirect()->route('login')
-                ->with('error', "Google orqali kirishda xatolik yuz berdi. Qayta urinib ko'ring.");
+                ->with('error', __("Google orqali kirishda xatolik yuz berdi. Qayta urinib ko'ring."));
         }
 
         $profile = [
@@ -106,7 +106,7 @@ class GoogleAuthController extends Controller
     {
         if (! $request->session()->has('google_pending') && ! $request->session()->has('google_pending_user_id')) {
             return redirect()->route('login')
-                ->with('error', "Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring.");
+                ->with('error', __("Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring."));
         }
 
         return view('auth.google-choose-role');
@@ -138,7 +138,7 @@ class GoogleAuthController extends Controller
 
         if (! $profile) {
             return redirect()->route('login')
-                ->with('error', "Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring.");
+                ->with('error', __("Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring."));
         }
 
         $request->session()->forget('google_pending');

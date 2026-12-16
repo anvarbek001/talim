@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, follow">
-        <title>Kirish — DarsQil</title>
+        <title>{{ __('Kirish') }} — DarsQil</title>
 
         <link
             href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -141,19 +141,23 @@
 
         <div class="container position-relative py-5">
             <div class="text-center mb-4">
-                <a href="{{ url('/') }}" class="brand-link">Dars<span>Qil</span></a>
+                <a href="{{ \App\Support\Localized::route('welcome') }}" class="brand-link">Dars<span>Qil</span></a>
             </div>
+            @include('partials.auth-lang-switch')
 
             <div class="row justify-content-center">
                 <div class="col-lg-5 col-md-7">
                     <div class="auth-card">
-                        <div class="auth-eyebrow mb-2">Xush kelibsiz</div>
-                        <h3 class="mb-4">Hisobingizga kiring</h3>
+                        <div class="auth-eyebrow mb-2">{{ __('Xush kelibsiz') }}</div>
+                        <h3 class="mb-4">{{ __('Hisobingizga kiring') }}</h3>
 
                         @if (session('status'))
                             <div class="status-box mb-4">
                                 {{ session('status') }}
                             </div>
+                        @endif
+                        @if (session('error'))
+                            <div class="alert alert-danger small mb-4">{{ session('error') }}</div>
                         @endif
 
                         <form method="POST" action="{{ route('login') }}">
@@ -207,7 +211,7 @@
                         @if (config('services.google.client_id'))
                             <div class="d-flex align-items-center gap-3 my-4">
                                 <hr class="flex-grow-1" style="border-color:#E7E4DA;">
-                                <span class="text-muted small">yoki</span>
+                                <span class="text-muted small">{{ __('yoki') }}</span>
                                 <hr class="flex-grow-1" style="border-color:#E7E4DA;">
                             </div>
                             <a href="{{ route('google.redirect') }}"

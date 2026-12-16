@@ -20,6 +20,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\ClickPaymentController;
 use App\Http\Controllers\DarsController;
 use App\Http\Controllers\DtmTestController;
+use App\Http\Controllers\DtmTrialController;
 use App\Http\Controllers\FanController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GamePlayController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\GameSetController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupInviteController;
 use App\Http\Controllers\GroupPlanController;
+use App\Http\Controllers\GuestAiTrialController;
 use App\Http\Controllers\GuruhController;
 use App\Http\Controllers\InterestingLessonController;
 use App\Http\Controllers\LanguageExamTestController;
@@ -35,7 +37,9 @@ use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\LiveSessionController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SertifikatTestController;
 use App\Http\Controllers\SitemapController;
@@ -66,7 +70,31 @@ use App\Http\Controllers\YesNoPlayController;
 use App\Http\Controllers\YoutubeAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+Route::get('/', [WelcomeController::class, 'index'])->middleware('public.locale:uz')->name('welcome');
+
+// Ochiq sahifalar (ro'yxatdan o'tmasdan) — o'zbekcha prefiksiz, ruscha /ru bilan.
+// Ikkalasi ham bir xil controller'ga boradi, til SetPublicLocale orqali o'rnatiladi
+// (qarang: App\Support\Localized — hreflang va tilga mos havolalar).
+$publicPages = function (): void {
+    Route::get('/fanlar', [PublicCatalogController::class, 'index'])->name('catalog.index');
+    Route::get('/fan/{slug}', [PublicCatalogController::class, 'science'])->name('catalog.science');
+    Route::get('/oqituvchi/{teacher}', [PublicCatalogController::class, 'teacher'])->name('catalog.teacher');
+    Route::get('/dars/{lesson}', [PublicCatalogController::class, 'lesson'])->name('catalog.lesson');
+    Route::get('/narxlar', [PricingController::class, 'index'])->name('pricing');
+    Route::get('/dtm-sinov', [DtmTrialController::class, 'index'])->name('dtm-trial');
+};
+
+Route::middleware('public.locale:uz')->group($publicPages);
+Route::prefix('ru')->name('ru.')->middleware('public.locale:ru')->group(function () use ($publicPages): void {
+    Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+    $publicPages();
+});
+
+// Bosh sahifadagi "SI'ni sinab ko'ring" — mehmonlar uchun (kunlik chegara controller ichida).
+Route::post('/si-sinov', GuestAiTrialController::class)
+    ->middleware('throttle:6,1')
+    ->name('guest-ai-trial');
+
 Route::post('/feedback', [FeedbackController::class, 'store'])
     ->middleware('throttle:5,10')
     ->name('feedback.store');

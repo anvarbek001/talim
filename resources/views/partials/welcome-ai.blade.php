@@ -12,41 +12,40 @@
     <div class="container position-relative">
         <div class="row align-items-center gy-5">
             <div class="col-lg-6">
-                <div class="ai-eyebrow reveal"><span class="ai-spark"><i class="bi bi-stars"></i></span> {{ $aiLive ? 'Yangi · Ishga tushdi' : 'Tez orada · Yangi imkoniyat' }}</div>
+                <div class="ai-eyebrow reveal"><span class="ai-spark"><i class="bi bi-stars"></i></span> {{ $aiLive ? __('Yangi · Ishga tushdi') : __('Tez orada · Yangi imkoniyat') }}</div>
                 <h2 class="ai-title reveal" style="--d:.08s;">
                     @if ($aiLive)
-                        DarsQil'da <span class="ai-gradient">sun'iy intellekt</span> ishga tushdi
+                        {!! __("DarsQil'da :ai ishga tushdi", ['ai' => '<span class="ai-gradient">'.e(__("sun'iy intellekt")).'</span>']) !!}
                     @else
-                        DarsQil'ga <span class="ai-gradient">sun'iy intellekt</span> keladi
+                        {!! __("DarsQil'ga :ai keladi", ['ai' => '<span class="ai-gradient">'.e(__("sun'iy intellekt")).'</span>']) !!}
                     @endif
                 </h2>
                 <p class="ai-lead reveal" style="--d:.16s;">
-                    Shaxsiy SI yordamchi o'qituvchining soatlab vaqtini tejaydi, o'quvchiga esa xatolarini tushunib,
-                    imtihonga tezroq tayyorlanishga yordam beradi.
+                    {{ __("Shaxsiy SI yordamchi o'qituvchining soatlab vaqtini tejaydi, o'quvchiga esa xatolarini tushunib, imtihonga tezroq tayyorlanishga yordam beradi.") }}
                 </p>
 
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6 reveal" style="--d:.22s;">
                         <div class="ai-card">
-                            <div class="ai-card-head"><i class="bi bi-person-video3"></i> O'qituvchilar uchun</div>
+                            <div class="ai-card-head"><i class="bi bi-person-video3"></i> {{ __("O'qituvchilar uchun") }}</div>
                             <ul>
-                                <li><i class="bi bi-lightning-charge-fill"></i> Mavzudan testlarni soniyalarda tuzish</li>
+                                <li><i class="bi bi-lightning-charge-fill"></i> {{ __('Mavzudan testlarni soniyalarda tuzish') }}</li>
                                 @if ($aiLive)
-                                    <li><i class="bi bi-diagram-3-fill"></i> Bo'lim va mavzular rejasini tuzish</li>
+                                    <li><i class="bi bi-diagram-3-fill"></i> {{ __("Bo'lim va mavzular rejasini tuzish") }}</li>
                                 @endif
-                                <li><i class="bi bi-controller"></i> O'yinlar uchun tayyor kontent</li>
-                                <li><i class="bi bi-graph-up-arrow"></i> O'quvchilar natijalari tahlili</li>
+                                <li><i class="bi bi-controller"></i> {{ __("O'yinlar uchun tayyor kontent") }}</li>
+                                <li><i class="bi bi-graph-up-arrow"></i> {{ __("O'quvchilar natijalari tahlili") }}</li>
                             </ul>
                         </div>
                     </div>
                     <div class="col-sm-6 reveal" style="--d:.3s;">
                         <div class="ai-card">
-                            <div class="ai-card-head"><i class="bi bi-mortarboard-fill"></i> O'quvchilar uchun</div>
+                            <div class="ai-card-head"><i class="bi bi-mortarboard-fill"></i> {{ __("O'quvchilar uchun") }}</div>
                             <ul>
-                                <li><i class="bi bi-question-circle-fill"></i> "Nega xato?" — oddiy tilda izoh</li>
-                                <li><i class="bi bi-bullseye"></i> Zaif mavzularni aniqlash</li>
+                                <li><i class="bi bi-question-circle-fill"></i> {{ __('"Nega xato?" — oddiy tilda izoh') }}</li>
+                                <li><i class="bi bi-bullseye"></i> {{ __('Zaif mavzularni aniqlash') }}</li>
                                 @unless ($aiLive)
-                                    <li><i class="bi bi-calendar2-check-fill"></i> Shaxsiy tayyorlanish rejasi</li>
+                                    <li><i class="bi bi-calendar2-check-fill"></i> {{ __('Shaxsiy tayyorlanish rejasi') }}</li>
                                 @endunless
                             </ul>
                         </div>
@@ -56,19 +55,25 @@
                 <div class="d-flex flex-wrap align-items-center gap-3 reveal" style="--d:.38s;">
                     @auth
                         <a href="{{ route('dashboard') }}" class="btn btn-gold btn-lg px-4 ai-cta">
-                            <i class="bi bi-stars me-1"></i> SI'ni sinab ko'rish
+                            <i class="bi bi-stars me-1"></i> {{ __("SI'ni sinab ko'rish") }}
                         </a>
                     @else
                         <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4 ai-cta">
-                            <i class="bi bi-rocket-takeoff-fill me-1"></i> {{ $aiLive ? "Ro'yxatdan o'tib sinab ko'ring" : "Hoziroq qo'shiling" }}
+                            <i class="bi bi-rocket-takeoff-fill me-1"></i> {{ $aiLive ? __("Ro'yxatdan o'tib sinab ko'ring") : __("Hoziroq qo'shiling") }}
                         </a>
                     @endauth
                     @if ($aiLive)
-                        <span class="ai-note"><i class="bi bi-check-circle-fill"></i> SI test rejimida ishlayapti — Premium obunachilar uchun bonus, har vazifadan kuniga {{ \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT }} marta</span>
+                        <span class="ai-note"><i class="bi bi-check-circle-fill"></i> {{ __('SI test rejimida ishlayapti — Premium obunachilar uchun bonus, har vazifadan kuniga :count marta', ['count' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}</span>
                     @else
-                        <span class="ai-note"><i class="bi bi-bell-fill"></i> SI ishga tushganda birinchilardan bo'lib foydalanasiz</span>
+                        <span class="ai-note"><i class="bi bi-bell-fill"></i> {{ __("SI ishga tushganda birinchilardan bo'lib foydalanasiz") }}</span>
                     @endif
                 </div>
+
+                @guest
+                    @if ($aiLive && config('features.guest_ai_trial_enabled'))
+                        @include('partials.guest-ai-trial')
+                    @endif
+                @endguest
             </div>
 
             <div class="col-lg-6 reveal zoom" style="--d:.2s;">
@@ -79,20 +84,20 @@
                             <span class="ai-chat-avatar"><i class="bi bi-stars"></i></span>
                             <div>
                                 <div class="ai-chat-name">DarsQil SI</div>
-                                <div class="ai-chat-status"><span class="ai-online"></span> <span id="aiChatStatus">onlayn</span></div>
+                                <div class="ai-chat-status"><span class="ai-online"></span> <span id="aiChatStatus">{{ __('onlayn') }}</span></div>
                             </div>
                         </div>
                         <div class="ai-tabs" role="tablist">
-                            <button type="button" class="ai-tab is-active" data-ai-tab="teacher" role="tab">O'qituvchi</button>
-                            <button type="button" class="ai-tab" data-ai-tab="student" role="tab">O'quvchi</button>
+                            <button type="button" class="ai-tab is-active" data-ai-tab="teacher" role="tab">{{ __("O'qituvchi") }}</button>
+                            <button type="button" class="ai-tab" data-ai-tab="student" role="tab">{{ __("O'quvchi") }}</button>
                         </div>
                     </div>
                     <div class="ai-chat-body" id="aiChatBody" aria-live="polite"></div>
                     <div class="ai-chat-input">
-                        <span id="aiChatInput">Xabar yozing...</span>
+                        <span id="aiChatInput">{{ __('Xabar yozing...') }}</span>
                         <span class="ai-send"><i class="bi bi-send-fill"></i></span>
                     </div>
-                    <div class="ai-demo-label">{{ $aiLive ? 'Namuna suhbat' : 'Namuna · tez orada' }}</div>
+                    <div class="ai-demo-label">{{ $aiLive ? __('Namuna suhbat') : __('Namuna · tez orada') }}</div>
                 </div>
                 </div>
             </div>

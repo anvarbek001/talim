@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
-    <title>Rolni tanlang — DarsQil</title>
+    <title>{{ __('Rolni tanlang') }} — DarsQil</title>
 
     <link
         href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -170,38 +170,39 @@
 
     <div class="container position-relative py-5">
         <div class="text-center mb-4">
-            <a href="{{ url('/') }}" class="brand-link">Dars<span>Qil</span></a>
+            <a href="{{ \App\Support\Localized::route('welcome') }}" class="brand-link">Dars<span>Qil</span></a>
         </div>
+        @include('partials.auth-lang-switch')
 
         <div class="row justify-content-center">
             <div class="col-lg-5 col-md-7">
                 <div class="auth-card">
-                    <div class="auth-eyebrow mb-2">Deyarli tayyor</div>
-                    <h3 class="mb-4">Rolingizni tanlang</h3>
+                    <div class="auth-eyebrow mb-2">{{ __('Deyarli tayyor') }}</div>
+                    <h3 class="mb-4">{{ __('Rolingizni tanlang') }}</h3>
 
                     <div class="google-account-chip">
                         <i class="bi bi-google"></i>
-                        <span>{{ session('google_pending.email') }} bilan davom etyapsiz</span>
+                        <span>{{ __(':email bilan davom etyapsiz', ['email' => session('google_pending.email')]) }}</span>
                     </div>
 
                     <form method="POST" action="{{ route('google.complete') }}">
                         @csrf
 
                         <div class="mb-4">
-                            <label class="form-label d-block">Rol</label>
+                            <label class="form-label d-block">{{ __('Rol') }}</label>
                             <div class="role-select">
                                 <div class="role-option">
                                     <input type="radio" id="role_student" name="role" value="student"
                                         {{ (old('role') === 'student' || session('google_signup_role') === 'student') ? 'checked' : '' }} required>
                                     <label for="role_student">
-                                        <i class="bi bi-mortarboard"></i> O'quvchiman
+                                        <i class="bi bi-mortarboard"></i> {{ __("O'quvchiman") }}
                                     </label>
                                 </div>
                                 <div class="role-option">
                                     <input type="radio" id="role_teacher" name="role" value="teacher"
                                         {{ (old('role') === 'teacher' || session('google_signup_role') === 'teacher') ? 'checked' : '' }} required>
                                     <label for="role_teacher">
-                                        <i class="bi bi-person-workspace"></i> O'qituvchiman
+                                        <i class="bi bi-person-workspace"></i> {{ __("O'qituvchiman") }}
                                     </label>
                                 </div>
                             </div>

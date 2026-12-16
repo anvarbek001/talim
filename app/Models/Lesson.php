@@ -64,6 +64,14 @@ class Lesson extends Model
      * True for the earliest lessons of each science — always watchable,
      * even if priced and not purchased.
      */
+    /**
+     * Darsning ochiq sahifasi manzili uchun: "45-html-teglari".
+     */
+    public function publicSlug(): string
+    {
+        return $this->id.'-'.Science::slugify((string) $this->title);
+    }
+
     public function isFreePreview(): bool
     {
         $earlierCount = static::where('science_id', $this->science_id)

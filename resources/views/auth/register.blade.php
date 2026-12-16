@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, follow">
-        <title>Ro'yxatdan o'tish — DarsQil</title>
+        <title>{{ __("Ro'yxatdan o'tish") }} — DarsQil</title>
 
         <link
             href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -177,14 +177,15 @@
 
         <div class="container position-relative py-5">
             <div class="text-center mb-4">
-                <a href="{{ url('/') }}" class="brand-link">Dars<span>Qil</span></a>
+                <a href="{{ \App\Support\Localized::route('welcome') }}" class="brand-link">Dars<span>Qil</span></a>
             </div>
+            @include('partials.auth-lang-switch')
 
             <div class="row justify-content-center">
                 <div class="col-lg-5 col-md-7">
                     <div class="auth-card">
-                        <div class="auth-eyebrow mb-2">Bizga qo'shiling</div>
-                        <h3 class="mb-4">Yangi hisob yarating</h3>
+                        <div class="auth-eyebrow mb-2">{{ __("Bizga qo'shiling") }}</div>
+                        <h3 class="mb-4">{{ __('Yangi hisob yarating') }}</h3>
 
                         <form method="POST" action="{{ route('register') }}">
                             @csrf
@@ -202,20 +203,20 @@
 
                             {{-- Role --}}
                             <div class="mb-3">
-                                <label class="form-label d-block">Rol</label>
+                                <label class="form-label d-block">{{ __('Rol') }}</label>
                                 <div class="role-select">
                                     <div class="role-option">
                                         <input type="radio" id="role_student" name="role" value="student"
                                             {{ old('role') == 'student' ? 'checked' : '' }} required>
                                         <label for="role_student">
-                                            <i class="bi bi-mortarboard"></i> O'quvchiman
+                                            <i class="bi bi-mortarboard"></i> {{ __("O'quvchiman") }}
                                         </label>
                                     </div>
                                     <div class="role-option">
                                         <input type="radio" id="role_teacher" name="role" value="teacher"
                                             {{ old('role') == 'teacher' ? 'checked' : '' }} required>
                                         <label for="role_teacher">
-                                            <i class="bi bi-person-workspace"></i> O'qituvchiman
+                                            <i class="bi bi-person-workspace"></i> {{ __("O'qituvchiman") }}
                                         </label>
                                     </div>
                                 </div>
@@ -269,16 +270,18 @@
                             </div>
 
                             <p class="text-muted small mt-3 mb-0">
-                                Ro'yxatdan o'tish orqali <a href="{{ route('legal.terms') }}" target="_blank">Foydalanish shartlari</a>,
-                                <a href="{{ route('legal.privacy') }}" target="_blank">Maxfiylik siyosati</a> va
-                                <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a>ga rozilik bildirasiz.
+                                {!! __("Ro'yxatdan o'tish orqali :terms, :privacy va :offer shartlariga rozilik bildirasiz.", [
+                                    'terms' => '<a href="'.e(route('legal.terms')).'" target="_blank">'.e(__('Foydalanish shartlari')).'</a>',
+                                    'privacy' => '<a href="'.e(route('legal.privacy')).'" target="_blank">'.e(__('Maxfiylik siyosati')).'</a>',
+                                    'offer' => '<a href="'.e(route('legal.offer')).'" target="_blank">'.e(__('Ommaviy oferta')).'</a>',
+                                ]) !!}
                             </p>
                         </form>
 
                         @if (config('services.google.client_id'))
                             <div class="d-flex align-items-center gap-3 my-4">
                                 <hr class="flex-grow-1" style="border-color:#E7E4DA;">
-                                <span class="text-muted small">yoki</span>
+                                <span class="text-muted small">{{ __('yoki') }}</span>
                                 <hr class="flex-grow-1" style="border-color:#E7E4DA;">
                             </div>
                             {{-- Tanlangan rol (o'quvchi/o'qituvchi) bosilgan paytda ?role= sifatida qo'shib yuboriladi. --}}

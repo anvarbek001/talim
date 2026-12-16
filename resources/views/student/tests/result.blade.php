@@ -53,6 +53,35 @@
             @endif
         </div>
 
+        @if (! empty($subjectBreakdown) && $subjectBreakdown->isNotEmpty())
+            @php
+                $weakSubjects = $subjectBreakdown->where('isWeak', true)->pluck('subject');
+            @endphp
+            <div class="card fade-up" style="animation-delay:.07s;">
+                <div class="card-head">
+                    <div class="card-title">Fanlar bo'yicha tahlil</div>
+                </div>
+                <div class="subject-breakdown">
+                    @foreach ($subjectBreakdown as $row)
+                        <div class="subject-row">
+                            <div class="subject-row-head">
+                                <span>{{ $row['subject'] }}</span>
+                                <span class="{{ $row['isWeak'] ? 'text-danger' : 'text-success' }}">{{ $row['score'] }} / {{ $row['max'] }} · {{ $row['percent'] }}%</span>
+                            </div>
+                            <div class="subject-bar"><span style="width: {{ $row['percent'] }}%; background: {{ $row['isWeak'] ? '#e5484d' : '#1f8a70' }};"></span></div>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="subject-advice">
+                    @if ($weakSubjects->isNotEmpty())
+                        <i class="bi bi-lightbulb"></i> Kuchaytirish kerak: <strong>{{ $weakSubjects->join(', ') }}</strong>. Shu fanlar bo'yicha darslarni takrorlab, testni qayta ishlang.
+                    @else
+                        <i class="bi bi-trophy"></i> Barcha fanlar bo'yicha natija yaxshi — davom eting!
+                    @endif
+                </p>
+            </div>
+        @endif
+
         <div class="card fade-up" style="animation-delay:.1s;">
             <div class="card-head">
                 <div class="card-title">Savollar bo'yicha natija</div>
@@ -106,6 +135,11 @@
     </div>
 
     <style>
+        .subject-breakdown { display: grid; gap: 12px; }
+        .subject-row-head { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+        .subject-bar { height: 8px; border-radius: 99px; background: #eceaf3; overflow: hidden; }
+        .subject-bar span { display: block; height: 100%; border-radius: 99px; }
+        .subject-advice { margin: 14px 0 0; font-size: .9rem; }
         .page-head {
             margin-bottom: 20px;
         }

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
-    <title>Ro'yxatdan o'tish — DarsQil</title>
+    <title>{{ __("Ro'yxatdan o'tish") }} — DarsQil</title>
 
     <link
         href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -175,14 +175,15 @@
 
     <div class="container position-relative py-5">
         <div class="text-center mb-4">
-            <a href="{{ url('/') }}" class="brand-link">Dars<span>Qil</span></a>
+            <a href="{{ \App\Support\Localized::route('welcome') }}" class="brand-link">Dars<span>Qil</span></a>
         </div>
+        @include('partials.auth-lang-switch')
 
         <div class="row justify-content-center">
             <div class="col-lg-5 col-md-7">
                 <div class="auth-card">
-                    <div class="auth-eyebrow mb-2">Bizga qo'shiling</div>
-                    <h3 class="mb-4">Yangi hisob yarating</h3>
+                    <div class="auth-eyebrow mb-2">{{ __("Bizga qo'shiling") }}</div>
+                    <h3 class="mb-4">{{ __('Yangi hisob yarating') }}</h3>
 
                     <form method="POST" action="{{ route('registerUniversity') }}">
                         @csrf
@@ -205,7 +206,7 @@
                                 autocomplete="name"> --}}
                             <select name="university_id" id="university_id" class="form-select" required autofocus
                                 autocomplete="university_id">
-                                <option value="">OTM ni tanlang</option>
+                                <option value="">{{ __('OTM ni tanlang') }}</option>
                                 @foreach ($universities as $unver)
                                     <option value="{{ $unver->id }}">{{ $unver->title }}</option>
                                 @endforeach

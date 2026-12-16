@@ -7,10 +7,10 @@ use App\Models\DtmTest;
 use App\Models\Feedback;
 use App\Models\LanguageExamTest;
 use App\Models\Lesson;
-use App\Models\Science;
 use App\Models\SertifikatTest;
 use App\Models\TopicTest;
 use App\Models\User;
+use App\Services\PublicCatalogService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -34,24 +34,10 @@ class WelcomeController extends Controller
      */
     protected function data(): array
     {
-        $sciences = Science::has('lessons')
-            ->withCount('lessons')
-            ->orderByDesc('lessons_count')
-            ->take(12)
-            ->get();
+        $catalog = app(PublicCatalogService::class);
+        ['active' => $activeSciences, 'upcoming' => $upcomingSciences] = $catalog->sciences();
 
-        if ($sciences->isEmpty()) {
-            $sciences = Science::orderBy('title')->take(12)->get();
-        }
-
-        $teachers = $this->roleExists('teacher')
-            ? User::role('teacher')
-                ->withCount('lessons')
-                ->with(['lessons.science'])
-                ->orderByDesc('lessons_count')
-                ->take(4)
-                ->get()
-            : collect();
+        $teachers = $catalog->publicTeachers()->take(4)->values();
 
         $feedbacks = Feedback::approved()->latest()->take(9)->get();
 
@@ -63,8 +49,9 @@ class WelcomeController extends Controller
                 'tests_count' => TopicTest::count() + DtmTest::count() + SertifikatTest::count() + LanguageExamTest::count(),
                 'books_count' => Book::count(),
             ],
-            'sciencesCount' => Science::count(),
-            'sciences' => $sciences,
+            'sciencesCount' => $activeSciences->count(),
+            'sciences' => $activeSciences->take(12)->values(),
+            'upcomingSciences' => $upcomingSciences,
             'teachers' => $teachers,
             'latestLesson' => Lesson::with(['science', 'user'])->latest()->first(),
             'feedbacks' => $feedbacks,

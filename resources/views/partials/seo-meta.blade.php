@@ -33,7 +33,7 @@
 <meta property="og:description" content="{{ $seoDescription }}">
 <meta property="og:url" content="{{ $seoUrl }}">
 <meta property="og:site_name" content="{{ config('seo.site_name') }}">
-<meta property="og:locale" content="uz_UZ">
+<meta property="og:locale" content="{{ app()->getLocale() === 'ru' ? 'ru_RU' : 'uz_UZ' }}">
 @if ($seoImage)
     <meta property="og:image" content="{{ asset(ltrim($seoImage, '/')) }}">
     <meta property="og:image:width" content="1200">

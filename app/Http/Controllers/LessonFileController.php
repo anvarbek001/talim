@@ -7,6 +7,7 @@ use App\Models\LessonFile;
 use App\Models\User;
 use App\Services\PurchaseService;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -18,7 +19,9 @@ class LessonFileController extends Controller implements HasMiddleware
 
     public static function middleware(): array
     {
-        return ['auth'];
+        // thumbnail/embed — mehmonlarga ham ochiq (ochiq dars sahifalari uchun),
+        // ruxsat assertCanView() ichida: mehmon faqat bepul darsni ko'radi.
+        return [new Middleware('auth', except: ['thumbnail', 'embed'])];
     }
 
     /**
@@ -99,8 +102,14 @@ class LessonFileController extends Controller implements HasMiddleware
     {
         /** @var Lesson $lesson */
         $lesson = $lessonFile->lesson()->with('section')->firstOrFail();
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Auth::user();
+
+        if (! $user) {
+            abort_unless($lesson->isFreePreview() || ($lesson->section && $lesson->section->isFree()), 403);
+
+            return;
+        }
 
         $canView = (int) $lesson->user_id === (int) $user->id
             || $user->hasRole('admin')
