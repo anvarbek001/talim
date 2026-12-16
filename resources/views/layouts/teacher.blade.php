@@ -1238,6 +1238,7 @@
         </script>
         @yield('scripts')
         @stack('scripts')
+        @include('layouts.partials.claude-fab')
     </body>
 
 </html>

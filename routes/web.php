@@ -17,6 +17,7 @@ use App\Http\Controllers\AiInsightsController;
 use App\Http\Controllers\AnagrammaController;
 use App\Http\Controllers\AnagrammaPlayController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\ClaudeGuideController;
 use App\Http\Controllers\ClickPaymentController;
 use App\Http\Controllers\DarsController;
 use App\Http\Controllers\DtmTestController;
@@ -130,6 +131,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/subscription-price', [ProfileController::class, 'updateSubscriptionPrice'])->name('profile.subscription-price');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Claude konnektori qo'llanmasi: kim ulay oladi va qanday ulanadi (o'ngdagi yumaloq tugma).
+    Route::get('/claude-ulash', ClaudeGuideController::class)->middleware('platform')->name('claude-guide');
 
     // O'z Claude API kalitini ulash — ulangan bo'lsa SI uning kaliti orqali ishlaydi.
     Route::controller(AiConnectionController::class)->middleware('claude.connect')->prefix('ai/connection')->name('ai-connection.')->group(function () {

@@ -68,6 +68,7 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
             'balance' => 'integer',
             'claude_api_key' => 'encrypted',
             'claude_connected_at' => 'datetime',
+            'ai_trial_used_at' => 'datetime',
         ];
     }
 
@@ -91,7 +92,48 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
     {
         return $this->hasOwnClaudeKey()
             || $this->hasRole('admin')
-            || (Setting::aiEnabled() && $this->hasSubscriberAiAccess());
+            || (Setting::aiEnabled() && ($this->hasAiTrialLeft() || $this->hasSubscriberAiAccess()));
+    }
+
+    /**
+     * Obunasiz foydalanuvchi SI'ni bir marta bepul sinab ko'rishi mumkin
+     * (admin SI'ni yoqqan bo'lsa). Sinovdan keyin Premium taklif qilinadi.
+     */
+    public function hasAiTrialLeft(): bool
+    {
+        return $this->ai_trial_used_at === null;
+    }
+
+    /**
+     * SI hozir faqat bepul sinov hisobidan ochiqmi (obuna yo'q, sinov ishlatilmagan).
+     */
+    public function isOnAiTrial(): bool
+    {
+        return Setting::aiEnabled()
+            && $this->hasAiTrialLeft()
+            && ! $this->hasOwnClaudeKey()
+            && ! $this->hasRole('admin')
+            && ! $this->hasSubscriberAiAccess();
+    }
+
+    /**
+     * Claude konnektori (claude.ai → DarsQil MCP) faqat Premium o'qituvchi,
+     * obunasi faol o'quvchi va adminga ochiq. Bepul SI sinovi bunga kirmaydi.
+     */
+    public function canConnectClaude(): bool
+    {
+        return $this->hasRole('admin') || $this->hasSubscriberAiAccess();
+    }
+
+    /**
+     * SI yoki Claude yopiq bo'lsa foydalanuvchini qayerga yo'naltirish kerak:
+     * o'qituvchini Premium paketga, o'quvchini o'qituvchilar obunasiga.
+     */
+    public function aiUpgradeUrl(): string
+    {
+        return $this->hasRole('teacher')
+            ? route('teacher-plans.index').'#premium'
+            : route('student-teachers.index');
     }
 
     /**

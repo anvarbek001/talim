@@ -8,7 +8,9 @@ use App\Mcp\Tools\ListMyTestsTool;
 use App\Mcp\Tools\ListSubjectsTool;
 use App\Mcp\Tools\MyResultsTool;
 use App\Mcp\Tools\StudentResultsTool;
+use App\Models\AllAccessPlan;
 use App\Models\Grade;
+use App\Models\Purchase;
 use App\Models\Science;
 use App\Models\Section;
 use App\Models\TestAttempt;
@@ -24,10 +26,25 @@ beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
 });
 
-function mcpUser(string $role): User
+/**
+ * Claude konnektori faqat obunachilarga ochiq: o'qituvchiga Premium, o'quvchiga o'qituvchi obunasi beriladi.
+ */
+function mcpUser(string $role, bool $subscribed = true): User
 {
     $user = User::factory()->create();
     $user->assignRole($role);
+
+    if ($subscribed) {
+        $teacherSubscription = $role === 'student' ? User::factory()->create() : null;
+
+        Purchase::create([
+            'user_id' => $user->id,
+            'purchasable_type' => $teacherSubscription ? User::class : AllAccessPlan::class,
+            'purchasable_id' => $teacherSubscription?->id ?? AllAccessPlan::current()->id,
+            'price' => 50000,
+            'expires_at' => now()->addMonth(),
+        ]);
+    }
 
     return $user;
 }
@@ -78,6 +95,37 @@ function mcpToolNames(): array
 
 test('the mcp endpoint requires an oauth token', function () {
     $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])->assertUnauthorized();
+});
+
+test('claude cannot be connected without a subscription', function () {
+    $teacher = mcpUser('teacher', subscribed: false);
+    $student = mcpUser('student', subscribed: false);
+
+    foreach ([$teacher, $student] as $user) {
+        Passport::actingAs($user, ['mcp:use']);
+        $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 7, 'method' => 'tools/list', 'params' => []])
+            ->assertForbidden()
+            ->assertJsonPath('id', 7)
+            ->assertJsonPath('error.code', -32001);
+    }
+});
+
+test('the authorization screen offers premium instead of approval to non subscribers', function () {
+    $user = mcpUser('teacher', subscribed: false);
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('Claude', ['https://claude.ai/api/mcp/auth_callback']);
+
+    $this->actingAs($user)->get(route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'redirect_uri' => 'https://claude.ai/api/mcp/auth_callback',
+        'response_type' => 'code',
+        'scope' => 'mcp:use',
+        'state' => 'xyz',
+        'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', str_repeat('a', 64), true)), '+/', '-_'), '='),
+        'code_challenge_method' => 'S256',
+    ]))->assertOk()
+        ->assertSee('Claude konnektori Premium obunachilar uchun')
+        ->assertSee(route('teacher-plans.index'), false)
+        ->assertDontSee('id="authorizeForm"', false);
 });
 
 test('oauth discovery metadata is published for claude', function () {

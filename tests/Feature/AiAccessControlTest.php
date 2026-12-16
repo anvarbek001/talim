@@ -43,6 +43,11 @@ function giveTeacherSubscription(User $student, User $teacher, ?DateTimeInterfac
     ]);
 }
 
+function useAiTrial(User $user): void
+{
+    $user->forceFill(['ai_trial_used_at' => now()])->save();
+}
+
 test('the admin setting overrides the env flag once it is saved', function () {
     expect(Setting::aiEnabled())->toBeTrue();
 
@@ -79,16 +84,63 @@ test('only admins can toggle ai', function () {
     expect(Setting::aiEnabled())->toBeTrue();
 });
 
-test('ai is never open to plain users, even when the admin switch is on', function () {
+test('plain users can try ai once for free, then it closes with a premium offer', function () {
     Setting::setAiEnabled(true);
 
     $teacher = accessUser('teacher');
     $student = accessUser('student');
 
+    expect($teacher->canUseAi())->toBeTrue()
+        ->and($teacher->isOnAiTrial())->toBeTrue()
+        ->and($student->canUseAi())->toBeTrue();
+
+    $this->actingAs($teacher)->get(route('teacher-ai.tests.create'))
+        ->assertOk()
+        ->assertSee("SI'ni 1 marta bepul sinab ko'rishingiz mumkin.");
+
+    useAiTrial($teacher);
+    useAiTrial($student);
+
     expect($teacher->canUseAi())->toBeFalse()
         ->and($student->canUseAi())->toBeFalse();
 
+    $this->actingAs($teacher)->get(route('teacher-ai.tests.create'))
+        ->assertRedirect(route('teacher-plans.index').'#premium')
+        ->assertSessionHas('error');
+});
+
+test('the free trial is not offered when the admin switches ai off', function () {
+    Setting::setAiEnabled(false);
+
+    $teacher = accessUser('teacher');
+
+    expect($teacher->canUseAi())->toBeFalse();
     $this->actingAs($teacher)->get(route('teacher-ai.tests.create'))->assertNotFound();
+});
+
+test('the free trial is spent by one ai call and refunded when the call fails', function () {
+    $limiter = app(AiUsageLimiter::class);
+    $teacher = accessUser('teacher');
+
+    expect(fn () => $limiter->run('tests', $teacher, 100, fn () => throw new AiException('Gemini xatosi')))
+        ->toThrow(AiException::class, 'Gemini xatosi');
+    expect($teacher->fresh()->ai_trial_used_at)->toBeNull();
+
+    expect($limiter->run('tests', $teacher, 100, fn () => 'natija'))->toBe('natija');
+    expect($teacher->fresh()->ai_trial_used_at)->not->toBeNull();
+
+    expect(fn () => $limiter->run('games', $teacher->fresh(), 100, fn () => 'yana'))
+        ->toThrow(AiException::class, 'Bepul SI sinovidan foydalandingiz');
+});
+
+test('a used trial answers ai json requests with a premium link', function () {
+    $student = accessUser('student');
+    useAiTrial($student);
+
+    $this->actingAs($student)
+        ->postJson(route('student-ai.analysis'))
+        ->assertForbidden()
+        ->assertJsonPath('upgrade_url', route('student-teachers.index'));
 });
 
 test('with ai on a teacher gets it only while the premium package is active', function () {
@@ -98,6 +150,7 @@ test('with ai on a teacher gets it only while the premium package is active', fu
     givePremium($premium);
     $expired = accessUser('teacher');
     givePremium($expired, now()->subDay());
+    useAiTrial($expired);
 
     expect($premium->canUseAi())->toBeTrue()
         ->and($expired->canUseAi())->toBeFalse();
@@ -113,6 +166,7 @@ test('with ai on a student gets it only while a teacher subscription is active',
     giveTeacherSubscription($subscriber, $teacher);
     $expired = accessUser('student');
     giveTeacherSubscription($expired, $teacher, now()->subDay());
+    useAiTrial($expired);
 
     expect($subscriber->canUseAi())->toBeTrue()
         ->and($expired->canUseAi())->toBeFalse();
@@ -135,6 +189,7 @@ test('switching ai off closes it for subscribers too', function () {
 test('each ai task can be used only a few times a day while ai is in test mode', function () {
     $limiter = app(AiUsageLimiter::class);
     $teacher = accessUser('teacher');
+    givePremium($teacher);
 
     for ($i = 0; $i < AiUsageLimiter::DAILY_LIMIT; $i++) {
         $limiter->hit('tests', $teacher, 100);
@@ -184,6 +239,7 @@ test('the welcome page follows the admin ai switch', function () {
 
 test('the topics page shows the ai teaser when ai is off and the button for premium teachers when on', function () {
     $plain = accessUser('teacher');
+    useAiTrial($plain);
     $premium = accessUser('teacher');
     givePremium($premium);
 
@@ -199,6 +255,7 @@ test('the topics page shows the ai teaser when ai is off and the button for prem
 
     $this->actingAs($plain)->get(route('topics.index'))
         ->assertSee('Premium obunachilar uchun')
+        ->assertSee('Bepul sinovdan foydalandingiz.')
         ->assertSee(route('teacher-plans.index'), false)
         ->assertDontSee(route('teacher-ai.curriculum.create'), false);
 });

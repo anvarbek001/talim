@@ -11,4 +11,4 @@ use Laravel\Mcp\Facades\Mcp;
 Mcp::oauthRoutes();
 
 Mcp::web('/mcp', DarsQilServer::class)
-    ->middleware(['auth:api', 'throttle:60,1']);
+    ->middleware(['auth:api', 'claude.connector', 'throttle:60,1']);

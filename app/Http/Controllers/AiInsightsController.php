@@ -120,10 +120,12 @@ class AiInsightsController extends Controller
         }
 
         try {
-            $this->limiter->hit($feature, $request->user(), self::HOURLY_LIMIT);
-            $result = $callback();
+            $result = $this->limiter->run($feature, $request->user(), self::HOURLY_LIMIT, $callback);
         } catch (AiException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+                'upgrade_url' => $request->user()->canUseAi() ? null : $request->user()->aiUpgradeUrl(),
+            ], 422);
         }
 
         Cache::put($cacheKey, $result, $ttl);

@@ -1254,6 +1254,7 @@
     </script>
 
     @yield('scripts')
+    @include('layouts.partials.claude-fab')
 </body>
 
 </html>

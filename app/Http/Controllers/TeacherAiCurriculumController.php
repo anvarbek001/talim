@@ -77,9 +77,7 @@ class TeacherAiCurriculumController extends Controller
         $grade = Grade::query()->findOrFail($section?->grade_id ?? $validated['grade_id']);
 
         try {
-            $this->limiter->hit('curriculum', $request->user(), self::HOURLY_LIMIT);
-
-            $sections = $this->generator->generate(
+            $sections = $this->limiter->run('curriculum', $request->user(), self::HOURLY_LIMIT, fn () => $this->generator->generate(
                 $science->title,
                 $grade->title,
                 (int) ($validated['sections_count'] ?? 1),
@@ -87,7 +85,7 @@ class TeacherAiCurriculumController extends Controller
                 $validated['note'] ?? null,
                 $section?->title,
                 $section ? $section->topics->pluck('title')->all() : [],
-            );
+            ));
         } catch (AiException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

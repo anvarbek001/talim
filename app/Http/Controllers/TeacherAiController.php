@@ -60,13 +60,12 @@ class TeacherAiController extends Controller
         ]);
 
         try {
-            $this->limiter->hit('tests', $request->user(), self::HOURLY_LIMIT);
-            $questions = $this->generator->generate(
+            $questions = $this->limiter->run('tests', $request->user(), self::HOURLY_LIMIT, fn () => $this->generator->generate(
                 $validated['topic_text'],
                 (int) $validated['count'],
                 $validated['difficulty'],
                 $validated['subject'] ?? null,
-            );
+            ));
         } catch (AiException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

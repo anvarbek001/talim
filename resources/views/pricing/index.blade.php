@@ -48,6 +48,7 @@
                         <li>{{ __("Narxi 0 bo'lgan bo'limlar va ularning testlari") }}</li>
                         <li><a href="{{ Localized::route('dtm-trial') }}">{{ __('DTM sinov testi') }}</a> {{ __("va zaif fanlar tahlili") }}</li>
                         <li>{{ __('Reyting va yutuqlar') }}</li>
+                        <li>{{ __("Sun'iy intellektni 1 marta bepul sinab ko'rish") }}</li>
                     </ul>
                 </div>
             </div>
@@ -63,6 +64,7 @@
                             <strong>{{ __("Alohida bo'lim") }}</strong>@if ($range($sectionRange)) — {{ $range($sectionRange) }} / {{ __('oy') }}@endif.
                         </li>
                         <li>{{ __("Bonus: obuna davomida sun'iy intellekt yordamchisi (test rejimida — har vazifadan kuniga :count ta).", ['count' => $aiDailyLimit]) }}</li>
+                        <li>{{ __("Bonus: Claude'ni (claude.ai) hisobingizga ulash — natijalar va xatolar tahlili suhbat orqali") }}</li>
                     </ul>
                     <p class="small text-muted mb-0">{{ __("Narxni har bir o'qituvchi o'zi belgilaydi — aniq narx o'qituvchi sahifasida ko'rsatilgan.") }}</p>
                 </div>
@@ -79,6 +81,7 @@
                         <li>{{ __("O'z narxingizni belgilab sotish") }}</li>
                         <li>{{ __(':count ta guruh (jonli darslar)', ['count' => $freeGroupSlots]) }}</li>
                         <li>{{ __("O'quvchilar natijalari") }}</li>
+                        <li>{{ __("Sun'iy intellektni 1 marta bepul sinab ko'rish") }}</li>
                     </ul>
                 </div>
             </div>
@@ -91,6 +94,7 @@
                             <li>{{ __(':count tagacha guruh', ['count' => $premium->max_groups]) }}</li>
                             <li>{{ __("Barcha pullik o'yinlar") }}</li>
                             <li>{{ __("Bonus: sun'iy intellekt yordamchisi (test generatsiyasi va boshqalar)") }}</li>
+                            <li>{{ __("Bonus: Claude'ni (claude.ai) ulash — suhbat orqali bo'lim, mavzu va test tuzish") }}</li>
                         </ul>
                     </div>
                 </div>

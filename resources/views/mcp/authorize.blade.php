@@ -27,6 +27,10 @@
         li .bi-x-circle-fill { color: #e5484d; }
         .actions { display: flex; gap: 10px; }
         .actions form { flex: 1; }
+        .locked { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: rgba(242, 169, 59, .12); border: 1px solid rgba(242, 169, 59, .4); font-size: .86rem; }
+        .locked > i { color: #F2A93B; font-size: 1.1rem; }
+        .locked div { display: flex; flex-direction: column; gap: 4px; }
+        .locked a { color: #D98A10; font-weight: 700; text-decoration: none; }
         button { width: 100%; padding: 12px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-deny { background: transparent; color: var(--text); border: 1px solid var(--line); }
         .btn-approve { background: var(--brand); color: #fff; border: none; }
@@ -42,7 +46,7 @@
             <div class="logo logo-client"><i class="bi bi-stars"></i></div>
         </div>
 
-        <h1>{{ $client->name }} DarsQil hisobingizga ulanmoqchi</h1>
+        <h1>{{ __(':client DarsQil hisobingizga ulanmoqchi', ['client' => $client->name]) }}</h1>
         <p class="sub">{{ __("Ruxsat bersangiz, u sizning nomingizdan platformadagi ma'lumotlaringiz bilan ishlay oladi.") }}</p>
 
         <div class="who">
@@ -60,6 +64,16 @@
             <li><i class="bi bi-x-circle-fill"></i> {{ __("To'lov qilish, parolni ko'rish yoki hisobni o'chirish mumkin emas") }}</li>
         </ul>
 
+        @unless ($user->canConnectClaude())
+            <div class="locked">
+                <i class="bi bi-gem"></i>
+                <div>
+                    <strong>{{ __('Claude konnektori Premium obunachilar uchun') }}</strong>
+                    <span>{{ $user->hasRole('teacher') ? __("Ulash uchun Premium paketni faollashtiring.") : __("Ulash uchun biror o'qituvchiga obuna bo'ling.") }}</span>
+                    <a href="{{ $user->aiUpgradeUrl() }}">{{ $user->hasRole('teacher') ? __('Premium olish') : __("Obuna bo'lish") }} <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        @endunless
         <div class="actions">
             <form method="POST" action="{{ route('passport.authorizations.deny') }}" id="denyForm">
                 @csrf
@@ -70,6 +84,7 @@
                 <button type="submit" class="btn-deny"><i class="bi bi-x-lg"></i> {{ __('Rad etish') }}</button>
             </form>
 
+            @if ($user->canConnectClaude())
             <form method="POST" action="{{ route('passport.authorizations.approve') }}" id="authorizeForm">
                 @csrf
                 <input type="hidden" name="state" value="">
@@ -77,6 +92,7 @@
                 <input type="hidden" name="auth_token" value="{{ $authToken }}">
                 <button type="submit" class="btn-approve" id="authorizeButton"><i class="bi bi-shield-check"></i> <span id="authorizeText">{{ __('Ruxsat berish') }}</span></button>
             </form>
+            @endif
         </div>
 
         <p class="note">{{ __("Ulanishni istalgan vaqtda uzishingiz mumkin. Faqat o'zingiz ishonadigan ilovaga ruxsat bering.") }}</p>
@@ -84,9 +100,9 @@
 
     <script>
         // Ruxsat yoki rad etilgandan so'ng ilova o'z oynasiga qaytaradi — bu oyna yopiladi.
-        document.getElementById('authorizeForm').addEventListener('submit', function() {
+        document.getElementById('authorizeForm')?.addEventListener('submit', function() {
             document.getElementById('authorizeButton').disabled = true;
-            document.getElementById('authorizeText').textContent = 'Ulanmoqda...';
+            document.getElementById('authorizeText').textContent = @js(__('Ulanmoqda...'));
             setTimeout(function() { window.close(); }, 5000);
         });
         document.getElementById('denyForm').addEventListener('submit', function() {

@@ -15,12 +15,15 @@
     // SI admin tomonidan yoqilgan, lekin foydalanuvchida obuna yo'q — SI obunaga bonus ekanini aytamiz.
     $aiLocked = ! $aiIsLive && auth()->check() && ! auth()->user()->canUseAi() && \App\Models\Setting::aiEnabled();
     $aiLockedForTeacher = $aiLocked && auth()->user()->hasRole('teacher');
+    $aiOnTrial = $aiIsLive && auth()->user()->isOnAiTrial();
 @endphp
 <div class="ai-soon fade-up">
     <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
     <div class="ai-soon-body">
         <div class="ai-soon-head">
-            @if ($aiIsLive)
+            @if ($aiOnTrial)
+                <span class="ai-soon-badge is-trial"><i class="bi bi-gift-fill"></i> {{ __('Bepul sinov · 1 marta') }}</span>
+            @elseif ($aiIsLive)
                 <span class="ai-soon-badge is-live"><i class="bi bi-lightning-charge-fill"></i> {{ __('Beta · Ishlayapti') }}</span>
             @elseif ($aiLocked)
                 <span class="ai-soon-badge is-premium"><i class="bi bi-gem"></i> {{ __('Premium obunachilar uchun') }}</span>
@@ -33,6 +36,9 @@
         @if ($aiLocked)
             <p class="ai-soon-text ai-soon-locked">
                 <i class="bi bi-lock-fill"></i>
+                @if (auth()->user()->ai_trial_used_at)
+                    {{ __('Bepul sinovdan foydalandingiz.') }}
+                @endif
                 @if ($aiLockedForTeacher)
                     {{ __("SI ishga tushdi va Premium paketga bonus sifatida beriladi. Premium'ni faollashtiring — SI shu yerda ochiladi.") }}
                 @else
@@ -59,7 +65,9 @@
     @if (! empty($aiActionUrl) && (auth()->user()?->canUseAi() ?? false))
         <a href="{{ $aiActionUrl }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-stars"></i> {{ __("Sinab ko'rish (beta)") }}</a>
     @elseif ($aiLockedForTeacher)
-        <a href="{{ route('teacher-plans.index') }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> {{ __('Premium olish') }}</a>
+        <a href="{{ route('teacher-plans.index') }}#premium" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> {{ __('Premium olish') }}</a>
+    @elseif ($aiLocked)
+        <a href="{{ route('student-teachers.index') }}" class="ai-soon-btn ai-soon-btn-primary"><i class="bi bi-gem"></i> {{ __("Obuna bo'lish") }}</a>
     @endif
     {{-- Claude ulash — vaqtincha yopiq (FEATURE_CLAUDE_CONNECT_ENABLED)
     @auth
@@ -87,6 +95,7 @@
         .ai-soon-body { flex: 1 1 260px; min-width: 0; }
         .ai-soon-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
         .ai-soon-badge.is-live { background: var(--mint-soft); color: var(--mint); }
+        .ai-soon-badge.is-trial { background: rgba(18, 184, 134, .14); color: #0CA678; }
         .ai-soon-badge.is-premium { background: rgba(242, 169, 59, .16); color: #D98A10; }
         .ai-soon-locked { color: var(--text); font-weight: 600; }
         .ai-soon-locked i { color: #F2A93B; }

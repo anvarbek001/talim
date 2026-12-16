@@ -20,6 +20,7 @@
 @once
     <style>
         .ai-insight { margin: 6px 0; }
+        .ai-upgrade-link { font-weight: 800; color: #D98A10; text-decoration: underline; white-space: nowrap; }
         .ai-insight-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: none; border-radius: 10px; font-weight: 700; font-size: .82rem; color: #fff; background: linear-gradient(90deg, #7C5CFF, #F2A93B); cursor: pointer; }
         .ai-insight-btn.is-small { padding: 5px 10px; font-size: .74rem; border-radius: 8px; }
         .ai-insight-btn:disabled { opacity: .65; cursor: default; }
@@ -74,7 +75,7 @@
                 const original = label.textContent;
                 btn.disabled = true;
                 btn.classList.add('is-loading');
-                label.textContent = 'SI tahlil qilmoqda...';
+                label.textContent = @js(__('SI tahlil qilmoqda...'));
 
                 try {
                     const response = await fetch(btn.dataset.url, {
@@ -85,8 +86,15 @@
                     const data = await response.json().catch(function () { return {}; });
                     out.hidden = false;
                     if (!response.ok) {
-                        out.textContent = data.message || "SI so'rovi bajarilmadi. Qayta urinib ko'ring.";
+                        out.textContent = data.message || @js(__("SI so'rovi bajarilmadi. Qayta urinib ko'ring."));
                         out.classList.add('is-error');
+                        if (data.upgrade_url) {
+                            const link = document.createElement('a');
+                            link.href = data.upgrade_url;
+                            link.className = 'ai-upgrade-link';
+                            link.textContent = ' ' + @js(__('Premium olish'));
+                            out.appendChild(link);
+                        }
                     } else {
                         render(out, data);
                         if (btn.dataset.fill && typeof data.score === 'number') {
@@ -96,7 +104,7 @@
                     }
                 } catch (error) {
                     out.hidden = false;
-                    out.textContent = "Tarmoq xatosi. Internetni tekshirib, qayta urinib ko'ring.";
+                    out.textContent = @js(__("Tarmoq xatosi. Internetni tekshirib, qayta urinib ko'ring."));
                     out.classList.add('is-error');
                 } finally {
                     btn.disabled = false;

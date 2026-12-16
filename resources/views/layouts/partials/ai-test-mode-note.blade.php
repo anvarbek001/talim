@@ -5,9 +5,14 @@
 <div class="ai-test-note" role="note">
     <i class="bi bi-info-circle-fill"></i>
     <span>
-        <b>{{ __('SI test rejimida ishlayapti.') }}</b>
-        {{ __('Shu sababli har bir SI vazifasidan kuniga :v1 marta foydalanish mumkin.', ['v1' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}
-        {{ __('SI Premium obunaga bonus sifatida beriladi — obuna tugasa SI ham yopiladi.') }}
+        @if (auth()->user()?->isOnAiTrial())
+            <b>{{ __("SI'ni 1 marta bepul sinab ko'rishingiz mumkin.") }}</b>
+            {{ __("Sinovdan keyin SI Premium obunaga bonus sifatida beriladi: o'qituvchilarga — Premium paket, o'quvchilarga — o'qituvchi obunasi.") }}
+        @else
+            <b>{{ __('SI test rejimida ishlayapti.') }}</b>
+            {{ __('Shu sababli har bir SI vazifasidan kuniga :v1 marta foydalanish mumkin.', ['v1' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}
+            {{ __('SI Premium obunaga bonus sifatida beriladi — obuna tugasa SI ham yopiladi.') }}
+        @endif
     </span>
 </div>
 
