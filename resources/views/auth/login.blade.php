@@ -190,9 +190,7 @@
                             </div>
 
                             <div class="d-flex align-items-center justify-content-between">
-                                {{-- Vaqtincha yashirilgan — PasswordResetLinkController::ENABLED bilan
-                            birga qaytariladi (qarang: shu controller'dagi izoh). --}}
-                                @if (false && Route::has('password.request'))
+                                @if (\App\Http\Controllers\Auth\PasswordResetLinkController::isEnabled())
                                     <a class="link-muted" href="{{ route('password.request') }}">
                                         {{ __('Forgot your password?') }}
                                     </a>

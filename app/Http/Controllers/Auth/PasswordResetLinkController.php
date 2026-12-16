@@ -7,26 +7,20 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PasswordResetLinkController extends Controller
 {
-    /**
-     * VAQTINCHA O'CHIRILGAN — production SMTP (cPanel/Exim) hali "530
-     * Relaying not allowed" xatosini berayapti, sabab hali topilmadi.
-     * Email to'g'ri sozlangach (yoki Resend'ga o'tilgach), shu qatorni
-     * `false`ga qaytaring — boshqa hech narsani o'zgartirish shart emas.
-     */
-    protected const ENABLED = false;
-
     /**
      * Display the password reset link request view.
      */
     public function create(): View|RedirectResponse
     {
-        if (! self::ENABLED) {
+        if (! self::isEnabled()) {
             return redirect()->route('login')->with('error', $this->disabledMessage());
         }
 
@@ -40,7 +34,7 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        if (! self::ENABLED) {
+        if (! self::isEnabled()) {
             return redirect()->route('login')->with('error', $this->disabledMessage());
         }
 
@@ -66,6 +60,14 @@ class PasswordResetLinkController extends Controller
             $status = Password::sendResetLink(
                 $request->only('email')
             );
+        } catch (TransportExceptionInterface $e) {
+            // Pochta serveri xatni qabul qilmadi (masalan SMTP "530 Relaying not
+            // allowed") — foydalanuvchiga tushunarli xabar, sababi logga.
+            Log::error('Parolni tiklash xati yuborilmadi', ['error' => $e->getMessage()]);
+
+            return back()->withInput($request->only('email'))->withErrors([
+                'email' => "Xatni yuborib bo'lmadi — pochta xizmatida vaqtinchalik nosozlik. Birozdan so'ng qayta urinib ko'ring yoki administrator bilan bog'laning.",
+            ]);
         } catch (UniqueConstraintViolationException) {
             // Forma tez-tez (masalan ikki marta bosilib) yuborilganda, ikkita
             // so'rov bir xil tokenni bir vaqtda yozishga urinishi mumkin —
@@ -78,6 +80,14 @@ class PasswordResetLinkController extends Controller
                     ? back()->with('status', __($status))
                     : back()->withInput($request->only('email'))
                         ->withErrors(['email' => __($status)]);
+    }
+
+    /**
+     * config/features.php → password_reset_enabled (FEATURE_PASSWORD_RESET_ENABLED).
+     */
+    public static function isEnabled(): bool
+    {
+        return (bool) config('features.password_reset_enabled');
     }
 
     protected function disabledMessage(): string

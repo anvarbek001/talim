@@ -30,6 +30,7 @@ use App\Http\Controllers\GroupPlanController;
 use App\Http\Controllers\GuruhController;
 use App\Http\Controllers\InterestingLessonController;
 use App\Http\Controllers\LanguageExamTestController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\LiveSessionController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SertifikatTestController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StudentBookController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentGroupController;
@@ -74,22 +76,15 @@ Route::post('/suggestions', [SuggestionController::class, 'store'])
     ->middleware(['auth', 'throttle:10,10'])
     ->name('suggestions.store');
 
-// SEO: qidiruv tizimlari (Google/Yandex) uchun sitemap. Faqat ommaviy sahifalar kiritiladi —
-// dashboard, admin va boshqa auth-talab qiladigan sahifalar qasddan tashlab ketilgan.
-Route::get('/sitemap.xml', function () {
-    $urls = [
-        [
-            'loc' => url('/'),
-            'lastmod' => now()->toDateString(),
-            'changefreq' => 'weekly',
-            'priority' => '1.0',
-        ],
-    ];
+// SEO: qidiruv tizimlari uchun sitemap (qarang: SitemapController).
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-    return response()
-        ->view('sitemap', ['urls' => $urls])
-        ->header('Content-Type', 'text/xml');
-})->name('sitemap');
+// Huquqiy hujjatlar — ommaviy, kirish talab qilinmaydi.
+Route::controller(LegalController::class)->group(function () {
+    Route::get('/oferta', 'offer')->name('legal.offer');
+    Route::get('/maxfiylik-siyosati', 'privacy')->name('legal.privacy');
+    Route::get('/foydalanish-shartlari', 'terms')->name('legal.terms');
+});
 
 Route::controller(TeacherController::class)->group(function () {
     Route::get('/dashboard', 'index')->middleware(['auth', 'verified', 'platform'])->name('dashboard');

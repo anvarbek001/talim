@@ -1251,6 +1251,11 @@
                 <hr class="my-4" style="border-color:#2A3157;">
                 <div class="d-flex justify-content-between flex-wrap gap-2 small">
                     <span>© {{ date('Y') }} DarsQil. Barcha huquqlar himoyalangan.</span>
+                    <span class="d-flex flex-wrap gap-3">
+                        <a href="{{ route('legal.offer') }}">Ommaviy oferta</a>
+                        <a href="{{ route('legal.privacy') }}">Maxfiylik siyosati</a>
+                        <a href="{{ route('legal.terms') }}">Foydalanish shartlari</a>
+                    </span>
                     <span>Muallif: <a href="https://t.me/Anvarbek_Ergashev" target="_blank" rel="noopener">Anvarbek Ergashev</a></span>
                 </div>
             </div>

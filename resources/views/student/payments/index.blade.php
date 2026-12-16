@@ -33,7 +33,8 @@
             @error('amount')
                 <div class="field-error">{{ $message }}</div>
             @enderror
-            <div class="topup-hint">Click orqali to'lanadi — eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm.</div>
+            <div class="topup-hint">Click orqali to'lanadi — eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm.
+                To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
         </div>
 
         <div class="stats-grid fade-up" style="animation-delay:.04s;">

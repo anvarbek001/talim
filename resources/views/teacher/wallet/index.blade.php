@@ -33,7 +33,8 @@
                         <div class="wal-error">{{ $message }}</div>
                     @enderror
                     <div class="wal-hint">Eng kamida {{ number_format($minTopUp, 0, '.', ' ') }} so'm. Balansdan
-                        <a href="{{ route('interesting.index') }}">Qiziqarli darslar</a> obunasi va boshqa tariflarni to'lashingiz mumkin.</div>
+                        <a href="{{ route('interesting.index') }}">Qiziqarli darslar</a> obunasi va boshqa tariflarni to'lashingiz mumkin.
+                        To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
                 </form>
             </div>
 

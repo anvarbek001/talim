@@ -52,4 +52,10 @@ return [
     */
     'claude_connect_enabled' => env('FEATURE_CLAUDE_CONNECT_ENABLED', false),
 
+    /*
+    | "Parolni unutdingizmi?": kirish sahifasidagi havola va parolni tiklash
+    | xati. Ishlashi uchun serverda pochta (MAIL_*) to'g'ri sozlangan bo'lishi kerak.
+    */
+    'password_reset_enabled' => env('FEATURE_PASSWORD_RESET_ENABLED', true),
+
 ];

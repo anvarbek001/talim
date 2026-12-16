@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
-    <title>Ro'lni tanlang — DarsQil</title>
+    <title>Rolni tanlang — DarsQil</title>
 
     <link
         href="{{ asset('vendor/fonts/fonts.css') }}"
@@ -177,7 +177,7 @@
             <div class="col-lg-5 col-md-7">
                 <div class="auth-card">
                     <div class="auth-eyebrow mb-2">Deyarli tayyor</div>
-                    <h3 class="mb-4">Ro'lingizni tanlang</h3>
+                    <h3 class="mb-4">Rolingizni tanlang</h3>
 
                     <div class="google-account-chip">
                         <i class="bi bi-google"></i>
@@ -188,7 +188,7 @@
                         @csrf
 
                         <div class="mb-4">
-                            <label class="form-label d-block">{{ __("Ro'l") }}</label>
+                            <label class="form-label d-block">Rol</label>
                             <div class="role-select">
                                 <div class="role-option">
                                     <input type="radio" id="role_student" name="role" value="student"

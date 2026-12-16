@@ -62,6 +62,7 @@
                     <i class="bi bi-plus-circle-fill"></i> Hisobni to'ldirish
                 </button>
             </form>
+            <div class="small text-muted mt-2">To'lov orqali <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a> shartlariga rozilik bildirasiz.</div>
 
             @error('amount')
                 <div class="field-error"><i class="bi bi-info-circle"></i> {{ $message }}</div>

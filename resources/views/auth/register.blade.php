@@ -189,7 +189,7 @@
                         <form method="POST" action="{{ route('register') }}">
                             @csrf
 
-                            <!-- Name -->
+                            {{-- Name --}}
                             <div class="mb-3">
                                 <label for="name" class="form-label">{{ __('Name') }}</label>
                                 <input id="name" type="text" name="name" value="{{ old('name') }}"
@@ -200,9 +200,9 @@
                                 @enderror
                             </div>
 
-                            <!-- Role -->
+                            {{-- Role --}}
                             <div class="mb-3">
-                                <label class="form-label d-block">{{ __("Ro'l") }}</label>
+                                <label class="form-label d-block">Rol</label>
                                 <div class="role-select">
                                     <div class="role-option">
                                         <input type="radio" id="role_student" name="role" value="student"
@@ -224,7 +224,7 @@
                                 @enderror
                             </div>
 
-                            <!-- Email Address -->
+                            {{-- Email Address --}}
                             <div class="mb-3">
                                 <label for="email" class="form-label">{{ __('Email') }}</label>
                                 <input id="email" type="email" name="email" value="{{ old('email') }}"
@@ -235,7 +235,7 @@
                                 @enderror
                             </div>
 
-                            <!-- Password -->
+                            {{-- Password --}}
                             <div class="mb-3">
                                 <label for="password" class="form-label">{{ __('Password') }}</label>
                                 <input id="password" type="password" name="password"
@@ -246,7 +246,7 @@
                                 @enderror
                             </div>
 
-                            <!-- Confirm Password -->
+                            {{-- Confirm Password --}}
                             <div class="mb-4">
                                 <label for="password_confirmation"
                                     class="form-label">{{ __('Confirm Password') }}</label>
@@ -267,6 +267,12 @@
                                     {{ __('Register') }}
                                 </button>
                             </div>
+
+                            <p class="text-muted small mt-3 mb-0">
+                                Ro'yxatdan o'tish orqali <a href="{{ route('legal.terms') }}" target="_blank">Foydalanish shartlari</a>,
+                                <a href="{{ route('legal.privacy') }}" target="_blank">Maxfiylik siyosati</a> va
+                                <a href="{{ route('legal.offer') }}" target="_blank">Ommaviy oferta</a>ga rozilik bildirasiz.
+                            </p>
                         </form>
 
                         @if (config('services.google.client_id'))
