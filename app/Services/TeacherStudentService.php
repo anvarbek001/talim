@@ -11,16 +11,45 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class TeacherStudentService
 {
+    /** Natija o'zgarmasa ham kesh shu muddatdan keyin baribir yangilanadi. */
+    public const CACHE_HOURS = 24;
+
+    public static function cacheKey(int $teacherId): string
+    {
+        return "teacher-students:{$teacherId}";
+    }
+
+    /**
+     * O'qituvchi testiga yangi natija tushganda, baholanganda yoki test
+     * o'zgarganda/o'chirilganda chaqiriladi (qarang: AppServiceProvider).
+     */
+    public static function forgetCache(?int $teacherId): void
+    {
+        if ($teacherId) {
+            Cache::forget(self::cacheKey($teacherId));
+        }
+    }
+
     /**
      * Every student who has submitted an attempt on one of this teacher's
-     * tests, grouped with their attempt history and average score.
+     * tests, grouped with their attempt history and average score. Keshda
+     * turadi — har ochilganda bazadan qayta yig'ilmaydi.
      *
      * @return Collection<int, array{student: User, attempts_count: int, average_percent: float, last_activity: Carbon|null, attempts: Collection<int, TestAttempt>}>
      */
     public function studentsForTeacher(int $teacherId): Collection
+    {
+        return Cache::remember(self::cacheKey($teacherId), now()->addHours(self::CACHE_HOURS), fn (): Collection => $this->buildStudentsForTeacher($teacherId));
+    }
+
+    /**
+     * @return Collection<int, array{student: User, attempts_count: int, average_percent: float, last_activity: Carbon|null, attempts: Collection<int, TestAttempt>}>
+     */
+    protected function buildStudentsForTeacher(int $teacherId): Collection
     {
         $topicTestIds = TopicTest::select('id')->where('user_id', $teacherId);
         $dtmTestIds = DtmTest::select('id')->where('user_id', $teacherId);
@@ -28,6 +57,7 @@ class TeacherStudentService
         $languageExamTestIds = LanguageExamTest::select('id')->where('user_id', $teacherId);
 
         $attempts = TestAttempt::with(['user', 'testable'])
+            ->withExists(['answers as has_pending_grading' => fn ($query) => $query->whereNull('graded_at')])
             ->where('status', 'submitted')
             ->where(function ($query) use ($topicTestIds, $dtmTestIds, $sertifikatTestIds, $languageExamTestIds) {
                 $query->where(fn ($q) => $q->where('testable_type', TopicTest::class)->whereIn('testable_id', $topicTestIds))

@@ -119,7 +119,7 @@ test('gemini errors are shown as friendly messages', function () {
 });
 
 test('the generator explains when the api key is missing', function () {
-    config(['services.gemini.api_key' => null]);
+    config(['services.gemini.api_key' => null, 'services.gemini.extra_api_keys' => []]);
     Http::fake();
 
     $this->actingAs(aiGeneratorTeacher())->get(route('teacher-ai.tests.create'))

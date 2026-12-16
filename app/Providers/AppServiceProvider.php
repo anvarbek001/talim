@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Contracts\AiClient;
+use App\Models\DtmTest;
+use App\Models\LanguageExamTest;
+use App\Models\SertifikatTest;
+use App\Models\TestAttempt;
 use App\Models\Topic;
+use App\Models\TopicTest;
 use App\Models\User;
 use App\Repositories\BookRepository;
 use App\Repositories\Contracts\BookRepositoryInterface;
@@ -23,9 +28,11 @@ use App\Repositories\TopicRepository;
 use App\Repositories\TopicTestRepository;
 use App\Services\Ai\ClaudeClientFactory;
 use App\Services\Ai\GeminiClient;
+use App\Services\TeacherStudentService;
 use App\Services\TestQuestionImageService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
@@ -70,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->deleteQuestionImagesOnCascade();
 
+        $this->forgetTeacherResultsCacheOnChange();
+
         // Claude (MCP) ulanishida foydalanuvchiga ko'rsatiladigan ruxsat sahifasi.
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
     }
@@ -79,6 +88,34 @@ class AppServiceProvider extends ServiceProvider
      * taqiqlanadi. Testlarda bu exception tashlaydi, mahalliy muhitda esa
      * sahifa ishlashda davom etadi va buzilish faqat logga yoziladi.
      */
+    /**
+     * O'qituvchi panelidagi o'quvchilar natijalari keshda turadi
+     * (TeacherStudentService::studentsForTeacher). Yakunlangan urinish
+     * saqlansa/baholansa/o'chirilsa yoki testning o'zi o'zgarsa — o'sha
+     * o'qituvchining keshi tranzaksiya tugagach tozalanadi. Davom etayotgan
+     * (in_progress) urinishlarning qoralama saqlanishi keshga tegmaydi.
+     */
+    protected function forgetTeacherResultsCacheOnChange(): void
+    {
+        $forgetForAttempt = function (TestAttempt $attempt): void {
+            if ($attempt->status !== 'submitted' && $attempt->getOriginal('status') !== 'submitted') {
+                return;
+            }
+
+            $teacherId = $attempt->loadMissing('testable')->testable?->user_id;
+            DB::afterCommit(fn () => TeacherStudentService::forgetCache($teacherId));
+        };
+
+        TestAttempt::saved($forgetForAttempt);
+        TestAttempt::deleted($forgetForAttempt);
+
+        foreach ([TopicTest::class, DtmTest::class, SertifikatTest::class, LanguageExamTest::class] as $testModel) {
+            $forgetForTest = fn (Model $test) => DB::afterCommit(fn () => TeacherStudentService::forgetCache($test->user_id));
+            $testModel::saved($forgetForTest);
+            $testModel::deleted($forgetForTest);
+        }
+    }
+
     protected function guardAgainstLazyLoading(): void
     {
         Model::preventLazyLoading(! $this->app->environment('production'));

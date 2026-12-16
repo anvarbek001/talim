@@ -101,8 +101,21 @@ class TestAttempt extends Model
         return $this->status === 'submitted';
     }
 
+    /**
+     * Ro'yxatlarda har urinish uchun alohida so'rov ketmasligi uchun avval
+     * oldindan yuklangan qiymat (withExists → has_pending_grading) yoki
+     * yuklangan javoblar ishlatiladi.
+     */
     public function hasPendingGrading(): bool
     {
+        if (array_key_exists('has_pending_grading', $this->attributes)) {
+            return (bool) $this->attributes['has_pending_grading'];
+        }
+
+        if ($this->relationLoaded('answers')) {
+            return $this->answers->contains(fn (TestAttemptAnswer $answer) => $answer->graded_at === null);
+        }
+
         return $this->answers()->whereNull('graded_at')->exists();
     }
 }

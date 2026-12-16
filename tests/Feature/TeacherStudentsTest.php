@@ -7,7 +7,9 @@ use App\Models\TestAttempt;
 use App\Models\Topic;
 use App\Models\TopicTest;
 use App\Models\User;
+use App\Services\TeacherStudentService;
 use App\Services\TopicTestService;
+use Illuminate\Support\Facades\DB;
 
 function makeTeacherStudentsTopicTest(User $teacher, string $title): TopicTest
 {
@@ -143,4 +145,62 @@ test('a teacher cannot view another teacher\'s student attempt detail', function
     $response = $this->actingAs($teacherB)->get(route('teacher-students.result', $attempt));
 
     $response->assertForbidden();
+});
+
+/**
+ * O'quvchi testni boshlab, to'g'ri javob bilan yakunlaydi.
+ */
+function submitTeacherStudentsAttempt(User $student, TopicTest $test): TestAttempt
+{
+    test()->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
+    $attempt = TestAttempt::where('user_id', $student->id)->latest('id')->first();
+    $question = $test->questions()->with('options')->first();
+
+    test()->actingAs($student)->post(route('student-tests.submit', $attempt), [
+        'answers' => [$question->id => $question->options->firstWhere('is_correct', true)->id],
+    ]);
+
+    return $attempt;
+}
+
+test('the teacher results list is served from the cache on repeat visits', function () {
+    $teacher = User::factory()->create();
+    $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
+    submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
+
+    $this->actingAs($teacher)->get(route('teacher-students.index'))->assertSee('Ali Valiyev');
+
+    DB::enableQueryLog();
+    $this->actingAs($teacher)->get(route('teacher-students.index'))->assertOk()->assertSee('Ali Valiyev');
+    $attemptQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $query) => str_contains($query['query'], 'test_attempt'));
+
+    expect($attemptQueries)->toBeEmpty();
+});
+
+test('a new submitted result refreshes the cached teacher results', function () {
+    $teacher = User::factory()->create();
+    $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
+    submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
+
+    $this->actingAs($teacher)->get(route('teacher-students.index'))->assertDontSee('Vali Aliyev');
+
+    submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Vali Aliyev']), $test);
+
+    $this->actingAs($teacher)->get(route('teacher-students.index'))
+        ->assertSee('Ali Valiyev')
+        ->assertSee('Vali Aliyev');
+});
+
+test('deleting a test refreshes the cached teacher results', function () {
+    $teacher = User::factory()->create();
+    $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
+    submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
+
+    expect(app(TeacherStudentService::class)->studentsForTeacher($teacher->id))->toHaveCount(1);
+
+    $test->attempts()->delete();
+    $test->delete();
+
+    expect(app(TeacherStudentService::class)->studentsForTeacher($teacher->id))->toHaveCount(0);
 });
