@@ -26,13 +26,15 @@ test('the sitemap template never contains a raw php short open tag', function ()
 });
 
 test('legal pages are public and show company requisites or a visible placeholder', function (string $route, string $title) {
-    config(['legal.company_name' => 'DarsQil MChJ', 'legal.tin' => null]);
+    config(['legal.company_name' => 'DarsQil MChJ', 'legal.address' => null]);
 
     $this->get(route($route))
         ->assertOk()
         ->assertSee($title)
         ->assertSee('DarsQil MChJ')
-        ->assertSee("[to'ldirilmagan]", false);
+        ->assertSee("[to'ldirilmagan]", false)
+        ->assertDontSee('STIR')
+        ->assertDontSee('Bank rekvizitlari');
 })->with([
     ['legal.offer', 'Ommaviy oferta'],
     ['legal.privacy', 'Maxfiylik siyosati'],

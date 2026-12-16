@@ -55,9 +55,7 @@
             <h2>Platforma egasi rekvizitlari</h2>
             <dl class="legal-requisites row mb-0">
                 <dt class="col-sm-4">Nomi</dt><dd class="col-sm-8">{!! $legalValue($legal['company_name']) !!}</dd>
-                <dt class="col-sm-4">STIR (INN)</dt><dd class="col-sm-8">{!! $legalValue($legal['tin']) !!}</dd>
                 <dt class="col-sm-4">Manzil</dt><dd class="col-sm-8">{!! $legalValue($legal['address']) !!}</dd>
-                <dt class="col-sm-4">Bank rekvizitlari</dt><dd class="col-sm-8">{!! $legalValue($legal['bank_details']) !!}</dd>
                 <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{!! $legalValue($legal['email']) !!}</dd>
                 <dt class="col-sm-4">Telefon</dt><dd class="col-sm-8">{!! $legalValue($legal['phone']) !!}</dd>
             </dl>
