@@ -50,13 +50,16 @@
         @else
             <div class="group-grid">
                 @foreach ($groups as $group)
-                    <a href="{{ route('groups.show', $group) }}" class="group-card fade-up">
+                    <a href="{{ route('groups.show', $group) }}" class="group-card fade-up {{ $group->isLocked() ? 'is-locked' : '' }}">
                         <div class="group-card-icon" style="background:{{ $group->science->color ?? '#6C5CE7' }}22;color:{{ $group->science->color ?? '#6C5CE7' }};">
                             <i class="bi {{ $group->science->icon ?? 'bi-people' }}"></i>
                         </div>
                         <div class="group-card-body">
                             <div class="group-card-title">{{ $group->name }}</div>
                             <div class="group-card-sub">{{ $group->science->title ?? "Fan belgilanmagan" }}</div>
+                            @if ($group->isLocked())
+                                <span class="group-lock-chip"><i class="bi bi-lock-fill"></i> {{ __('Vaqtincha yopiq') }}</span>
+                            @endif
                             <div class="group-card-meta">
                                 <span><i class="bi bi-person-fill"></i> {{ $group->members_count }} a'zo</span>
                             </div>
@@ -114,6 +117,9 @@
             gap: 18px;
         }
 
+        .group-card.is-locked { opacity: .75; }
+        .group-card.is-locked .group-card-icon { filter: grayscale(1); }
+        .group-lock-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: .7rem; font-weight: 800; color: #8a5a00; background: rgba(242, 169, 59, .2); }
         .group-card {
             display: flex;
             gap: 14px;

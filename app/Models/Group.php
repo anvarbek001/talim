@@ -69,4 +69,14 @@ class Group extends Model
     {
         return $this->isTeacher($user) || $this->groupMembers()->where('user_id', $user->id)->exists();
     }
+
+    /**
+     * O'qituvchining obunasi tugagan va bu guruh bepul/tarif chegarasidan
+     * tashqarida qolgan — guruh o'chmaydi (a'zolar, tarix saqlanadi), lekin
+     * obuna yangilanmaguncha jonli dars, a'zo qo'shish va kirish yopiq.
+     */
+    public function isLocked(): bool
+    {
+        return ! in_array((int) $this->id, $this->teacher->openGroupIds(), true);
+    }
 }

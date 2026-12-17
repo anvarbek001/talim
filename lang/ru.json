@@ -1313,5 +1313,11 @@
     ":count ta obuna": ":count подписки",
     "Obunachi": "Подписчик",
     "Faol obuna": "Активная подписка",
-    "Salom,": "Привет,"
+    "Salom,": "Привет,",
+    "Bu guruh vaqtincha yopiq: obunangiz tugagan. Guruhdan foydalanish uchun tarifni yangilang.": "Эта группа временно закрыта: ваша подписка закончилась. Чтобы пользоваться группой, продлите тариф.",
+    "Bu guruh vaqtincha yopiq: o'qituvchining obunasi tugagan.": "Эта группа временно закрыта: у преподавателя закончилась подписка.",
+    "Guruh vaqtincha yopiq": "Группа временно закрыта",
+    "Obunangiz tugagani uchun bu guruh qulflandi. O'quvchilar va darslar tarixi saqlanib turibdi — tarifni yangilasangiz, guruh avtomatik ochiladi.": "Группа заблокирована, так как ваша подписка закончилась. Ученики и история уроков сохранены — после продления тарифа группа откроется автоматически.",
+    "Obunani yangilash": "Продлить подписку",
+    "Vaqtincha yopiq": "Временно закрыта"
 }

@@ -29,7 +29,7 @@ class GroupService
     {
         return Group::where('teacher_id', $teacherId)
             ->withCount('members')
-            ->with('science')
+            ->with(['science', 'teacher'])
             ->latest()
             ->get();
     }

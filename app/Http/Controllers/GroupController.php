@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\GuardsLockedGroups;
 use App\Http\Requests\GroupInviteRequest;
 use App\Http\Requests\GroupRequest;
 use App\Models\Group;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 
 class GroupController extends Controller
 {
+    use GuardsLockedGroups;
+
     public function __construct(
         protected GroupService $groupServ,
         protected LiveSessionService $liveSessionServ,
@@ -59,15 +62,23 @@ class GroupController extends Controller
 
         $group->load(['members', 'science', 'teacher']);
         $isTeacher = $group->isTeacher(Auth::user());
+        $isLocked = $group->isLocked();
+
+        // O'qituvchi qulflangan guruhini ko'ra oladi (o'chirish, a'zolarni
+        // boshqarish uchun), o'quvchi esa obuna yangilanmaguncha kira olmaydi.
+        if (! $isTeacher) {
+            $this->abortIfGroupLocked($group);
+        }
         $sessions = $this->liveSessionServ->sessionsForGroup($group);
         $inviteLink = $this->groupServ->inviteLink($group);
 
-        return view('groups.show', compact('group', 'isTeacher', 'sessions', 'inviteLink'));
+        return view('groups.show', compact('group', 'isTeacher', 'isLocked', 'sessions', 'inviteLink'));
     }
 
     public function addMember(GroupInviteRequest $request, Group $group)
     {
         $this->authorizeTeacher($group);
+        $this->abortIfGroupLocked($group);
 
         $result = $this->groupServ->inviteByEmail($group, $request->validated()['email'], Auth::id());
 

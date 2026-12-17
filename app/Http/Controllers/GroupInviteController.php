@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\GuardsLockedGroups;
 use App\Models\Group;
 use App\Models\GroupInvite;
 use App\Services\GroupService;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 
 class GroupInviteController extends Controller
 {
+    use GuardsLockedGroups;
+
     public function __construct(protected GroupService $groupServ) {}
 
     /**
@@ -36,6 +39,13 @@ class GroupInviteController extends Controller
 
     public function accept(string $code)
     {
+        $invite = GroupInvite::with('group')->where('token', $code)->first();
+        $invitedGroup = $invite?->group ?? Group::where('invite_code', $code)->first();
+
+        if ($invitedGroup) {
+            $this->abortIfGroupLocked($invitedGroup);
+        }
+
         $group = $this->groupServ->acceptInviteCode($code, Auth::user());
 
         return redirect()->route('groups.show', $group)

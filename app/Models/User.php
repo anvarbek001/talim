@@ -411,6 +411,29 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
         return $this->groupsAsTeacher()->count();
     }
 
+    /**
+     * @var list<int>|null
+     */
+    protected ?array $openGroupIdsCache = null;
+
+    /**
+     * Hozirgi tarif bo'yicha ochiq turgan guruhlar — eng eskilaridan
+     * groupSlotLimit() tasi. Obuna tugaganda ortiqcha guruhlar o'chirilmaydi,
+     * faqat qulflanadi; obuna yangilansa yoki guruh o'chirilsa, navbatdagisi
+     * o'zi ochiladi.
+     *
+     * @return list<int>
+     */
+    public function openGroupIds(): array
+    {
+        return $this->openGroupIdsCache ??= $this->groupsAsTeacher()
+            ->orderBy('id')
+            ->limit($this->groupSlotLimit())
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+    }
+
     public function groupSlotsRemaining(): int
     {
         return max(0, $this->groupSlotLimit() - $this->groupSlotsUsed());

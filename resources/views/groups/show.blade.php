@@ -32,6 +32,17 @@
             <div class="mine-alert mine-alert-danger fade-up"><i class="bi bi-exclamation-circle-fill"></i> {{ session('error') }}</div>
         @endif
 
+        @if ($isLocked ?? false)
+            <div class="group-locked-banner fade-up">
+                <i class="bi bi-lock-fill"></i>
+                <div>
+                    <strong>{{ __('Guruh vaqtincha yopiq') }}</strong>
+                    <span>{{ __("Obunangiz tugagani uchun bu guruh qulflandi. O'quvchilar va darslar tarixi saqlanib turibdi — tarifni yangilasangiz, guruh avtomatik ochiladi.") }}</span>
+                </div>
+                <a href="{{ route('teacher-plans.index') }}" class="btn-primary btn-sm">{{ __('Obunani yangilash') }}</a>
+            </div>
+        @endif
+
         <div class="group-grid-2">
             <div class="group-col">
                 {{-- JONLI DARSLAR --}}
@@ -40,7 +51,7 @@
                         <h2><i class="bi bi-camera-video-fill"></i> {{ __('Jonli darslar') }}</h2>
                     </div>
 
-                    @if ($isTeacher)
+                    @if ($isTeacher && ! ($isLocked ?? false))
                         <form method="POST" action="{{ route('live-sessions.store', $group) }}" class="session-form">
                             @csrf
                             <input type="text" name="title" placeholder="{{ __('Dars mavzusi (masalan: Kvadrat tenglamalar)') }}" required value="{{ old('title') }}">
@@ -83,7 +94,7 @@
                                         </div>
                                     </div>
                                     <div class="session-item-actions">
-                                        @if ($session->canJoin())
+                                        @if ($session->canJoin() && ! ($isLocked ?? false))
                                             <a href="{{ route('live-sessions.room', $session) }}" class="btn-primary btn-sm">
                                                 <i class="bi bi-box-arrow-in-right"></i> {{ __("Qo'shilish") }}
                                             </a>
@@ -110,7 +121,7 @@
             </div>
 
             <div class="group-col">
-                @if ($isTeacher)
+                @if ($isTeacher && ! ($isLocked ?? false))
                     {{-- TAKLIF QILISH --}}
                     <div class="panel fade-up">
                         <div class="panel-head"><h2><i class="bi bi-person-plus-fill"></i> {{ __("O'quvchi qo'shish") }}</h2></div>
@@ -168,6 +179,10 @@
     </div>
 
     <style>
+        .group-locked-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; margin-bottom: 18px; border-radius: 16px; border: 1px solid rgba(242, 169, 59, .45); background: rgba(242, 169, 59, .12); }
+        .group-locked-banner > i { font-size: 1.6rem; color: #F2A93B; }
+        .group-locked-banner > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; font-size: .86rem; color: var(--muted); }
+        .group-locked-banner strong { color: var(--text); font-size: .95rem; }
         .group-grid-2 {
             display: grid;
             grid-template-columns: 1.3fr 1fr;

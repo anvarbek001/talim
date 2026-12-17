@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\GuardsLockedGroups;
 use App\Http\Requests\LiveSessionRequest;
 use App\Models\Group;
 use App\Models\LiveSession;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 
 class LiveSessionController extends Controller
 {
+    use GuardsLockedGroups;
+
     public function __construct(
         protected LiveSessionService $liveSessionServ,
         protected LiveKitTokenService $tokenServ,
@@ -28,6 +31,7 @@ class LiveSessionController extends Controller
     public function store(LiveSessionRequest $request, Group $group)
     {
         $this->authorizeTeacher($group);
+        $this->abortIfGroupLocked($group);
 
         $data = $request->validated();
         $session = $this->liveSessionServ->schedule($group, $data, Auth::id());
@@ -42,6 +46,7 @@ class LiveSessionController extends Controller
     public function start(LiveSession $liveSession)
     {
         $this->authorizeTeacher($liveSession->group);
+        $this->abortIfGroupLocked($liveSession->group);
         abort_if($liveSession->hasEnded(), 422, 'Bu dars allaqachon yakunlangan.');
 
         $this->liveSessionServ->start($liveSession);
@@ -75,6 +80,7 @@ class LiveSessionController extends Controller
     {
         $group = $liveSession->group;
         $this->authorizeAccess($group);
+        $this->abortIfGroupLocked($group);
         abort_unless($liveSession->canJoin(), 404);
 
         $isModerator = $group->isTeacher(Auth::user());
@@ -86,6 +92,7 @@ class LiveSessionController extends Controller
     {
         $group = $liveSession->group;
         $this->authorizeAccess($group);
+        $this->abortIfGroupLocked($group);
         abort_unless($liveSession->canJoin(), 422, "Bu darsga endi qo'shilib bo'lmaydi.");
 
         if (! $this->tokenServ->isConfigured()) {
