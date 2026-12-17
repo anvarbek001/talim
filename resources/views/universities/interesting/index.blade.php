@@ -328,6 +328,15 @@
             transition: transform .3s ease;
         }
 
+        /* Ikon o'yin rangida — oq kvadrat ustida tungi rejimda ham aniq ko'rinadi
+           (ilgari var(--text) edi: tungi rejimda oq ustida oq bo'lib qolardi). */
+        .premium-icon i {
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #6C5CE7;
+        }
+
         a.game-card:hover .premium-icon {
             transform: rotate(0) scale(1.06);
         }
@@ -599,7 +608,7 @@
                             <i class="bi {{ $canUsePremiumGames ? 'bi-unlock-fill' : 'bi-lock-fill' }}"></i>
                             {{ $canUsePremiumGames ? 'Ochiq' : 'Obuna' }}
                         </span>
-                        <div class="premium-icon"><i class="bi {{ $premiumGame->icon() }}"></i></div>
+                        <div class="premium-icon"><i class="bi {{ $premiumGame->icon() }}" style="background-image: {{ $premiumGame->gradient() }};"></i></div>
                     </div>
                     <div class="game-body">
                         <h3 class="game-title">{{ $premiumGame->label() }}</h3>

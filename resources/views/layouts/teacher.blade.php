@@ -1089,9 +1089,9 @@
                     @endif
                 </div>
                 <div>
-                    <div class="small fw-semibold" style="font-size:.85rem;font-weight:700;">{{ auth()->user()->name }}
+                    <div class="small fw-semibold" style="font-size:.85rem;font-weight:700;">@include('layouts.partials.user-name', ['name' => auth()->user()->name, 'withBadge' => false])
                     </div>
-                    <div style="font-size:.72rem;color:var(--muted);">{{ __("O'qituvchi") }}</div>
+                    <div style="font-size:.72rem;color:var(--muted);">{{ auth()->user()->subscriptionBadge()['label'] ?? __("O'qituvchi") }}</div>
                 </div>
                 <a href="#" class="logout-icon-btn" title="{{ __('Chiqish') }}"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -1103,7 +1103,7 @@
             <div class="topbar">
                 <div class="greet">
                     <div class="greet-eyebrow">{{ __('Xayrli kun') }}</div>
-                    <h1>{{ auth()->user()->name }}</h1>
+                    <h1>@include('layouts.partials.user-name', ['name' => auth()->user()->name])</h1>
                 </div>
                 <div class="topbar-right">
                     @include('layouts.partials.locale-switch')
@@ -1238,7 +1238,8 @@
         </script>
         @yield('scripts')
         @stack('scripts')
-        @include('layouts.partials.claude-fab')
+        @include('layouts.partials.user-name-styles')
+    @include('layouts.partials.claude-fab')
     </body>
 
 </html>

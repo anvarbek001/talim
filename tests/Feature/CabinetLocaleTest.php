@@ -41,7 +41,7 @@ test('student cabinet renders in russian when the user prefers russian', functio
         ->get(route('student_dashboard'))
         ->assertOk()
         ->assertSee('<html lang="ru"', false)
-        ->assertSee('Привет, Ali!')
+        ->assertSeeText('Привет, Ali!')
         ->assertSee('Выйти');
 });
 

@@ -300,6 +300,87 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
     }
 
     /**
+     * Bir so'rov davomida qayta hisoblanmasligi uchun (header har sahifada
+     * ikki joyda ishlatadi).
+     *
+     * @var array{tier: string, label: string, icon: string}|false|null
+     */
+    protected array|false|null $subscriptionBadgeCache = null;
+
+    /**
+     * Headerdagi ism rangi va yonidagi yorliq — faol obunaga qarab:
+     *  - o'qituvchi: Premium (tilla) › guruh tarifi (5/10/15) › o'yinlar obunasi;
+     *  - o'quvchi: o'qituvchi(lar)ga faol obuna.
+     * Obuna bo'lmasa null (ism odatiy rangda).
+     *
+     * @return array{tier: string, label: string, icon: string}|null
+     */
+    public function subscriptionBadge(): ?array
+    {
+        if ($this->subscriptionBadgeCache === null) {
+            $this->subscriptionBadgeCache = $this->resolveSubscriptionBadge() ?? false;
+        }
+
+        return $this->subscriptionBadgeCache ?: null;
+    }
+
+    /**
+     * @return array{tier: string, label: string, icon: string}|null
+     */
+    protected function resolveSubscriptionBadge(): ?array
+    {
+        if ($this->hasRole('admin') || $this->isUniversityUser()) {
+            return null;
+        }
+
+        if ($this->hasRole('teacher')) {
+            if ($this->hasAllAccess()) {
+                return ['tier' => 'premium', 'label' => __('Premium'), 'icon' => 'bi-gem'];
+            }
+
+            $groupPlan = $this->activeGroupPlan();
+            $hasGames = $this->activeGamesSubscription() !== null;
+
+            if ($groupPlan) {
+                $tier = match (true) {
+                    $groupPlan->max_groups >= 15 => 'groups-xl',
+                    $groupPlan->max_groups >= 10 => 'groups-lg',
+                    default => 'groups',
+                };
+                $label = __(':count guruh', ['count' => $groupPlan->max_groups]);
+
+                return [
+                    'tier' => $tier,
+                    'label' => $hasGames ? $label.' · '.__("O'yinlar") : $label,
+                    'icon' => 'bi-camera-video-fill',
+                ];
+            }
+
+            if ($hasGames) {
+                return ['tier' => 'games', 'label' => __("O'yinlar"), 'icon' => 'bi-controller'];
+            }
+
+            return null;
+        }
+
+        $subscriptionCount = Purchase::where('user_id', $this->id)
+            ->where('purchasable_type', self::class)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->distinct()
+            ->count('purchasable_id');
+
+        if ($subscriptionCount === 0) {
+            return null;
+        }
+
+        return [
+            'tier' => $subscriptionCount > 1 ? 'student-plus' : 'student',
+            'label' => $subscriptionCount > 1 ? __(':count ta obuna', ['count' => $subscriptionCount]) : __('Obunachi'),
+            'icon' => 'bi-patch-check-fill',
+        ];
+    }
+
+    /**
      * Tarif sotib olinmagan o'qituvchiga ham beriladigan bepul guruh soni —
      * shundan ko'p guruh kerak bo'lsa, tarif tanlashga taklif qilinadi.
      */

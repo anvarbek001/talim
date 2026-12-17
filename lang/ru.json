@@ -1306,5 +1306,12 @@
     "Bu pullik material. Nusxa olish, skrinshot va ekran yozuvi taqiqlangan. Davom etish uchun sahifaga qayting.": "Это платный материал. Копирование, скриншоты и запись экрана запрещены. Вернитесь на страницу, чтобы продолжить.",
     "Pullik darsda faqat PDF fayllar himoyalangan holda ko'rsatiladi": "В платном уроке в защищённом режиме показываются только PDF-файлы",
     "Faylni ochib bo'lmadi.": "Не удалось открыть файл.",
-    "Kitobni yuklab bo'lmadi.": "Не удалось загрузить книгу."
+    "Kitobni yuklab bo'lmadi.": "Не удалось загрузить книгу.",
+    "Premium": "Premium",
+    ":count guruh": ":count групп",
+    "O'yinlar": "Игры",
+    ":count ta obuna": ":count подписки",
+    "Obunachi": "Подписчик",
+    "Faol obuna": "Активная подписка",
+    "Salom,": "Привет,"
 }

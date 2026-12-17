@@ -1051,8 +1051,8 @@
                 @endif
             </div>
             <div>
-                <div style="font-size:.85rem;font-weight:700;">{{ auth()->user()->name }}</div>
-                <div style="font-size:.72rem;color:var(--muted);">{{ __("O'quvchi") }}</div>
+                <div style="font-size:.85rem;font-weight:700;">@include('layouts.partials.user-name', ['name' => auth()->user()->name, 'withBadge' => false])</div>
+                <div style="font-size:.72rem;color:var(--muted);">{{ auth()->user()->subscriptionBadge()['label'] ?? __("O'quvchi") }}</div>
             </div>
             <a href="#" class="logout-icon-btn" title="{{ __('Chiqish') }}"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -1065,7 +1065,7 @@
         <div class="topbar">
             <div class="greet">
                 <div class="greet-eyebrow">{{ __('Xayrli kun') }}</div>
-                <h1>{{ __('Salom, :name!', ['name' => explode(' ', auth()->user()->name)[0]]) }}</h1>
+                <h1>{!! __('Salom, :name!', ['name' => trim(view('layouts.partials.user-name', ['name' => explode(' ', auth()->user()->name)[0], 'withBadge' => false])->render())]) !!}@include('layouts.partials.user-name', ['name' => '', 'onlyBadge' => true])</h1>
             </div>
             <div class="topbar-right">
                     @include('layouts.partials.locale-switch')
@@ -1254,6 +1254,7 @@
     </script>
 
     @yield('scripts')
+    @include('layouts.partials.user-name-styles')
     @include('layouts.partials.claude-fab')
 </body>
 
