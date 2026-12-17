@@ -204,6 +204,33 @@
             height: 48px;
         }
 
+        /* Pullik video: YouTube'ning o'z to'liq ekrani o'chirilgan — o'rniga
+           butun blok (video + suv belgisi + qora parda) to'liq ekranga chiqadi. */
+        .video-fullscreen-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            z-index: 4;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 10px;
+            color: #fff;
+            background: rgba(0, 0, 0, .55);
+            cursor: pointer;
+        }
+
+        .watch-video:fullscreen {
+            aspect-ratio: auto;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .watch-video:fullscreen iframe {
+            width: 100%;
+            height: 100%;
+        }
+
         .video-facade {
             position: absolute;
             inset: 0;
@@ -632,11 +659,13 @@
                 // va "YouTube'da ko'rish" havolalari ustiga to'siq qo'yiladi —
                 // video sayt ichida qoladi.
                 videoBox.innerHTML = protectedVideo
-                    ? `<iframe src="${embedCache[videoId]}&autoplay=1&iv_load_policy=3&disablekb=0" allowfullscreen
-                        allow="autoplay; encrypted-media; fullscreen"
+                    ? `<iframe src="${embedCache[videoId]}&autoplay=1&iv_load_policy=3&fs=0"
+                        allow="autoplay; encrypted-media"
                         referrerpolicy="strict-origin-when-cross-origin"></iframe>
                         <div class="video-cover video-cover-top" aria-hidden="true"></div>
-                        <div class="video-cover video-cover-logo" aria-hidden="true"></div>`
+                        <div class="video-cover video-cover-logo" aria-hidden="true"></div>
+                        <button type="button" class="video-fullscreen-btn" data-video-fullscreen aria-label="${@js(__("To'liq ekran"))}">
+                            <i class="bi bi-arrows-fullscreen"></i></button>`
                     : `<iframe src="${embedCache[videoId]}&autoplay=1" allowfullscreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -651,6 +680,17 @@
         });
 
         document.addEventListener('click', function(e) {
+            const fullscreenBtn = e.target.closest('[data-video-fullscreen]');
+            if (fullscreenBtn) {
+                const box = fullscreenBtn.closest('[data-lesson-video]');
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else if (box) {
+                    (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+                }
+                return;
+            }
+
             const poster = e.target.closest('[data-play-video]');
             if (poster) loadVideo(poster.dataset.playVideo);
         });

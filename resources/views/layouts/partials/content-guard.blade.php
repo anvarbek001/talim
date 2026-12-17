@@ -61,6 +61,12 @@
         display: flex;
     }
 
+    /* To'liq ekranga chiqarilgan blok ichida ham qatlamlar butun ekranni qoplaydi */
+    :fullscreen > .cg-watermark,
+    :fullscreen > .cg-shield {
+        position: fixed;
+    }
+
     .cg-shield-box {
         max-width: 420px;
         text-align: center;
@@ -100,10 +106,26 @@
 
         body.classList.add('cg-on');
 
+        // To'liq ekran rejimida brauzer faqat to'liq ekranga chiqarilgan
+        // elementni ko'rsatadi — suv belgisi va qora parda ham o'sha element
+        // ichida turishi kerak, aks holda to'liq ekranda himoya yo'qoladi.
+        const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+        const host = () => fullscreenElement() || body;
         const shieldBox = document.querySelector('[data-cg-shield]');
-        if (shieldBox && shieldBox.parentNode !== body) {
-            body.appendChild(shieldBox);
+
+        function placeGuardLayers() {
+            const target = host();
+            const mark = document.querySelector('[data-cg-watermark]');
+
+            if (shieldBox && shieldBox.parentNode !== target) {
+                target.appendChild(shieldBox);
+            }
+            if (mark && mark.parentNode !== target) {
+                target.appendChild(mark);
+            }
         }
+
+        placeGuardLayers();
 
         /* ---------- Suv belgisi ---------- */
         function watermarkImage() {
@@ -130,11 +152,11 @@
                 mark.className = 'cg-watermark';
                 mark.setAttribute('data-cg-watermark', '');
                 mark.setAttribute('aria-hidden', 'true');
-                body.appendChild(mark);
+                host().appendChild(mark);
             }
 
-            if (mark.parentNode !== body) {
-                body.appendChild(mark);
+            if (mark.parentNode !== host()) {
+                host().appendChild(mark);
             }
 
             // Faqat yashirish urinishlarini bekor qilamiz — joylashuvi saqlanadi
@@ -148,6 +170,11 @@
         }
 
         ensureWatermark();
+
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(type => document.addEventListener(type, () => {
+            placeGuardLayers();
+            ensureWatermark();
+        }));
 
         // Suv belgisi joyini vaqti-vaqti bilan siljitib turamiz (ekran yozuvidan
         // kesib olib tashlash qiyinlashadi) va vaqtni yangilaymiz.
