@@ -83,10 +83,18 @@
                             <div class="watch-files">
                                 <div class="watch-files-title">{{ __("Qo'shimcha materiallar") }}</div>
                                 @foreach ($bookFiles as $file)
-                                        <a href="#" data-stream-url="{{ route('lesson-files.stream', $file) }}" class="lesson-file-chip js-open-file">
+                                    @php($isPdfFile = str_ends_with(strtolower((string) $file->lesson_file), '.pdf'))
+                                    @if ($isPdfFile || ! ($isProtected ?? false))
+                                        <a href="#" data-stream-url="{{ route('lesson-files.stream', $file) }}" data-is-pdf="{{ $isPdfFile ? '1' : '0' }}" class="lesson-file-chip js-open-file">
                                             <i class="bi bi-file-earmark-pdf"></i>
                                             <span>{{ basename($file->lesson_file) }}</span>
                                         </a>
+                                    @else
+                                        <span class="lesson-file-chip is-locked" title="{{ __("Pullik darsda faqat PDF fayllar himoyalangan holda ko'rsatiladi") }}">
+                                            <i class="bi bi-shield-lock"></i>
+                                            <span>{{ basename($file->lesson_file) }}</span>
+                                        </span>
+                                    @endif
                                 @endforeach
                             </div>
                         @endif
@@ -174,6 +182,26 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             background: #000;
+        }
+
+        .video-cover {
+            position: absolute;
+            z-index: 3;
+            background: transparent;
+        }
+
+        .video-cover-top {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+        }
+
+        .video-cover-logo {
+            right: 52px;
+            bottom: 0;
+            width: 110px;
+            height: 48px;
         }
 
         .video-facade {
@@ -454,46 +482,101 @@
             color: var(--primary);
         }
     </style>
-    <!-- In-site viewer modal for lesson attachments -->
+    <!-- Dars ilovalari uchun sayt ichidagi himoyalangan ko'ruvchi (PDF → canvas) -->
     <div id="file-viewer-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1200;align-items:center;justify-content:center;">
-        <div style="width:90%;height:90%;background:var(--card);border-radius:12px;overflow:hidden;position:relative;">
-            <button id="file-viewer-close" style="position:absolute;right:12px;top:12px;z-index:5;">{{ __('Yopish ✕') }}</button>
-            <iframe id="file-viewer-iframe" src="" style="width:100%;height:100%;border:0;" sandbox="allow-same-origin allow-scripts"></iframe>
+        <div style="width:90%;height:90%;background:var(--card);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:flex-end;padding:8px 12px;border-bottom:1px solid var(--line);">
+                <button type="button" id="file-viewer-close" class="btn-ghost">{{ __('Yopish ✕') }}</button>
+            </div>
+            <div id="file-viewer-pages" class="file-viewer-pages"></div>
+            <iframe id="file-viewer-iframe" src="" style="display:none;width:100%;flex:1;border:0;" sandbox="allow-same-origin allow-scripts"></iframe>
         </div>
     </div>
 
+    <style>
+        .file-viewer-pages { flex: 1; overflow-y: auto; background: #ececec; padding: 12px; }
+        .file-viewer-pages canvas { display: block; margin: 0 auto 12px; max-width: 100%; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); pointer-events: none; }
+        .file-viewer-pages .pdf-loading { text-align: center; padding: 40px; color: #666; }
+        .lesson-file-chip.is-locked { opacity: .6; cursor: not-allowed; }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const fileModal = document.getElementById('file-viewer-modal');
+        const filePages = document.getElementById('file-viewer-pages');
+        const fileIframe = document.getElementById('file-viewer-iframe');
+        let fileRenderToken = 0;
+
+        // PDF baytlari faqat shu ko'ruvchi orqali olinadi (maxsus sarlavha bilan),
+        // sahifalar canvas'ga chiziladi — yuklab olish/saqlash tugmasi yo'q.
+        async function renderLessonPdf(url) {
+            const token = ++fileRenderToken;
+            filePages.innerHTML = '<div class="pdf-loading">' + @js(__('Yuklanmoqda...')) + '</div>';
+
+            try {
+                const pdf = await pdfjsLib.getDocument({
+                    url,
+                    withCredentials: true,
+                    httpHeaders: { 'X-DarsQil-Viewer': '1' },
+                    isEvalSupported: false
+                }).promise;
+
+                if (token !== fileRenderToken) return;
+                filePages.innerHTML = '';
+                const width = Math.min(filePages.clientWidth - 24, 1000);
+                const ratio = window.devicePixelRatio || 1;
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    if (token !== fileRenderToken) return;
+                    const scale = width / page.getViewport({ scale: 1 }).width;
+                    const viewport = page.getViewport({ scale: scale * ratio });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    canvas.style.width = (viewport.width / ratio) + 'px';
+                    filePages.appendChild(canvas);
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                }
+            } catch (e) {
+                filePages.innerHTML = '<div class="pdf-loading">' + @js(__("Faylni ochib bo'lmadi.")) + '</div>';
+            }
+        }
+
         document.querySelectorAll('.js-open-file').forEach(function (el) {
             el.addEventListener('click', function (e) {
                 e.preventDefault();
-                const url = el.getAttribute('data-stream-url') + '#toolbar=0&navpanes=0';
-                const modal = document.getElementById('file-viewer-modal');
-                const iframe = document.getElementById('file-viewer-iframe');
-                iframe.src = url;
-                modal.style.display = 'flex';
+                const url = el.getAttribute('data-stream-url');
+                fileModal.style.display = 'flex';
+
+                if (el.dataset.isPdf === '1') {
+                    fileIframe.style.display = 'none';
+                    filePages.style.display = 'block';
+                    renderLessonPdf(url);
+                } else {
+                    filePages.style.display = 'none';
+                    fileIframe.style.display = 'block';
+                    fileIframe.src = url;
+                }
             });
         });
 
         document.getElementById('file-viewer-close').addEventListener('click', function () {
-            const modal = document.getElementById('file-viewer-modal');
-            const iframe = document.getElementById('file-viewer-iframe');
-            iframe.src = '';
-            modal.style.display = 'none';
+            fileRenderToken++;
+            filePages.innerHTML = '';
+            fileIframe.src = '';
+            fileModal.style.display = 'none';
         });
 
-        // Prevent common save/print shortcuts while modal is open
         window.addEventListener('keydown', function (e) {
-            const modal = document.getElementById('file-viewer-modal');
-            if (modal.style.display === 'flex') {
-                if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) {
-                    e.preventDefault();
-                    return false;
-                }
+            if (fileModal.style.display === 'flex' && (e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
             }
         }, { passive: false });
 
-        // Disable right-click inside modal for students
-        document.getElementById('file-viewer-modal').addEventListener('contextmenu', function (e) {
+        fileModal.addEventListener('contextmenu', function (e) {
             e.preventDefault();
         });
     </script>
@@ -504,6 +587,7 @@
         // yerdan /lesson-files/{id}/embed'ga so'rov yuboriladi (ruxsat
         // shu yerda tekshiriladi — qarang: LessonFileController::embed()).
         const embedUrlTemplate = "{{ route('lesson-files.embed', ['lessonFile' => '__ID__']) }}";
+        const protectedVideo = @js((bool) ($isProtected ?? false));
 
         function renderVideoLoading(videoBox) {
             videoBox.innerHTML = `<div class="watch-video-placeholder"><i class="bi bi-arrow-repeat"></i></div>`;
@@ -544,9 +628,18 @@
                     if (!res.ok) throw new Error();
                     embedCache[videoId] = (await res.json()).embedUrl;
                 }
-                videoBox.innerHTML = `<iframe src="${embedCache[videoId]}&autoplay=1" allowfullscreen
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+                // Pullik darsda: nusxa/PiP ruxsati berilmaydi, YouTube sarlavhasi
+                // va "YouTube'da ko'rish" havolalari ustiga to'siq qo'yiladi —
+                // video sayt ichida qoladi.
+                videoBox.innerHTML = protectedVideo
+                    ? `<iframe src="${embedCache[videoId]}&autoplay=1&iv_load_policy=3&disablekb=0" allowfullscreen
+                        allow="autoplay; encrypted-media; fullscreen"
+                        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        <div class="video-cover video-cover-top" aria-hidden="true"></div>
+                        <div class="video-cover video-cover-logo" aria-hidden="true"></div>`
+                    : `<iframe src="${embedCache[videoId]}&autoplay=1" allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
             } catch (e) {
                 renderVideoError(videoBox, "Video yuklab bo'lmadi. Sahifani yangilab ko'ring.");
             }
@@ -587,4 +680,8 @@
             btn.classList.add('is-active');
         });
     </script>
+
+    @if ($isProtected ?? false)
+        @include('layouts.partials.content-guard', ['watermark' => $watermark])
+    @endif
 @endsection

@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Contracts\Purchasable;
 use App\Models\TestAttempt;
 use App\Models\TopicTest;
+use App\Services\ContentProtection;
 use App\Services\PurchaseService;
 use App\Services\StudentTestService;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +23,7 @@ class StudentTestController extends Controller implements HasMiddleware
     public function __construct(
         protected StudentTestService $studentTestServ,
         protected PurchaseService $purchaseServ,
+        protected ContentProtection $protection,
     ) {}
 
     public static function middleware(): array
@@ -117,7 +120,7 @@ class StudentTestController extends Controller implements HasMiddleware
             return $this->lockedView($attempt->testable);
         }
 
-        return view('student.tests.take', compact('attempt'));
+        return $this->protectedView('student.tests.take', ['attempt' => $attempt], $attempt->testable);
     }
 
     /**
@@ -206,10 +209,29 @@ class StudentTestController extends Controller implements HasMiddleware
             abort($e->getCode() ?: 500, $e->getMessage());
         }
 
-        return view('student.tests.result', [
+        return $this->protectedView('student.tests.result', [
             'attempt' => $attempt,
             'retakeType' => $attempt->testable ? $this->studentTestServ->typeOf($attempt->testable) : null,
             'subjectBreakdown' => $this->studentTestServ->subjectBreakdown($attempt),
-        ]);
+        ], $attempt->testable);
+    }
+
+    /**
+     * Pullik test savollari (yechish va natija sahifasi) himoyalanadi:
+     * nusxa olish, skrinshot, chop etish to'siladi, suv belgisi qo'yiladi.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function protectedView(string $view, array $data, ?Model $testable): Response
+    {
+        $isProtected = $testable !== null
+            && $this->protection->isProtectedFor(Auth::user(), $this->purchasableFor($testable), (int) $testable->user_id);
+
+        return response()
+            ->view($view, $data + [
+                'isProtected' => $isProtected,
+                'watermark' => $isProtected ? $this->protection->watermarkFor(Auth::user()) : null,
+            ])
+            ->withHeaders($isProtected ? $this->protection->responseHeaders() : []);
     }
 }

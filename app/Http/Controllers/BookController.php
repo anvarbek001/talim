@@ -6,6 +6,7 @@ use App\Http\Requests\BookRequest;
 use App\Models\Book;
 use App\Models\BookFile;
 use App\Services\BookService;
+use App\Services\ContentProtection;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller implements HasMiddleware
 {
-    public function __construct(protected BookService $bookServ) {}
+    public function __construct(protected BookService $bookServ, protected ContentProtection $protection) {}
 
     public static function middleware(): array
     {
@@ -111,8 +112,15 @@ class BookController extends Controller implements HasMiddleware
         }
 
         $book->load('files');
+        $isProtected = $this->protection->isProtectedFor(Auth::user(), $book, (int) $book->user_id);
 
-        return view('books.view', compact('book'));
+        return response()
+            ->view('books.view', [
+                'book' => $book,
+                'isProtected' => $isProtected,
+                'watermark' => $isProtected ? $this->protection->watermarkFor(Auth::user()) : null,
+            ])
+            ->withHeaders($isProtected ? $this->protection->responseHeaders() : []);
     }
 
     /**
@@ -121,8 +129,7 @@ class BookController extends Controller implements HasMiddleware
      */
     public function stream(Book $book, BookFile $bookFile)
     {
-        abort_unless($bookFile->book_id === $book->id, 404);
-        abort_unless($this->bookServ->canView($book, Auth::user()), 403);
+        $this->assertCanReadFile($book, $bookFile);
 
         $disk = Storage::disk('local');
         $filePath = ltrim($bookFile->file_path, '/');
@@ -140,9 +147,10 @@ class BookController extends Controller implements HasMiddleware
 
         return response()->file($path, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.addslashes($bookFile->original_name).'"',
+            'Content-Disposition' => 'inline',
             'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
 
@@ -151,8 +159,7 @@ class BookController extends Controller implements HasMiddleware
      */
     public function page(Book $book, BookFile $bookFile, int $page)
     {
-        abort_unless($bookFile->book_id === $book->id, 404);
-        abort_unless($this->bookServ->canView($book, Auth::user()), 403);
+        $this->assertCanReadFile($book, $bookFile);
 
         $disk = Storage::disk('local');
         $filePath = ltrim($bookFile->file_path, '/');
@@ -201,8 +208,7 @@ class BookController extends Controller implements HasMiddleware
      */
     public function pages(Book $book, BookFile $bookFile)
     {
-        abort_unless($bookFile->book_id === $book->id, 404);
-        abort_unless($this->bookServ->canView($book, Auth::user()), 403);
+        $this->assertCanReadFile($book, $bookFile);
 
         $disk = Storage::disk('local');
         $filePath = ltrim($bookFile->file_path, '/');
@@ -233,6 +239,21 @@ class BookController extends Controller implements HasMiddleware
         } catch (\Exception $e) {
             \Log::error('PDF ping failed: '.$e->getMessage(), ['file' => $filePath]);
             abort(404);
+        }
+    }
+
+    /**
+     * Kitob fayli (PDF baytlari, sahifa rasmi) faqat ruxsati borlarga va —
+     * pullik kitobda — faqat sayt ichidagi himoyalangan ko'ruvchi orqali
+     * beriladi: havolani manzil satriga qo'yib ochish/yuklab olish ishlamaydi.
+     */
+    protected function assertCanReadFile(Book $book, BookFile $bookFile): void
+    {
+        abort_unless($bookFile->book_id === $book->id, 404);
+        abort_unless($this->bookServ->canView($book, Auth::user()), 403);
+
+        if ($this->protection->isProtectedFor(Auth::user(), $book, (int) $book->user_id)) {
+            abort_unless($this->protection->isViewerRequest(request()), 403);
         }
     }
 }

@@ -158,7 +158,12 @@
             try {
                 const pdf = await pdfjsLib.getDocument({
                     url: box.dataset.src,
-                    withCredentials: true
+                    withCredentials: true,
+                    httpHeaders: {
+                        'X-DarsQil-Viewer': '1'
+                    },
+                    disableAutoFetch: false,
+                    isEvalSupported: false
                 }).promise;
 
                 box.innerHTML = '';
@@ -188,7 +193,7 @@
                 }
             } catch (e) {
                 console.error(e);
-                box.innerHTML = '<div class="pdf-loading">Kitobni yuklab bo\'lmadi.</div>';
+                box.innerHTML = '<div class="pdf-loading">' + @js(__("Kitobni yuklab bo'lmadi.")) + '</div>';
             }
         }
 
@@ -216,4 +221,8 @@
 
         document.addEventListener('dragstart', e => e.preventDefault());
     </script>
+
+    @if ($isProtected ?? false)
+        @include('layouts.partials.content-guard', ['watermark' => $watermark])
+    @endif
 @endsection

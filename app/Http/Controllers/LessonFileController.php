@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lesson;
 use App\Models\LessonFile;
 use App\Models\User;
+use App\Services\ContentProtection;
 use App\Services\PurchaseService;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 
 class LessonFileController extends Controller implements HasMiddleware
 {
-    public function __construct(protected PurchaseService $purchaseServ) {}
+    public function __construct(protected PurchaseService $purchaseServ, protected ContentProtection $protection) {}
 
     public static function middleware(): array
     {
@@ -40,9 +41,19 @@ class LessonFileController extends Controller implements HasMiddleware
 
         abort_unless(is_file($path), 404);
 
+        $mimeType = Storage::disk('local')->mimeType($lessonFile->lesson_file) ?: 'application/octet-stream';
+
+        // Pullik dars fayli: faqat sayt ichidagi himoyalangan PDF ko'ruvchi
+        // orqali. Word/PowerPoint fayllarni brauzer ko'rsata olmaydi — ular
+        // faqat yuklab olinadi, shuning uchun pullik darsda o'quvchiga berilmaydi.
+        if ($this->protection->isLessonProtectedFor(Auth::user(), $lessonFile->lesson)) {
+            abort_unless($mimeType === 'application/pdf' && $this->protection->isViewerRequest(request()), 403);
+        }
+
         return response()->file($path, [
-            'Content-Type' => Storage::disk('local')->mimeType($lessonFile->lesson_file) ?: 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.addslashes(basename($lessonFile->lesson_file)).'"',
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+            'X-Robots-Tag' => 'noindex, nofollow',
             'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
         ]);

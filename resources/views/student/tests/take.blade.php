@@ -632,6 +632,9 @@
             }
         }
     </style>
+    @if ($isProtected ?? false)
+        @include('layouts.partials.content-guard', ['watermark' => $watermark])
+    @endif
 @endsection
 
 @section('scripts')

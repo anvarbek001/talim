@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lesson;
 use App\Models\Science;
 use App\Models\User;
+use App\Services\ContentProtection;
 use App\Services\PurchaseService;
 use App\Services\StudentLessonService;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ class StudentLessonController extends Controller implements HasMiddleware
     public function __construct(
         protected StudentLessonService $lessonServ,
         protected PurchaseService $purchaseServ,
+        protected ContentProtection $protection,
     ) {}
 
     public static function middleware(): array
@@ -91,7 +93,17 @@ class StudentLessonController extends Controller implements HasMiddleware
         $related = $this->lessonServ->related($lesson);
         $isSaved = in_array($lesson->id, $this->lessonServ->savedIds(Auth::id()), true);
 
-        return view('student.lessons.show', compact('lesson', 'related', 'isSaved'));
+        $isProtected = $this->protection->isLessonProtectedFor(Auth::user(), $lesson);
+
+        return response()
+            ->view('student.lessons.show', [
+                'lesson' => $lesson,
+                'related' => $related,
+                'isSaved' => $isSaved,
+                'isProtected' => $isProtected,
+                'watermark' => $isProtected ? $this->protection->watermarkFor(Auth::user()) : null,
+            ])
+            ->withHeaders($isProtected ? $this->protection->responseHeaders() : []);
     }
 
     public function toggleSave(Lesson $lesson)

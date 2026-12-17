@@ -1301,5 +1301,10 @@
     "Sun'iy intellektni 1 marta bepul sinab ko'rish": "Один раз бесплатно попробовать искусственный интеллект",
     "Bonus: Claude'ni (claude.ai) hisobingizga ulash — natijalar va xatolar tahlili suhbat orqali": "Бонус: подключение Claude (claude.ai) к аккаунту — анализ результатов и ошибок в чате",
     "Bonus: Claude'ni (claude.ai) ulash — suhbat orqali bo'lim, mavzu va test tuzish": "Бонус: подключение Claude (claude.ai) — разделы, темы и тесты прямо в чате",
-    "chegirma :amount": "скидка :amount"
+    "chegirma :amount": "скидка :amount",
+    "Himoyalangan material": "Защищённый материал",
+    "Bu pullik material. Nusxa olish, skrinshot va ekran yozuvi taqiqlangan. Davom etish uchun sahifaga qayting.": "Это платный материал. Копирование, скриншоты и запись экрана запрещены. Вернитесь на страницу, чтобы продолжить.",
+    "Pullik darsda faqat PDF fayllar himoyalangan holda ko'rsatiladi": "В платном уроке в защищённом режиме показываются только PDF-файлы",
+    "Faylni ochib bo'lmadi.": "Не удалось открыть файл.",
+    "Kitobni yuklab bo'lmadi.": "Не удалось загрузить книгу."
 }

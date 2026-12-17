@@ -2,7 +2,6 @@
 
 use App\Models\Grade;
 use App\Models\Lesson;
-use App\Models\LessonFile;
 use App\Models\Science;
 use App\Models\Section;
 use App\Models\Topic;
@@ -89,10 +88,12 @@ test('a student with an active section purchase can stream the attachment inline
 
     $this->actingAs($student)->post(route('student-purchases.store', ['section', $lesson->section_id]));
 
-    $response = $this->actingAs($student)->get(route('lesson-files.stream', $file));
+    $response = $this->actingAs($student)
+        ->withHeader('X-DarsQil-Viewer', '1')
+        ->get(route('lesson-files.stream', $file));
 
     $response->assertOk();
-    $response->assertHeader('Content-Disposition', 'inline; filename="qollanma.pdf"');
+    $response->assertHeader('Content-Disposition', 'inline');
 });
 
 test('the owning teacher can always stream their own lesson attachment', function () {
