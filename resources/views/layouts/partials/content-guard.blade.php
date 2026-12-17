@@ -40,7 +40,7 @@
         inset: -50%;
         z-index: 2147483000;
         pointer-events: none;
-        opacity: .13;
+        opacity: .2;
         background-repeat: repeat;
         transform: rotate(-24deg);
         transition: background-position 1.2s ease;
@@ -111,9 +111,14 @@
         function watermarkImage() {
             const stamp = new Date().toLocaleString();
             const escape = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+            // Ikki qatlam: oq hoshiya + to'q matn — oq sahifada ham, to'q
+            // (qora/ko'k) sahifada ham suv belgisi bir xil ko'rinadi.
+            const line = (y, size, weight, text) =>
+                `<text x="10" y="${y}" font-family="Arial, sans-serif" font-size="${size}" font-weight="${weight}"
+                    fill="#1b1f3b" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="170">
-                <text x="10" y="70" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#1b1f3b">${escape(watermarkText)}</text>
-                <text x="10" y="92" font-family="Arial, sans-serif" font-size="12" fill="#1b1f3b">${escape(stamp)}</text>
+                ${line(70, 15, 700, escape(watermarkText))}
+                ${line(92, 12, 400, escape(stamp))}
             </svg>`;
 
             return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
@@ -134,7 +139,11 @@
                 body.appendChild(mark);
             }
 
-            mark.removeAttribute('style');
+            // Faqat yashirish urinishlarini bekor qilamiz — joylashuvi saqlanadi
+            // (aks holda har 15 soniyada sakrab, "o'chib-yonib" turadi).
+            mark.style.display = '';
+            mark.style.opacity = '';
+            mark.style.visibility = '';
             mark.style.backgroundImage = watermarkImage();
 
             return mark;
