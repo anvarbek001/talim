@@ -39,6 +39,7 @@ use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\LiveSessionController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PresentationController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalogController;
@@ -111,6 +112,9 @@ Route::post('/suggestions', [SuggestionController::class, 'store'])
 
 // SEO: qidiruv tizimlari uchun sitemap (qarang: SitemapController).
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Investorlar uchun loyiha taqdimoti (PDF brauzerda darhol ochiladi).
+Route::get('/taqdimot', PresentationController::class)->name('presentation');
 
 // Huquqiy hujjatlar — ommaviy, kirish talab qilinmaydi.
 Route::controller(LegalController::class)->group(function () {
