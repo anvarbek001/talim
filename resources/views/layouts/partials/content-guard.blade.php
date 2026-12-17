@@ -54,9 +54,7 @@
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: rgba(15, 20, 40, .92);
-        -webkit-backdrop-filter: blur(28px);
-        backdrop-filter: blur(28px);
+        background: #000;
     }
 
     body.cg-shielded .cg-shield {
@@ -175,6 +173,8 @@
         }).observe(body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']});
 
         /* ---------- Ekranni yashirish ---------- */
+        const BLACKOUT_MS = 2000;
+        const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
         let shieldTimer = null;
 
         function shield(on, autoHideMs) {
@@ -243,7 +243,22 @@
             if (key === 'printscreen') {
                 e.preventDefault();
                 wipeClipboard();
-                shield(true, 2500);
+                shield(true, BLACKOUT_MS);
+                return;
+            }
+
+            // Skrinshot tugmalari birikmasining BIRINCHI tugmasidayoq ekran
+            // qoraytiriladi — OS skrinshotni oxirgi tugmada oladi, shu payt
+            // ekranda allaqachon qora oyna turadi:
+            //  - Windows: Win tugmasi (Win+Shift+S, Win+PrtSc, Win+Alt+PrtSc, Win+G)
+            //  - macOS: Cmd+Shift (Cmd+Shift+3/4/5)
+            if (!isMac && (key === 'meta' || key === 'os')) {
+                shield(true, BLACKOUT_MS);
+                return;
+            }
+
+            if (isMac && ((key === 'shift' && e.metaKey) || (key === 'meta' && e.shiftKey))) {
+                shield(true, BLACKOUT_MS);
                 return;
             }
 
@@ -255,7 +270,7 @@
 
             // macOS skrinshot (Cmd+Shift+3/4/5) va Windows Snipping (Win+Shift+S)
             if ((e.metaKey && e.shiftKey && ['3', '4', '5', '6', 's'].includes(key)) || (e.shiftKey && key === 's' && e.getModifierState && e.getModifierState('OS'))) {
-                shield(true, 3000);
+                shield(true, BLACKOUT_MS);
                 return;
             }
 
@@ -272,7 +287,7 @@
         window.addEventListener('keyup', e => {
             if ((e.key || '').toLowerCase() === 'printscreen') {
                 wipeClipboard();
-                shield(true, 2500);
+                shield(true, BLACKOUT_MS);
             }
         }, true);
     })();
