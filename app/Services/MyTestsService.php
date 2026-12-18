@@ -6,22 +6,22 @@ use App\Models\DtmTest;
 use App\Models\LanguageExamTest;
 use App\Models\SertifikatTest;
 use App\Models\TopicTest;
+use App\Support\GroupPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 /**
- * O'qituvchining barcha turdagi testlari bitta sahifalangan ro'yxatda.
+ * O'qituvchining barcha turdagi testlari fanlar bo'yicha, har fan alohida sahifalangan.
  *
  * Avval har turdan faqat tartiblash uchun kerakli ustunlar olinadi, savol va
- * variantlar esa faqat joriy sahifadagi testlar uchun yuklanadi — ro'yxat
+ * variantlar esa faqat ko'rinib turgan testlar uchun yuklanadi — ro'yxat
  * uzunligi sahifa og'irligiga ta'sir qilmaydi.
  */
 class MyTestsService
 {
-    public const PER_PAGE = 15;
+    public const PER_PAGE = 10;
 
     /** @var array<string, array{model: class-string<Model>, science: string, relations: list<string>}> */
     protected const KINDS = [
@@ -49,21 +49,26 @@ class MyTestsService
 
     /**
      * @param  array{q?: string, science_id?: int, section_id?: int, type?: string}  $filters
-     * @return LengthAwarePaginator<int, Model>
+     * @return Collection<int, array{tests: LengthAwarePaginator<int, Model>, section_totals: Collection<int, int>}>
      */
-    public function paginate(int $userId, array $filters = [], int $perPage = self::PER_PAGE): LengthAwarePaginator
+    public function groupedByScience(int $userId, array $filters = [], int $perPage = self::PER_PAGE): Collection
     {
-        $rows = $this->sortedRows($userId, $filters);
-        $lastPage = max(1, (int) ceil($rows->count() / $perPage));
-        $page = min(Paginator::resolveCurrentPage(), $lastPage);
+        $groups = $this->sortedRows($userId, $filters)
+            ->groupBy('science_id')
+            ->map(fn (Collection $rows, int $scienceId): array => [
+                'tests' => GroupPage::make($rows, 'fan_'.$scienceId, $perPage),
+                'section_totals' => $rows->where('section_id', '>', 0)->countBy('section_id'),
+            ])
+            ->values();
 
-        return (new LengthAwarePaginator(
-            $this->hydrate($rows->forPage($page, $perPage)),
-            $rows->count(),
-            $perPage,
-            $page,
-            ['path' => Paginator::resolveCurrentPath()],
-        ))->withQueryString();
+        $models = $this->hydrate($groups->flatMap(fn (array $group) => $group['tests']->items()));
+
+        return $groups->each(fn (array $group) => $group['tests']->setCollection(
+            $group['tests']->getCollection()
+                ->map(fn (array $row) => $models[$row['kind']]->get($row['id']))
+                ->filter()
+                ->values()
+        ));
     }
 
     /**
@@ -71,7 +76,7 @@ class MyTestsService
      * tartibida → yaratilgan tartib.
      *
      * @param  array{q?: string, science_id?: int, section_id?: int, type?: string}  $filters
-     * @return Collection<int, array{kind: string, id: int, sort: list<int|string>}>
+     * @return Collection<int, array{kind: string, id: int, science_id: int, section_id: int, sort: list<int|string>}>
      */
     protected function sortedRows(int $userId, array $filters): Collection
     {
@@ -88,6 +93,8 @@ class MyTestsService
                     ->map(fn (Model $test): array => [
                         'kind' => $name,
                         'id' => $test->id,
+                        'science_id' => (int) $test->{$kind['science']}?->id,
+                        'section_id' => $isTopicTest ? (int) $test->section_id : 0,
                         'sort' => [
                             (string) ($test->{$kind['science']}->title ?? "\u{FFFF}"),
                             $isTopicTest ? 0 : 1,
@@ -132,16 +139,14 @@ class MyTestsService
     }
 
     /**
-     * @param  Collection<int, array{kind: string, id: int, sort: list<int|string>}>  $rows
-     * @return Collection<int, Model>
+     * @param  Collection<int, array{kind: string, id: int, science_id: int, section_id: int, sort: list<int|string>}>  $rows
+     * @return Collection<string, Collection<int, Model>>
      */
     protected function hydrate(Collection $rows): Collection
     {
-        $models = $rows->groupBy('kind')->map(fn (Collection $group, string $name) => self::KINDS[$name]['model']::query()
+        return $rows->groupBy('kind')->map(fn (Collection $group, string $name) => self::KINDS[$name]['model']::query()
             ->with(self::KINDS[$name]['relations'])
             ->findMany($group->pluck('id'))
             ->keyBy('id'));
-
-        return $rows->map(fn (array $row) => $models[$row['kind']]->get($row['id']))->filter()->values();
     }
 }

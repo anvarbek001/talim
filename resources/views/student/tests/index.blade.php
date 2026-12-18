@@ -46,18 +46,18 @@
 
         <div class="card fade-up" style="animation-delay:.06s;">
             <div class="card-head catalog-head">
-                <div class="card-title">{{ __('Mavjud testlar') }} <span class="catalog-total">{{ $catalog->total() }}</span></div>
+                <div class="card-title">{{ __('Mavjud testlar') }} <span class="catalog-total">{{ $testsTotal }}</span></div>
                 <div class="group-switch">
                     <span>{{ __('Guruhlash:') }}</span>
-                    <a href="{{ request()->fullUrlWithQuery(['group' => 'science', 'page' => null]) }}" class="{{ $groupBy === 'science' ? 'active' : '' }}">
+                    <a href="{{ route('student-tests.index', ['group' => 'science'] + request()->only(['q', 'science', 'teacher', 'type'])) }}" class="{{ $groupBy === 'science' ? 'active' : '' }}">
                         <i class="bi bi-book"></i> {{ __('Fanlar') }}
                     </a>
-                    <a href="{{ request()->fullUrlWithQuery(['group' => 'teacher', 'page' => null]) }}" class="{{ $groupBy === 'teacher' ? 'active' : '' }}">
+                    <a href="{{ route('student-tests.index', ['group' => 'teacher'] + request()->only(['q', 'science', 'teacher', 'type'])) }}" class="{{ $groupBy === 'teacher' ? 'active' : '' }}">
                         <i class="bi bi-person-video3"></i> {{ __("O'qituvchilar") }}
                     </a>
                 </div>
             </div>
-            @if ($catalog->isEmpty())
+            @if ($groups->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
                     @if (request('q') || request('science') || request('teacher') || request('type'))
@@ -67,14 +67,15 @@
                     @endif
                 </div>
             @else
-                @foreach ($catalog->getCollection()->groupBy(fn ($item) => $groupBy === 'teacher' ? $item['teacher']?->id : $item['science']?->id) as $groupItems)
+                @foreach ($groups as $group)
+                    @php($groupItems = $group['tests'])
                     @php($firstItem = $groupItems->first())
-                    <section class="catalog-group">
+                    <section class="catalog-group" id="{{ $groupItems->getPageName() }}">
                         @if ($groupBy === 'teacher')
                             @include('student.partials.teacher-group-head', [
                                 'teacher' => $firstItem['teacher'],
                                 'subscription' => $firstItem['subscription'],
-                                'count' => $groupItems->count(),
+                                'count' => $groupItems->total(),
                                 'unit' => 'test',
                             ])
                         @else
@@ -82,7 +83,7 @@
                                 <div class="group-avatar is-science"><i class="bi {{ $firstItem['science']?->icon ?? 'bi-book' }}"></i></div>
                                 <div class="group-info">
                                     <div class="group-title">{{ $firstItem['science']?->title ?? 'Fan belgilanmagan' }}</div>
-                                    <div class="group-sub">{{ __(":tests ta test · :teachers ta o'qituvchi", ['tests' => $groupItems->count(), 'teachers' => $groupItems->pluck('teacher.id')->unique()->count()]) }}</div>
+                                    <div class="group-sub">{{ __(":tests ta test · :teachers ta o'qituvchi", ['tests' => $groupItems->total(), 'teachers' => $group['teachers_count']]) }}</div>
                                 </div>
                             </div>
                         @endif
@@ -188,9 +189,9 @@
                                 </div>
                             @endforeach
                         </div>
+                        {{ $groupItems->links() }}
                     </section>
                 @endforeach
-                {{ $catalog->links() }}
             @endif
         </div>
 
@@ -254,6 +255,7 @@
     </div>
 
     <style>
+        .catalog-group { scroll-margin-top: 90px; }
         .page-head {
             margin-bottom: 22px;
         }

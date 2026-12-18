@@ -61,9 +61,9 @@ class TopicTestController extends Controller implements HasMiddleware
             'type' => in_array($request->query('type'), ['topic', 'dtm', 'sertifikat', 'language_exam'], true) ? $request->query('type') : '',
         ];
 
-        $tests = $myTests->paginate(Auth::id(), $testFilters + ['q' => trim((string) $request->query('q', ''))]);
+        $testGroups = $myTests->groupedByScience(Auth::id(), $testFilters + ['q' => trim((string) $request->query('q', ''))]);
 
-        return view('tests.index', compact('sciences', 'grades', 'sections', 'topics', 'tests', 'testFilters'));
+        return view('tests.index', compact('sciences', 'grades', 'sections', 'topics', 'testGroups', 'testFilters'));
     }
 
     public function store(TopicTestRequest $request)

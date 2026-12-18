@@ -27,6 +27,7 @@
         </a>
     </nav>
 
+    @once
     <style>
         .pager {
             display: flex;
@@ -74,4 +75,5 @@
             font-size: .84rem;
         }
     </style>
+    @endonce
 @endif

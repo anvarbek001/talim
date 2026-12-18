@@ -3,23 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\Purchasable;
+use App\Models\LanguageExamTestWrittenQuestion;
+use App\Models\SertifikatTestWrittenQuestion;
 use App\Models\TestAttempt;
+use App\Models\TestAttemptAnswer;
 use App\Models\TopicTest;
 use App\Services\ContentProtection;
 use App\Services\PurchaseService;
 use App\Services\StudentTestService;
+use App\Support\GroupPage;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class StudentTestController extends Controller implements HasMiddleware
 {
+    /** Har bir fan (yoki o'qituvchi) guruhida bir sahifada ko'rinadigan testlar soni. */
+    public const TESTS_PER_GROUP = 12;
+
     public function __construct(
         protected StudentTestService $studentTestServ,
         protected PurchaseService $purchaseServ,
@@ -64,21 +71,20 @@ class StudentTestController extends Controller implements HasMiddleware
                 : [fn ($a, $b) => $scienceTitle($a) <=> $scienceTitle($b), fn ($a, $b) => $teacherName($a) <=> $teacherName($b), fn ($a, $b) => $a['title'] <=> $b['title']])
             ->values();
 
-        $perPage = 24;
-        $page = max(1, (int) $request->query('page', 1));
-
-        $catalog = new LengthAwarePaginator(
-            $filtered->forPage($page, $perPage)->values(),
-            $filtered->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
+        $pagePrefix = $groupBy === 'teacher' ? 'ustoz_' : 'fan_';
+        $groups = $filtered
+            ->groupBy(fn (array $item) => (int) $item[$groupBy]?->id)
+            ->map(fn (Collection $items, int $id) => [
+                'tests' => GroupPage::make($items, $pagePrefix.$id, self::TESTS_PER_GROUP),
+                'teachers_count' => $items->pluck('teacher.id')->unique()->count(),
+            ])
+            ->values();
 
         $attempts = $this->studentTestServ->myAttempts(Auth::id());
 
         return view('student.tests.index', [
-            'catalog' => $catalog,
+            'groups' => $groups,
+            'testsTotal' => $filtered->count(),
             'sciences' => $sciences,
             'teachers' => $teachers,
             'groupBy' => $groupBy,
@@ -120,7 +126,10 @@ class StudentTestController extends Controller implements HasMiddleware
             return $this->lockedView($attempt->testable);
         }
 
-        return $this->protectedView('student.tests.take', ['attempt' => $attempt], $attempt->testable);
+        return $this->protectedView('student.tests.take', [
+            'attempt' => $attempt,
+            'questionGroups' => $this->studentTestServ->groupBySubject($attempt->testable->questions),
+        ], $attempt->testable);
     }
 
     /**
@@ -213,6 +222,10 @@ class StudentTestController extends Controller implements HasMiddleware
             'attempt' => $attempt,
             'retakeType' => $attempt->testable ? $this->studentTestServ->typeOf($attempt->testable) : null,
             'subjectBreakdown' => $this->studentTestServ->subjectBreakdown($attempt),
+            'answerGroups' => $this->studentTestServ->groupBySubject(
+                $attempt->answers->whereNotIn('questionable_type', [SertifikatTestWrittenQuestion::class, LanguageExamTestWrittenQuestion::class]),
+                fn (TestAttemptAnswer $answer) => $answer->questionable,
+            ),
         ], $attempt->testable);
     }
 

@@ -229,7 +229,43 @@ class StudentTestService
             $attempt->testable->load('writtenQuestions');
         }
 
+        if ($attempt->testable instanceof DtmTest) {
+            $attempt->testable->questions->load('science');
+        }
+
         return $attempt;
+    }
+
+    /**
+     * Savollarni (yoki savol javoblarini) fanlarga ajratadi: DTM testida har blokdagi
+     * har fan alohida guruh, qolgan testlarda hamma savol bitta nomsiz guruhda.
+     *
+     * @param  Collection<int, Model>  $items
+     * @param  (callable(Model): ?Model)|null  $questionOf  element savolning o'zi bo'lmasa, savolni qaytaradi
+     * @return Collection<int, array{title: ?string, block: ?int, items: Collection<int, Model>}>
+     */
+    public function groupBySubject(Collection $items, ?callable $questionOf = null): Collection
+    {
+        $questionOf ??= fn (Model $question): Model => $question;
+
+        return $items->toBase()
+            ->groupBy(function (Model $item) use ($questionOf): string {
+                $question = $questionOf($item);
+
+                return $question instanceof DtmTestQuestion ? $question->block.'-'.$question->science_id : '';
+            })
+            ->map(function (Collection $group) use ($questionOf): array {
+                $question = $questionOf($group->first());
+                $isDtm = $question instanceof DtmTestQuestion;
+
+                return [
+                    'title' => $isDtm ? ($question->science?->title ?? __('Fan belgilanmagan')) : null,
+                    'block' => $isDtm ? $question->block : null,
+                    'items' => $group->values(),
+                ];
+            })
+            ->sortBy(fn (array $group): int => $group['block'] ?? PHP_INT_MAX)
+            ->values();
     }
 
     /**
@@ -336,7 +372,10 @@ class StudentTestService
     {
         $this->authorizeAttempt($attempt, $userId);
 
-        return $attempt->load(['answers.questionable', 'testable']);
+        $attempt->load(['answers.questionable', 'testable']);
+        $attempt->answers->loadMorph('questionable', [DtmTestQuestion::class => ['science']]);
+
+        return $attempt;
     }
 
     /**

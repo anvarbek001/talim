@@ -89,7 +89,11 @@
                 <div class="card-title">{{ __("Savollar bo'yicha natija") }}</div>
             </div>
 
-            @foreach ($mcqAnswers as $answer)
+            @foreach ($answerGroups as $group)
+                @if ($group['title'])
+                    <div class="written-review-head"><i class="bi bi-journal-bookmark"></i> {{ __(':number-blok', ['number' => $group['block']]) }} · {{ $group['title'] }}</div>
+                @endif
+            @foreach ($group['items'] as $answer)
                 @php
                     $question = $answer->questionable;
                     $selected = $question?->options->firstWhere('id', $answer->selected_option_id);
@@ -112,6 +116,7 @@
                         @endunless
                     </div>
                 </div>
+            @endforeach
             @endforeach
 
             @if ($writtenAnswers->isNotEmpty())

@@ -120,13 +120,14 @@ test('my tests are paginated without losing the filter', function () {
         ]);
     }
 
+    $pageName = 'fan_'.$lesson->science_id;
     $first = $this->actingAs($teacher)->get(route('tests.index', ['type' => 'topic']))->assertOk();
     expect(substr_count($first->getContent(), 'data-action="edit-test" data-kind='))->toBe(MyTestsService::PER_PAGE);
-    $first->assertSee('type=topic&amp;page=2#mening-testlarim', false)->assertDontSee('Test-17-son');
+    $first->assertSee("type=topic&amp;{$pageName}=2#{$pageName}", false)->assertDontSee('Test-12-son');
 
-    $this->actingAs($teacher)->get(route('tests.index', ['type' => 'topic', 'page' => 2]))->assertSee('Test-17-son')->assertDontSee('Test-1-son');
+    $this->actingAs($teacher)->get(route('tests.index', ['type' => 'topic', $pageName => 2]))->assertSee('Test-12-son')->assertDontSee('Test-1-son');
     // O'chirishdan keyin qolib ketgan katta sahifa raqami bo'sh ro'yxat emas, oxirgi sahifani ochadi.
-    $this->actingAs($teacher)->get(route('tests.index', ['page' => 99]))->assertSee('Test-17-son');
+    $this->actingAs($teacher)->get(route('tests.index', [$pageName => 99]))->assertSee('Test-12-son');
 });
 
 test('structured data is valid json with a plain schema.org context', function () {

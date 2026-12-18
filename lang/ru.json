@@ -1335,5 +1335,9 @@
     "Fan, o'qituvchi yoki dars nomi": "Предмет, преподаватель или урок",
     "\":term\" bo'yicha natijalar": "Результаты по запросу «:term»",
     "Hech narsa topilmadi. Boshqa so'z bilan qidiring yoki quyidagi fanlardan birini tanlang.": "Ничего не найдено. Измените запрос или выберите предмет ниже.",
-    "Sertifikat": "Сертификат"
+    "Sertifikat": "Сертификат",
+    ":number-blok": "Блок :number",
+    "Keyingi fan:": "Следующий предмет:",
+    "Fan belgilanmagan": "Предмет не указан",
+    "Fansiz": "Без предмета"
 }

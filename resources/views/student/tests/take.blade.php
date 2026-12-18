@@ -5,6 +5,7 @@
 @php
     $testable = $attempt->testable;
     $remainingSeconds = $attempt->remainingSeconds();
+    $hasSubjects = $questionGroups->count() > 1;
 @endphp
 
 @section('content')
@@ -47,11 +48,28 @@
                 </button>
             </div>
 
+            @if ($hasSubjects)
+                <div class="subject-tabs" id="subjectTabs" aria-label="{{ __('Fanlar') }}">
+                    @foreach ($questionGroups as $groupIndex => $group)
+                        <button type="button" class="subject-tab" data-subject-open="{{ $groupIndex }}"
+                            title="{{ __(':number-blok', ['number' => $group['block']]) }}">
+                            {{ $group['title'] }} <span data-subject-count="{{ $groupIndex }}">0/{{ $group['items']->count() }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="qnav-panel" id="qnavPanel">
                 <div class="qnav-legend">
                     <span><i class="qnav-dot is-answered"></i> {{ __('Javob berilgan') }}</span>
                     <span><i class="qnav-dot"></i> {{ __("Bo'sh") }}</span>
                 </div>
+                @foreach ($questionGroups as $groupIndex => $group)
+                    @if ($hasSubjects)
+                        <div class="qnav-group-title">{{ __(':number-blok', ['number' => $group['block']]) }} · {{ $group['title'] }}</div>
+                    @endif
+                    <div class="qnav-grid" data-qnav-group="{{ $groupIndex }}"></div>
+                @endforeach
                 <div class="qnav-grid" id="qnavGrid"></div>
             </div>
         </div>
@@ -60,23 +78,37 @@
             data-draft-url="{{ route('student-tests.draft', $attempt) }}">
             @csrf
 
-            @foreach ($testable->questions as $question)
-                <div class="card fade-up q-card" id="q-{{ $loop->iteration }}" style="animation-delay:{{ min($loop->index * 0.03, 0.3) }}s;">
-                    <div class="q-num">{{ $loop->iteration }}-savol / {{ $testable->questions->count() }}</div>
-                    <div class="q-text">{{ $question->question }}</div>
-                    @if ($question->imageUrl())
-                        <img src="{{ $question->imageUrl() }}" alt="{{ $loop->iteration }}-savol rasmi" class="question-image" loading="lazy">
+            @foreach ($questionGroups as $groupIndex => $group)
+                <section class="subject-section" data-subject-section="{{ $groupIndex }}">
+                    @if ($hasSubjects)
+                        <h2 class="subject-title"><span>{{ __(':number-blok', ['number' => $group['block']]) }}</span> {{ $group['title'] }}</h2>
                     @endif
-                    <div class="q-options">
-                        @foreach ($question->options as $option)
-                            <label class="q-option">
-                                <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" required class="q-answer-input"
-                                    @checked($attempt->draftOptionFor($question->id) === $option->id)>
-                                <span>{{ $option->option_text }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
+
+                    @foreach ($group['items'] as $question)
+                        <div class="card fade-up q-card" data-question-card="{{ $loop->iteration }}" style="animation-delay:{{ min($loop->index * 0.03, 0.3) }}s;">
+                            <div class="q-num">@if ($group['title']){{ $group['title'] }} · @endif{{ $loop->iteration }}-savol / {{ $group['items']->count() }}</div>
+                            <div class="q-text">{{ $question->question }}</div>
+                            @if ($question->imageUrl())
+                                <img src="{{ $question->imageUrl() }}" alt="{{ $loop->iteration }}-savol rasmi" class="question-image" loading="lazy">
+                            @endif
+                            <div class="q-options">
+                                @foreach ($question->options as $option)
+                                    <label class="q-option">
+                                        <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" required class="q-answer-input"
+                                            @checked($attempt->draftOptionFor($question->id) === $option->id)>
+                                        <span>{{ $option->option_text }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
+                    @if ($hasSubjects && ! $loop->last)
+                        <button type="button" class="subject-next" data-subject-open="{{ $groupIndex + 1 }}">
+                            {{ __('Keyingi fan:') }} {{ $questionGroups[$groupIndex + 1]['title'] }} <i class="bi bi-arrow-right"></i>
+                        </button>
+                    @endif
+                </section>
             @endforeach
 
             @if (($testable instanceof \App\Models\SertifikatTest || $testable instanceof \App\Models\LanguageExamTest) && $testable->writtenQuestions->isNotEmpty())
@@ -341,6 +373,65 @@
             color: #fff;
         }
 
+        .subject-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .subject-tab {
+            flex-shrink: 0;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--line);
+            background: var(--card);
+            color: var(--text);
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .subject-tab span {
+            margin-left: 4px;
+            font-weight: 600;
+            opacity: .7;
+        }
+
+        .subject-tab.is-active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .subject-title {
+            font-size: 1.05rem;
+            margin: 4px 0 14px;
+        }
+
+        .subject-title span {
+            color: var(--primary);
+            margin-right: 6px;
+        }
+
+        .subject-next {
+            display: block;
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 13px;
+            border-radius: 12px;
+            border: 1.5px solid var(--primary);
+            background: var(--card);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .qnav-group-title {
+            font-size: .78rem;
+            font-weight: 700;
+            margin: 12px 0 8px;
+        }
+
         .qnav-panel {
             display: none;
             position: absolute;
@@ -396,6 +487,14 @@
             gap: 8px;
         }
 
+        .qnav-grid:empty {
+            display: none;
+        }
+
+        .qnav-grid + .qnav-grid {
+            margin-top: 8px;
+        }
+
         .qnav-chip {
             width: 100%;
             aspect-ratio: 1;
@@ -418,6 +517,10 @@
 
         .qnav-chip-written {
             font-size: .68rem;
+        }
+
+        #takeTestForm {
+            scroll-margin-top: var(--take-head-h, 120px);
         }
 
         .q-card {
@@ -842,16 +945,67 @@
 
             const items = [];
 
-            document.querySelectorAll('.q-card[id^="q-"]').forEach(card => {
-                const num = card.id.replace('q-', '');
+            // Har fan alohida bo'limda: bir vaqtda faqat bitta fan savollari ko'rinadi.
+            const sections = Array.from(document.querySelectorAll('[data-subject-section]'));
+            const tabs = document.querySelectorAll('.subject-tab');
+            const storageKey = 'take-subject-{{ $attempt->id }}';
+            let activeSubject = 0;
+
+            function showSubject(index) {
+                if (!sections[index]) return;
+                activeSubject = index;
+                sections.forEach((section, i) => section.hidden = i !== index);
+                tabs.forEach((tab, i) => {
+                    tab.classList.toggle('is-active', i === index);
+                    tab.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+                });
+                try {
+                    sessionStorage.setItem(storageKey, index);
+                } catch (e) {}
+            }
+
+            function revealSubjectOf(el) {
+                const section = el.closest('[data-subject-section]');
+                if (section && section.hidden) showSubject(sections.indexOf(section));
+            }
+
+            if (sections.length > 1) {
+                let saved = 0;
+                try {
+                    saved = Number(sessionStorage.getItem(storageKey)) || 0;
+                } catch (e) {}
+                showSubject(sections[saved] ? saved : 0);
+
+                document.querySelectorAll('[data-subject-open]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        showSubject(Number(button.dataset.subjectOpen));
+                        closePanel();
+                        document.getElementById('takeTestForm').scrollIntoView();
+                    });
+                });
+
+                // Yashirin fandagi javobsiz savol brauzer tekshiruvida ko'rinishi uchun o'sha fan ochiladi.
+                let invalidHandled = false;
+                document.getElementById('takeTestForm').addEventListener('invalid', event => {
+                    if (invalidHandled) return;
+                    invalidHandled = true;
+                    revealSubjectOf(event.target);
+                    setTimeout(() => invalidHandled = false);
+                }, true);
+            }
+
+            document.querySelectorAll('[data-question-card]').forEach(card => {
+                const num = card.dataset.questionCard;
+                const subject = card.closest('[data-subject-section]').dataset.subjectSection;
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.className = 'qnav-chip';
                 chip.textContent = num;
                 chip.addEventListener('click', () => jumpTo(card));
-                grid.appendChild(chip);
+                document.querySelector(`[data-qnav-group="${subject}"]`).appendChild(chip);
                 items.push({
                     el: card,
+                    subject: Number(subject),
                     chip,
                     answered: () => isMcqAnswered(card)
                 });
@@ -884,9 +1038,14 @@
                 items.forEach(item => {
                     item.chip.classList.toggle('is-answered', item.answered());
                 });
+                document.querySelectorAll('[data-subject-count]').forEach(counter => {
+                    const own = items.filter(item => item.subject === Number(counter.dataset.subjectCount));
+                    counter.textContent = own.filter(item => item.answered()).length + '/' + own.length;
+                });
             }
 
             function jumpTo(el) {
+                revealSubjectOf(el);
                 el.scrollIntoView({
                     behavior: 'smooth',
                     block: 'center'
@@ -919,7 +1078,9 @@
             });
 
             nextEmptyBtn?.addEventListener('click', () => {
-                const firstEmpty = items.find(item => !item.answered());
+                // Avval ochiq turgan fandagi bo'sh savol, keyin qolgan fanlardagisi.
+                const firstEmpty = items.find(item => item.subject === activeSubject && !item.answered())
+                    || items.find(item => !item.answered());
                 if (!firstEmpty) {
                     nextEmptyBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Hammasi to\'ldirilgan';
                     setTimeout(() => {

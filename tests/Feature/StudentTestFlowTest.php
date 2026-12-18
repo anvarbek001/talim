@@ -348,7 +348,7 @@ test('selected answers are saved as a draft and restored after a page refresh', 
     $this->actingAs($student)
         ->get(route('student-tests.show', $attempt))
         ->assertOk()
-        ->assertSee('value="'.$chosen->id.'" required class="q-answer-input"'."\n".'                                    checked', false);
+        ->assertSee('value="'.$chosen->id.'" required class="q-answer-input"'."\n".'                                            checked', false);
 });
 
 test('another student cannot overwrite someone else\'s draft', function () {

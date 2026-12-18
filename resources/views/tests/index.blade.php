@@ -421,12 +421,9 @@
                 ] + (in_array($row['kind'], ['sertifikat', 'language_exam'], true) ? [
                     'written_questions' => $row['model']->writtenQuestions->map(fn ($w) => ['text' => $w->question, 'max_score' => $w->max_score])->values()->all(),
                 ] : []);
-
-                $allTests = $tests->getCollection()->map($describeTest);
-                $testGroups = $allTests->groupBy(fn ($row) => $row['science']->title ?? 'Fansiz');
             @endphp
 
-            @if ($allTests->isEmpty())
+            @if ($testGroups->isEmpty())
                 <div class="empty-hint">
                     <i class="bi bi-info-circle"></i>
                     @if ($hasTestFilters)
@@ -451,19 +448,24 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($testGroups as $scienceTitle => $groupRows)
-                                <tr class="tests-group-row">
-                                    <td colspan="8"><i class="bi bi-journal-bookmark"></i> {{ $scienceTitle }} <span>{{ trans_choice(':count ta test', $groupRows->count()) }}</span></td>
+                            @foreach ($testGroups as $testGroup)
+                                @php
+                                    $tests = $testGroup['tests'];
+                                    $groupRows = $tests->getCollection()->map($describeTest);
+                                    $rowNumber = $tests->firstItem();
+                                @endphp
+                                <tr class="tests-group-row" id="{{ $tests->getPageName() }}">
+                                    <td colspan="8"><i class="bi bi-journal-bookmark"></i> {{ $groupRows->first()['science']->title ?? __('Fansiz') }} <span>{{ trans_choice(':count ta test', $tests->total()) }}</span></td>
                                 </tr>
                                 @foreach ($groupRows->groupBy(fn ($row) => $row['section']?->id ?? 0) as $sectionId => $sectionRows)
                                     @if ($sectionId)
                                         <tr class="tests-section-row">
-                                            <td colspan="8"><i class="bi bi-folder2"></i> {{ $sectionRows->first()['section']->title }} <span>{{ trans_choice(':count ta test', $sectionRows->count()) }}</span></td>
+                                            <td colspan="8"><i class="bi bi-folder2"></i> {{ $sectionRows->first()['section']->title }} <span>{{ trans_choice(':count ta test', $testGroup['section_totals'][$sectionId] ?? $sectionRows->count()) }}</span></td>
                                         </tr>
                                     @endif
                                 @foreach ($sectionRows as $row)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $rowNumber++ }}</td>
                                     <td><span class="topic-chip topic-chip-{{ $row['kind'] }}">{{ $row['type'] }}</span></td>
                                     <td class="topic-title-cell">{{ $row['model']->title }}</td>
                                     <td>{{ $row['science']->title ?? '—' }}</td>
@@ -491,11 +493,15 @@
                                 </tr>
                                 @endforeach
                                 @endforeach
+                                @if ($tests->hasPages())
+                                    <tr class="tests-pager-row">
+                                        <td colspan="8">{{ $tests->links() }}</td>
+                                    </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>
                 </div>
-                {{ $tests->fragment('mening-testlarim')->links() }}
             @endif
         </div>
     </div>
@@ -1405,6 +1411,7 @@
 
         /* ===== TABLE ===== */
         .my-tests-filter-select { min-width: 150px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: .85rem; }
+        .tests-group-row { scroll-margin-top: 90px; }
         .tests-group-row td { background: var(--bg-soft); font-family: 'Sora', sans-serif; font-weight: 800; color: var(--text); }
         .tests-group-row td i { color: var(--primary); margin-right: 4px; }
         .tests-section-row td { font-weight: 700; color: var(--text); padding-left: 22px !important; }
