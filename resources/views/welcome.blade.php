@@ -795,7 +795,7 @@
         @endphp
 
         <!-- NAVBAR -->
-        <nav class="navbar navbar-expand-lg py-3 sticky-top" id="mainNav">
+        <nav class="py-3 navbar navbar-expand-lg sticky-top" id="mainNav">
             <div class="container">
                 <a class="navbar-brand" href="{{ \App\Support\Localized::route('welcome') }}">Dars<span>Qil</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
@@ -803,7 +803,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navMenu">
-                    <ul class="navbar-nav mx-auto gap-lg-3">
+                    <ul class="mx-auto navbar-nav gap-lg-3">
                         <li class="nav-item"><a class="nav-link" href="#imkoniyatlar">{{ __('Imkoniyatlar') }}</a></li>
                         <li class="nav-item">
                             <a class="nav-link nav-ai-link" href="#sun-iy-intellekt">
@@ -815,7 +815,7 @@
                         <li class="nav-item"><a class="nav-link" href="{{ \App\Support\Localized::route('dtm-trial') }}">{{ __('DTM sinov testi') }}</a></li>
                         <li class="nav-item"><a class="nav-link" href="#fikrlar">{{ __('Fikrlar') }}</a></li>
                         @if ($welcomeAlternates)
-                            <li class="nav-item d-flex align-items-center gap-1 welcome-lang">
+                            <li class="gap-1 nav-item d-flex align-items-center welcome-lang">
                                 <a href="{{ $welcomeAlternates['uz'] }}" @class(['active' => app()->getLocale() === 'uz']) hreflang="uz">UZ</a>
                                 <a href="{{ $welcomeAlternates['ru'] }}" @class(['active' => app()->getLocale() === 'ru']) hreflang="ru">RU</a>
                             </li>
@@ -831,7 +831,7 @@
                                 default => __("O'quvchi"),
                             };
                         @endphp
-                        <div class="dropdown nav-profile mt-3 mt-lg-0">
+                        <div class="mt-3 dropdown nav-profile mt-lg-0">
                             <button class="nav-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Profil menyusi') }}">
                                 @if ($navUser->avatarUrl())
                                     <img src="{{ $navUser->avatarUrl() }}" alt="" class="nav-profile-avatar">
@@ -869,9 +869,9 @@
                             </ul>
                         </div>
                     @else
-                        <div class="d-flex gap-2 mt-3 mt-lg-0">
-                            <a href="{{ route('login') }}" class="btn btn-outline-navy px-4">{{ __('Kirish') }}</a>
-                            <a href="{{ route('register') }}" class="btn btn-gold px-4">{{ __("Ro'yxatdan o'tish") }}</a>
+                        <div class="gap-2 mt-3 d-flex mt-lg-0">
+                            <a href="{{ route('login') }}" class="px-4 btn btn-outline-navy">{{ __('Kirish') }}</a>
+                            <a href="{{ route('register') }}" class="px-4 btn btn-gold">{{ __("Ro'yxatdan o'tish") }}</a>
                         </div>
                     @endauth
                 </div>
@@ -886,20 +886,20 @@
             <div class="container position-relative">
                 <div class="row align-items-center gy-5">
                     <div class="col-lg-6">
-                        <div class="eyebrow-chip mb-3 reveal"><span class="pulse-dot"></span> {{ __("Onlayn ta'lim platformasi") }}</div>
+                        <div class="mb-3 eyebrow-chip reveal"><span class="pulse-dot"></span> {{ __("Onlayn ta'lim platformasi") }}</div>
                         <h1 class="mb-3 reveal" style="--d:.1s;">
                             {!! __("O'qituvchilardan :highlight, testlar va kitoblar — bir joyda", ['highlight' => '<span class="text-gradient">'.e(__('video darslar')).'</span>']) !!}
                         </h1>
-                        <p class="lead mb-4 reveal" style="--d:.2s;">
+                        <p class="mb-4 lead reveal" style="--d:.2s;">
                             {{ __("Tajribali o'qituvchilarning darslarini o'z sur'atingizda tomosha qiling, DTM va sertifikat testlarida o'zingizni sinang, natijalaringizni kuzatib boring.") }}
                         </p>
-                        <div class="d-flex flex-wrap gap-3 reveal" style="--d:.3s;">
-                            <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4">
+                        <div class="flex-wrap gap-3 d-flex reveal" style="--d:.3s;">
+                            <a href="{{ route('register') }}" class="px-4 btn btn-gold btn-lg">
                                 {{ __('Boshlash') }} <i class="bi bi-arrow-right ms-1"></i>
                             </a>
-                            <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="btn btn-outline-light btn-lg px-4">{{ __("Fanlarni ko'rish") }}</a>
+                            <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="px-4 btn btn-outline-light btn-lg">{{ __("Fanlarni ko'rish") }}</a>
                         </div>
-                        <div class="d-flex gap-2 mt-4 flex-wrap reveal" style="--d:.4s;">
+                        <div class="flex-wrap gap-2 mt-4 d-flex reveal" style="--d:.4s;">
                             <span class="hero-chip"><i class="bi bi-camera-reels"></i> {{ trans_choice(':count video dars', $overview['lessons_count'], ['count' => $formatNumber($overview['lessons_count'])]) }}</span>
                             <span class="hero-chip"><i class="bi bi-people"></i> {{ trans_choice(":count o'qituvchi", $overview['teachers_count'], ['count' => $formatNumber($overview['teachers_count'])]) }}</span>
                             <span class="hero-chip"><i class="bi bi-ui-checks"></i> {{ trans_choice(':count test', $overview['tests_count'], ['count' => $formatNumber($overview['tests_count'])]) }}</span>
@@ -910,7 +910,7 @@
                             <div class="platform-card">
                                 <div class="platform-card-top">
                                     <div class="grid-lines"></div>
-                                    <div class="d-flex align-items-center gap-3 position-relative">
+                                    <div class="gap-3 d-flex align-items-center position-relative">
                                         <div class="play-btn"><i class="bi bi-play-fill"></i></div>
                                         <div style="min-width:0;">
                                             @if ($latestLesson)
@@ -928,7 +928,7 @@
                                     </div>
                                 </div>
                                 <div class="p-4">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="mb-3 d-flex justify-content-between align-items-center">
                                         <div class="fw-bold display-font">{{ __("Fanlar bo'yicha darslar") }}</div>
                                         <span class="badge rounded-pill" style="background:var(--gold-soft);color:var(--navy);">{{ trans_choice(':count fan', $sciencesCount, ['count' => $formatNumber($sciencesCount)]) }}</span>
                                     </div>
@@ -967,7 +967,7 @@
         <!-- STATS STRIP -->
         <div class="stats-strip">
             <div class="container">
-                <div class="row text-center gy-3">
+                <div class="text-center row gy-3">
                     @foreach ($stats as $stat)
                         <div class="col-6 col-md reveal" style="--d:{{ $loop->index * 0.08 }}s;">
                             <div class="num" data-count="{{ (int) $stat['value'] }}">{{ $formatNumber((int) $stat['value']) }}</div>
@@ -981,7 +981,7 @@
         <!-- FEATURES -->
         <section id="imkoniyatlar">
             <div class="container">
-                <div class="text-center mb-5 reveal">
+                <div class="mb-5 text-center reveal">
                     <div class="section-eyebrow">{{ __('Imkoniyatlar') }}</div>
                     <h2 class="mt-2 section-title">{{ __("O'rganish uchun kerakli hamma narsa") }}</h2>
                 </div>
@@ -993,7 +993,7 @@
                                     <i class="bi {{ $feature['icon'] }}"></i>
                                 </div>
                                 <h5 class="mb-2">{{ $feature['title'] }}</h5>
-                                <p class="text-muted mb-0">{{ $feature['text'] }}</p>
+                                <p class="mb-0 text-muted">{{ $feature['text'] }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -1007,7 +1007,7 @@
         <!-- HOW IT WORKS -->
         <section class="bg-white border-top border-bottom" style="border-color:var(--line) !important;">
             <div class="container">
-                <div class="text-center mb-5 reveal">
+                <div class="mb-5 text-center reveal">
                     <div class="section-eyebrow">{{ __('Qanday ishlaydi') }}</div>
                     <h2 class="mt-2 section-title">{{ __("Uch qadamda o'rganishni boshlang") }}</h2>
                 </div>
@@ -1016,9 +1016,9 @@
                     @foreach ($steps as $step)
                         <div class="col-md-4 position-relative" style="z-index:1;">
                             <div class="step-card reveal" style="--d:{{ $loop->index * 0.15 }}s;">
-                                <div class="step-num mb-3">0{{ $loop->iteration }}</div>
+                                <div class="mb-3 step-num">0{{ $loop->iteration }}</div>
                                 <h5 class="mb-2">{{ $step['title'] }}</h5>
-                                <p class="text-muted mb-0">{{ $step['text'] }}</p>
+                                <p class="mb-0 text-muted">{{ $step['text'] }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -1029,7 +1029,7 @@
         <!-- SUBJECTS -->
         <section id="fanlar">
             <div class="container">
-                <div class="text-center mb-5 reveal">
+                <div class="mb-5 text-center reveal">
                     <div class="section-eyebrow">{{ __('Fanlar') }}</div>
                     <h2 class="mt-2 section-title">{{ __("Har bir fan bo'yicha darslar") }}</h2>
                 </div>
@@ -1048,21 +1048,21 @@
                             </a>
                         </div>
                     @empty
-                        <div class="col-12 text-center text-muted">{{ __("Hozircha fanlar qo'shilmagan.") }}</div>
+                        <div class="text-center col-12 text-muted">{{ __("Hozircha fanlar qo'shilmagan.") }}</div>
                     @endforelse
                 </div>
                 @if ($upcomingSciences->isNotEmpty())
-                    <div class="text-center mt-4 reveal">
-                        <div class="small text-muted mb-2">{{ __('Tez kunda') }}</div>
-                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <div class="mt-4 text-center reveal">
+                        <div class="mb-2 small text-muted">{{ __('Tez kunda') }}</div>
+                        <div class="flex-wrap gap-2 d-flex justify-content-center">
                             @foreach ($upcomingSciences as $science)
                                 <span class="upcoming-chip"><i class="bi {{ $science->icon ?: 'bi-book' }}"></i> {{ $science->title }}</span>
                             @endforeach
                         </div>
                     </div>
                 @endif
-                <div class="text-center mt-4">
-                    <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="btn btn-outline-navy px-4">{{ __('Barcha fanlar va bepul darslar') }} <i class="bi bi-arrow-right ms-1"></i></a>
+                <div class="mt-4 text-center">
+                    <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="px-4 btn btn-outline-navy">{{ __('Barcha fanlar va bepul darslar') }} <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
             </div>
         </section>
@@ -1070,7 +1070,7 @@
         <!-- TEACHERS -->
         <section id="oqituvchilar" class="bg-white border-top border-bottom" style="border-color:var(--line) !important;">
             <div class="container">
-                <div class="text-center mb-5 reveal">
+                <div class="mb-5 text-center reveal">
                     <div class="section-eyebrow">{{ __("O'qituvchilar") }}</div>
                     <h2 class="mt-2 section-title">{{ __("Tajribali mutaxassislardan o'rganing") }}</h2>
                 </div>
@@ -1089,7 +1089,7 @@
                             </a>
                         </div>
                     @empty
-                        <div class="col-12 text-center text-muted">{{ __("Hozircha o'qituvchilar qo'shilmagan.") }}</div>
+                        <div class="text-center col-12 text-muted">{{ __("Hozircha o'qituvchilar qo'shilmagan.") }}</div>
                     @endforelse
                 </div>
             </div>
@@ -1098,11 +1098,11 @@
         <!-- FEEDBACK -->
         <section id="fikrlar">
             <div class="container">
-                <div class="text-center mb-5 reveal">
+                <div class="mb-5 text-center reveal">
                     <div class="section-eyebrow">{{ __('Fikrlar') }}</div>
                     <h2 class="mt-2 section-title">{{ __('Foydalanuvchilarimiz nima deydi') }}</h2>
                     @if ($averageRating)
-                        <div class="rating-summary mt-3">
+                        <div class="mt-3 rating-summary">
                             <span class="stars">
                                 @for ($i = 1; $i <= 5; $i++)
                                     <i class="bi {{ $i <= round($averageRating) ? 'bi-star-fill' : 'bi-star' }}"></i>
@@ -1114,12 +1114,12 @@
                 </div>
 
                 @if ($feedbacks->isNotEmpty())
-                    <div class="row g-4 mb-5">
+                    <div class="mb-5 row g-4">
                         @foreach ($feedbacks as $feedback)
                             <div class="col-md-6 col-lg-4">
                                 <div class="testimonial-card reveal" style="--d:{{ ($loop->index % 3) * 0.1 }}s;">
                                     <i class="bi bi-quote quote-mark"></i>
-                                    <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="gap-3 mb-3 d-flex align-items-center">
                                         <div class="avatar-circle">{{ $feedback->initial() }}</div>
                                         <div>
                                             <div class="fw-semibold">{{ $feedback->name }}</div>
@@ -1139,7 +1139,7 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="empty-feedback mb-5 reveal">
+                    <div class="mb-5 empty-feedback reveal">
                         <i class="bi bi-chat-heart"></i>
                         {{ __("Hozircha fikrlar yo'q — birinchi bo'lib fikringizni qoldiring!") }}
                     </div>
@@ -1150,15 +1150,15 @@
                     <span class="orb orb-2"></span>
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-5">
-                            <div class="eyebrow-chip mb-3"><i class="bi bi-chat-quote"></i> {{ __('Fikr qoldiring') }}</div>
-                            <h3 class="fw-bold mb-3">{{ __('Platforma haqida fikringiz biz uchun muhim') }}</h3>
+                            <div class="mb-3 eyebrow-chip"><i class="bi bi-chat-quote"></i> {{ __('Fikr qoldiring') }}</div>
+                            <h3 class="mb-3 fw-bold">{{ __('Platforma haqida fikringiz biz uchun muhim') }}</h3>
                             <p style="color:#c7cbe0;" class="mb-0">
                                 {{ __("Taklif, tanqid yoki minnatdorchiligingizni yozing. Fikringiz admin tomonidan tekshirilgach, shu sahifada ko'rinadi.") }}
                             </p>
                         </div>
                         <div class="col-lg-7">
                             @if (session('feedback_success'))
-                                <div class="alert-feedback mb-3"><i class="bi bi-check-circle-fill me-1"></i> {{ session('feedback_success') }}</div>
+                                <div class="mb-3 alert-feedback"><i class="bi bi-check-circle-fill me-1"></i> {{ session('feedback_success') }}</div>
                             @endif
                             <form action="{{ route('feedback.store') }}" method="POST">
                                 @csrf
@@ -1203,7 +1203,7 @@
                                         <textarea id="fb-message" name="message" rows="4" maxlength="1000" minlength="10"
                                             class="form-control @error('message') is-invalid @enderror"
                                             placeholder="{{ __('Platforma sizga qanday yordam berdi?') }}" required>{{ old('message') }}</textarea>
-                                        <div class="d-flex justify-content-between gap-2">
+                                        <div class="gap-2 d-flex justify-content-between">
                                             <div>
                                                 @error('message')
                                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -1213,7 +1213,7 @@
                                         </div>
                                     </div>
                                     <div class="col-12">
-                                        <button type="submit" class="btn btn-gold btn-lg px-4">
+                                        <button type="submit" class="px-4 btn btn-gold btn-lg">
                                             <i class="bi bi-send me-1"></i> {{ __('Yuborish') }}
                                         </button>
                                     </div>
@@ -1228,14 +1228,14 @@
         <!-- FINAL CTA -->
         <section class="pt-0">
             <div class="container">
-                <div class="final-cta text-center reveal zoom">
+                <div class="text-center final-cta reveal zoom">
                     <span class="orb orb-1"></span>
                     <span class="orb orb-2"></span>
                     <h2 class="mb-3">{{ __("Bugundan o'rganishni boshlang") }}</h2>
                     <p class="mb-4" style="color:#c7cbe0;">{{ __("Ro'yxatdan o'ting va o'qituvchilarning bepul darslari bilan tanishing.") }}</p>
-                    <div class="d-flex gap-3 justify-content-center flex-wrap">
-                        <a href="{{ route('register') }}" class="btn btn-gold btn-lg px-4">{{ __("Ro'yxatdan o'tish") }}</a>
-                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-4">{{ __('Kirish') }}</a>
+                    <div class="flex-wrap gap-3 d-flex justify-content-center">
+                        <a href="{{ route('register') }}" class="px-4 btn btn-gold btn-lg">{{ __("Ro'yxatdan o'tish") }}</a>
+                        <a href="{{ route('login') }}" class="px-4 btn btn-outline-light btn-lg">{{ __('Kirish') }}</a>
                     </div>
                 </div>
             </div>
@@ -1246,12 +1246,12 @@
             <div class="container">
                 <div class="row gy-4">
                     <div class="col-lg-4">
-                        <h5 class="text-white mb-3">Dars<span style="color:var(--gold);">Qil</span></h5>
-                        <p class="small mb-0">{{ __("O'qituvchilar video darslar, testlar va kitoblar joylaydigan, o'quvchilar esa o'z sur'atida o'rganadigan ta'lim platformasi.") }}</p>
+                        <h5 class="mb-3 text-white">Dars<span style="color:var(--gold);">Qil</span></h5>
+                        <p class="mb-0 small">{{ __("O'qituvchilar video darslar, testlar va kitoblar joylaydigan, o'quvchilar esa o'z sur'atida o'rganadigan ta'lim platformasi.") }}</p>
                     </div>
                     <div class="col-lg-2 col-6">
                         <h6 class="mb-3">{{ __('Platforma') }}</h6>
-                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <ul class="gap-2 mb-0 list-unstyled d-flex flex-column">
                             <li><a href="#imkoniyatlar">{{ __('Imkoniyatlar') }}</a></li>
                             <li><a href="{{ \App\Support\Localized::route('catalog.index') }}">{{ __('Fanlar') }}</a></li>
                             <li><a href="{{ \App\Support\Localized::route('pricing') }}">{{ __('Narxlar') }}</a></li>
@@ -1261,21 +1261,21 @@
                     </div>
                     <div class="col-lg-3 col-6">
                         <h6 class="mb-3">{{ __('Aloqa') }}</h6>
-                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-                            <li><a href="https://t.me/Anvarbek_Ergashev" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> Telegram</a></li>
+                        <ul class="gap-2 mb-0 list-unstyled d-flex flex-column">
+                            <li><a href="https://t.me/darsqil_uz" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> Telegram</a></li>
                             <li><a href="tel:+998938731809"><i class="bi bi-telephone me-1"></i> +998 93 873 18 09</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3">
                         <h6 class="mb-3">{{ __("O'qituvchi bo'lishni xohlaysizmi?") }}</h6>
-                        <p class="small mb-3">{{ __("Darslaringizni joylang va o'quvchilarga bilim ulashing.") }}</p>
+                        <p class="mb-3 small">{{ __("Darslaringizni joylang va o'quvchilarga bilim ulashing.") }}</p>
                         <a href="{{ route('register') }}" class="btn btn-outline-light btn-sm">{{ __("Ro'yxatdan o'tish") }}</a>
                     </div>
                 </div>
                 <hr class="my-4" style="border-color:#2A3157;">
-                <div class="d-flex justify-content-between flex-wrap gap-2 small">
+                <div class="flex-wrap gap-2 d-flex justify-content-between small">
                     <span>© {{ date('Y') }} DarsQil. {{ __('Barcha huquqlar himoyalangan.') }}</span>
-                    <span class="d-flex flex-wrap gap-3">
+                    <span class="flex-wrap gap-3 d-flex">
                         <a href="{{ route('legal.offer') }}">{{ __('Ommaviy oferta') }}</a>
                         <a href="{{ route('legal.privacy') }}">{{ __('Maxfiylik siyosati') }}</a>
                         <a href="{{ route('legal.terms') }}">{{ __('Foydalanish shartlari') }}</a>
