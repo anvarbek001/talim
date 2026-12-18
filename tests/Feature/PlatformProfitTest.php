@@ -6,6 +6,7 @@ use App\Models\ClickTransaction;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\TeacherEarning;
+use App\Models\TeacherPayout;
 use App\Models\User;
 use App\Services\PlatformProfitService;
 use App\Services\PurchaseService;
@@ -115,4 +116,43 @@ test('old sales are imported with the money that was really credited', function 
             ['price' => 300000, 'teacher_amount' => 0, 'platform_amount' => 291000],
             ['price' => 200000, 'teacher_amount' => 0, 'platform_amount' => 194000],
         ]);
+});
+
+function oldFullyCreditedSale(User $teacher, int $price): Sale
+{
+    $earning = TeacherEarning::factory()->create(['teacher_id' => $teacher->id, 'price' => $price, 'amount' => $price]);
+
+    return Sale::factory()->create([
+        ...$earning->only(['teacher_id', 'buyer_id', 'purchasable_type', 'purchasable_id', 'price', 'source', 'created_at']),
+        'teacher_amount' => $price,
+    ]);
+}
+
+test('old fully credited sales are corrected once and only with --apply', function () {
+    $teacher = profitUser('teacher', 150000);
+    $subscription = oldFullyCreditedSale($teacher, 30000);
+    $book = oldFullyCreditedSale($teacher, 120000);
+
+    $this->artisan('sales:correct-old')->expectsOutputToContain("Hech narsa o'zgarmadi")->assertSuccessful();
+    expect($teacher->fresh()->balance)->toBe(150000)
+        ->and($subscription->fresh()->platform_amount)->toBe(-900);
+
+    $this->artisan('sales:correct-old --apply')->expectsOutputToContain("4500 so'm ayrildi")->assertSuccessful();
+    $this->artisan('sales:correct-old --apply')->expectsOutputToContain("eski sotuv yo'q")->assertSuccessful();
+
+    expect($teacher->fresh()->balance)->toBe(145500)
+        ->and($subscription->fresh()->only(['teacher_amount', 'platform_amount']))->toBe(['teacher_amount' => 29100, 'platform_amount' => 0])
+        ->and($book->fresh()->only(['teacher_amount', 'platform_amount']))->toBe(['teacher_amount' => 116400, 'platform_amount' => 0])
+        ->and((int) TeacherEarning::sum('amount'))->toBe(145500);
+});
+
+test('an old sale is left alone when the teacher has already been paid', function () {
+    $teacher = profitUser('teacher', 20000);
+    $sale = oldFullyCreditedSale($teacher, 30000);
+    TeacherPayout::factory()->create(['teacher_id' => $teacher->id, 'amount' => 30000]);
+
+    $this->artisan('sales:correct-old --apply')->expectsOutputToContain('Qoldirildi')->assertSuccessful();
+
+    expect($teacher->fresh()->balance)->toBe(20000)
+        ->and($sale->fresh()->teacher_amount)->toBe(30000);
 });
