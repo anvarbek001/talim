@@ -26,7 +26,7 @@
         {{-- JSON-LD: Google va Yandex uchun structured data (rich snippet imkoniyati) --}}
         <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'EducationalOrganization',
             'name' => 'DarsQil',
             'alternateName' => __("DarsQil — onlayn ta'lim platformasi"),
@@ -42,7 +42,7 @@
     </script>
         <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'WebSite',
             'name' => 'DarsQil',
             'url' => rtrim(config('seo.url'), '/') . '/',

@@ -19,7 +19,7 @@
 @push('jsonld')
     <script type="application/ld+json">
     {!! json_encode([
-        '@context' => 'https://schema.org',
+        '@@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => __("DarsQil o'qituvchi tariflari"),
         'brand' => ['@type' => 'Brand', 'name' => 'DarsQil'],

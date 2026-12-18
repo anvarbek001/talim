@@ -26,7 +26,7 @@
 
     <script type="application/ld+json">
     {!! json_encode([
-        '@context' => 'https://schema.org',
+        '@@context' => 'https://schema.org',
         '@type' => 'EducationalOrganization',
         'name' => 'DarsQil',
         'url' => rtrim(config('seo.url'), '/').'/',

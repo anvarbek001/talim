@@ -8,7 +8,7 @@
 @push('jsonld')
     <script type="application/ld+json">
     {!! json_encode([
-        '@context' => 'https://schema.org',
+        '@@context' => 'https://schema.org',
         '@type' => 'ItemList',
         'name' => __('DTM sinov testi'),
         'itemListElement' => $tests->values()->map(fn ($test, $index) => [

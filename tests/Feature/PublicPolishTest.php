@@ -128,3 +128,26 @@ test('my tests are paginated without losing the filter', function () {
     // O'chirishdan keyin qolib ketgan katta sahifa raqami bo'sh ro'yxat emas, oxirgi sahifani ochadi.
     $this->actingAs($teacher)->get(route('tests.index', ['page' => 99]))->assertSee('Test-17-son');
 });
+
+test('structured data is valid json with a plain schema.org context', function () {
+    [$teacher, $lesson] = polishLesson('Jadval yasash', 'HTML teglari', 'Video');
+
+    $urls = [
+        route('welcome'), route('catalog.index'), route('pricing'), route('dtm-trial'),
+        route('catalog.science', $lesson->science->slug()),
+        route('catalog.teacher', $teacher->publicSlug()),
+        route('catalog.lesson', $lesson->publicSlug()),
+    ];
+
+    foreach ($urls as $url) {
+        $html = $this->get($url)->assertOk()->getContent();
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $blocks);
+
+        expect($blocks[1])->not->toBeEmpty($url);
+
+        foreach ($blocks[1] as $block) {
+            $data = json_decode($block, true);
+            expect($data['@context'] ?? null)->toBe('https://schema.org', $url);
+        }
+    }
+});
