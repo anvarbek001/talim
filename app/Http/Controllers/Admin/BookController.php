@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\User;
@@ -24,6 +25,7 @@ class BookController extends Controller implements HasMiddleware
     {
         $books = $this->bookServ->all([
             'q' => trim((string) $request->query('q', '')),
+            'per_page' => AdminController::PER_PAGE,
             'teacher_id' => $request->query('teacher'),
         ]);
 

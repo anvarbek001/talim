@@ -82,7 +82,7 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $transactions->links() }}
+                @include('admin.partials.pager', ['paginator' => $transactions])
             @endif
         </div>
     </div>

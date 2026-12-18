@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\ClickTransaction;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class TransactionController extends Controller implements HasMiddleware
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($type, fn ($query) => $query->where('type', $type))
             ->latest()
-            ->paginate(20)
+            ->paginate(AdminController::PER_PAGE)
             ->withQueryString();
 
         return view('admin.transactions.index', compact('transactions'));

@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Services\AdminStatisticsService;
+use App\Support\GroupPage;
 use Illuminate\Routing\Controllers\HasMiddleware;
 
 class AdminController extends Controller implements HasMiddleware
 {
+    /** Admin jadvallarida bir sahifadagi qatorlar soni. */
+    public const PER_PAGE = 10;
+
     public function __construct(protected AdminStatisticsService $statsServ) {}
 
     public static function middleware(): array
@@ -20,7 +24,7 @@ class AdminController extends Controller implements HasMiddleware
         $topBooks = $this->statsServ->topByBooks();
         $topLessons = $this->statsServ->topByLessons();
         $topTests = $this->statsServ->topByTests();
-        $teacherRevenue = $this->statsServ->teacherRevenue();
+        $teacherRevenue = GroupPage::make($this->statsServ->teacherRevenue(), 'reyting', self::PER_PAGE);
         $monthlyRevenue = $this->statsServ->monthlyRevenue();
 
         return view('admin.dashboard', compact('overview', 'topBooks', 'topLessons', 'topTests', 'teacherRevenue', 'monthlyRevenue'));

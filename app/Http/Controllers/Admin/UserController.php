@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +37,7 @@ class UserController extends Controller implements HasMiddleware
             ))
             ->when($role, fn ($query) => $query->whereHas('roles', fn ($r) => $r->where('name', $role)))
             ->latest()
-            ->paginate(20)
+            ->paginate(AdminController::PER_PAGE)
             ->withQueryString();
 
         $roles = Role::whereIn('name', self::ASSIGNABLE_ROLES)->pluck('name');

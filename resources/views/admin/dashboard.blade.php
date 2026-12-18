@@ -6,14 +6,16 @@
     <div class="page">
 
         <div class="page-head fade-up">
+            <div>
             <h1>Statistika</h1>
             <p class="page-sub">Butun DarsQil platformasi bo'yicha umumiy ko'rsatkichlar. Har bir sotilgan materialdan
                 {{ number_format(\App\Services\AdminStatisticsService::PLATFORM_COMMISSION_RATE * 100, 0) }}% platforma
                 komissiyasi hisoblanadi.</p>
+            </div>
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
@@ -62,7 +64,7 @@
                 <div class="stat-lbl">O'quvchilar</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background:var(--amber-soft);color:#8A6100;"><i class="bi bi-cash-stack"></i></div>
+                <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);"><i class="bi bi-cash-stack"></i></div>
                 <div class="stat-num">{{ number_format($overview['platform_profit'], 0, '.', ' ') }}</div>
                 <div class="stat-lbl">Platforma foydasi (so'm)</div>
             </div>
@@ -126,10 +128,10 @@
                                 $payoutPct = $maxGross > 0 ? ($row['teacher_payouts'] / $maxGross) * 100 : 0;
                             @endphp
                             <div class="viz-col" tabindex="0">
-                                <div class="viz-col-total">{{ number_format($row['gross_revenue'], 0, '.', ' ') }}</div>
-                                <div class="viz-stack">
-                                    <div class="viz-seg viz-seg-1" style="height:{{ $profitPct }}%;"></div>
-                                    <div class="viz-seg viz-seg-2" style="height:{{ $payoutPct }}%;"></div>
+                                <div class="viz-stack" style="height:{{ $profitPct + $payoutPct }}%;">
+                                    <div class="viz-col-total">{{ number_format($row['gross_revenue'], 0, '.', ' ') }}</div>
+                                    <div class="viz-seg viz-seg-1" style="flex-grow:{{ $profitPct }};"></div>
+                                    <div class="viz-seg viz-seg-2" style="flex-grow:{{ $payoutPct }};"></div>
                                 </div>
                                 <div class="viz-col-label">{{ $row['label'] }}</div>
                                 <div class="viz-tooltip">
@@ -144,7 +146,9 @@
                     </div>
                 </div>
 
-                <div class="table-wrap viz-table-wrap">
+                <details class="viz-details">
+                <summary>Jadval ko'rinishida</summary>
+                <div class="table-wrap">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -168,6 +172,7 @@
                         </tbody>
                     </table>
                 </div>
+                </details>
             @endif
         </div>
 
@@ -209,7 +214,7 @@
             </div>
         </div>
 
-        <div class="card fade-up" style="animation-delay:.14s;">
+        <div class="card fade-up" id="{{ $teacherRevenue->getPageName() }}" style="animation-delay:.14s;">
             <div class="card-head">
                 <div class="card-title">O'qituvchilar reytingi</div>
                 <div class="card-sub-text">Daromad bo'yicha kamayish tartibida</div>
@@ -222,7 +227,7 @@
                 </div>
             @else
                 <div class="table-wrap">
-                    <table class="revenue-table">
+                    <table class="data-table">
                         <thead>
                             <tr>
                                 <th>O'qituvchi</th>
@@ -238,7 +243,7 @@
                         <tbody>
                             @foreach ($teacherRevenue as $row)
                                 <tr>
-                                    <td class="teacher-cell" data-label="O'qituvchi">{{ $row['teacher']->name }}</td>
+                                    <td class="cell-strong" data-label="O'qituvchi">{{ $row['teacher']->name }}</td>
                                     <td data-label="Darslar">{{ $row['lessons_count'] }}</td>
                                     <td data-label="Testlar">{{ $row['tests_count'] }}</td>
                                     <td data-label="Kitoblar">{{ $row['books_count'] }}</td>
@@ -251,6 +256,7 @@
                         </tbody>
                     </table>
                 </div>
+                @include('admin.partials.pager', ['paginator' => $teacherRevenue])
             @endif
         </div>
     </div>
@@ -268,54 +274,6 @@
         .ai-switch.is-on .ai-switch-btn { background: var(--coral, #E8590C); }
         .ai-switch-btn i { font-size: 1.15rem; }
         @media (max-width: 640px) { .ai-switch { flex-wrap: wrap; } .ai-switch form, .ai-switch-btn { width: 100%; justify-content: center; } }
-        .page-head { margin-bottom: 22px; }
-        .page-head h1 { font-size: 1.5rem; margin: 4px 0 6px; }
-        .page-sub { color: var(--muted); font-size: .88rem; margin: 0; max-width: 680px; }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .stat-card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            padding: 20px;
-            box-shadow: var(--shadow-sm);
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-
-        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-
-        .stat-icon {
-            width: 42px; height: 42px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.1rem; margin-bottom: 14px;
-        }
-
-        .stat-num { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-        .stat-lbl { color: var(--muted); font-size: .82rem; margin-top: 2px; }
-
-        .stat-card-sm { padding: 16px 18px; }
-        .stat-num-sm { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--text); }
-        .stats-grid-secondary { margin-bottom: 22px; }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 18px;
-        }
-
-        .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-        .card-title { font-weight: 700; font-size: 1rem; }
-        .card-sub-text { font-size: .82rem; color: var(--muted); margin-top: 2px; }
-
         .top-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -341,54 +299,10 @@
         .top-card-count { font-size: .82rem; color: var(--muted); margin-top: 2px; }
         .top-card-empty { font-size: .84rem; color: var(--muted); font-style: italic; }
 
-        .empty-hint {
-            display: flex; align-items: center; gap: 8px;
-            padding: 11px 13px; border-radius: 10px;
-            background: var(--amber-soft); color: #8A6100;
-            font-size: .84rem; border: 1px dashed #E0B24C;
-        }
-
-        .table-wrap { overflow-x: auto; }
-
-        .revenue-table {
-            width: 100%;
-            min-width: 780px;
-            border-collapse: collapse;
-            font-size: .86rem;
-        }
-
-        .revenue-table th, .revenue-table td {
-            padding: 12px 14px;
-            text-align: left;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .revenue-table th {
-            color: var(--muted);
-            font-size: .72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .03em;
-            border-bottom: 1.5px solid var(--line);
-            font-variant-numeric: normal;
-        }
-
-        .revenue-table tbody tr { border-bottom: 1px solid var(--line); }
-        .revenue-table tbody tr:last-child { border-bottom: none; }
-        .teacher-cell { font-weight: 700; }
         .earning-cell { color: var(--mint); font-weight: 700; }
 
-        @media (max-width:1100px) {
-            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .top-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-
-        @media (max-width:767px) {
-            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .stat-card { padding: 15px; }
-            .stat-num { font-size: 1.3rem; }
-            .card { padding: 16px; }
+        @media (max-width:900px) {
+            .top-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
         }
 
         /* Oylik statistika — stacked column chart. Palette: validated categorical
@@ -426,94 +340,26 @@
             display: inline-block;
         }
 
-        .viz-chart {
-            display: flex;
-            gap: 12px;
-            margin: 8px 0 20px;
-        }
+        .viz-chart { display: flex; gap: 12px; margin: 30px 0 40px; }
 
-        .viz-gridlines {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 220px;
-            padding-bottom: 34px;
-            flex-shrink: 0;
-        }
-
-        .viz-gridline {
-            text-align: right;
-        }
-
-        .viz-gridline span {
-            font-size: .7rem;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
+        .viz-gridlines { display: flex; flex-direction: column; justify-content: space-between; height: 200px; flex-shrink: 0; }
+        .viz-gridline { height: 0; line-height: 0; text-align: right; }
+        .viz-gridline span { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
         .viz-bars {
-            flex: 1;
-            display: flex;
-            align-items: flex-end;
-            gap: 4px;
-            height: 220px;
+            flex: 1; min-width: 0; height: 200px; display: flex; align-items: flex-end; gap: 4px;
             border-bottom: 1px solid var(--line);
-            background-image: repeating-linear-gradient(to top, var(--line) 0, var(--line) 1px, transparent 1px, transparent 25%);
-            position: relative;
+            background-image: repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent 25%);
         }
 
-        .viz-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            height: 100%;
-            justify-content: flex-end;
-            position: relative;
-            min-width: 0;
-            outline: none;
-        }
-
-        .viz-col-total {
-            font-size: .72rem;
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 4px;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-
-        .viz-stack {
-            width: 100%;
-            max-width: 24px;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            gap: 2px;
-        }
-
-        .viz-seg {
-            width: 100%;
-        }
-
-        .viz-seg-1 {
-            background: var(--series-1);
-            border-radius: 4px 4px 0 0;
-        }
-
-        .viz-seg-2 {
-            background: var(--series-2);
-            border-radius: 0;
-        }
-
-        .viz-col-label {
-            font-size: .68rem;
-            color: var(--muted);
-            margin-top: 8px;
-            white-space: nowrap;
-            font-weight: 600;
-        }
+        .viz-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; outline: none; }
+        .viz-col:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+        .viz-stack { position: relative; width: 100%; max-width: 24px; display: flex; flex-direction: column; gap: 2px; }
+        .viz-col-total { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .viz-seg { width: 100%; flex: 0 1 0; min-height: 0; }
+        .viz-seg-1 { background: var(--series-1); border-radius: 4px 4px 0 0; }
+        .viz-seg-2 { background: var(--series-2); }
+        .viz-col-label { position: absolute; top: calc(100% + 8px); left: 0; right: 0; text-align: center; font-size: .72rem; line-height: 1.25; color: var(--muted); font-weight: 600; }
 
         .viz-tooltip {
             position: absolute;
@@ -546,14 +392,14 @@
             visibility: visible;
         }
 
-        .viz-table-wrap { margin-top: 4px; }
+        .viz-details summary { cursor: pointer; color: var(--primary); font-size: .84rem; font-weight: 600; }
+        .viz-details[open] summary { margin-bottom: 10px; }
 
         @media (max-width:767px) {
-            .viz-gridlines { display: none; }
-            .viz-chart { overflow-x: auto; padding-top: 34px; -webkit-overflow-scrolling: touch; }
-            .viz-bars { flex: 0 0 auto; min-width: 560px; }
-            .viz-col-total { font-size: .64rem; }
-            .viz-col-label { font-size: .6rem; }
+            .viz-gridlines, .viz-col-total { display: none; }
+            .viz-col-label { font-size: .62rem; }
+            .viz-col:first-child .viz-tooltip { left: 0; transform: none; }
+            .viz-col:last-child .viz-tooltip { left: auto; right: 0; transform: none; }
         }
     </style>
 @endsection

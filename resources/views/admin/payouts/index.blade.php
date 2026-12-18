@@ -13,22 +13,22 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
         @if (session('error'))
-            <div class="empty-hint" style="background:var(--coral-soft, #fde8e4);color:var(--coral);border-color:var(--coral);margin-bottom:16px;">
+            <div class="empty-hint is-error">
                 <i class="bi bi-exclamation-triangle"></i> {{ session('error') }}
             </div>
         @endif
         @if ($errors->any())
-            <div class="empty-hint" style="color:var(--coral);border-color:var(--coral);margin-bottom:16px;">
+            <div class="empty-hint is-error">
                 <i class="bi bi-exclamation-triangle"></i> {{ $errors->first() }}
             </div>
         @endif
 
-        <div class="stats-grid fade-up" style="animation-delay:.05s;">
+        <div class="stats-grid is-three fade-up" style="animation-delay:.05s;">
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i class="bi bi-graph-up-arrow"></i></div>
                 <div class="stat-num">{{ number_format($totalEarned, 0, '.', ' ') }}</div>
@@ -40,21 +40,32 @@
                 <div class="stat-lbl">Berilgan (so'm)</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background:var(--amber-soft);color:#8A6100;"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);"><i class="bi bi-hourglass-split"></i></div>
                 <div class="stat-num">{{ number_format($totalOwed, 0, '.', ' ') }}</div>
                 <div class="stat-lbl">Berilishi kerak (so'm)</div>
             </div>
         </div>
 
+        <div class="admin-tabs fade-up">
+            @foreach ($tabs as $key => $label)
+                <a href="{{ route('admin.payouts.index', ['tab' => $key] + ($key === 'teachers' ? request()->only('q') : request()->only('teacher'))) }}"
+                    class="admin-tab {{ $key === $tab ? 'active' : '' }}" @if ($key === $tab) aria-current="page" @endif>
+                    {{ $label }} <span>{{ ['teachers' => $teachers, 'earnings' => $earnings, 'payouts' => $payouts][$key]->total() }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        @if ($tab === 'teachers')
         <form method="GET" action="{{ route('admin.payouts.index') }}" class="filter-bar fade-up">
+            <input type="hidden" name="tab" value="teachers">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="O'qituvchi ismi yoki email..." class="filter-input">
             <button type="submit" class="btn btn-outline"><i class="bi bi-search"></i> Qidirish</button>
-            @if (request('q') || request('teacher'))
+            @if (request('q'))
                 <a href="{{ route('admin.payouts.index') }}" class="filter-reset">Tozalash</a>
             @endif
         </form>
 
-        <div class="card fade-up" style="animation-delay:.08s;margin-bottom:18px;">
+        <div class="card fade-up" style="animation-delay:.08s;">
             @if ($teachers->isEmpty())
                 <div class="empty-hint"><i class="bi bi-info-circle"></i> O'qituvchi topilmadi.</div>
             @else
@@ -75,7 +86,7 @@
                             @foreach ($teachers as $teacher)
                                 <tr>
                                     <td data-label="O'qituvchi">
-                                        <a href="{{ route('admin.payouts.index', ['teacher' => $teacher->id]) }}" class="cell-strong">{{ $teacher->name }}</a>
+                                        <a href="{{ route('admin.payouts.index', ['tab' => 'earnings', 'teacher' => $teacher->id]) }}" class="cell-strong">{{ $teacher->name }}</a>
                                         <div class="cell-muted">{{ $teacher->email }}</div>
                                     </td>
                                     <td data-label="Sotuvlar">{{ $teacher->sales_count }}</td>
@@ -87,15 +98,11 @@
                                     </td>
                                     <td class="actions-cell">
                                         @if ($teacher->withdrawable > 0)
-                                            <form action="{{ route('admin.payouts.store', $teacher) }}" method="POST"
-                                                style="display:flex;gap:6px;flex-wrap:wrap;"
-                                                onsubmit="return confirm('Pul berilganini tasdiqlaysizmi? Summa o\'qituvchi balansidan yechiladi.');">
-                                                @csrf
-                                                <input type="number" name="amount" min="1" max="{{ $teacher->withdrawable }}"
-                                                    value="{{ $teacher->withdrawable }}" class="filter-input" style="width:120px;" required>
-                                                <input type="text" name="note" placeholder="Izoh (karta, naqd...)" class="filter-input" style="width:150px;">
-                                                <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2"></i> Berildi</button>
-                                            </form>
+                                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#payoutModal"
+                                                data-action="{{ route('admin.payouts.store', $teacher) }}"
+                                                data-name="{{ $teacher->name }}" data-amount="{{ $teacher->withdrawable }}">
+                                                <i class="bi bi-cash-coin"></i> Berish
+                                            </button>
                                         @else
                                             <span class="cell-muted">—</span>
                                         @endif
@@ -105,17 +112,18 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $teachers->links() }}
+                @include('admin.partials.pager', ['paginator' => $teachers])
             @endif
         </div>
 
-        <div class="card fade-up" style="animation-delay:.1s;margin-bottom:18px;">
-            <h3 style="margin:0 0 12px;">
-                <i class="bi bi-receipt"></i> Sotuvlardan tushgan daromadlar
+        @elseif ($tab === 'earnings')
+        <div class="card fade-up" style="animation-delay:.08s;">
+            <div class="card-head">
+                <div class="card-title">Sotuvlardan tushgan daromadlar{{ $selectedTeacher ? ' — '.$selectedTeacher->name : '' }}</div>
                 @if ($selectedTeacher)
-                    — {{ $selectedTeacher->name }}
+                    <a href="{{ route('admin.payouts.index', ['tab' => 'earnings']) }}" class="filter-reset">Barcha o'qituvchilar</a>
                 @endif
-            </h3>
+            </div>
             @if ($earnings->isEmpty())
                 <div class="empty-hint"><i class="bi bi-info-circle"></i> Hozircha daromad yozuvlari yo'q.</div>
             @else
@@ -150,12 +158,18 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $earnings->links() }}
+                @include('admin.partials.pager', ['paginator' => $earnings])
             @endif
         </div>
 
-        <div class="card fade-up" style="animation-delay:.12s;">
-            <h3 style="margin:0 0 12px;"><i class="bi bi-cash-coin"></i> Berilgan pullar tarixi</h3>
+        @else
+        <div class="card fade-up" style="animation-delay:.08s;">
+            <div class="card-head">
+                <div class="card-title">Berilgan pullar tarixi{{ $selectedTeacher ? ' — '.$selectedTeacher->name : '' }}</div>
+                @if ($selectedTeacher)
+                    <a href="{{ route('admin.payouts.index', ['tab' => 'payouts']) }}" class="filter-reset">Barcha o'qituvchilar</a>
+                @endif
+            </div>
             @if ($payouts->isEmpty())
                 <div class="empty-hint"><i class="bi bi-info-circle"></i> Hozircha pul berilmagan.</div>
             @else
@@ -183,7 +197,52 @@
                         </tbody>
                     </table>
                 </div>
+                @include('admin.partials.pager', ['paginator' => $payouts])
             @endif
         </div>
+        @endif
     </div>
+
+    <div class="modal fade" id="payoutModal" tabindex="-1" aria-labelledby="payoutModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="payoutForm" method="POST"
+                    onsubmit="return confirm('Pul berilganini tasdiqlaysizmi? Summa o\'qituvchi balansidan yechiladi.');">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="payoutModalTitle">Pul berish</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="margin-bottom:12px;">
+                            <label class="form-label" for="payout_amount">Summa (so'm)</label>
+                            <input type="number" name="amount" id="payout_amount" min="1" class="form-control" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="payout_note">Izoh (ixtiyoriy)</label>
+                            <input type="text" name="note" id="payout_note" maxlength="255" placeholder="Karta, naqd..." class="form-control">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Berildi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('scripts')
+    <script>
+        document.getElementById('payoutModal').addEventListener('show.bs.modal', function (event) {
+            const btn = event.relatedTarget;
+            const amount = document.getElementById('payout_amount');
+            document.getElementById('payoutForm').action = btn.dataset.action;
+            document.getElementById('payoutModalTitle').textContent = btn.dataset.name + ' — pul berish';
+            amount.max = btn.dataset.amount;
+            amount.value = btn.dataset.amount;
+            document.getElementById('payout_note').value = '';
+        });
+    </script>
 @endsection

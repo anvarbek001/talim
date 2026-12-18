@@ -13,7 +13,7 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
@@ -71,7 +71,7 @@
                                             onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                            <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>
                                 </tr>
@@ -79,7 +79,7 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $purchases->links() }}
+                @include('admin.partials.pager', ['paginator' => $purchases])
             @endif
         </div>
     </div>

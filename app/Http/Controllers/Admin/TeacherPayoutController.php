@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\TeacherEarning;
 use App\Models\TeacherPayout;
@@ -41,7 +42,7 @@ class TeacherPayoutController extends Controller implements HasMiddleware
             ->withCount('teacherEarnings as sales_count')
             ->orderByDesc('earned_total')
             ->orderBy('name')
-            ->paginate(20)
+            ->paginate(AdminController::PER_PAGE)
             ->withQueryString();
 
         $teachers->getCollection()->each(function (User $teacher): void {
@@ -52,16 +53,22 @@ class TeacherPayoutController extends Controller implements HasMiddleware
         $earnings = TeacherEarning::with(['teacher', 'buyer', 'purchasable'])
             ->when($teacherId, fn ($query) => $query->where('teacher_id', $teacherId))
             ->latest()
-            ->paginate(20, pageName: 'earnings')
+            ->paginate(AdminController::PER_PAGE, pageName: 'earnings')
             ->withQueryString();
 
         $payouts = TeacherPayout::with(['teacher', 'admin'])
             ->when($teacherId, fn ($query) => $query->where('teacher_id', $teacherId))
             ->latest()
-            ->limit(30)
-            ->get();
+            ->paginate(AdminController::PER_PAGE, pageName: 'payouts')
+            ->withQueryString();
+
+        $tabs = ['teachers' => "O'qituvchilar", 'earnings' => 'Daromadlar', 'payouts' => 'Berilgan pullar'];
+        $tab = $request->query('tab');
+        $tab = is_string($tab) && isset($tabs[$tab]) ? $tab : ($teacherId ? 'earnings' : 'teachers');
 
         return view('admin.payouts.index', [
+            'tab' => $tab,
+            'tabs' => $tabs,
             'teachers' => $teachers,
             'earnings' => $earnings,
             'payouts' => $payouts,

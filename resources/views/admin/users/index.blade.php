@@ -17,7 +17,7 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
@@ -59,7 +59,7 @@
                                     <td data-label="Rol"><span class="badge-role">{{ $user->roles->pluck('name')->first() ?? '—' }}</span></td>
                                     <td class="cell-muted" data-label="Sana">{{ $user->created_at->format('d.m.Y') }}</td>
                                     <td class="actions-cell">
-                                        <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal"
+                                        <button type="button" class="btn btn-outline btn-sm" title="Tahrirlash" aria-label="Tahrirlash" data-bs-toggle="modal"
                                             data-bs-target="#editUserModal" data-id="{{ $user->id }}"
                                             data-name="{{ $user->name }}" data-email="{{ $user->email }}"
                                             data-role="{{ $user->roles->pluck('name')->first() }}">
@@ -70,7 +70,7 @@
                                                 onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                                <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish"><i class="bi bi-trash"></i></button>
                                             </form>
                                         @endif
                                     </td>
@@ -79,7 +79,7 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $users->links() }}
+                @include('admin.partials.pager', ['paginator' => $users])
             @endif
         </div>
     </div>

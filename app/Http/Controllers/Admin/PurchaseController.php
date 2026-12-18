@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\AllAccessPlan;
 use App\Models\Book;
@@ -52,7 +53,7 @@ class PurchaseController extends Controller implements HasMiddleware
             ->when($q !== '', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%")))
             ->when($type, fn ($query) => $query->where('purchasable_type', $type))
             ->latest()
-            ->paginate(20)
+            ->paginate(AdminController::PER_PAGE)
             ->withQueryString();
 
         return view('admin.purchases.index', ['purchases' => $purchases, 'typeLabels' => self::TYPE_LABELS]);

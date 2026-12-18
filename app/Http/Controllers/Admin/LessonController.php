@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\User;
@@ -28,6 +29,7 @@ class LessonController extends Controller implements HasMiddleware
     {
         $lessons = $this->lessonServ->all([
             'q' => trim((string) $request->query('q', '')),
+            'per_page' => AdminController::PER_PAGE,
             'teacher_id' => $request->query('teacher'),
             'science_id' => $request->query('science'),
         ]);

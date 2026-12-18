@@ -39,7 +39,7 @@ class SuggestionController extends Controller implements HasMiddleware
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($type, fn ($query) => $query->where('type', $type))
             ->latest()
-            ->paginate(20)
+            ->paginate(12)
             ->withQueryString();
 
         $counts = Suggestion::query()

@@ -61,7 +61,7 @@
             html,
             body {
                 margin: 0;
-                overflow-x: hidden;
+                overflow-x: clip;
             }
 
             body {
@@ -114,14 +114,18 @@
                 width: var(--rail-w);
                 background: var(--card);
                 border-right: 1px solid var(--line);
-                padding: 24px 18px;
+                padding: 18px 14px;
                 display: flex;
                 flex-direction: column;
                 z-index: 40;
                 transition: background .35s ease, border-color .35s ease;
                 overflow-y: auto;
                 overscroll-behavior: contain;
-                scrollbar-width: thin;
+                scrollbar-width: none;
+            }
+
+            .sidebar::-webkit-scrollbar {
+                display: none;
             }
 
             /* Menyu ekranga sig'masa ham bandlar siqilmasin — sidebar o'zi aylantiriladi. */
@@ -133,7 +137,7 @@
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                margin-bottom: 30px;
+                margin-bottom: 8px;
                 padding: 0 6px;
             }
 
@@ -162,19 +166,19 @@
                 text-transform: uppercase;
                 color: var(--muted);
                 font-weight: 700;
-                margin: 16px 8px 8px;
+                margin: 12px 10px 4px;
             }
 
             .nav-link {
                 display: flex;
                 align-items: center;
                 gap: 12px;
-                padding: 10px 12px;
-                border-radius: 11px;
+                padding: 7px 10px;
+                border-radius: 10px;
                 color: var(--muted);
                 font-weight: 600;
-                font-size: .9rem;
-                margin-bottom: 3px;
+                font-size: .87rem;
+                margin-bottom: 1px;
                 transition: .2s;
             }
 
@@ -197,7 +201,7 @@
             .sidebar-foot {
                 margin-top: auto;
                 border-top: 1px solid var(--line);
-                padding-top: 16px;
+                padding-top: 12px;
                 display: flex;
                 align-items: center;
                 gap: 10px;
@@ -263,7 +267,8 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px;
-                padding: 22px 32px;
+                padding: 12px 32px;
+                border-bottom: 1px solid var(--line);
                 position: sticky;
                 top: 0;
                 background: var(--bg);
@@ -288,9 +293,11 @@
                 text-overflow: ellipsis;
             }
 
-            .greet h1 {
-                font-size: 1.5rem;
-                margin: 4px 0 0;
+            .greet-name {
+                font-family: 'Sora', sans-serif;
+                font-weight: 700;
+                font-size: 1rem;
+                margin: 2px 0 0;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -352,7 +359,8 @@
             }
 
             .page {
-                padding: 6px 32px 50px;
+                padding: 22px 32px 40px;
+                max-width: 1440px;
             }
 
             /* ===== BOTTOM NAV (mobile) ===== */
@@ -499,21 +507,21 @@
                 }
 
                 .topbar {
-                    padding: 16px 18px;
+                    padding: 10px 16px;
                 }
 
                 .page {
-                    padding: 0 18px 30px;
+                    padding: 16px 16px 24px;
                 }
 
-                .greet h1 {
-                    font-size: 1.2rem;
+                .greet-name {
+                    font-size: .95rem;
                 }
             }
 
             /* ===== SHARED ADMIN PAGE COMPONENTS ===== */
             .page-head {
-                margin-bottom: 22px;
+                margin-bottom: 16px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -536,8 +544,8 @@
             .card {
                 background: var(--card);
                 border: 1px solid var(--line);
-                border-radius: 18px;
-                padding: 22px;
+                border-radius: 16px;
+                padding: 18px;
                 box-shadow: var(--shadow-sm);
                 margin-bottom: 18px;
             }
@@ -562,22 +570,19 @@
                 margin-top: 2px;
             }
 
-            .table-wrap {
-                overflow-x: auto;
-            }
-
             .data-table {
                 width: 100%;
-                min-width: 720px;
                 border-collapse: collapse;
                 font-size: .86rem;
             }
 
             .data-table th,
             .data-table td {
-                padding: 12px 14px;
+                padding: 10px;
                 text-align: left;
                 vertical-align: middle;
+                overflow-wrap: anywhere;
+                font-variant-numeric: tabular-nums;
             }
 
             .data-table th {
@@ -587,7 +592,7 @@
                 text-transform: uppercase;
                 letter-spacing: .03em;
                 border-bottom: 1.5px solid var(--line);
-                white-space: nowrap;
+                overflow-wrap: normal;
             }
 
             .data-table tbody tr {
@@ -621,6 +626,24 @@
                 color: #8A6100;
                 font-size: .84rem;
                 border: 1px dashed #E0B24C;
+            }
+
+            [data-theme="dark"] .empty-hint {
+                color: var(--amber);
+            }
+
+            .empty-hint.is-success {
+                margin-bottom: 14px;
+                background: var(--mint-soft);
+                color: var(--mint);
+                border-color: var(--mint);
+            }
+
+            .empty-hint.is-error {
+                margin-bottom: 14px;
+                background: var(--coral-soft);
+                color: var(--coral);
+                border-color: var(--coral);
             }
 
             .badge-role {
@@ -687,9 +710,190 @@
             }
 
             .actions-cell {
-                display: flex;
-                gap: 6px;
                 white-space: nowrap;
+            }
+
+            .actions-cell form {
+                display: inline-block;
+                margin-left: 4px;
+            }
+
+            /* Tor ekranda jadval yon tomonga surilmaydi: har qator "nom — qiymat" ko'rinishidagi kartochka. */
+            @media (max-width:1023px) {
+                .data-table,
+                .data-table tbody,
+                .data-table tr,
+                .data-table td {
+                    display: block;
+                }
+
+                .data-table thead {
+                    display: none;
+                }
+
+                .data-table tbody tr,
+                .data-table tbody tr:last-child {
+                    border: 1px solid var(--line);
+                    border-radius: 12px;
+                    padding: 6px 12px;
+                    margin-bottom: 10px;
+                }
+
+                .data-table td {
+                    position: relative;
+                    padding: 6px 0 6px 40%;
+                    text-align: right;
+                    min-height: 32px;
+                }
+
+                .data-table td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 0;
+                    top: 6px;
+                    width: 38%;
+                    text-align: left;
+                    color: var(--muted);
+                    font-size: .78rem;
+                    font-weight: 600;
+                }
+
+                .data-table td.actions-cell {
+                    padding-left: 0;
+                }
+            }
+
+            /* ===== TABS / PAGER / STATS ===== */
+            .admin-tabs {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+
+            .admin-tab {
+                padding: 7px 14px;
+                border-radius: 999px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--text);
+                font-weight: 600;
+                font-size: .84rem;
+                transition: .2s;
+            }
+
+            .admin-tab span {
+                margin-left: 4px;
+                padding: 1px 8px;
+                border-radius: 999px;
+                background: var(--bg-soft);
+                color: var(--muted);
+                font-size: .75rem;
+            }
+
+            .admin-tab:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+            }
+
+            .admin-tab.active {
+                background: var(--primary);
+                border-color: var(--primary);
+                color: #fff;
+            }
+
+            .admin-tab.active span {
+                background: rgba(255, 255, 255, .25);
+                color: #fff;
+            }
+
+            .admin-pager {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 14px;
+            }
+
+            .admin-pager .pager {
+                margin-top: 0;
+            }
+
+            .admin-pager-info {
+                color: var(--muted);
+                font-size: .82rem;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+                margin-bottom: 14px;
+            }
+
+            .stats-grid.is-three {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .stat-card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                padding: 16px;
+                box-shadow: var(--shadow-sm);
+            }
+
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+
+            .stat-num,
+            .stat-num-sm {
+                font-family: 'Sora', sans-serif;
+                font-weight: 800;
+                font-size: 1.4rem;
+                font-variant-numeric: tabular-nums;
+                overflow-wrap: anywhere;
+            }
+
+            .stat-num-sm {
+                font-weight: 700;
+                font-size: 1.1rem;
+            }
+
+            .stat-lbl {
+                color: var(--muted);
+                font-size: .8rem;
+                margin-top: 2px;
+            }
+
+            .stat-card-sm {
+                padding: 12px 16px;
+            }
+
+            @media (max-width:1023px) {
+                .stats-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 10px;
+                }
+            }
+
+            @media (max-width:600px) {
+                .stats-grid.is-three {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+
+                .stat-num {
+                    font-size: 1.2rem;
+                }
             }
 
             .form-label {
@@ -748,11 +952,19 @@
                 display: flex;
                 flex-wrap: wrap;
                 gap: 10px;
-                margin-bottom: 18px;
+                margin-bottom: 14px;
+            }
+
+            @media (max-width:767px) {
+                .filter-select {
+                    flex: 1 1 140px;
+                    max-width: none;
+                }
             }
 
             .filter-input {
                 flex: 1 1 240px;
+                min-width: 0;
                 border: 1px solid var(--line);
                 border-radius: 10px;
                 padding: 9px 14px;
@@ -762,6 +974,7 @@
             }
 
             .filter-select {
+                max-width: 220px;
                 border: 1px solid var(--line);
                 border-radius: 10px;
                 padding: 9px 12px;
@@ -793,7 +1006,7 @@
                 <div class="dot">D</div><span>DarsQil</span>
             </div>
 
-            <div class="nav-eyebrow">Boshqaruv</div>
+            <div class="nav-eyebrow">Umumiy</div>
             <a href="{{ route('admin.dashboard') }}"
                 class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-bar-chart-line"></i> Statistika
@@ -806,6 +1019,7 @@
                 class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <i class="bi bi-people"></i> Foydalanuvchilar
             </a>
+            <div class="nav-eyebrow">Kontent</div>
             <a href="{{ route('admin.books.index') }}"
                 class="nav-link {{ request()->routeIs('admin.books.*') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-pdf"></i> Kitoblar
@@ -820,6 +1034,7 @@
                 class="nav-link {{ request()->routeIs('admin.tests.*') ? 'active' : '' }}">
                 <i class="bi bi-patch-question"></i> Testlar
             </a>
+            <div class="nav-eyebrow">Moliya</div>
             <a href="{{ route('admin.purchases.index') }}"
                 class="nav-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }}">
                 <i class="bi bi-receipt"></i> Xaridlar
@@ -828,6 +1043,11 @@
                 class="nav-link {{ request()->routeIs('admin.transactions.*') ? 'active' : '' }}">
                 <i class="bi bi-credit-card-2-front"></i> Tranzaksiyalar
             </a>
+            <a href="{{ route('admin.payouts.index') }}"
+                class="nav-link {{ request()->routeIs('admin.payouts.*') ? 'active' : '' }}">
+                <i class="bi bi-cash-coin"></i> O'qituvchi hisoblari
+            </a>
+            <div class="nav-eyebrow">Muloqot</div>
             @php($pendingFeedbackCount = \App\Models\Feedback::where('status', \App\Enums\FeedbackStatus::Pending)->count())
             <a href="{{ route('admin.feedback.index') }}"
                 class="nav-link {{ request()->routeIs('admin.feedback.*') ? 'active' : '' }}">
@@ -844,19 +1064,10 @@
                     <span style="margin-left:auto;background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;">{{ $newSuggestionCount }}</span>
                 @endif
             </a>
-            <a href="{{ route('admin.payouts.index') }}"
-                class="nav-link {{ request()->routeIs('admin.payouts.*') ? 'active' : '' }}">
-                <i class="bi bi-cash-coin"></i> O'qituvchi hisoblari
-            </a>
 
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
                 @csrf
             </form>
-            <a href="{{ route('logout') }}" class="nav-link logout-link"
-                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="bi bi-box-arrow-right"></i> Chiqish
-            </a>
-
             <div class="sidebar-foot">
                 <div class="mini-avatar">
                     @if (auth()->user()->avatarUrl())
@@ -869,7 +1080,7 @@
                     <div style="font-size:.85rem;font-weight:700;">{{ auth()->user()->name }}</div>
                     <div style="font-size:.72rem;color:var(--muted);">Administrator</div>
                 </div>
-                <a href="#" class="logout-icon-btn" title="Chiqish"
+                <a href="#" class="logout-icon-btn" title="Chiqish" aria-label="Chiqish"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                     <i class="bi bi-box-arrow-right"></i>
                 </a>
@@ -880,14 +1091,14 @@
             <div class="topbar">
                 <div class="greet">
                     <div class="greet-eyebrow">Administrator</div>
-                    <h1>{{ auth()->user()->name }}</h1>
+                    <div class="greet-name">{{ auth()->user()->name }}</div>
                 </div>
                 <div class="topbar-right">
-                    <button class="icon-btn theme-toggle" id="themeToggle" title="Rejimni almashtirish">
+                    <button class="icon-btn theme-toggle" id="themeToggle" title="Rejimni almashtirish" aria-label="Rejimni almashtirish">
                         <i class="bi bi-moon-stars-fill"></i>
                         <i class="bi bi-sun-fill"></i>
                     </button>
-                    <a href="{{ route('logout') }}" class="icon-btn" title="Chiqish"
+                    <a href="{{ route('logout') }}" class="icon-btn topbar-logout" aria-label="Chiqish" title="Chiqish"
                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         <i class="bi bi-box-arrow-right"></i>
                     </a>

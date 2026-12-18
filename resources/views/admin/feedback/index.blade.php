@@ -17,22 +17,22 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
         @if ($errors->any())
-            <div class="empty-hint" style="color:var(--coral);border-color:var(--coral);margin-bottom:16px;">
+            <div class="empty-hint is-error">
                 <i class="bi bi-exclamation-triangle"></i> {{ $errors->first() }}
             </div>
         @endif
 
-        <div class="fb-tabs fade-up">
+        <div class="admin-tabs fade-up">
             <a href="{{ route('admin.feedback.index', array_filter(['q' => request('q')])) }}"
-                class="fb-tab {{ request('status') ? '' : 'active' }}">Barchasi <span>{{ $counts->sum() }}</span></a>
+                class="admin-tab {{ request('status') ? '' : 'active' }}">Barchasi <span>{{ $counts->sum() }}</span></a>
             @foreach ($statuses as $statusOption)
                 <a href="{{ route('admin.feedback.index', array_filter(['status' => $statusOption->value, 'q' => request('q')])) }}"
-                    class="fb-tab {{ request('status') === $statusOption->value ? 'active' : '' }}">
+                    class="admin-tab {{ request('status') === $statusOption->value ? 'active' : '' }}">
                     {{ $statusOption->label() }} <span>{{ $counts[$statusOption->value] ?? 0 }}</span>
                 </a>
             @endforeach
@@ -92,7 +92,7 @@
                                 </form>
                             @endforeach
                             <span style="flex:1;"></span>
-                            <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal"
+                            <button type="button" class="btn btn-outline btn-sm" title="Tahrirlash" aria-label="Tahrirlash" data-bs-toggle="modal"
                                 data-bs-target="#feedbackModal" data-mode="edit"
                                 data-action="{{ route('admin.feedback.update', $feedback) }}"
                                 data-name="{{ $feedback->name }}" data-role="{{ $feedback->role }}"
@@ -104,13 +104,13 @@
                                 onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish"><i class="bi bi-trash"></i></button>
                             </form>
                         </div>
                     </div>
                 @endforeach
             </div>
-            {{ $feedbacks->links() }}
+            @include('admin.partials.pager', ['paginator' => $feedbacks])
         @endif
     </div>
 
@@ -167,11 +167,6 @@
     </div>
 
     <style>
-        .fb-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .fb-tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; font-size: .84rem; transition: .2s; }
-        .fb-tab span { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--bg-soft); font-size: .75rem; }
-        .fb-tab.active, .fb-tab:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .fb-tab.active span { background: rgba(255, 255, 255, .25); }
         .fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
         .fb-card { display: flex; flex-direction: column; gap: 10px; }
         .fb-head { display: flex; align-items: center; gap: 10px; }

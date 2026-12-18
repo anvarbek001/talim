@@ -15,6 +15,7 @@ use App\Services\TopicTestService;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
@@ -51,7 +52,15 @@ class TestController extends Controller implements HasMiddleware
             ->orWhereHas('languageExamTests')
         )->orderBy('name')->get();
 
-        return view('admin.tests.index', compact('topicTests', 'dtmTests', 'sertifikatTests', 'languageExamTests', 'teachers'));
+        $lists = ['topic' => $topicTests, 'dtm' => $dtmTests, 'sertifikat' => $sertifikatTests, 'language-exam' => $languageExamTests];
+        $type = $request->query('type');
+
+        // Tur tanlanmagan bo'lsa, natijasi bor birinchi tur ochiladi (masalan, qidiruvda).
+        if (! is_string($type) || ! isset($lists[$type])) {
+            $type = collect($lists)->search(fn (LengthAwarePaginator $tests) => $tests->total() > 0) ?: 'topic';
+        }
+
+        return view('admin.tests.index', compact('lists', 'type', 'teachers'));
     }
 
     public function destroyTopic(TopicTest $topicTest): RedirectResponse
@@ -59,10 +68,10 @@ class TestController extends Controller implements HasMiddleware
         try {
             $this->topicTestServ->delete($topicTest);
         } catch (Exception $e) {
-            return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
+            return back(fallback: route('admin.tests.index'))->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', __("Mavzu testi o'chirildi"));
+        return back(fallback: route('admin.tests.index'))->with('success', __("Mavzu testi o'chirildi"));
     }
 
     public function destroyDtm(DtmTest $dtmTest): RedirectResponse
@@ -70,10 +79,10 @@ class TestController extends Controller implements HasMiddleware
         try {
             $this->dtmTestServ->delete($dtmTest);
         } catch (Exception $e) {
-            return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
+            return back(fallback: route('admin.tests.index'))->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', __("DTM testi o'chirildi"));
+        return back(fallback: route('admin.tests.index'))->with('success', __("DTM testi o'chirildi"));
     }
 
     public function destroySertifikat(SertifikatTest $sertifikatTest): RedirectResponse
@@ -81,10 +90,10 @@ class TestController extends Controller implements HasMiddleware
         try {
             $this->sertifikatTestServ->delete($sertifikatTest);
         } catch (Exception $e) {
-            return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
+            return back(fallback: route('admin.tests.index'))->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', __("Sertifikat testi o'chirildi"));
+        return back(fallback: route('admin.tests.index'))->with('success', __("Sertifikat testi o'chirildi"));
     }
 
     public function destroyLanguageExam(LanguageExamTest $languageExamTest): RedirectResponse
@@ -92,9 +101,9 @@ class TestController extends Controller implements HasMiddleware
         try {
             $this->languageExamTestServ->delete($languageExamTest);
         } catch (Exception $e) {
-            return redirect()->route('admin.tests.index')->with('error', $e->getMessage());
+            return back(fallback: route('admin.tests.index'))->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.tests.index')->with('success', __("Til imtihoni o'chirildi"));
+        return back(fallback: route('admin.tests.index'))->with('success', __("Til imtihoni o'chirildi"));
     }
 }

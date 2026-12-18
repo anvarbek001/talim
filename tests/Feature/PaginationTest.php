@@ -9,7 +9,7 @@ beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
 });
 
-test('admin users list paginates at 20 per page', function () {
+test('admin users list paginates at 10 per page', function () {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
     User::factory()->count(25)->create()->each(fn (User $u) => $u->assignRole('student'));
@@ -21,7 +21,7 @@ test('admin users list paginates at 20 per page', function () {
     $page2 = $this->actingAs($admin)->get(route('admin.users.index', ['page' => 2]));
     $page2->assertOk();
 
-    // 26 users total (25 + admin) at 20/page — page 2 must exist and differ from page 1.
+    // 26 users total (25 + admin) at 10/page — page 2 must exist and differ from page 1.
     expect($page1->getContent())->not->toBe($page2->getContent());
 });
 

@@ -13,17 +13,17 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
 
-        <div class="sg-tabs fade-up">
+        <div class="admin-tabs fade-up">
             <a href="{{ route('admin.suggestions.index', array_filter(['q' => request('q'), 'type' => request('type')])) }}"
-                class="sg-tab {{ request('status') ? '' : 'active' }}">Barchasi <span>{{ $counts->sum() }}</span></a>
+                class="admin-tab {{ request('status') ? '' : 'active' }}">Barchasi <span>{{ $counts->sum() }}</span></a>
             @foreach ($statuses as $statusOption)
                 <a href="{{ route('admin.suggestions.index', array_filter(['status' => $statusOption->value, 'q' => request('q'), 'type' => request('type')])) }}"
-                    class="sg-tab {{ request('status') === $statusOption->value ? 'active' : '' }}">
+                    class="admin-tab {{ request('status') === $statusOption->value ? 'active' : '' }}">
                     {{ $statusOption->label() }} <span>{{ $counts[$statusOption->value] ?? 0 }}</span>
                 </a>
             @endforeach
@@ -93,22 +93,17 @@
                                 onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish"><i class="bi bi-trash"></i></button>
                             </form>
                         </div>
                     </div>
                 @endforeach
             </div>
-            {{ $suggestions->links() }}
+            @include('admin.partials.pager', ['paginator' => $suggestions])
         @endif
     </div>
 
     <style>
-        .sg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .sg-tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; font-size: .84rem; transition: .2s; }
-        .sg-tab span { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--bg-soft); font-size: .75rem; }
-        .sg-tab.active, .sg-tab:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .sg-tab.active span { background: rgba(255, 255, 255, .25); }
         .sg-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
         .sg-card { display: flex; flex-direction: column; gap: 10px; }
         .sg-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

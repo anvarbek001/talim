@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Services\TrafficReportService;
+use App\Support\GroupPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,10 +16,15 @@ class TrafficController extends Controller
         $days = $request->integer('days', 7);
         $days = array_key_exists($days, TrafficReportService::PERIODS) ? $days : 7;
 
+        $summary = $traffic->summary($days, TrafficReportService::TABLE_LIMIT);
+        foreach (['sources' => 'manba', 'landings' => 'kirish', 'exits' => 'chiqish'] as $table => $pageName) {
+            $summary[$table] = GroupPage::make(collect($summary[$table]), $pageName, AdminController::PER_PAGE);
+        }
+
         return view('admin.traffic.index', [
             'days' => $days,
             'periods' => TrafficReportService::PERIODS,
-            'summary' => $traffic->summary($days),
+            'summary' => $summary,
             'connected' => [
                 'Google Analytics' => filled(config('services.analytics.google_id')),
                 'Yandex Metrika' => filled(config('services.analytics.yandex_id')),

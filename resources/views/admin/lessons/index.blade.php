@@ -14,7 +14,7 @@
         </div>
 
         @if (session('success'))
-            <div class="empty-hint" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint);margin-bottom:16px;">
+            <div class="empty-hint is-success">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
             </div>
         @endif
@@ -64,7 +64,7 @@
                                     <td data-label="Fayllar">{{ $lesson->lessonfiles->count() }} ta</td>
                                     <td class="cell-muted" data-label="Sana">{{ $lesson->created_at->format('d.m.Y') }}</td>
                                     <td class="actions-cell">
-                                        <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal"
+                                        <button type="button" class="btn btn-outline btn-sm" title="Tahrirlash" aria-label="Tahrirlash" data-bs-toggle="modal"
                                             data-bs-target="#editLessonModal" data-id="{{ $lesson->id }}"
                                             data-title="{{ $lesson->title }}" data-description="{{ $lesson->description }}">
                                             <i class="bi bi-pencil"></i>
@@ -73,7 +73,7 @@
                                             onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz? Barcha fayllar ham o\'chib ketadi.');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                            <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>
                                 </tr>
@@ -81,7 +81,7 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $lessons->links() }}
+                @include('admin.partials.pager', ['paginator' => $lessons])
             @endif
         </div>
     </div>

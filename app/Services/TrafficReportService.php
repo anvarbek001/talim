@@ -17,6 +17,9 @@ class TrafficReportService
 
     public const CACHE_SECONDS = 120;
 
+    /** Admin jadvallarida varaqlash uchun olinadigan eng ko'p qatorlar soni. */
+    public const TABLE_LIMIT = 200;
+
     /**
      * @return array{
      *     visits: int, engaged: int, reached_register: int, registered: int, logged_in: int, left: int, mobile: int, conversion: float,

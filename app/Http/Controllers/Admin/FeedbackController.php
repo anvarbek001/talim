@@ -34,7 +34,7 @@ class FeedbackController extends Controller implements HasMiddleware
                 ->orWhere('message', 'like', "%{$q}%")))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest()
-            ->paginate(20)
+            ->paginate(12)
             ->withQueryString();
 
         $counts = Feedback::query()
