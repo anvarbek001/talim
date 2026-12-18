@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PlatformClick;
 use App\Models\Visit;
 use Closure;
 use Illuminate\Http\Request;
@@ -45,7 +46,6 @@ class TrackVisit
 
     protected function shouldTrack(Request $request, Response $response): bool
     {
-        $userAgent = (string) $request->userAgent();
         $purpose = (string) ($request->header('Sec-Purpose') ?? $request->header('Purpose'));
 
         return $request->isMethod('GET')
@@ -55,8 +55,19 @@ class TrackVisit
             && ! $request->ajax()
             && $request->routeIs(...self::TRACKED_ROUTES)
             && ! str_contains($purpose, 'prefetch')
-            && $userAgent !== ''
-            && ! preg_match(self::BOT_PATTERN, $userAgent);
+            && ! self::isBot($request);
+    }
+
+    public static function isBot(Request $request): bool
+    {
+        $userAgent = (string) $request->userAgent();
+
+        return $userAgent === '' || preg_match(self::BOT_PATTERN, $userAgent) === 1;
+    }
+
+    public static function isMobile(Request $request): bool
+    {
+        return preg_match('/mobile|android|iphone|ipad/i', (string) $request->userAgent()) === 1;
     }
 
     protected function record(Request $request): void
@@ -84,7 +95,7 @@ class TrackVisit
             'landing_path' => $path,
             'exit_path' => $path,
             'page_views' => 1,
-            'is_mobile' => (bool) preg_match('/mobile|android|iphone|ipad/i', (string) $request->userAgent()),
+            'is_mobile' => self::isMobile($request),
             'reached_register_at' => $isRegisterPage ? now() : null,
         ]);
 
@@ -114,6 +125,7 @@ class TrackVisit
             str_contains($name, 'youtube') => 'YouTube',
             str_contains($name, 'google') => 'Google',
             str_contains($name, 'yandex'), $name === 'ya.ru' => 'Yandex',
+            $name === 'boshqa' => PlatformClick::PLATFORMS['boshqa'],
             default => $name,
         };
     }

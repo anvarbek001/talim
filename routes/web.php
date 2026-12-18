@@ -41,6 +41,7 @@ use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\LiveSessionController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PlatformLinkController;
 use App\Http\Controllers\PresentationController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProfileController;
@@ -73,6 +74,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\YesNoController;
 use App\Http\Controllers\YesNoPlayController;
 use App\Http\Controllers\YoutubeAuthController;
+use App\Models\PlatformClick;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'index'])->middleware('public.locale:uz')->name('welcome');
@@ -562,6 +564,11 @@ Route::post('/play/yesno/{token}/next', [YesNoPlayController::class, 'next'])
     ->middleware('throttle:120,1')->name('yesno.next');
 
 require __DIR__.'/auth.php';
+
+// Ijtimoiy tarmoqlarga qo'yiladigan havolalar: qaysi platformadan nechta odam kirgani sanaladi.
+Route::get('/{platform}', PlatformLinkController::class)
+    ->whereIn('platform', array_keys(PlatformClick::PLATFORMS))
+    ->name('platform-link');
 
 // Topilmagan manzillar "web" guruhidan o'tsa, 404 sahifasi tanlangan tilda va kirgan holatda chiqadi.
 Route::fallback(fn () => abort(404));

@@ -93,6 +93,8 @@
             </div>
         </div>
 
+        @include('admin.partials.platform-links', ['periodLabel' => '30 kun'])
+
         <div class="card fade-up viz-root" style="animation-delay:.09s;">
             <div class="card-head">
                 <div>

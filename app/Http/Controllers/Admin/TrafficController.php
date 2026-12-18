@@ -25,6 +25,7 @@ class TrafficController extends Controller
             'days' => $days,
             'periods' => TrafficReportService::PERIODS,
             'summary' => $summary,
+            'platforms' => $traffic->platforms($days),
             'connected' => [
                 'Google Analytics' => filled(config('services.analytics.google_id')),
                 'Yandex Metrika' => filled(config('services.analytics.yandex_id')),

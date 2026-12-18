@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Http\Middleware\TrackVisit;
+use App\Models\PlatformClick;
 use App\Models\Visit;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
@@ -27,6 +28,10 @@ class LinkVisitToUser
 
         if ($isSignUp) {
             $request->session()->flash(self::SIGNED_UP_FLASH, true);
+
+            if ($clickId = $request->session()->get(PlatformClick::SESSION_KEY)) {
+                rescue(fn () => PlatformClick::whereKey($clickId)->whereNull('registered_at')->update(['registered_at' => now()]));
+            }
         }
 
         $visitId = $request->session()->get(TrackVisit::SESSION_KEY);

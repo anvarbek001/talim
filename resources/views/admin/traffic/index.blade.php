@@ -30,6 +30,8 @@
             @endforeach
         </div>
 
+        @include('admin.partials.platform-links', ['periodLabel' => mb_strtolower($periods[$days])])
+
         <div class="traffic-funnel fade-up">
             @foreach ($funnel as [$label, $count, $icon])
                 <div class="traffic-step">

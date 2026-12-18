@@ -78,7 +78,8 @@
     </p>
     <p>
         Saytni yaxshilash uchun mehmonlar tashrifining umumiy statistikasi yuritiladi: qaysi saytdan kelingani,
-        birinchi va oxirgi ochilgan sahifa, qurilma turi. Bu statistikada IP manzil saqlanmaydi.
+        birinchi va oxirgi ochilgan sahifa, qurilma turi. Ijtimoiy tarmoqdagi havolamiz orqali kirganda brauzerga
+        bir yillik tasodifiy raqam (cookie) yoziladi, u bir odamni ikki marta sanamaslik uchun kerak. Bu statistikada IP manzil saqlanmaydi.
     </p>
 
     <h2>8. Siyosatning o'zgarishi</h2>

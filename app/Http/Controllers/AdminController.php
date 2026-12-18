@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\AdminStatisticsService;
+use App\Services\TrafficReportService;
 use App\Support\GroupPage;
 use Illuminate\Routing\Controllers\HasMiddleware;
 
@@ -18,7 +19,7 @@ class AdminController extends Controller implements HasMiddleware
         return ['auth', 'admin'];
     }
 
-    public function index()
+    public function index(TrafficReportService $traffic)
     {
         $overview = $this->statsServ->overview();
         $topBooks = $this->statsServ->topByBooks();
@@ -26,7 +27,8 @@ class AdminController extends Controller implements HasMiddleware
         $topTests = $this->statsServ->topByTests();
         $teacherRevenue = GroupPage::make($this->statsServ->teacherRevenue(), 'reyting', self::PER_PAGE);
         $monthlyRevenue = $this->statsServ->monthlyRevenue();
+        $platforms = $traffic->platforms(30);
 
-        return view('admin.dashboard', compact('overview', 'topBooks', 'topLessons', 'topTests', 'teacherRevenue', 'monthlyRevenue'));
+        return view('admin.dashboard', compact('overview', 'topBooks', 'topLessons', 'topTests', 'teacherRevenue', 'monthlyRevenue', 'platforms'));
     }
 }

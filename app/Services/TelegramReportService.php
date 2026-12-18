@@ -110,6 +110,11 @@ class TelegramReportService
             "Ro'yxatdan o'tmay ketgan: ".$this->number($week['left']),
         ];
 
+        array_push($lines, '', '📲 <b>Platformalar havolasidan</b>');
+        foreach ($this->traffic->platforms(7) as $row) {
+            $lines[] = $row['name'].' — '.$this->number($row['people']).' odam, '.$this->number($row['registered'])." ro'yxat";
+        }
+
         $converted = fn (array $row): string => $this->number($row['visits']).' tashrif, '.$this->number($row['registered'])." ro'yxat";
 
         $sections = [

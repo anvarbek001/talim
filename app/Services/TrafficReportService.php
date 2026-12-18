@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\PlatformClick;
 use App\Models\Visit;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -58,6 +61,36 @@ class TrafficReportService
                 'landings' => $this->conversionBy('landing_path', $days, $limit),
                 'exits' => $this->exits($days, $limit, $left),
             ];
+        });
+    }
+
+    /**
+     * Ijtimoiy tarmoq havolalari (/instagram, /telegram, ...) bo'yicha kirganlar.
+     * Saytga kirgan foydalanuvchilar ham sanaladi, shuning uchun `sources`dan farq qilishi mumkin.
+     *
+     * @return list<array{platform: string, name: string, people: int, clicks: int, registered: int, people_total: int}>
+     */
+    public function platforms(int $days = 7): array
+    {
+        return Cache::remember("traffic.platforms.{$days}", self::CACHE_SECONDS, function () use ($days): array {
+            $rows = fn (?int $days): Collection => PlatformClick::query()->toBase()
+                ->when($days, fn (QueryBuilder $query) => $query->where('created_at', '>=', today()->subDays($days - 1)))
+                ->selectRaw('platform, count(distinct visitor_id) as people, count(*) as clicks, count(registered_at) as registered')
+                ->groupBy('platform')
+                ->get()
+                ->keyBy('platform');
+
+            $period = $rows($days);
+            $total = $rows(null);
+
+            return collect(PlatformClick::PLATFORMS)->map(fn (string $name, string $platform): array => [
+                'platform' => $platform,
+                'name' => $name,
+                'people' => (int) ($period[$platform]->people ?? 0),
+                'clicks' => (int) ($period[$platform]->clicks ?? 0),
+                'registered' => (int) ($period[$platform]->registered ?? 0),
+                'people_total' => (int) ($total[$platform]->people ?? 0),
+            ])->values()->all();
         });
     }
 
