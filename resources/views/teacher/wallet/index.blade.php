@@ -22,6 +22,9 @@
             <div class="card fade-up">
                 <div class="wal-card-title"><i class="bi bi-wallet2"></i> {{ __('Joriy balans') }}</div>
                 <div class="wal-balance">{{ number_format($balance, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
+                @if ($balance < 0)
+                    <div class="wal-error" style="margin:-8px 0 14px;">{{ __("Balansingiz manfiy: eski sotuvlardan ortiqcha o'tkazilgan summa keyingi daromadingizdan ushlab qolinadi.") }}</div>
+                @endif
 
                 <form action="{{ route('click.topup') }}" method="POST" class="wal-form">
                     @csrf

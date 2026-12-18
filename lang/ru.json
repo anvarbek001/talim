@@ -1341,5 +1341,6 @@
     "Fan belgilanmagan": "Предмет не указан",
     "Fansiz": "Без предмета",
     "Har bir sotuvdan to'lov tizimi (Click) uchun :click% va soliq uchun :tax% ushlab qolinadi, qolgan :teacher% balansingizga avtomatik qo'shiladi va quyidagi ro'yxatda ko'rinadi.": "С каждой продажи удерживается :click% за платёжную систему (Click) и :tax% налога, остальные :teacher% автоматически зачисляются на ваш баланс и отображаются в списке ниже.",
-    "Ushlab qolindi": "Удержано"
+    "Ushlab qolindi": "Удержано",
+    "Balansingiz manfiy: eski sotuvlardan ortiqcha o'tkazilgan summa keyingi daromadingizdan ushlab qolinadi.": "Ваш баланс отрицательный: излишне начисленная по старым продажам сумма будет удержана из следующего дохода."
 }

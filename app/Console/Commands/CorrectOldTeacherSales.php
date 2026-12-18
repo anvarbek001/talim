@@ -19,13 +19,16 @@ use Illuminate\Support\Facades\DB;
  */
 class CorrectOldTeacherSales extends Command
 {
-    protected $signature = 'sales:correct-old {--apply : Balans va yozuvlarni haqiqatda o\'zgartirish}';
+    protected $signature = 'sales:correct-old
+        {--apply : Balans va yozuvlarni haqiqatda o\'zgartirish}
+        {--debt : Puli allaqachon berilgan yoki sarflangan sotuvlarni ham to\'g\'rilash (balans manfiyga tushadi, keyingi daromaddan ushlanadi)}';
 
     protected $description = "Eski o'qituvchi sotuvlaridan Click va soliq ulushini (3%) ayiradi";
 
     public function handle(TeacherEarningService $earningServ): int
     {
         $apply = (bool) $this->option('apply');
+        $debt = (bool) $this->option('debt');
         $rows = [];
         $total = 0;
 
@@ -36,8 +39,8 @@ class CorrectOldTeacherSales extends Command
 
             $excess = $this->excess($earning);
             $corrected = $apply
-                ? DB::transaction(fn (): bool => $this->correct($earning, $earningServ))
-                : $earningServ->withdrawable($earning->teacher) >= $excess;
+                ? DB::transaction(fn (): bool => $this->correct($earning, $earningServ, $debt))
+                : $debt || $earningServ->withdrawable($earning->teacher) >= $excess;
 
             $total += $corrected ? $excess : 0;
             $rows[] = [
@@ -62,7 +65,7 @@ class CorrectOldTeacherSales extends Command
             $this->clearStatistics();
             $this->info("Balanslardan jami {$total} so'm ayrildi.");
         } else {
-            $this->warn("Hech narsa o'zgarmadi. Jami {$total} so'm ayirish uchun: php artisan sales:correct-old --apply");
+            $this->warn("Hech narsa o'zgarmadi. Jami {$total} so'm ayirish uchun: php artisan sales:correct-old --apply".($debt ? ' --debt' : ''));
         }
 
         return self::SUCCESS;
@@ -70,14 +73,15 @@ class CorrectOldTeacherSales extends Command
 
     /**
      * O'qituvchi o'zi to'ldirgan puldan olinmasligi uchun faqat hali berilmagan daromaddan ayriladi.
+     * `$debt` bo'lsa, yetmagan qismi manfiy balans (qarz) bo'lib qoladi.
      */
-    protected function correct(TeacherEarning $earning, TeacherEarningService $earningServ): bool
+    protected function correct(TeacherEarning $earning, TeacherEarningService $earningServ, bool $debt): bool
     {
         $teacher = User::whereKey($earning->teacher_id)->lockForUpdate()->firstOrFail();
         $earning = TeacherEarning::whereKey($earning->id)->lockForUpdate()->firstOrFail();
         $excess = $this->excess($earning);
 
-        if ($excess <= 0 || $earningServ->withdrawable($teacher) < $excess) {
+        if ($excess <= 0 || (! $debt && $earningServ->withdrawable($teacher) < $excess)) {
             return false;
         }
 

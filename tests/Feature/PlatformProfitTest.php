@@ -8,8 +8,10 @@ use App\Models\Sale;
 use App\Models\TeacherEarning;
 use App\Models\TeacherPayout;
 use App\Models\User;
+use App\Services\AdminStatisticsService;
 use App\Services\PlatformProfitService;
 use App\Services\PurchaseService;
+use App\Services\TeacherEarningService;
 use App\Support\SaleFees;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\DB;
@@ -155,4 +157,41 @@ test('an old sale is left alone when the teacher has already been paid', functio
 
     expect($teacher->fresh()->balance)->toBe(20000)
         ->and($sale->fresh()->teacher_amount)->toBe(30000);
+});
+
+test('with --debt an already paid sale is corrected and withheld from the next income', function () {
+    $teacher = profitUser('teacher', 0, ['subscription_price' => 30000]);
+    $sale = oldFullyCreditedSale($teacher, 30000);
+    TeacherPayout::factory()->create(['teacher_id' => $teacher->id, 'amount' => 30000]);
+
+    $this->artisan('sales:correct-old --debt')->expectsOutputToContain("Hech narsa o'zgarmadi")->assertSuccessful();
+    expect($teacher->fresh()->balance)->toBe(0);
+
+    $this->artisan('sales:correct-old --apply --debt')->expectsOutputToContain("900 so'm ayrildi")->assertSuccessful();
+    $this->artisan('sales:correct-old --apply --debt')->expectsOutputToContain("eski sotuv yo'q")->assertSuccessful();
+
+    expect($teacher->fresh()->balance)->toBe(-900)
+        ->and($sale->fresh()->only(['teacher_amount', 'platform_amount']))->toBe(['teacher_amount' => 29100, 'platform_amount' => 0]);
+    $this->actingAs($teacher->fresh())->get(route('teacher-wallet.index'))->assertOk()->assertSee('Balansingiz manfiy');
+
+    app(PurchaseService::class)->purchase(profitUser('student', 30000), $teacher->fresh());
+
+    expect($teacher->fresh()->balance)->toBe(28200)
+        ->and(app(TeacherEarningService::class)->withdrawable($teacher->fresh()))->toBe(28200);
+});
+
+test('after the correction the dashboard shows the same figures as the profit page', function () {
+    $teacher = profitUser('teacher');
+    oldFullyCreditedSale($teacher, 30000);
+    oldFullyCreditedSale($teacher, 120000);
+    Sale::factory()->create(['teacher_id' => null, 'purchasable_type' => AllAccessPlan::class, 'price' => 210000]);
+
+    $this->artisan('sales:correct-old --apply --debt')->assertSuccessful();
+
+    $overview = app(AdminStatisticsService::class)->overview();
+    expect($overview)->toMatchArray([
+        'purchases_count' => 3, 'gross_revenue' => 360000, 'teacher_payouts' => 145500,
+        'click_fee' => 7200, 'tax' => 3600, 'platform_profit' => 203700,
+    ])->and(app(PlatformProfitService::class)->totals()['profit'])->toBe(203700)
+        ->and(app(AdminStatisticsService::class)->monthlyRevenue()->last()['platform_profit'])->toBe(203700);
 });

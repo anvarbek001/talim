@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\DtmTest;
 use App\Models\LanguageExamTest;
 use App\Models\Lesson;
-use App\Models\Purchase;
 use App\Models\SertifikatTest;
 use App\Models\TopicTest;
 use App\Models\User;
@@ -41,7 +40,7 @@ class AdminStatisticsService
                 'lessons_count' => Lesson::count(),
                 'tests_count' => TopicTest::count() + DtmTest::count() + SertifikatTest::count() + LanguageExamTest::count(),
                 'books_count' => Book::count(),
-                'purchases_count' => Purchase::count(),
+                'purchases_count' => $sales['sales_count'],
                 'gross_revenue' => $sales['gross'],
                 'platform_profit' => $sales['profit'],
                 'teacher_payouts' => $sales['teacher_amount'],
