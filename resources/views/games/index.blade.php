@@ -1,4 +1,6 @@
 @extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
+
+@section('title', $game->label())
 @section('body')
     <style>
         .back-link {

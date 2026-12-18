@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Guruhlarim'))
+
 @section('content')
     <div class="page">
 

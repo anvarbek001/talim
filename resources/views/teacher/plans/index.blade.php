@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Tariflar'))
+
 @section('content')
     @php($money = fn ($value) => number_format((int) $value, 0, '.', ' '))
     <div class="page">
@@ -83,7 +85,7 @@
                 <div class="tp-card-icon"><i class="bi bi-controller"></i></div>
                 <div class="tp-card-name">{{ $gamePlan->name }}</div>
                 <div class="tp-card-price">{{ $money($gamePlan->price) }} <span>{{ __("so'm / oy") }}</span></div>
-                <div class="tp-card-desc">{{ __("Anagramma va Ha/Yo'q bepul; obuna bilan yana :v1 ta o'yin ochiladi.", ['v1' => $premiumGamesCount]) }}</div>
+                <div class="tp-card-desc">{{ trans_choice("Anagramma va Ha/Yo'q bepul; obuna bilan yana :v1 ta o'yin ochiladi.", $premiumGamesCount, ['v1' => $premiumGamesCount]) }}</div>
                 @unless ($gamesSubscription || $bundlePurchase)
                     <div class="tp-buy-col">
                         <form action="{{ route('click.pay', ['game_plan', $gamePlan->id]) }}" method="POST">

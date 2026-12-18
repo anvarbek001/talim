@@ -63,9 +63,22 @@
     </ul>
 
     <h2>7. Cookie fayllar</h2>
+    @php
+        $analyticsServices = collect([
+            'Google Analytics' => config('services.analytics.google_id'),
+            'Yandex Metrika' => config('services.analytics.yandex_id'),
+        ])->filter()->keys()->join(' va ');
+    @endphp
     <p>
-        Platforma faqat ishlashi uchun zarur cookie fayllardan (sessiya, xavfsizlik tokeni, tanlangan
+        Platforma ishlashi uchun zarur cookie fayllardan (sessiya, xavfsizlik tokeni, tanlangan
         ko'rinish rejimi) foydalanadi. Reklama kuzatuvi uchun cookie ishlatilmaydi.
+        @if ($analyticsServices)
+            Tashriflar statistikasi uchun {{ $analyticsServices }} xizmati ishlatiladi va u o'z cookie fayllarini o'rnatadi.
+        @endif
+    </p>
+    <p>
+        Saytni yaxshilash uchun mehmonlar tashrifining umumiy statistikasi yuritiladi: qaysi saytdan kelingani,
+        birinchi va oxirgi ochilgan sahifa, qurilma turi. Bu statistikada IP manzil saqlanmaydi.
     </p>
 
     <h2>8. Siyosatning o'zgarishi</h2>

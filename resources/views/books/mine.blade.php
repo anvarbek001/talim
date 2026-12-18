@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Kitoblarim'))
+
 @section('content')
     <div class="page">
 
@@ -60,7 +62,7 @@
                                     @endif
                                 </span>
                                 <span class="book-chip book-chip-muted">
-                                    <i class="bi bi-files"></i> {{ $book->files->count() }} fayl
+                                    <i class="bi bi-files"></i> {{ trans_choice(':count fayl', $book->files->count()) }}
                                 </span>
                                 <span class="book-chip book-chip-muted">
                                     <i class="bi bi-clock"></i> {{ $book->created_at->format('d.m.Y') }}

@@ -59,8 +59,8 @@
             <h1 class="fw-bold mb-2">{{ $science->title }}</h1>
             <p class="lead mb-3">{{ __("Bo'limlar, video darslar va testlar. Belgilangan darslarni ro'yxatdan o'tmasdan bepul ko'rishingiz mumkin.") }}</p>
             <div class="d-flex flex-wrap gap-2">
-                <span class="pub-chip">{{ __(":count ta bo'lim", ['count' => $sections->count()]) }}</span>
-                <span class="pub-chip is-free"><i class="bi bi-play-circle"></i> {{ __(':count ta bepul dars', ['count' => count($freeLessonIds)]) }}</span>
+                <span class="pub-chip">{{ trans_choice(":count ta bo'lim", $sections->count()) }}</span>
+                <span class="pub-chip is-free"><i class="bi bi-play-circle"></i> {{ trans_choice(':count ta bepul dars', count($freeLessonIds)) }}</span>
             </div>
         </div>
     </section>
@@ -82,7 +82,7 @@
                                     @if ($section->user)
                                         · {{ $section->user->name }}
                                     @endif
-                                    · {{ __(':count ta mavzu', ['count' => $section->topics_count]) }}
+                                    · {{ trans_choice(':count ta mavzu', $section->topics_count) }}
                                 </div>
                             </div>
                             @if ($section->isFree())

@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $lesson->title)
+
 @php
     $videos = $lesson->lessonfiles->filter(fn ($f) => $f->isVideo())->values();
     $videoFile = $videos->first(fn ($f) => $f->embedUrl()) ?? $videos->first();
@@ -630,13 +632,16 @@
         const thumbUrlTemplate = "{{ route('lesson-files.thumbnail', ['lessonFile' => '__ID__']) }}";
         const embedCache = {};
 
+        const playLabel = @js(__("Videoni ko'rish: :title", ['title' => $lesson->title]));
+
         function renderVideoPoster(videoId, version) {
             const videoBox = document.querySelector('[data-lesson-video]');
             if (!videoBox || !videoId) return;
 
-            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}" aria-label="Videoni ko'rish"
+            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}"
                 style="background-image:url('${thumbUrlTemplate.replace('__ID__', videoId)}?v=${version || ''}')">
                 <span class="video-facade-play"><i class="bi bi-play-fill"></i></span></button>`;
+            videoBox.querySelector('[data-play-video]').setAttribute('aria-label', playLabel);
         }
 
         async function loadVideo(videoId) {

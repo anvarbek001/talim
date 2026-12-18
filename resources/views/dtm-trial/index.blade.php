@@ -42,9 +42,9 @@
     <div class="container py-4 py-md-5">
         <div class="row g-3 mb-4">
             @foreach ([
-                ['bi-1-circle', __("1-blok: asosiy fan (:count savol)", ['count' => \App\Models\DtmTest::BLOCK1_QUESTION_COUNT])],
-                ['bi-2-circle', __("2-blok: ikkinchi fan (:count savol)", ['count' => \App\Models\DtmTest::BLOCK2_QUESTION_COUNT])],
-                ['bi-3-circle', __("Majburiy fanlar: :subjects (har biridan :count savol)", ['subjects' => implode(', ', $mandatorySubjects), 'count' => \App\Models\DtmTest::BLOCK3_SUBJECT_QUESTION_COUNT])],
+                ['bi-1-circle', trans_choice("1-blok: asosiy fan (:count savol)", \App\Models\DtmTest::BLOCK1_QUESTION_COUNT)],
+                ['bi-2-circle', trans_choice("2-blok: ikkinchi fan (:count savol)", \App\Models\DtmTest::BLOCK2_QUESTION_COUNT)],
+                ['bi-3-circle', trans_choice("Majburiy fanlar: :subjects (har biridan :count savol)", \App\Models\DtmTest::BLOCK3_SUBJECT_QUESTION_COUNT, ['subjects' => implode(', ', $mandatorySubjects), 'count' => \App\Models\DtmTest::BLOCK3_SUBJECT_QUESTION_COUNT])],
             ] as [$icon, $text])
                 <div class="col-md-4">
                     <div class="pub-card h-100 d-flex gap-2"><i class="bi {{ $icon }} fs-4 text-warning"></i><span>{{ $text }}</span></div>
@@ -60,7 +60,7 @@
                         <div class="fw-bold mb-1">{{ $test->title }}</div>
                         <div class="small text-muted mb-2">
                             {{ collect([$test->block1Science?->title, $test->block2Science?->title])->filter()->join(' + ') }}
-                            · {{ __(':count ta savol', ['count' => $test->questions_count]) }}
+                            · {{ trans_choice(':count ta savol', $test->questions_count) }}
                             @if ($test->duration_minutes)
                                 · {{ __(':count daqiqa', ['count' => $test->duration_minutes]) }}
                             @endif

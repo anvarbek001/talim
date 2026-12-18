@@ -61,9 +61,21 @@ class Lesson extends Model
     }
 
     /**
-     * True for the earliest lessons of each science — always watchable,
-     * even if priced and not purchased.
+     * Berilgan nom (mavzu yoki video nomi) dars nomini takrorlaydimi — shunda
+     * kartochkada u ikkinchi marta yozilmaydi. Boshidagi "1-dars", "2-mavzu"
+     * kabi raqam, katta-kichik harf va tinish belgilari hisobga olinmaydi.
      */
+    public function isNamedLike(?string $name): bool
+    {
+        $normalize = fn (?string $value): string => (string) preg_replace(
+            ['/^\s*\d+\s*[-–—.]?\s*(dars|mavzu)\b/u', '/[^\p{L}\p{N}]+/u'],
+            '',
+            mb_strtolower((string) $value),
+        );
+
+        return $normalize($name) === $normalize($this->title);
+    }
+
     /**
      * Darsning ochiq sahifasi manzili uchun: "45-html-teglari".
      */
@@ -72,6 +84,10 @@ class Lesson extends Model
         return $this->id.'-'.Science::slugify((string) $this->title);
     }
 
+    /**
+     * True for the earliest lessons of each science — always watchable,
+     * even if priced and not purchased.
+     */
     public function isFreePreview(): bool
     {
         $earlierCount = static::where('science_id', $this->science_id)

@@ -1,5 +1,7 @@
 @extends($isTeacher ? 'layouts.teacher' : 'layouts.student')
 
+@section('title', __("Claude'ni DarsQil'ga ulash"))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">

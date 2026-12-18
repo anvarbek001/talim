@@ -6,7 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
-        <title>{{ __("O'qituvchi kabineti — DarsQil") }}</title>
+        <title>@hasSection('title') @yield('title') — DarsQil @else {{ __("O'qituvchi kabineti — DarsQil") }} @endif</title>
+        @includeWhen(session(\App\Listeners\LinkVisitToUser::SIGNED_UP_FLASH), 'partials.analytics', ['signUp' => true])
 
         <link href="{{ asset('vendor/bootstrap-5.0.2/bootstrap.min.css') }}" rel="stylesheet">
         <link

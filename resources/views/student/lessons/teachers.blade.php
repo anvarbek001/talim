@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $science->title)
+
 @section('content')
     <div class="page">
         <a href="{{ route('student-lessons.index') }}" class="back-link fade-up">
@@ -40,7 +42,7 @@
                                 @endif
                             </div>
                             <div class="teacher-name">{{ $teacher->name }}</div>
-                            <div class="teacher-count">{{ $teacher->lessons_count }} ta dars</div>
+                            <div class="teacher-count">{{ trans_choice(':count ta dars', $teacher->lessons_count) }}</div>
                         </a>
 
                         @if ($isSubscribed)

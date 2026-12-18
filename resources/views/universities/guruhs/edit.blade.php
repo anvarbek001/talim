@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', 'Guruhni tahrirlash')
 @section('body')
     <style>
         .card-form {

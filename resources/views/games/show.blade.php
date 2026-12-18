@@ -1,4 +1,6 @@
 @extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
+
+@section('title', $set->name)
 @section('body')
     @php
         // Paginatsiya (alohida fayl kerak emas)

@@ -7,7 +7,6 @@ use App\Models\SertifikatTestOption;
 use App\Repositories\Contracts\SertifikatTestRepositoryInterface;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class SertifikatTestService
@@ -16,14 +15,6 @@ class SertifikatTestService
         protected SertifikatTestRepositoryInterface $sertifikatTestRepo,
         protected TestQuestionImageService $questionImages,
     ) {}
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    public function myTests(int $userId, array $filters = []): Collection
-    {
-        return $this->sertifikatTestRepo->forUser($userId, $filters);
-    }
 
     /**
      * @param  array{q?: string, teacher_id?: int, page_name?: string}  $filters

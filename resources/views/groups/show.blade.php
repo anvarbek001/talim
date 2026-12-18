@@ -1,5 +1,7 @@
 @extends($isTeacher ? 'layouts.teacher' : 'layouts.student')
 
+@section('title', $group->name)
+
 @section('content')
     <div class="page">
 

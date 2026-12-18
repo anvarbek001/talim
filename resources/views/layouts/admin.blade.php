@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
-        <title>Administrator kabineti — DarsQil</title>
+        <title>@hasSection('title') @yield('title') — DarsQil Admin @else Administrator kabineti — DarsQil @endif</title>
 
         <link href="{{ asset('vendor/bootstrap-5.0.2/bootstrap.min.css') }}" rel="stylesheet">
         <link
@@ -798,6 +798,10 @@
                 class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-bar-chart-line"></i> Statistika
             </a>
+            <a href="{{ route('admin.traffic') }}"
+                class="nav-link {{ request()->routeIs('admin.traffic') ? 'active' : '' }}">
+                <i class="bi bi-graph-up-arrow"></i> Trafik
+            </a>
             <a href="{{ route('admin.users.index') }}"
                 class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <i class="bi bi-people"></i> Foydalanuvchilar
@@ -926,6 +930,7 @@
             <div class="sheet-handle"></div>
             <div class="sheet-title">Barcha bo'limlar</div>
             <a href="{{ route('admin.dashboard') }}" class="sheet-link"><i class="bi bi-bar-chart-line"></i> Statistika</a>
+            <a href="{{ route('admin.traffic') }}" class="sheet-link"><i class="bi bi-graph-up-arrow"></i> Trafik</a>
             <a href="{{ route('admin.users.index') }}" class="sheet-link"><i class="bi bi-people"></i> Foydalanuvchilar</a>
             <a href="{{ route('admin.books.index') }}" class="sheet-link"><i class="bi bi-file-earmark-pdf"></i> Kitoblar</a>
             @if (config('features.lessons_enabled'))

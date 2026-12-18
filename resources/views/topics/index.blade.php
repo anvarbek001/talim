@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __("Bo'lim va mavzular"))
+
 @section('content')
     @php
         $scienceCount = $topics->pluck('science_id')->unique()->count();
@@ -262,7 +264,7 @@
                                                 <span class="price-chip {{ ($section?->price ?? 0) > 0 ? 'is-paid' : '' }}">
                                                     {{ ($section?->price ?? 0) > 0 ? number_format($section->price, 0, '.', ' ')." so'm" : 'Bepul' }}
                                                 </span>
-                                                <span class="section-block-count">{{ $sectionTopics->count() }} ta mavzu</span>
+                                                <span class="section-block-count">{{ trans_choice(':count ta mavzu', $sectionTopics->count()) }}</span>
                                             </span>
                                         </div>
                                         <button type="button" class="icon-btn icon-btn-edit" title="{{ __("Bo'lim narxini tahrirlash") }}"

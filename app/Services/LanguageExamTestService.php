@@ -7,7 +7,6 @@ use App\Models\LanguageExamTestOption;
 use App\Repositories\Contracts\LanguageExamTestRepositoryInterface;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class LanguageExamTestService
@@ -16,14 +15,6 @@ class LanguageExamTestService
         protected LanguageExamTestRepositoryInterface $languageExamTestRepo,
         protected TestQuestionImageService $questionImages,
     ) {}
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    public function myTests(int $userId, array $filters = []): Collection
-    {
-        return $this->languageExamTestRepo->forUser($userId, $filters);
-    }
 
     /**
      * @param  array{q?: string, teacher_id?: int, page_name?: string}  $filters

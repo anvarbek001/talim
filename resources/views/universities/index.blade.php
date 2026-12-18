@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', 'Statistika')
 @section('body')
     @php
         $gc = fn($a) => $a === null ? 'none' : 'g-' . max(2, min(5, (int) round($a)));

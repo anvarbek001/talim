@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Kitobni tahrirlash'))
+
 @section('content')
     <div class="page">
         <a href="{{ route('books.mine') }}" class="be-back fade-up">

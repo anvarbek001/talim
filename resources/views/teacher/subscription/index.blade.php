@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Obuna'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
@@ -48,7 +50,7 @@
                     <li>{{ __('Siz shu yerda oylik narxni belgilaysiz.') }}</li>
                     <li>{{ __("O'quvchi") }} <strong>{{ __('"O\'qituvchilar"') }}</strong> {{ __("bo'limida sizni topib, balansidan to'laydi. Pullik bo'lim yoki kitobingizni ochmoqchi bo'lganda ham obuna taklif qilinadi.") }}</li>
                     <li>{{ __('Obuna') }} <strong>{{ __('1 oy') }}</strong> {{ __("amal qiladi. Shu vaqt ichida o'quvchi sizning") }}
-                        <strong>{{ __(":v1 ta bo'lim", ['v1' => $sectionsCount]) }}</strong> {{ __('va') }} <strong>{{ __(':v1 ta kitobingizni', ['v1' => $booksCount]) }}</strong> {{ __("alohida to'lamasdan ochadi.") }}</li>
+                        <strong>{{ trans_choice(":v1 ta bo'lim", $sectionsCount, ['v1' => $sectionsCount]) }}</strong> {{ __('va') }} <strong>{{ trans_choice(':v1 ta kitobingizni', $booksCount, ['v1' => $booksCount]) }}</strong> {{ __("alohida to'lamasdan ochadi.") }}</li>
                     <li>{{ __("Muddat tugagach, o'quvchi obunani qayta sotib oladi.") }}</li>
                 </ol>
             </div>

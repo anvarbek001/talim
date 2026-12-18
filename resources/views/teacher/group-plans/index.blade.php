@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Guruh tariflari'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
@@ -47,7 +49,7 @@
             <div class="plan-status fade-up">
                 <i class="bi bi-gift-fill"></i>
                 {{ __('Hozircha') }} <strong>{{ __('bepul tarifdasiz') }}</strong> — {{ $slotsUsed }} /
-                {{ __(":v1 guruh ishlatilgan. Ko'proq guruh kerak bo'lsa,", ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}
+                {{ trans_choice(":v1 guruh ishlatilgan. Ko'proq guruh kerak bo'lsa,", \App\Models\User::FREE_GROUP_SLOTS, ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}
                 {{ __('pastdagi tariflardan birini tanlang.') }}
             </div>
         @endif

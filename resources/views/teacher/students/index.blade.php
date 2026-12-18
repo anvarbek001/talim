@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __("O'quvchilarim"))
+
 @php
     $typeLabel = fn ($class) => match ($class) {
         \App\Models\TopicTest::class => 'Mavzu testi',
@@ -38,8 +40,8 @@
             </div>
         @else
             <div class="students-summary fade-up">
-                <div class="summary-chip"><i class="bi bi-people"></i> {{ $students->count() }} ta o'quvchi</div>
-                <div class="summary-chip"><i class="bi bi-patch-question"></i> {{ $students->sum('attempts_count') }} ta urinish</div>
+                <div class="summary-chip"><i class="bi bi-people"></i> {{ trans_choice(":count ta o'quvchi", $students->count()) }}</div>
+                <div class="summary-chip"><i class="bi bi-patch-question"></i> {{ trans_choice(':count ta urinish', $students->sum('attempts_count')) }}</div>
                 @if ($pendingGradingCount > 0)
                     <a href="{{ route('teacher-students.result', $firstPendingAttempt) }}" class="summary-chip summary-chip-alert">
                         <i class="bi bi-pencil-square"></i> {{ __(':v1 ta yozma javob baholash kerak', ['v1' => $pendingGradingCount]) }}

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Statistika — DarsQil Admin</title>
+    <title>@hasSection('title') @yield('title') — DarsQil @else OTM kabineti — DarsQil @endif</title>
 
     <link href="{{ asset('vendor/bootstrap-5.0.2/bootstrap.min.css') }}" rel="stylesheet">
     <link

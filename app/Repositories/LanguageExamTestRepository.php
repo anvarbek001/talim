@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Models\LanguageExamTest;
 use App\Repositories\Contracts\LanguageExamTestRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 class LanguageExamTestRepository implements LanguageExamTestRepositoryInterface
@@ -27,21 +26,6 @@ class LanguageExamTestRepository implements LanguageExamTestRepositoryInterface
             ->latest()
             ->paginate($filters['per_page'] ?? 10, ['*'], $filters['page_name'] ?? 'page')
             ->withQueryString();
-    }
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    #[Override]
-    public function forUser(int $userId, array $filters = []): Collection
-    {
-        return $this
-            ->model
-            ->where('user_id', $userId)
-            ->with(['science', 'questions.options', 'writtenQuestions'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
-            ->latest()
-            ->get();
     }
 
     #[Override]

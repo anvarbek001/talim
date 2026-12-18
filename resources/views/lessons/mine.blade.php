@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Mening darslarim'))
+
 @section('content')
     <div class="page">
 
@@ -89,7 +91,7 @@
                                     <span><i class="bi bi-mortarboard"></i> {{ $firstLesson->grade->title ?? '—' }}</span>
                                 </div>
                             </div>
-                            <span class="mine-section-count">{{ $sectionLessons->count() }} ta dars</span>
+                            <span class="mine-section-count">{{ trans_choice(':count ta dars', $sectionLessons->count()) }}</span>
                         </div>
 
                         <div class="mine-grid">
@@ -108,8 +110,10 @@
                                 <div class="lesson-card-body">
                                     @if ($lesson->topic)
                                         <div class="lesson-topic-badge">
-                                            <span class="lesson-topic-num">{{ $topicNumbers[$lesson->topic_id] ?? '•' }}-mavzu</span>
-                                            <span class="lesson-topic-name">{{ $lesson->topic->title }}</span>
+                                            <span class="lesson-topic-num">{{ __(':count-mavzu', ['count' => $topicNumbers[$lesson->topic_id] ?? '•']) }}</span>
+                                            @unless ($lesson->isNamedLike($lesson->topic->title))
+                                                <span class="lesson-topic-name">{{ $lesson->topic->title }}</span>
+                                            @endunless
                                         </div>
                                     @endif
                                     <div class="lesson-card-title-row">
@@ -154,7 +158,7 @@
                                                 </button>
                                             @endforeach
                                         </div>
-                                    @elseif ($primaryVideo && $primaryVideo->title)
+                                    @elseif ($primaryVideo && $primaryVideo->title && ! $lesson->isNamedLike($primaryVideo->title))
                                         <div class="lesson-video-single-title">{{ $primaryVideo->title }}</div>
                                     @endif
 
@@ -747,12 +751,21 @@
         const thumbUrlTemplate = "{{ route('lesson-files.thumbnail', ['lessonFile' => '__ID__']) }}";
         const embedCache = {};
 
+        const playLabelTemplate = @js(__("Videoni ko'rish: :title"));
+
+        function playLabel(videoBox) {
+            const title = videoBox.closest('[data-lesson-card]')?.querySelector('.lesson-card-title')?.textContent.trim() || '';
+
+            return playLabelTemplate.replace(':title', title);
+        }
+
         function renderVideoPoster(videoId, videoBox, version) {
             if (!videoBox || !videoId) return;
 
-            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}" aria-label="Videoni ko'rish"
+            videoBox.innerHTML = `<button type="button" class="video-facade" data-play-video="${videoId}"
                 style="background-image:url('${thumbUrlTemplate.replace('__ID__', videoId)}?v=${version || ''}')">
                 <span class="video-facade-play"><i class="bi bi-play-fill"></i></span></button>`;
+            videoBox.querySelector('[data-play-video]').setAttribute('aria-label', playLabel(videoBox));
         }
 
         async function loadVideo(videoId, videoBox) {

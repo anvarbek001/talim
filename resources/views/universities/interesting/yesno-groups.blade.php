@@ -1,4 +1,6 @@
 @extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
+
+@section('title', "Ha/Yo'q guruhlari")
 @section('body')
     <style>
         .back-link {

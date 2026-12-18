@@ -135,6 +135,30 @@ class PublicCatalogService
     }
 
     /**
+     * Katalog qidiruvi: ochiq sahifasi bor fanlar, o'qituvchilar va darslar.
+     *
+     * @return array{sciences: Collection<int, Science>, teachers: Collection<int, User>, lessons: Collection<int, Lesson>}
+     */
+    public function search(string $term): array
+    {
+        $matches = fn (?string $value): bool => mb_stripos((string) $value, $term) !== false;
+
+        return [
+            'sciences' => $this->sciences()['active']->filter(fn (Science $science): bool => $matches($science->title))->values(),
+            'teachers' => $this->publicTeachers()->filter(fn (User $teacher): bool => $matches($teacher->name))->take(12)->values(),
+            'lessons' => $this->lessonsEnabled()
+                ? Lesson::query()
+                    ->whereHas('science')
+                    ->where('title', 'like', '%'.addcslashes($term, '%_\\').'%')
+                    ->with('science:id,title')
+                    ->latest('id')
+                    ->limit(24)
+                    ->get(['id', 'title', 'science_id'])
+                : collect(),
+        ];
+    }
+
+    /**
      * Ochiq sahifasi bor o'qituvchilar: o'qituvchi roli bor va kamida bitta
      * bo'lim yoki dars joylagan.
      *

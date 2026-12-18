@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Models\TopicTest;
 use App\Repositories\Contracts\TopicTestRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 class TopicTestRepository implements TopicTestRepositoryInterface
@@ -27,21 +26,6 @@ class TopicTestRepository implements TopicTestRepositoryInterface
             ->latest()
             ->paginate($filters['per_page'] ?? 10, ['*'], $filters['page_name'] ?? 'page')
             ->withQueryString();
-    }
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    #[Override]
-    public function forUser(int $userId, array $filters = []): Collection
-    {
-        return $this
-            ->model
-            ->where('user_id', $userId)
-            ->with(['science', 'grade', 'section', 'topic', 'questions.options'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
-            ->latest()
-            ->get();
     }
 
     #[Override]

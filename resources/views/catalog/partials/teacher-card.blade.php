@@ -8,7 +8,7 @@
     <span>
         <span class="d-block fw-bold">{{ $teacher->name }}</span>
         <span class="d-block text-muted small">
-            {{ __(':count ta dars', ['count' => (int) $teacher->lessons_count]) }} · {{ __(":count ta bo'lim", ['count' => (int) $teacher->sections_count]) }}
+            {{ trans_choice(':count ta dars', (int) $teacher->lessons_count) }} · {{ trans_choice(":count ta bo'lim", (int) $teacher->sections_count) }}
         </span>
     </span>
 </a>

@@ -10,7 +10,7 @@
             placeholder="{{ __('Masalan: 7-sinf, Pifagor teoremasi') }}" aria-label="{{ __('Mavzu') }}">
         <button type="submit" class="btn btn-gold">{{ __('3 ta savol tuzish') }}</button>
     </form>
-    <div class="guest-ai-hint">{{ __("Bepul: kuniga :count marta. SI mavzu bo'yicha test savollarini tuzib beradi.", ['count' => config('features.guest_ai_trial_per_ip')]) }}</div>
+    <div class="guest-ai-hint">{{ trans_choice("Bepul: kuniga :count marta. SI mavzu bo'yicha test savollarini tuzib beradi.", config('features.guest_ai_trial_per_ip')) }}</div>
     <div id="guestAiResult" class="guest-ai-result" aria-live="polite"></div>
 </div>
 

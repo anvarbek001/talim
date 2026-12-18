@@ -1,4 +1,6 @@
 @extends('layouts.teacher')
+
+@section('title', __('Bosh sahifa'))
 @section('content')
     @php
         $maxWeeklyCount = max(1, $weeklyActivity->max('count'));
@@ -96,7 +98,7 @@
                             <div class="week-col">
                                 <div class="week-bar"
                                     style="height:{{ max(6, round($day['count'] / $maxWeeklyCount * 100)) }}%;animation-delay:{{ .05 + $i * .05 }}s;"
-                                    title="{{ $day['count'] }} ta urinish"></div>
+                                    title="{{ trans_choice(':count ta urinish', $day['count']) }}"></div>
                                 <div class="week-lbl">{{ $day['label'] }}</div>
                             </div>
                         @endforeach

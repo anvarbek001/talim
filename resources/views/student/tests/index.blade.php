@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', __('Testlarim'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">

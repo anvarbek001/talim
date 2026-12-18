@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', __('Progressim'))
+
 @php
     $typeChip = fn ($class) => match ($class) {
         \App\Models\TopicTest::class => ['Mavzu', 'var(--primary)'],

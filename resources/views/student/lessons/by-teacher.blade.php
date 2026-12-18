@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $teacher->name)
+
 @section('content')
     <div class="page">
         <a href="{{ route('student-lessons.teachers', $science) }}" class="back-link fade-up">

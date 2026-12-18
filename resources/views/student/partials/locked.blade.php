@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $itemTitle)
+
 @php
     $itemTitle = $itemTitle ?? $purchasable->title;
     $lockDesc = $lockDesc ?? "Bu materialni ochish uchun sotib olish kerak.";

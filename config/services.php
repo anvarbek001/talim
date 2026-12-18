@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    // Tashrif statistikasi: Google Analytics 4 (G-XXXXXXX) va Yandex Metrika
+    // (hisoblagich raqami). Bo'sh bo'lsa skriptlar umuman yuklanmaydi.
+    'analytics' => [
+        'google_id' => env('GOOGLE_ANALYTICS_ID'),
+        'yandex_id' => env('YANDEX_METRIKA_ID'),
+    ],
     /*
      * |--------------------------------------------------------------------------
      * | Third Party Services

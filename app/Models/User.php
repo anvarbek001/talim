@@ -347,7 +347,7 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
                     $groupPlan->max_groups >= 10 => 'groups-lg',
                     default => 'groups',
                 };
-                $label = __(':count guruh', ['count' => $groupPlan->max_groups]);
+                $label = trans_choice(':count guruh', $groupPlan->max_groups);
 
                 return [
                     'tier' => $tier,
@@ -375,7 +375,7 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
 
         return [
             'tier' => $subscriptionCount > 1 ? 'student-plus' : 'student',
-            'label' => $subscriptionCount > 1 ? __(':count ta obuna', ['count' => $subscriptionCount]) : __('Obunachi'),
+            'label' => $subscriptionCount > 1 ? trans_choice(':count ta obuna', $subscriptionCount) : __('Obunachi'),
             'icon' => 'bi-patch-check-fill',
         ];
     }

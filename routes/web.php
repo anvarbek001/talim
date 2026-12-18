@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\SuggestionController as AdminSuggestionController;
 use App\Http\Controllers\Admin\TeacherPayoutController as AdminTeacherPayoutController;
 use App\Http\Controllers\Admin\TestController as AdminTestController;
+use App\Http\Controllers\Admin\TrafficController as AdminTrafficController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminController;
@@ -282,6 +283,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+        Route::get('/trafik', AdminTrafficController::class)->name('traffic');
 
         // Sun'iy intellektni hamma uchun yoqish/o'chirish.
         Route::put('/ai', [AdminAiSettingController::class, 'update'])->name('ai.update');
@@ -558,3 +560,6 @@ Route::post('/play/yesno/{token}/next', [YesNoPlayController::class, 'next'])
     ->middleware('throttle:120,1')->name('yesno.next');
 
 require __DIR__.'/auth.php';
+
+// Topilmagan manzillar "web" guruhidan o'tsa, 404 sahifasi tanlangan tilda va kirgan holatda chiqadi.
+Route::fallback(fn () => abort(404));

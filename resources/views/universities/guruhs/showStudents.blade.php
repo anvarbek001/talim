@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', $guruh->title)
 @section('body')
 
     <style>

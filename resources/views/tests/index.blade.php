@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Testlarim'))
+
 @section('content')
     <div class="page">
 
@@ -322,7 +324,7 @@
     {{-- ========================================================= --}}
     {{-- MENING TESTLARIM RO'YXATI --}}
     {{-- ========================================================= --}}
-    <div class="page">
+    <div class="page" id="mening-testlarim">
         <div class="card fade-up" style="animation-delay:.15s;">
             <div class="card-head">
                 <div class="step-badge step-badge-alt"><i class="bi bi-list-check"></i></div>
@@ -384,62 +386,43 @@
                     return $item;
                 })->values()->all();
 
-                $allTests = collect()
-                    ->concat($topicTests->map(fn ($t) => [
-                        'type' => 'Mavzu', 'kind' => 'topic', 'route' => 'topic-tests.destroy', 'updateRoute' => 'topic-tests.update',
-                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => $t->section, 'topicId' => $t->topic_id,
+                $describeTest = fn ($t) => match (true) {
+                    $t instanceof \App\Models\TopicTest => [
+                        'type' => __('Mavzu'), 'kind' => 'topic', 'route' => 'topic-tests.destroy', 'updateRoute' => 'topic-tests.update',
+                        'model' => $t, 'science' => $t->science, 'section' => $t->section,
                         'extra' => $t->section->title.' | '.$t->topic->title,
-                        'edit' => [
-                            'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes,
-                            'topic_id' => $t->topic_id, 'science_id' => $t->science_id, 'grade_id' => $t->grade_id, 'section_id' => $t->section_id,
-                            'questions' => $questionsPayload($t),
-                        ],
-                    ]))
-                    ->concat($dtmTests->map(fn ($t) => [
+                        'edit' => ['topic_id' => $t->topic_id, 'science_id' => $t->science_id, 'grade_id' => $t->grade_id, 'section_id' => $t->section_id],
+                    ],
+                    $t instanceof \App\Models\DtmTest => [
                         'type' => 'DTM', 'kind' => 'dtm', 'route' => 'dtm-tests.destroy', 'updateRoute' => 'dtm-tests.update',
-                        'model' => $t, 'science' => $t->block1Science, 'scienceIds' => [$t->block1_science_id, $t->block2_science_id], 'section' => null, 'topicId' => null,
+                        'model' => $t, 'science' => $t->block1Science, 'section' => null,
                         'extra' => '2-blok: '.$t->block2Science->title,
-                        'edit' => [
-                            'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
-                            'block1_science_id' => $t->block1_science_id, 'block2_science_id' => $t->block2_science_id,
-                            'questions' => $questionsPayload($t),
-                        ],
-                    ]))
-                    ->concat($sertifikatTests->map(fn ($t) => [
-                        'type' => 'Sertifikat', 'kind' => 'sertifikat', 'route' => 'sertifikat-tests.destroy', 'updateRoute' => 'sertifikat-tests.update',
-                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => null, 'topicId' => null,
+                        'edit' => ['price' => $t->price, 'block1_science_id' => $t->block1_science_id, 'block2_science_id' => $t->block2_science_id],
+                    ],
+                    $t instanceof \App\Models\SertifikatTest => [
+                        'type' => __('Sertifikat'), 'kind' => 'sertifikat', 'route' => 'sertifikat-tests.destroy', 'updateRoute' => 'sertifikat-tests.update',
+                        'model' => $t, 'science' => $t->science, 'section' => null,
                         'extra' => $t->level ?? '—',
-                        'edit' => [
-                            'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
-                            'science_id' => $t->science_id, 'level' => $t->level,
-                            'questions' => $questionsPayload($t),
-                            'written_questions' => $t->writtenQuestions->map(fn ($w) => ['text' => $w->question, 'max_score' => $w->max_score])->values()->all(),
-                        ],
-                    ]))
-                    ->concat($languageExamTests->map(fn ($t) => [
-                        'type' => 'Til imtihoni', 'kind' => 'language_exam', 'route' => 'language-exam-tests.destroy', 'updateRoute' => 'language-exam-tests.update',
-                        'model' => $t, 'science' => $t->science, 'scienceIds' => [$t->science_id], 'section' => null, 'topicId' => null,
+                        'edit' => ['price' => $t->price, 'science_id' => $t->science_id, 'level' => $t->level],
+                    ],
+                    default => [
+                        'type' => __('Til imtihoni'), 'kind' => 'language_exam', 'route' => 'language-exam-tests.destroy', 'updateRoute' => 'language-exam-tests.update',
+                        'model' => $t, 'science' => $t->science, 'section' => null,
                         'extra' => $t->examTypeLabel().($t->level ? ' | '.$t->level : ''),
-                        'edit' => [
-                            'title' => $t->title, 'description' => $t->description, 'duration_minutes' => $t->duration_minutes, 'price' => $t->price,
-                            'science_id' => $t->science_id, 'exam_type' => $t->exam_type, 'level' => $t->level,
-                            'questions' => $questionsPayload($t),
-                            'written_questions' => $t->writtenQuestions->map(fn ($w) => ['text' => $w->question, 'max_score' => $w->max_score])->values()->all(),
-                        ],
-                    ]))
-                    ->when($testFilters['type'], fn ($rows, $type) => $rows->where('kind', $type))
-                    ->when($testFilters['science_id'], fn ($rows, $scienceId) => $rows->filter(fn ($row) => in_array($scienceId, $row['scienceIds'], true)))
-                    ->when($testFilters['section_id'], fn ($rows, $sectionId) => $rows->filter(fn ($row) => $row['section']?->id === $sectionId))
-                    // Fan → (avval mavzu testlari) bo'lim → mavzu, ya'ni o'quv rejasi tartibida → yaratilgan tartib.
-                    ->sortBy([
-                        fn ($a, $b) => strcmp((string) ($a['science']->title ?? "\u{FFFF}"), (string) ($b['science']->title ?? "\u{FFFF}")),
-                        fn ($a, $b) => ($a['section'] ? 0 : 1) <=> ($b['section'] ? 0 : 1),
-                        fn ($a, $b) => ($a['section']?->grade_id ?? 0) <=> ($b['section']?->grade_id ?? 0),
-                        fn ($a, $b) => ($a['section']?->id ?? 0) <=> ($b['section']?->id ?? 0),
-                        fn ($a, $b) => ($a['topicId'] ?? 0) <=> ($b['topicId'] ?? 0),
-                        fn ($a, $b) => $a['model']->id <=> $b['model']->id,
-                    ])
-                    ->values();
+                        'edit' => ['price' => $t->price, 'science_id' => $t->science_id, 'exam_type' => $t->exam_type, 'level' => $t->level],
+                    ],
+                };
+
+                $editPayload = fn (array $row) => $row['edit'] + [
+                    'title' => $row['model']->title,
+                    'description' => $row['model']->description,
+                    'duration_minutes' => $row['model']->duration_minutes,
+                    'questions' => $questionsPayload($row['model']),
+                ] + (in_array($row['kind'], ['sertifikat', 'language_exam'], true) ? [
+                    'written_questions' => $row['model']->writtenQuestions->map(fn ($w) => ['text' => $w->question, 'max_score' => $w->max_score])->values()->all(),
+                ] : []);
+
+                $allTests = $tests->getCollection()->map($describeTest);
                 $testGroups = $allTests->groupBy(fn ($row) => $row['science']->title ?? 'Fansiz');
             @endphp
 
@@ -470,12 +453,12 @@
                         <tbody>
                             @foreach ($testGroups as $scienceTitle => $groupRows)
                                 <tr class="tests-group-row">
-                                    <td colspan="8"><i class="bi bi-journal-bookmark"></i> {{ $scienceTitle }} <span>{{ $groupRows->count() }} ta test</span></td>
+                                    <td colspan="8"><i class="bi bi-journal-bookmark"></i> {{ $scienceTitle }} <span>{{ trans_choice(':count ta test', $groupRows->count()) }}</span></td>
                                 </tr>
                                 @foreach ($groupRows->groupBy(fn ($row) => $row['section']?->id ?? 0) as $sectionId => $sectionRows)
                                     @if ($sectionId)
                                         <tr class="tests-section-row">
-                                            <td colspan="8"><i class="bi bi-folder2"></i> {{ $sectionRows->first()['section']->title }} <span>{{ $sectionRows->count() }} ta</span></td>
+                                            <td colspan="8"><i class="bi bi-folder2"></i> {{ $sectionRows->first()['section']->title }} <span>{{ trans_choice(':count ta test', $sectionRows->count()) }}</span></td>
                                         </tr>
                                     @endif
                                 @foreach ($sectionRows as $row)
@@ -492,7 +475,7 @@
                                             <button type="button" class="icon-btn-edit" title="{{ __('Tahrirlash') }}"
                                                 data-action="edit-test" data-kind="{{ $row['kind'] }}"
                                                 data-update-url="{{ route($row['updateRoute'], $row['model']) }}"
-                                                data-payload="{{ json_encode($row['edit']) }}">
+                                                data-payload="{{ json_encode($editPayload($row)) }}">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                             <form action="{{ route($row['route'], $row['model']) }}" method="POST"
@@ -512,6 +495,7 @@
                         </tbody>
                     </table>
                 </div>
+                {{ $tests->fragment('mening-testlarim')->links() }}
             @endif
         </div>
     </div>

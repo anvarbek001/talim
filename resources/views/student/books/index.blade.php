@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', __('Kitoblarim'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
@@ -57,7 +59,7 @@
                                     <div class="book-card-title">{{ $item['title'] }}</div>
                                     <div class="book-card-meta">
                                         <span><i class="bi bi-person"></i> {{ $item['author'] }}</span>
-                                        <span><i class="bi bi-files"></i> {{ __(':v1 fayl', ['v1' => $item['files_count']]) }}</span>
+                                        <span><i class="bi bi-files"></i> {{ trans_choice(':v1 fayl', $item['files_count'], ['v1' => $item['files_count']]) }}</span>
                                     </div>
                                     @if ($item['description'])
                                         <div class="book-card-desc">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</div>

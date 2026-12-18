@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $attempt->testable->title)
+
 @php
     $testable = $attempt->testable;
     $remainingSeconds = $attempt->remainingSeconds();

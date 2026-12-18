@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Visit;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -18,3 +19,6 @@ Artisan::command('inspire', function () {
 Schedule::command('queue:work --stop-when-empty --max-time=55')
     ->everyMinute()
     ->withoutOverlapping();
+
+// Eski tashrif yozuvlari (Visit::KEEP_DAYS) bazada to'planib qolmasin.
+Schedule::command('model:prune', ['--model' => [Visit::class]])->daily();

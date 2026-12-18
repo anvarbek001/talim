@@ -7,7 +7,6 @@ use App\Models\TopicTestOption;
 use App\Repositories\Contracts\TopicTestRepositoryInterface;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class TopicTestService
@@ -16,14 +15,6 @@ class TopicTestService
         protected TopicTestRepositoryInterface $topicTestRepo,
         protected TestQuestionImageService $questionImages,
     ) {}
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    public function myTests(int $userId, array $filters = []): Collection
-    {
-        return $this->topicTestRepo->forUser($userId, $filters);
-    }
 
     /**
      * @param  array{q?: string, teacher_id?: int, page_name?: string}  $filters

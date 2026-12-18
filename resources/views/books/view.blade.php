@@ -5,6 +5,8 @@
 
 @extends($isTeacherReader ? 'layouts.teacher' : 'layouts.student')
 
+@section('title', $book->title)
+
 @section('content')
     <div class="page">
         <a href="{{ $isTeacherReader ? route('books.mine') : route('student-books.index') }}" class="back-link fade-up">

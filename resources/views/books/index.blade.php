@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Kitob joylash'))
+
 @section('content')
     <div class="page">
 

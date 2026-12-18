@@ -27,6 +27,8 @@
     <meta name="yandex-verification" content="{{ config('seo.yandex_verification') }}">
 @endif
 
+@include('partials.analytics')
+
 {{-- Open Graph (Facebook, Telegram, LinkedIn va h.k.) --}}
 <meta property="og:type" content="{{ $seoType }}">
 <meta property="og:title" content="{{ $seoTitle }}">

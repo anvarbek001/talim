@@ -37,7 +37,10 @@ class TelegramReportService
         AllAccessPlan::class => 'Premium paket',
     ];
 
-    public function __construct(protected AdminStatisticsService $statistics) {}
+    public function __construct(
+        protected AdminStatisticsService $statistics,
+        protected TrafficReportService $traffic,
+    ) {}
 
     public function overview(): string
     {
@@ -82,6 +85,50 @@ class TelegramReportService
             "💬 Ko'rib chiqilmagan fikrlar: <b>{$pendingFeedback}</b>",
             "💡 Yangi taklif/kamchiliklar: <b>{$newSuggestions}</b>",
         ]);
+    }
+
+    /**
+     * Mehmonlar trafigi: bugun va oxirgi 7 kun — manbalar, kirish va chiqish sahifalari.
+     */
+    public function traffic(): string
+    {
+        $today = $this->traffic->summary(1, 5);
+        $week = $this->traffic->summary(7, 5);
+
+        $lines = [
+            '📈 <b>Trafik</b> (mehmonlar)',
+            '<i>'.now()->format('d.m.Y H:i').'</i>',
+            '',
+            'Bugun: <b>'.$this->number($today['visits']).'</b> tashrif, <b>'.$this->number($today['registered'])."</b> ta ro'yxatdan o'tdi",
+            '',
+            '<b>Oxirgi 7 kun</b>',
+            'Tashriflar: <b>'.$this->number($week['visits']).'</b>',
+            "\"Ro'yxatdan o'tish\"ni ochgan: ".$this->number($week['reached_register']),
+            "Ro'yxatdan o'tgan: <b>".$this->number($week['registered']).'</b> ('.$week['conversion'].'%)',
+            "Ro'yxatdan o'tmay ketgan: ".$this->number($week['left']),
+        ];
+
+        $converted = fn (array $row): string => $this->number($row['visits']).' tashrif, '.$this->number($row['registered'])." ro'yxat";
+
+        $sections = [
+            ['🔗 <b>Qayerdan kelishyapti</b>', $week['sources'], $converted],
+            ['🚪 <b>Birinchi sahifa</b>', $week['landings'], $converted],
+            ["🏃 <b>Qayerda ro'yxatdan o'tmay ketishyapti</b>", $week['exits'], fn (array $row): string => $this->number($row['visits']).' ('.$row['share'].'%)'],
+        ];
+
+        foreach ($sections as [$title, $rows, $describe]) {
+            if ($rows === []) {
+                continue;
+            }
+
+            array_push($lines, '', $title);
+
+            foreach ($rows as $index => $row) {
+                $lines[] = ($index + 1).'. '.$this->escape(Str::limit($row['name'], 60)).' — '.$describe($row);
+            }
+        }
+
+        return implode("\n", $lines);
     }
 
     public function latestUsers(int $limit = 15): string

@@ -30,9 +30,13 @@ use App\Services\Ai\ClaudeClientFactory;
 use App\Services\Ai\GeminiClient;
 use App\Services\TeacherStudentService;
 use App\Services\TestQuestionImageService;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
@@ -73,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
 
+        $this->useLatinUzbekDates();
+
         $this->guardAgainstLazyLoading();
 
         $this->deleteQuestionImagesOnCascade();
@@ -81,6 +87,22 @@ class AppServiceProvider extends ServiceProvider
 
         // Claude (MCP) ulanishida foydalanuvchiga ko'rsatiladigan ruxsat sahifasi.
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
+    }
+
+    /**
+     * Carbon'ning "uz" lokali kirillcha ("2 кун аввал") — sayt lotin yozuvida,
+     * shuning uchun sanalar "uz_Latn" lokalida chiqadi ("2 kun avval").
+     */
+    protected function useLatinUzbekDates(): void
+    {
+        $apply = function (string $locale): void {
+            $dateLocale = $locale === 'uz' ? 'uz_Latn' : $locale;
+            Carbon::setLocale($dateLocale);
+            CarbonImmutable::setLocale($dateLocale);
+        };
+
+        Event::listen(LocaleUpdated::class, fn (LocaleUpdated $event) => $apply($event->locale));
+        $apply($this->app->getLocale());
     }
 
     /**

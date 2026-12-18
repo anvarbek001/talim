@@ -44,7 +44,7 @@
                     <span class="pub-chip is-free mb-2">{{ __('Bepul') }}</span>
                     <ul class="pricing-list">
                         <li>{{ __("Ro'yxatdan o'tish va shaxsiy kabinet") }}</li>
-                        <li>{{ __("Har bir fandan dastlabki :count ta video dars", ['count' => \App\Models\Lesson::FREE_PREVIEW_COUNT]) }}</li>
+                        <li>{{ trans_choice("Har bir fandan dastlabki :count ta video dars", \App\Models\Lesson::FREE_PREVIEW_COUNT) }}</li>
                         <li>{{ __("Narxi 0 bo'lgan bo'limlar va ularning testlari") }}</li>
                         <li><a href="{{ Localized::route('dtm-trial') }}">{{ __('DTM sinov testi') }}</a> {{ __("va zaif fanlar tahlili") }}</li>
                         <li>{{ __('Reyting va yutuqlar') }}</li>
@@ -79,7 +79,7 @@
                     <ul class="pricing-list">
                         <li>{{ __("Bo'lim, mavzu, video dars va testlar joylash") }}</li>
                         <li>{{ __("O'z narxingizni belgilab sotish") }}</li>
-                        <li>{{ __(':count ta guruh (jonli darslar)', ['count' => $freeGroupSlots]) }}</li>
+                        <li>{{ trans_choice(':count ta guruh (jonli darslar)', $freeGroupSlots) }}</li>
                         <li>{{ __("O'quvchilar natijalari") }}</li>
                         <li>{{ __("Sun'iy intellektni 1 marta bepul sinab ko'rish") }}</li>
                     </ul>
@@ -98,7 +98,7 @@
                         @endif
                         <div class="fs-3 fw-bold">{{ $money((int) $premium->price) }} <span class="fs-6 fw-normal text-muted">/ {{ __('oy') }}</span></div>
                         <ul class="pricing-list">
-                            <li>{{ __(':count tagacha guruh', ['count' => $premium->max_groups]) }}</li>
+                            <li>{{ trans_choice(':count tagacha guruh', $premium->max_groups) }}</li>
                             <li>{{ __("Barcha pullik o'yinlar") }}</li>
                             <li>{{ __("Bonus: sun'iy intellekt yordamchisi (test generatsiyasi va boshqalar)") }}</li>
                             <li>{{ __("Bonus: Claude'ni (claude.ai) ulash — suhbat orqali bo'lim, mavzu va test tuzish") }}</li>
@@ -114,7 +114,7 @@
                             <li>{{ $gamePlan->name }} — {{ $money((int) $gamePlan->price) }} / {{ __('oy') }}</li>
                         @endif
                         @foreach ($groupPlans as $plan)
-                            <li>{{ $plan->name }} ({{ __(':count ta guruh', ['count' => $plan->max_groups]) }}) — {{ $money((int) $plan->price) }} / {{ __('oy') }}</li>
+                            <li>{{ $plan->name }} ({{ trans_choice(':count ta guruh', $plan->max_groups) }}) — {{ $money((int) $plan->price) }} / {{ __('oy') }}</li>
                         @endforeach
                     </ul>
                 </div>

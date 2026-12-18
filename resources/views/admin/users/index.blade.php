@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Foydalanuvchilar')
+
 @section('content')
     <div class="page">
 

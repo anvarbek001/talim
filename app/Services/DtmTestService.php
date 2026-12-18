@@ -9,7 +9,6 @@ use App\Models\Science;
 use App\Repositories\Contracts\DtmTestRepositoryInterface;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DtmTestService
@@ -18,14 +17,6 @@ class DtmTestService
         protected DtmTestRepositoryInterface $dtmTestRepo,
         protected TestQuestionImageService $questionImages,
     ) {}
-
-    /**
-     * @param  array{q?: string}  $filters
-     */
-    public function myTests(int $userId, array $filters = []): Collection
-    {
-        return $this->dtmTestRepo->forUser($userId, $filters);
-    }
 
     /**
      * @param  array{q?: string, teacher_id?: int, page_name?: string}  $filters

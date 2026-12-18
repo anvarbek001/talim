@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', __('Darslarim'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">
@@ -51,7 +53,7 @@
                             <i class="bi {{ $science->icon ?? 'bi-book' }}"></i>
                         </div>
                         <div class="science-title">{{ $science->title }}</div>
-                        <div class="science-count">{{ $science->lessons_count }} ta dars</div>
+                        <div class="science-count">{{ trans_choice(':count ta dars', $science->lessons_count) }}</div>
                     </a>
                 @endforeach
             </div>

@@ -12,7 +12,7 @@
     </div>
     <div class="group-info">
         <div class="group-title">{{ $teacher?->name ?? "Noma'lum o'qituvchi" }}</div>
-        <div class="group-sub">{{ $count }} ta {{ $unit }}</div>
+        <div class="group-sub">{{ trans_choice(':count ta '.$unit, $count) }}</div>
     </div>
     <div class="group-sub-status">
         @if ($subscription)
@@ -25,7 +25,7 @@
                 @csrf
                 <button type="submit" class="sub-pill is-offer">
                     <i class="bi bi-star-fill"></i>
-                    Obuna bo'lish — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}
+                    {{ __("Obuna bo'lish") }} — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}
                 </button>
             </form>
         @endif

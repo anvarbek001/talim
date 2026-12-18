@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Exports\TestQuestionsTemplateExport;
 use App\Http\Requests\TopicTestRequest;
 use App\Models\TopicTest;
-use App\Services\DtmTestService;
-use App\Services\LanguageExamTestService;
+use App\Services\MyTestsService;
 use App\Services\ReferenceDataService;
 use App\Services\SectionService;
-use App\Services\SertifikatTestService;
 use App\Services\TestQuestionFileParser;
 use App\Services\TestQuestionsWordTemplateBuilder;
 use App\Services\TopicService;
@@ -26,9 +24,6 @@ class TopicTestController extends Controller implements HasMiddleware
 {
     public function __construct(
         protected TopicTestService $topicTestServ,
-        protected DtmTestService $dtmTestServ,
-        protected SertifikatTestService $sertifikatTestServ,
-        protected LanguageExamTestService $languageExamTestServ,
         protected SectionService $sectionServ,
         protected TopicService $topicServ,
         protected TestQuestionFileParser $fileParser,
@@ -53,19 +48,12 @@ class TopicTestController extends Controller implements HasMiddleware
         return response()->download($path, 'savollar-shabloni.docx')->deleteFileAfterSend(true);
     }
 
-    public function index(Request $request)
+    public function index(Request $request, MyTestsService $myTests)
     {
         $sciences = $this->referenceDataServ->sciences();
         $grades = $this->referenceDataServ->grades();
         $sections = $this->sectionServ->all();
         $topics = $this->topicServ->all();
-
-        $filters = ['q' => trim((string) $request->query('q', ''))];
-
-        $topicTests = $this->topicTestServ->myTests(Auth::id(), $filters);
-        $dtmTests = $this->dtmTestServ->myTests(Auth::id(), $filters);
-        $sertifikatTests = $this->sertifikatTestServ->myTests(Auth::id(), $filters);
-        $languageExamTests = $this->languageExamTestServ->myTests(Auth::id(), $filters);
 
         $testFilters = [
             'science_id' => (int) $request->query('science_id', 0),
@@ -73,10 +61,9 @@ class TopicTestController extends Controller implements HasMiddleware
             'type' => in_array($request->query('type'), ['topic', 'dtm', 'sertifikat', 'language_exam'], true) ? $request->query('type') : '',
         ];
 
-        return view('tests.index', compact(
-            'sciences', 'grades', 'sections', 'topics',
-            'topicTests', 'dtmTests', 'sertifikatTests', 'languageExamTests', 'testFilters'
-        ));
+        $tests = $myTests->paginate(Auth::id(), $testFilters + ['q' => trim((string) $request->query('q', ''))]);
+
+        return view('tests.index', compact('sciences', 'grades', 'sections', 'topics', 'tests', 'testFilters'));
     }
 
     public function store(TopicTestRequest $request)

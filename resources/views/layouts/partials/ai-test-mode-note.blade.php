@@ -10,7 +10,7 @@
             {{ __("Sinovdan keyin SI Premium obunaga bonus sifatida beriladi: o'qituvchilarga — Premium paket, o'quvchilarga — o'qituvchi obunasi.") }}
         @else
             <b>{{ __('SI test rejimida ishlayapti.') }}</b>
-            {{ __('Shu sababli har bir SI vazifasidan kuniga :v1 marta foydalanish mumkin.', ['v1' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}
+            {{ trans_choice('Shu sababli har bir SI vazifasidan kuniga :v1 marta foydalanish mumkin.', \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT, ['v1' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT]) }}
             {{ __('SI Premium obunaga bonus sifatida beriladi — obuna tugasa SI ham yopiladi.') }}
         @endif
     </span>

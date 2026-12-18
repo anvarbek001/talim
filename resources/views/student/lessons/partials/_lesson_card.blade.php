@@ -6,7 +6,7 @@
 @endphp
 
 <div class="lesson-card fade-up" style="animation-delay:{{ min(($index ?? 0) * 0.05, 0.3) }}s;">
-    <a href="{{ route('student-lessons.show', $lesson) }}" class="lesson-video">
+    <a href="{{ route('student-lessons.show', $lesson) }}" class="lesson-video" aria-label="{{ __("Videoni ko'rish: :title", ['title' => $lesson->title]) }}">
         @if ($videoFile)
             <img src="{{ route('lesson-files.thumbnail', ['lessonFile' => $videoFile, 'v' => substr(md5((string) $videoFile->youtube_id), 0, 8)]) }}" alt="{{ $lesson->title }}" loading="lazy">
             <span class="lesson-play"><i class="bi bi-play-fill"></i></span>

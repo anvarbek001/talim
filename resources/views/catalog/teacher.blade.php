@@ -81,8 +81,8 @@
                             <div class="fw-bold">{{ $section->title }}</div>
                             <div class="small text-muted">
                                 {{ $section->science?->title }} · {{ $section->grade?->title }}
-                                · {{ __(':count ta dars', ['count' => $section->lessons_count]) }}
-                                · {{ __(':count ta mavzu', ['count' => $section->topics_count]) }}
+                                · {{ trans_choice(':count ta dars', $section->lessons_count) }}
+                                · {{ trans_choice(':count ta mavzu', $section->topics_count) }}
                             </div>
                         </div>
                         @if ($section->isFree())

@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', 'Guruhlar')
 @section('body')
 
     <style>

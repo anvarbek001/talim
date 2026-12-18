@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', 'Darslar')
 @section('body')
     <style>
         /* ===== MODAL — TEMAGA MOSLASHTIRISH ===== */

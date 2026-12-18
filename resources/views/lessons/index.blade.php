@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('Video dars joylash'))
+
 @section('content')
     <div class="page lessons-page">
         <div class="page-head fade-up">

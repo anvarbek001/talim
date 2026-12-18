@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Tranzaksiyalar')
+
 @php
     $statusMeta = [
         'pending' => ['Kutilmoqda', 'var(--muted)', 'var(--bg-soft)'],

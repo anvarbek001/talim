@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\PublicCatalogService;
 use App\Support\Localized;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -18,10 +20,15 @@ class PublicCatalogController extends Controller
 {
     public function __construct(protected PublicCatalogService $catalog) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = $request->query('q');
+        $searchTerm = is_string($query) ? Str::limit(trim($query), 80, '') : '';
+
         return view('catalog.index', $this->catalog->sciences() + [
             'teachers' => $this->catalog->publicTeachers()->take(12),
+            'searchTerm' => $searchTerm,
+            'results' => $searchTerm !== '' ? $this->catalog->search($searchTerm) : null,
         ]);
     }
 

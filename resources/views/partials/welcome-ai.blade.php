@@ -106,7 +106,7 @@
 </section>
 
 <style>
-    .ai-section { position: relative; overflow: hidden; isolation: isolate; color: #fff; background: radial-gradient(900px 480px at 15% 0%, #241d5c 0%, var(--navy) 55%, var(--navy-deep) 100%); }
+    .ai-section { position: relative; overflow: hidden; overflow: clip; isolation: isolate; color: #fff; background: radial-gradient(900px 480px at 15% 0%, #241d5c 0%, var(--navy) 55%, var(--navy-deep) 100%); }
     .ai-section::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
     .ai-aurora { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; animation: drift 16s ease-in-out infinite; }
     .ai-aurora.a1 { width: 420px; height: 420px; background: #7c5cff66; top: -140px; left: -100px; }

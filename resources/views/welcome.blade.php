@@ -76,6 +76,7 @@
                 color: var(--ink);
                 background: var(--paper);
                 overflow-x: hidden;
+                overflow-x: clip;
             }
 
             h1, h2, h3, h5, .display-font { font-family: "Sora", sans-serif; }
@@ -197,6 +198,7 @@
                 padding: 96px 0 120px;
                 position: relative;
                 overflow: hidden;
+                overflow: clip;
                 isolation: isolate;
             }
 
@@ -482,6 +484,7 @@
                 top: 62px;
                 left: 16%;
                 right: 16%;
+                width: auto; /* Bootstrap .row > * 100% kenglik beradi — chiziq ekrandan chiqib ketardi */
                 height: 2px;
                 background: repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 18px);
                 opacity: .5;
@@ -629,6 +632,7 @@
                 padding: 34px;
                 position: relative;
                 overflow: hidden;
+                overflow: clip;
                 isolation: isolate;
             }
 
@@ -695,6 +699,7 @@
                 padding: 60px 40px;
                 position: relative;
                 overflow: hidden;
+                overflow: clip;
                 isolation: isolate;
             }
 
@@ -895,9 +900,9 @@
                             <a href="{{ \App\Support\Localized::route('catalog.index') }}" class="btn btn-outline-light btn-lg px-4">{{ __("Fanlarni ko'rish") }}</a>
                         </div>
                         <div class="d-flex gap-2 mt-4 flex-wrap reveal" style="--d:.4s;">
-                            <span class="hero-chip"><i class="bi bi-camera-reels"></i> {{ __(':count video dars', ['count' => $formatNumber($overview['lessons_count'])]) }}</span>
-                            <span class="hero-chip"><i class="bi bi-people"></i> {{ __(":count o'qituvchi", ['count' => $formatNumber($overview['teachers_count'])]) }}</span>
-                            <span class="hero-chip"><i class="bi bi-ui-checks"></i> {{ __(':count test', ['count' => $formatNumber($overview['tests_count'])]) }}</span>
+                            <span class="hero-chip"><i class="bi bi-camera-reels"></i> {{ trans_choice(':count video dars', $overview['lessons_count'], ['count' => $formatNumber($overview['lessons_count'])]) }}</span>
+                            <span class="hero-chip"><i class="bi bi-people"></i> {{ trans_choice(":count o'qituvchi", $overview['teachers_count'], ['count' => $formatNumber($overview['teachers_count'])]) }}</span>
+                            <span class="hero-chip"><i class="bi bi-ui-checks"></i> {{ trans_choice(':count test', $overview['tests_count'], ['count' => $formatNumber($overview['tests_count'])]) }}</span>
                         </div>
                     </div>
                     <div class="col-lg-6">
@@ -925,7 +930,7 @@
                                 <div class="p-4">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <div class="fw-bold display-font">{{ __("Fanlar bo'yicha darslar") }}</div>
-                                        <span class="badge rounded-pill" style="background:var(--gold-soft);color:var(--navy);">{{ __(':count fan', ['count' => $formatNumber($sciencesCount)]) }}</span>
+                                        <span class="badge rounded-pill" style="background:var(--gold-soft);color:var(--navy);">{{ trans_choice(':count fan', $sciencesCount, ['count' => $formatNumber($sciencesCount)]) }}</span>
                                     </div>
                                     @forelse ($sciences->take(4) as $science)
                                         <div class="bar-row">
@@ -944,13 +949,13 @@
                             @if ($overview['books_count'] > 0)
                                 <div class="float-badge b1">
                                     <i class="bi bi-journal-bookmark-fill" style="background:var(--gold-soft);color:#8A6100;"></i>
-                                    {{ __(':count ta kitob', ['count' => $formatNumber($overview['books_count'])]) }}
+                                    {{ trans_choice(':count ta kitob', $overview['books_count'], ['count' => $formatNumber($overview['books_count'])]) }}
                                 </div>
                             @endif
                             @if ($overview['students_count'] > 0)
                                 <div class="float-badge b2">
                                     <i class="bi bi-mortarboard-fill" style="background:#d9f2ea;color:var(--teal);"></i>
-                                    {{ __(":count o'quvchi", ['count' => $formatNumber($overview['students_count'])]) }}
+                                    {{ trans_choice(":count o'quvchi", $overview['students_count'], ['count' => $formatNumber($overview['students_count'])]) }}
                                 </div>
                             @endif
                         </div>
@@ -1038,7 +1043,7 @@
                                 </div>
                                 <div class="fw-semibold">{{ $science->title }}</div>
                                 @if ($science->lessons_count)
-                                    <div class="text-muted small">{{ __(':count ta dars', ['count' => $science->lessons_count]) }}</div>
+                                    <div class="text-muted small">{{ trans_choice(':count ta dars', $science->lessons_count) }}</div>
                                 @endif
                             </a>
                         </div>
@@ -1077,8 +1082,8 @@
                                 <div class="p-3">
                                     <div class="fw-semibold">{{ $teacher->name }}</div>
                                     <div class="text-muted small">
-                                        {{ __(':count ta dars', ['count' => (int) $teacher->lessons_count]) }}
-                                        · {{ __(":count ta bo'lim", ['count' => (int) $teacher->sections_count]) }}
+                                        {{ trans_choice(':count ta dars', (int) $teacher->lessons_count) }}
+                                        · {{ trans_choice(":count ta bo'lim", (int) $teacher->sections_count) }}
                                     </div>
                                 </div>
                             </a>
@@ -1103,7 +1108,7 @@
                                     <i class="bi {{ $i <= round($averageRating) ? 'bi-star-fill' : 'bi-star' }}"></i>
                                 @endfor
                             </span>
-                            {{ number_format($averageRating, 1) }} / 5 · {{ __(':count ta fikr', ['count' => $feedbackCount]) }}
+                            {{ number_format($averageRating, 1) }} / 5 · {{ trans_choice(':count ta fikr', $feedbackCount) }}
                         </div>
                     @endif
                 </div>
@@ -1186,7 +1191,7 @@
                                             @for ($i = 5; $i >= 1; $i--)
                                                 <input type="radio" name="rating" id="star{{ $i }}" value="{{ $i }}"
                                                     {{ (int) old('rating', 5) === $i ? 'checked' : '' }}>
-                                                <label for="star{{ $i }}" title="{{ __(':count yulduz', ['count' => $i]) }}"><i class="bi bi-star-fill"></i></label>
+                                                <label for="star{{ $i }}" title="{{ trans_choice(':count yulduz', $i) }}"><i class="bi bi-star-fill"></i></label>
                                             @endfor
                                         </div>
                                         @error('rating')

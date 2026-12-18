@@ -19,6 +19,8 @@ class TelegramUpdateHandler
 {
     public const BUTTON_STATS = '📊 Statistika';
 
+    public const BUTTON_TRAFFIC = '📈 Trafik';
+
     public const BUTTON_USERS = '👥 Foydalanuvchilar';
 
     public const BUTTON_PAYMENTS = "💳 To'lovlar";
@@ -92,6 +94,7 @@ class TelegramUpdateHandler
         match (true) {
             in_array($command, ['/start', '/menu'], true) => $this->bot->sendMessage($chatId, 'Kerakli bo\'limni tanlang 👇', $this->menu()),
             in_array($text, [self::BUTTON_STATS, '/stats'], true) => $this->bot->sendMessage($chatId, $this->reports->overview(), $this->menu()),
+            in_array($text, [self::BUTTON_TRAFFIC, '/traffic'], true) => $this->bot->sendMessage($chatId, $this->reports->traffic(), $this->menu()),
             in_array($text, [self::BUTTON_USERS, '/users'], true) => $this->bot->sendMessage($chatId, $this->reports->latestUsers(), $this->menu()),
             in_array($text, [self::BUTTON_PAYMENTS, '/payments'], true) => $this->bot->sendMessage($chatId, $this->reports->latestPayments(), $this->menu()),
             in_array($text, [self::BUTTON_SUGGESTIONS, '/suggestions'], true) => $this->bot->sendMessage($chatId, $this->reports->latestSuggestions(), $this->menu()),
@@ -206,9 +209,10 @@ class TelegramUpdateHandler
     {
         return [
             'keyboard' => [
-                [['text' => self::BUTTON_STATS], ['text' => self::BUTTON_SUGGESTIONS]],
+                [['text' => self::BUTTON_STATS], ['text' => self::BUTTON_TRAFFIC]],
                 [['text' => self::BUTTON_USERS], ['text' => self::BUTTON_PAYMENTS]],
-                [['text' => self::BUTTON_NOTIFICATIONS], ['text' => self::BUTTON_LOGOUT]],
+                [['text' => self::BUTTON_SUGGESTIONS], ['text' => self::BUTTON_NOTIFICATIONS]],
+                [['text' => self::BUTTON_LOGOUT]],
             ],
             'resize_keyboard' => true,
             'is_persistent' => true,

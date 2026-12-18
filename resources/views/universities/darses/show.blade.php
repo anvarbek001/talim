@@ -1,4 +1,6 @@
 @extends('layouts.university')
+
+@section('title', 'Fan haqida')
 @section('body')
     @php
         $scale = [2, 3, 4, 5];

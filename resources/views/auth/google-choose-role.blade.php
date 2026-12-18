@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
     <title>{{ __('Rolni tanlang') }} — DarsQil</title>
+        @include('partials.analytics')
 
     <link
         href="{{ asset('vendor/fonts/fonts.css') }}"

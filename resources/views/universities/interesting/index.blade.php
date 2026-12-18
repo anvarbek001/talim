@@ -1,4 +1,6 @@
 @extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
+
+@section('title', __('Qiziqarli darslar'))
 @section('body')
     <style>
         .games-grid {

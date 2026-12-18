@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', __('Bosh sahifa'))
+
 @section('styles')
     .stats-grid {
         display: grid;
@@ -328,7 +330,7 @@
                                         <i class="bi {{ $science->icon }}"></i>
                                     </div>
                                     <div class="subject-title">{{ $science->title }}</div>
-                                    <div class="subject-count">{{ $science->lessons_count }} ta dars</div>
+                                    <div class="subject-count">{{ trans_choice(':count ta dars', $science->lessons_count) }}</div>
                                 </a>
                                 <a href="{{ route('student-tests.index', ['science' => $science->id]) }}" class="subject-tests-link">
                                     <i class="bi bi-patch-question"></i> {{ __('Testlar') }}

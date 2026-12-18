@@ -63,7 +63,7 @@ class AiUsageLimiter
         $dailyKey = $this->dailyKey($feature, $user);
 
         if (RateLimiter::tooManyAttempts($dailyKey, self::DAILY_LIMIT)) {
-            throw new AiException(__("Bugungi SI limiti tugadi: SI test rejimida ishlayotgani uchun har bir vazifadan kuniga :limit marta foydalanish mumkin. Ertaga qayta urinib ko'ring.", ['limit' => self::DAILY_LIMIT]));
+            throw new AiException(trans_choice("Bugungi SI limiti tugadi: SI test rejimida ishlayotgani uchun har bir vazifadan kuniga :limit marta foydalanish mumkin. Ertaga qayta urinib ko'ring.", self::DAILY_LIMIT, ['limit' => self::DAILY_LIMIT]));
         }
 
         $hourlyKey = "ai:{$feature}:{$user->id}";

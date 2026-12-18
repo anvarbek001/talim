@@ -1,5 +1,7 @@
 @extends('layouts.teacher')
 
+@section('title', __('SI bilan test tuzish'))
+
 @section('content')
     <div class="page">
         <div class="page-head fade-up">

@@ -1,5 +1,7 @@
 @extends('layouts.student')
 
+@section('title', $attempt->testable->title ?? "O'chirilgan test")
+
 @php
     $writtenTypes = [\App\Models\SertifikatTestWrittenQuestion::class, \App\Models\LanguageExamTestWrittenQuestion::class];
     $mcqAnswers = $attempt->answers->filter(fn($a) => ! in_array($a->questionable_type, $writtenTypes, true));
