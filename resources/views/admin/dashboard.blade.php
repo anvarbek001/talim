@@ -8,9 +8,8 @@
         <div class="page-head fade-up">
             <div>
             <h1>Statistika</h1>
-            <p class="page-sub">Butun DarsQil platformasi bo'yicha umumiy ko'rsatkichlar. Har bir sotilgan materialdan
-                {{ number_format(\App\Services\AdminStatisticsService::PLATFORM_COMMISSION_RATE * 100, 0) }}% platforma
-                komissiyasi hisoblanadi.</p>
+            <p class="page-sub">Butun DarsQil platformasi bo'yicha umumiy ko'rsatkichlar. Har bir sotuvdan Click
+                {{ \App\Support\SaleFees::percent('click_fee_percent') }}% va soliq {{ \App\Support\SaleFees::percent('tax_percent') }}% ushlanadi.</p>
             </div>
         </div>
 
@@ -66,7 +65,7 @@
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);"><i class="bi bi-cash-stack"></i></div>
                 <div class="stat-num">{{ number_format($overview['platform_profit'], 0, '.', ' ') }}</div>
-                <div class="stat-lbl">Platforma foydasi (so'm)</div>
+                <div class="stat-lbl">Platforma foydasi (so'm) · <a href="{{ route('admin.profit') }}" style="color:var(--primary);font-weight:600;">Batafsil</a></div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral);"><i class="bi bi-wallet2"></i></div>
@@ -103,6 +102,7 @@
                 <div class="viz-legend">
                     <span class="viz-legend-item"><i style="background:var(--series-1);"></i> Platforma foydasi</span>
                     <span class="viz-legend-item"><i style="background:var(--series-2);"></i> O'qituvchilarga to'langan</span>
+                    <span class="viz-legend-item"><i style="background:var(--series-3);"></i> Click va soliq</span>
                 </div>
             </div>
 
@@ -124,14 +124,16 @@
                     <div class="viz-bars">
                         @foreach ($monthlyRevenue as $row)
                             @php
-                                $profitPct = $maxGross > 0 ? ($row['platform_profit'] / $maxGross) * 100 : 0;
+                                $profitPct = max(0, $row['platform_profit'] / $maxGross * 100);
                                 $payoutPct = $maxGross > 0 ? ($row['teacher_payouts'] / $maxGross) * 100 : 0;
+                                $feesPct = $maxGross > 0 ? (($row['click_fee'] + $row['tax']) / $maxGross) * 100 : 0;
                             @endphp
                             <div class="viz-col" tabindex="0">
-                                <div class="viz-stack" style="height:{{ $profitPct + $payoutPct }}%;">
+                                <div class="viz-stack" style="height:{{ $row['gross_revenue'] / $maxGross * 100 }}%;">
                                     <div class="viz-col-total">{{ number_format($row['gross_revenue'], 0, '.', ' ') }}</div>
                                     <div class="viz-seg viz-seg-1" style="flex-grow:{{ $profitPct }};"></div>
                                     <div class="viz-seg viz-seg-2" style="flex-grow:{{ $payoutPct }};"></div>
+                                    <div class="viz-seg viz-seg-3" style="flex-grow:{{ $feesPct }};"></div>
                                 </div>
                                 <div class="viz-col-label">{{ $row['label'] }}</div>
                                 <div class="viz-tooltip">
@@ -139,6 +141,7 @@
                                     <div>Jami tushum: {{ number_format($row['gross_revenue'], 0, '.', ' ') }} so'm</div>
                                     <div>Platforma foydasi: {{ number_format($row['platform_profit'], 0, '.', ' ') }} so'm</div>
                                     <div>O'qituvchilarga: {{ number_format($row['teacher_payouts'], 0, '.', ' ') }} so'm</div>
+                                    <div>Click va soliq: {{ number_format($row['click_fee'] + $row['tax'], 0, '.', ' ') }} so'm</div>
                                     <div>Xaridlar: {{ $row['purchases_count'] }} ta</div>
                                 </div>
                             </div>
@@ -156,6 +159,7 @@
                                 <th>Jami tushum</th>
                                 <th>Platforma foydasi</th>
                                 <th>O'qituvchilarga to'langan</th>
+                                <th>Click va soliq</th>
                                 <th>Xaridlar</th>
                             </tr>
                         </thead>
@@ -166,6 +170,7 @@
                                     <td data-label="Jami tushum">{{ number_format($row['gross_revenue'], 0, '.', ' ') }} so'm</td>
                                     <td data-label="Platforma foydasi">{{ number_format($row['platform_profit'], 0, '.', ' ') }} so'm</td>
                                     <td data-label="O'qituvchilarga">{{ number_format($row['teacher_payouts'], 0, '.', ' ') }} so'm</td>
+                                    <td data-label="Click va soliq">{{ number_format($row['click_fee'] + $row['tax'], 0, '.', ' ') }} so'm</td>
                                     <td class="cell-muted" data-label="Xaridlar">{{ $row['purchases_count'] }}</td>
                                 </tr>
                             @endforeach
@@ -236,8 +241,8 @@
                                 <th>Kitoblar</th>
                                 <th>Sotib olingan</th>
                                 <th>Jami tushum</th>
-                                <th>O'qituvchi ulushi (80%)</th>
-                                <th>Platforma ulushi (20%)</th>
+                                <th>O'qituvchiga</th>
+                                <th>Click va soliq</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -249,8 +254,8 @@
                                     <td data-label="Kitoblar">{{ $row['books_count'] }}</td>
                                     <td data-label="Sotib olingan">{{ $row['purchases_count'] }}</td>
                                     <td data-label="Jami tushum">{{ number_format($row['gross'], 0, '.', ' ') }} so'm</td>
-                                    <td data-label="O'qituvchi ulushi" class="earning-cell">{{ number_format($row['earning'], 0, '.', ' ') }} so'm</td>
-                                    <td data-label="Platforma ulushi">{{ number_format($row['platform_cut'], 0, '.', ' ') }} so'm</td>
+                                    <td data-label="O'qituvchiga" class="earning-cell">{{ number_format($row['earning'], 0, '.', ' ') }} so'm</td>
+                                    <td data-label="Click va soliq">{{ number_format($row['fees'], 0, '.', ' ') }} so'm</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -310,11 +315,13 @@
         .viz-root {
             --series-1: #2a78d6;
             --series-2: #eb6834;
+            --series-3: #9a99a6;
         }
 
         [data-theme="dark"] .viz-root {
             --series-1: #3987e5;
             --series-2: #d95926;
+            --series-3: #7d7c89;
         }
 
         .viz-legend {
@@ -359,6 +366,7 @@
         .viz-seg { width: 100%; flex: 0 1 0; min-height: 0; }
         .viz-seg-1 { background: var(--series-1); border-radius: 4px 4px 0 0; }
         .viz-seg-2 { background: var(--series-2); }
+        .viz-seg-3 { background: var(--series-3); }
         .viz-col-label { position: absolute; top: calc(100% + 8px); left: 0; right: 0; text-align: center; font-size: .72rem; line-height: 1.25; color: var(--muted); font-weight: 600; }
 
         .viz-tooltip {

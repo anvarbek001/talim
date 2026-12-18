@@ -1035,6 +1035,10 @@
                 <i class="bi bi-patch-question"></i> Testlar
             </a>
             <div class="nav-eyebrow">Moliya</div>
+            <a href="{{ route('admin.profit') }}"
+                class="nav-link {{ request()->routeIs('admin.profit') ? 'active' : '' }}">
+                <i class="bi bi-piggy-bank"></i> Platforma foydasi
+            </a>
             <a href="{{ route('admin.purchases.index') }}"
                 class="nav-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }}">
                 <i class="bi bi-receipt"></i> Xaridlar
@@ -1142,6 +1146,7 @@
             <div class="sheet-title">Barcha bo'limlar</div>
             <a href="{{ route('admin.dashboard') }}" class="sheet-link"><i class="bi bi-bar-chart-line"></i> Statistika</a>
             <a href="{{ route('admin.traffic') }}" class="sheet-link"><i class="bi bi-graph-up-arrow"></i> Trafik</a>
+            <a href="{{ route('admin.profit') }}" class="sheet-link"><i class="bi bi-piggy-bank"></i> Platforma foydasi</a>
             <a href="{{ route('admin.users.index') }}" class="sheet-link"><i class="bi bi-people"></i> Foydalanuvchilar</a>
             <a href="{{ route('admin.books.index') }}" class="sheet-link"><i class="bi bi-file-earmark-pdf"></i> Kitoblar</a>
             @if (config('features.lessons_enabled'))

@@ -1339,5 +1339,7 @@
     ":number-blok": "Блок :number",
     "Keyingi fan:": "Следующий предмет:",
     "Fan belgilanmagan": "Предмет не указан",
-    "Fansiz": "Без предмета"
+    "Fansiz": "Без предмета",
+    "Har bir sotuvdan to'lov tizimi (Click) uchun :click% va soliq uchun :tax% ushlab qolinadi, qolgan :teacher% balansingizga avtomatik qo'shiladi va quyidagi ro'yxatda ko'rinadi.": "С каждой продажи удерживается :click% за платёжную систему (Click) и :tax% налога, остальные :teacher% автоматически зачисляются на ваш баланс и отображаются в списке ниже.",
+    "Ushlab qolindi": "Удержано"
 }

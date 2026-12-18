@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\Cache;
 
 class AdminStatisticsService
 {
-    public const PLATFORM_COMMISSION_RATE = 0.20;
-
     /** @var array<int, string> */
     protected const UZ_MONTHS = [
         1 => 'Yanvar', 2 => 'Fevral', 3 => 'Mart', 4 => 'Aprel', 5 => 'May', 6 => 'Iyun',
         7 => 'Iyul', 8 => 'Avgust', 9 => 'Sentabr', 10 => 'Oktabr', 11 => 'Noyabr', 12 => 'Dekabr',
     ];
+
+    public function __construct(protected PlatformProfitService $profitServ) {}
 
     /**
      * Dashboard-wide counters, cached briefly — this aggregate runs 7 counts
@@ -32,8 +32,8 @@ class AdminStatisticsService
      */
     public function overview(): array
     {
-        return Cache::remember('admin.stats.overview', 120, function () {
-            $grossRevenue = (float) Purchase::sum('price');
+        return Cache::remember('admin.stats.overview.v2', 120, function () {
+            $sales = $this->profitServ->totals();
 
             return [
                 'teachers_count' => User::role('teacher')->count(),
@@ -42,44 +42,42 @@ class AdminStatisticsService
                 'tests_count' => TopicTest::count() + DtmTest::count() + SertifikatTest::count() + LanguageExamTest::count(),
                 'books_count' => Book::count(),
                 'purchases_count' => Purchase::count(),
-                'gross_revenue' => $grossRevenue,
-                'platform_profit' => round($grossRevenue * self::PLATFORM_COMMISSION_RATE),
-                'teacher_payouts' => round($grossRevenue * (1 - self::PLATFORM_COMMISSION_RATE)),
+                'gross_revenue' => $sales['gross'],
+                'platform_profit' => $sales['profit'],
+                'teacher_payouts' => $sales['teacher_amount'],
+                'click_fee' => $sales['click_fee'],
+                'tax' => $sales['tax'],
             ];
         });
     }
 
     /**
-     * Per-month breakdown of gross revenue split into the platform's cut and
-     * teacher payouts, oldest month first. Grouped in PHP (not SQL date
-     * functions) so it behaves the same on MySQL and SQLite.
+     * Oylar kesimida tushum va uning taqsimoti, eng eski oy birinchi.
      *
-     * @return Collection<int, array{month: string, label: string, gross_revenue: float, platform_profit: float, teacher_payouts: float, purchases_count: int}>
+     * @return Collection<int, array{month: string, label: string, gross_revenue: int, platform_profit: int, teacher_payouts: int, click_fee: int, tax: int, purchases_count: int}>
      */
     public function monthlyRevenue(int $months = 6): Collection
     {
-        return Cache::remember("admin.stats.monthly_revenue.{$months}", 120, function () use ($months) {
-            $since = now()->subMonths($months - 1)->startOfMonth();
+        return Cache::remember("admin.stats.monthly_revenue.v2.{$months}", 120, function () use ($months) {
+            $firstMonth = now()->startOfMonth()->subMonths($months - 1);
+            $sales = $this->profitServ->byMonth($firstMonth);
 
-            $purchases = Purchase::where('created_at', '>=', $since)->get(['price', 'created_at']);
-            $grouped = $purchases->groupBy(fn (Purchase $purchase) => $purchase->created_at->format('Y-m'));
-
-            return collect(range($months - 1, 0))
-                ->map(function (int $monthsAgo) use ($grouped) {
-                    $date = now()->subMonths($monthsAgo);
-                    $monthPurchases = $grouped->get($date->format('Y-m'), collect());
-                    $gross = (float) $monthPurchases->sum('price');
+            return collect(range(0, $months - 1))
+                ->map(function (int $offset) use ($firstMonth, $sales) {
+                    $date = $firstMonth->copy()->addMonths($offset);
+                    $month = $sales->get($date->format('Y-m'));
 
                     return [
                         'month' => $date->format('Y-m'),
                         'label' => self::UZ_MONTHS[$date->month].' '.$date->year,
-                        'gross_revenue' => $gross,
-                        'platform_profit' => round($gross * self::PLATFORM_COMMISSION_RATE),
-                        'teacher_payouts' => round($gross * (1 - self::PLATFORM_COMMISSION_RATE)),
-                        'purchases_count' => $monthPurchases->count(),
+                        'gross_revenue' => $month['gross'] ?? 0,
+                        'platform_profit' => $month['profit'] ?? 0,
+                        'teacher_payouts' => $month['teacher_amount'] ?? 0,
+                        'click_fee' => $month['click_fee'] ?? 0,
+                        'tax' => $month['tax'] ?? 0,
+                        'purchases_count' => $month['sales_count'] ?? 0,
                     ];
-                })
-                ->values();
+                });
         });
     }
 
@@ -130,53 +128,34 @@ class AdminStatisticsService
     }
 
     /**
-     * Ranks teachers by revenue earned across all their purchasable content
-     * (sections, DTM/sertifikat tests, books, teacher-level subscriptions).
-     * A purchase's owning teacher is normally only reachable through its
-     * polymorphic `purchasable->user` — except a teacher-subscription
-     * purchase, whose `purchasable` *is* the teacher directly. Purchases are
-     * eager-loaded (per-morph-type via Purchase::purchasable()'s morphWith)
-     * and grouped in PHP rather than joined in SQL across differently-shaped
-     * tables.
+     * Sotuv tushumi bo'yicha o'qituvchilar reytingi.
      *
-     * @return Collection<int, array{teacher: User, lessons_count: int, tests_count: int, books_count: int, purchases_count: int, gross: float, earning: float, platform_cut: float}>
+     * @return Collection<int, array{teacher: User, lessons_count: int, tests_count: int, books_count: int, purchases_count: int, gross: int, earning: int, fees: int}>
      */
     public function teacherRevenue(): Collection
     {
-        $teacherOf = fn (Purchase $purchase) => $purchase->purchasable instanceof User
-            ? $purchase->purchasable
-            : $purchase->purchasable?->user;
+        $salesByTeacher = $this->profitServ->byTeacher();
 
-        $purchasesByTeacher = Purchase::with('purchasable')
-            ->get()
-            ->filter(fn (Purchase $purchase) => $teacherOf($purchase) !== null)
-            ->groupBy(fn (Purchase $purchase) => $teacherOf($purchase)->id);
-
-        // Batch-load every teacher's content counts up front instead of
-        // running 5 count queries per teacher inside the map() below.
-        $teacherStats = User::whereIn('id', $purchasesByTeacher->keys())
+        $teachers = User::whereIn('id', $salesByTeacher->keys())
             ->withCount(['lessons', 'topicTests', 'dtmTests', 'sertifikatTests', 'languageExamTests', 'books'])
             ->get()
             ->keyBy('id');
 
-        return $purchasesByTeacher
-            ->map(function (Collection $purchases) use ($teacherStats, $teacherOf) {
-                $teacher = $teacherOf($purchases->first());
-                $stats = $teacherStats->get($teacher->id);
-                $gross = (float) $purchases->sum('price');
+        return $salesByTeacher
+            ->map(function (array $sales, int $teacherId) use ($teachers): array {
+                $teacher = $teachers->get($teacherId);
 
                 return [
                     'teacher' => $teacher,
-                    'lessons_count' => $stats->lessons_count,
-                    'tests_count' => $stats->topic_tests_count + $stats->dtm_tests_count + $stats->sertifikat_tests_count + $stats->language_exam_tests_count,
-                    'books_count' => $stats->books_count,
-                    'purchases_count' => $purchases->count(),
-                    'gross' => $gross,
-                    'earning' => round($gross * (1 - self::PLATFORM_COMMISSION_RATE)),
-                    'platform_cut' => round($gross * self::PLATFORM_COMMISSION_RATE),
+                    'lessons_count' => $teacher->lessons_count,
+                    'tests_count' => $teacher->topic_tests_count + $teacher->dtm_tests_count + $teacher->sertifikat_tests_count + $teacher->language_exam_tests_count,
+                    'books_count' => $teacher->books_count,
+                    'purchases_count' => $sales['sales_count'],
+                    'gross' => $sales['gross'],
+                    'earning' => $sales['teacher_amount'],
+                    'fees' => $sales['click_fee'] + $sales['tax'],
                 ];
             })
-            ->sortByDesc('gross')
             ->values();
     }
 }

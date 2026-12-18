@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Models\Book;
+use App\Models\Sale;
 use App\Models\Science;
 use App\Models\SertifikatTest;
 use App\Models\TeacherEarning;
@@ -26,8 +26,7 @@ function panelTeacher(string $name): User
 
 test('the teacher ranking on the dashboard is paginated', function () {
     foreach (range(1, AdminController::PER_PAGE + 1) as $number) {
-        $book = Book::create(['user_id' => panelTeacher(sprintf('Reyting ustozi %02d', $number))->id, 'title' => 'Kitob', 'price' => 1000]);
-        $book->purchases()->create(['user_id' => $this->admin->id, 'price' => 100000 - $number * 1000]);
+        Sale::factory()->create(['teacher_id' => panelTeacher(sprintf('Reyting ustozi %02d', $number))->id, 'price' => 100000 - $number * 1000]);
     }
 
     $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()

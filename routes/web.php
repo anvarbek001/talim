@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AiSettingController as AdminAiSettingController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
+use App\Http\Controllers\Admin\PlatformProfitController as AdminPlatformProfitController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\SuggestionController as AdminSuggestionController;
 use App\Http\Controllers\Admin\TeacherPayoutController as AdminTeacherPayoutController;
@@ -284,6 +285,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::get('/trafik', AdminTrafficController::class)->name('traffic');
+        Route::get('/foyda', AdminPlatformProfitController::class)->name('profit');
 
         // Sun'iy intellektni hamma uchun yoqish/o'chirish.
         Route::put('/ai', [AdminAiSettingController::class, 'update'])->name('ai.update');

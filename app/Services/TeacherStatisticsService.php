@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\Purchase;
 use App\Models\Section;
 use App\Models\SertifikatTest;
+use App\Models\TeacherEarning;
 use App\Models\TestAttempt;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -16,8 +17,7 @@ use Illuminate\Support\Collection;
 /**
  * O'qituvchi bosh sahifasi ("teacher_dashboard") uchun — barcha ko'rsatkichlar
  * real bazadagi yozuvlardan hisoblanadi (avvalgi versiyada bularning hammasi
- * qattiq yozilgan soxta raqamlar edi). Daromad hisobi AdminStatisticsService
- * bilan bir xil komissiya ulushidan foydalanadi.
+ * qattiq yozilgan soxta raqamlar edi). Daromad — hisobiga haqiqatda tushgan summa.
  */
 class TeacherStatisticsService
 {
@@ -124,11 +124,9 @@ class TeacherStatisticsService
 
     protected function netRevenue(int $teacherId, $from, $to): int
     {
-        $gross = (float) $this->teacherPurchasesQuery($teacherId)
+        return (int) TeacherEarning::where('teacher_id', $teacherId)
             ->whereBetween('created_at', [$from, $to])
-            ->sum('price');
-
-        return (int) round($gross * (1 - AdminStatisticsService::PLATFORM_COMMISSION_RATE));
+            ->sum('amount');
     }
 
     /**

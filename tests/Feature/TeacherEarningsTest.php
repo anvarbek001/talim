@@ -31,12 +31,13 @@ test('a student buying a teacher book credits the teacher balance', function () 
         ->assertSessionHas('success');
 
     expect($student->fresh()->balance)->toBe(30000)
-        ->and($teacher->fresh()->balance)->toBe(20000);
+        ->and($teacher->fresh()->balance)->toBe(19400);
 
     $earning = TeacherEarning::sole();
     expect($earning->teacher_id)->toBe($teacher->id)
         ->and($earning->buyer_id)->toBe($student->id)
-        ->and($earning->amount)->toBe(20000)
+        ->and($earning->price)->toBe(20000)
+        ->and($earning->amount)->toBe(19400)
         ->and($earning->source)->toBe(TeacherEarning::SOURCE_BALANCE);
 });
 
@@ -46,12 +47,12 @@ test('a teacher subscription purchase credits that teacher', function () {
 
     $this->actingAs($student)->post(route('student-purchases.store', ['teacher', $teacher->id]));
 
-    expect($teacher->fresh()->balance)->toBe(30000)
+    expect($teacher->fresh()->balance)->toBe(29100)
         ->and(TeacherEarning::sole()->purchasable_type)->toBe(User::class);
 });
 
-test('the teacher share percent is configurable', function () {
-    config(['payments.teacher_share_percent' => 80]);
+test('an extra platform commission is configurable', function () {
+    config(['payments.platform_commission_percent' => 17]);
     $teacher = earningUser('teacher');
     $student = earningUser('student', 10000);
     $book = Book::create(['user_id' => $teacher->id, 'title' => 'Kimyo', 'price' => 10000]);
@@ -105,7 +106,7 @@ test('a click purchase of a teacher book credits the teacher', function () {
 
     $this->post(route('click.complete'), $params)->assertJson(['error' => 0]);
 
-    expect($teacher->fresh()->balance)->toBe(15000)
+    expect($teacher->fresh()->balance)->toBe(14550)
         ->and(TeacherEarning::sole()->source)->toBe(TeacherEarning::SOURCE_CLICK);
 });
 

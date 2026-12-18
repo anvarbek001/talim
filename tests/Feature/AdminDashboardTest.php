@@ -9,6 +9,7 @@ use App\Models\SertifikatTest;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\AdminStatisticsService;
+use App\Services\PurchaseService;
 use Database\Seeders\RolePermissionSeeder;
 
 beforeEach(function () {
@@ -72,7 +73,7 @@ test('a student is forbidden from viewing the admin dashboard', function () {
     $response->assertForbidden();
 });
 
-test('teacher revenue is split 80/20 between teacher and platform', function () {
+test('teacher revenue is split between the teacher, click and tax', function () {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
     $teacher = User::factory()->create();
@@ -83,25 +84,27 @@ test('teacher revenue is split 80/20 between teacher and platform', function () 
     $book = Book::create(['user_id' => $teacher->id, 'title' => 'Kitob', 'price' => 10000]);
     $book->files()->create(['file_path' => 'books/x.pdf', 'original_name' => 'x.pdf']);
 
-    $book->purchases()->create(['user_id' => $buyer1->id, 'price' => 10000]);
-    $book->purchases()->create(['user_id' => $buyer2->id, 'price' => 10000]);
+    foreach ([$buyer1, $buyer2] as $buyer) {
+        $buyer->forceFill(['balance' => 10000])->save();
+        app(PurchaseService::class)->purchase($buyer, $book);
+    }
 
     $stats = app(AdminStatisticsService::class);
     $revenue = $stats->teacherRevenue()->firstWhere(fn ($row) => $row['teacher']->id === $teacher->id);
 
     expect($revenue['purchases_count'])->toBe(2);
-    expect($revenue['gross'])->toBe(20000.0);
-    expect($revenue['earning'])->toBe(16000.0);
-    expect($revenue['platform_cut'])->toBe(4000.0);
+    expect($revenue['gross'])->toBe(20000);
+    expect($revenue['earning'])->toBe(19400);
+    expect($revenue['fees'])->toBe(600);
 
     $overview = $stats->overview();
-    expect($overview['platform_profit'])->toBe(4000.0);
-    expect($overview['teacher_payouts'])->toBe(16000.0);
+    expect($overview['platform_profit'])->toBe(0);
+    expect($overview['teacher_payouts'])->toBe(19400);
 
     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
     $response->assertOk();
-    $response->assertSee('16 000');
-    $response->assertSee('4 000');
+    $response->assertSee('19 400');
+    $response->assertSee('600');
 });
 
 test('leaderboards return the teacher with the most uploads in each category', function () {

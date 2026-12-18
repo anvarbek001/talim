@@ -11,6 +11,7 @@ use App\Models\SertifikatTest;
 use App\Models\TeacherEarning;
 use App\Models\TeacherPayout;
 use App\Models\User;
+use App\Support\SaleFees;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
@@ -44,15 +45,8 @@ class TeacherEarningService
         return $owner?->hasRole('teacher') ? $owner : null;
     }
 
-    public function teacherShare(int $price): int
-    {
-        $percent = max(0, min(100, (int) config('payments.teacher_share_percent', 100)));
-
-        return intdiv($price * $percent, 100);
-    }
-
     /**
-     * Xarid uchun o'qituvchi hisobiga ulushini qo'shadi. Chaqiruvchi
+     * Xarid uchun o'qituvchi hisobiga ulushini (Click va soliq ayirilgan holda) qo'shadi. Chaqiruvchi
      * tranzaksiya ichida ishlatishi kerak (balans va yozuv birga saqlansin).
      */
     public function creditForPurchase(Purchase $purchase, Purchasable $purchasable, int $price, string $source): ?TeacherEarning
@@ -63,7 +57,7 @@ class TeacherEarningService
             return null;
         }
 
-        $amount = $this->teacherShare($price);
+        $amount = SaleFees::teacherShare($price);
 
         if ($amount <= 0) {
             return null;

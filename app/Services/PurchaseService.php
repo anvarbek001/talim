@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class PurchaseService
 {
-    public function __construct(protected TeacherEarningService $earningServ) {}
+    public function __construct(protected SaleService $saleServ) {}
 
     /**
      * Buys $purchasable for $user using their platform balance — deducts the
@@ -69,8 +69,8 @@ class PurchaseService
                 ]);
             }
 
-            // O'qituvchi resursi bo'lsa — uning ulushi avtomatik hisobiga tushadi.
-            $this->earningServ->creditForPurchase($purchase, $purchasable, (int) $purchasable->price, TeacherEarning::SOURCE_BALANCE);
+            // Sotuv qayd etiladi; o'qituvchi resursi bo'lsa — ulushi avtomatik hisobiga tushadi.
+            $this->saleServ->record($purchase, $purchasable, (int) $purchasable->price, TeacherEarning::SOURCE_BALANCE);
 
             return $purchase;
         });

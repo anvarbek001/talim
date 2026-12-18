@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ClickPaymentService
 {
-    public function __construct(protected TeacherEarningService $earningServ) {}
+    public function __construct(protected SaleService $saleServ) {}
 
     /** @var array<string, class-string> */
     protected const TYPE_MAP = [
@@ -333,9 +333,9 @@ class ClickPaymentService
                 ]);
             }
 
-            // O'qituvchi resursi bo'lsa — uning ulushi avtomatik hisobiga tushadi.
+            // Sotuv qayd etiladi; o'qituvchi resursi bo'lsa — ulushi avtomatik hisobiga tushadi.
             if ($transaction->purchasable) {
-                $this->earningServ->creditForPurchase($purchase, $transaction->purchasable, (int) $transaction->amount, TeacherEarning::SOURCE_CLICK);
+                $this->saleServ->record($purchase, $transaction->purchasable, (int) $transaction->amount, TeacherEarning::SOURCE_CLICK);
             }
         });
 

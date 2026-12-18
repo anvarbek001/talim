@@ -44,7 +44,7 @@
                 <div class="wal-card-title"><i class="bi bi-info-circle-fill"></i> {{ __('Daromad qanday olinadi?') }}</div>
                 <ol class="wal-steps">
                     <li>{{ __("O'quvchi pullik materialingizni yoki oylik obunangizni sotib oladi.") }}</li>
-                    <li>{{ __("Summa avtomatik ravishda balansingizga qo'shiladi va quyidagi ro'yxatda ko'rinadi.") }}</li>
+                    <li>{{ __("Har bir sotuvdan to'lov tizimi (Click) uchun :click% va soliq uchun :tax% ushlab qolinadi, qolgan :teacher% balansingizga avtomatik qo'shiladi va quyidagi ro'yxatda ko'rinadi.", ['click' => \App\Support\SaleFees::percent('click_fee_percent'), 'tax' => \App\Support\SaleFees::percent('tax_percent'), 'teacher' => \App\Support\SaleFees::teacherPercent()]) }}</li>
                     <li>{{ __("Admin hisobingizni ko'rib, daromadingizni sizga beradi — berilgan summa balansdan yechiladi.") }}</li>
                 </ol>
             </div>
@@ -78,6 +78,8 @@
                                 <th>{{ __('Sana') }}</th>
                                 <th>{{ __("O'quvchi") }}</th>
                                 <th>{{ __('Material') }}</th>
+                                <th>{{ __('Narxi') }}</th>
+                                <th>{{ __('Ushlab qolindi') }}</th>
                                 <th>{{ __('Hisobingizga') }}</th>
                             </tr>
                         </thead>
@@ -90,6 +92,8 @@
                                         <span class="cell-muted">{{ $typeLabels[$earning->purchasable_type] ?? class_basename($earning->purchasable_type) }}:</span>
                                         {{ $earning->purchasable instanceof \App\Models\User ? 'Oylik obuna' : ($earning->purchasable->title ?? '—') }}
                                     </td>
+                                    <td>{{ __(":amount so'm", ['amount' => number_format($earning->price, 0, '.', ' ')]) }}</td>
+                                    <td class="cell-muted">{{ __(":amount so'm", ['amount' => number_format($earning->price - $earning->amount, 0, '.', ' ')]) }}</td>
                                     <td class="cell-strong" style="color:var(--mint);">+{{ __(":amount so'm", ['amount' => number_format($earning->amount, 0, '.', ' ')]) }}</td>
                                 </tr>
                             @endforeach
