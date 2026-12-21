@@ -17,7 +17,11 @@
         @csrf
         @method('delete')
 
-        <p><strong>{{ __("Rostdan ham hisobingizni o'chirmoqchimisiz?") }}</strong> {{ __("Bu amalni ortga qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.") }}</p>
+        <p><strong>{{ __("Rostdan ham hisobingizni o'chirmoqchimisiz?") }}</strong> {{ __("Bu amalni ortga qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.") }}
+            @unless ($user->hasPassword())
+                {{ __("Hisobingizda hali parol yo'q — avval yuqorida \"Parol o'rnatish\" orqali parol o'rnating.") }}
+            @endunless
+        </p>
 
         <div class="set-field">
             <label for="password">{{ __('Parol') }}</label>

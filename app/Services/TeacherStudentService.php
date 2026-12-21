@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\DtmTest;
 use App\Models\LanguageExamTest;
+use App\Models\Purchase;
 use App\Models\SertifikatTest;
+use App\Models\TeacherEarning;
 use App\Models\TestAttempt;
 use App\Models\TopicTest;
 use App\Models\User;
@@ -32,6 +34,37 @@ class TeacherStudentService
         if ($teacherId) {
             Cache::forget(self::cacheKey($teacherId));
         }
+    }
+
+    /**
+     * O'qituvchining materialini (bo'lim, kitob, test) yoki obunasini sotib olganlar —
+     * hisobga tushgan sotuvlardan, har xaridorga bitta qator.
+     *
+     * @return Collection<int, array{student: User|null, purchases_count: int, total_price: int, last_purchase_at: Carbon|null, is_subscriber: bool, sales: Collection<int, TeacherEarning>}>
+     */
+    public function buyersForTeacher(int $teacherId): Collection
+    {
+        $activeSubscriberIds = Purchase::where('purchasable_type', User::class)
+            ->where('purchasable_id', $teacherId)
+            ->where('expires_at', '>', now())
+            ->pluck('user_id')
+            ->flip();
+
+        return TeacherEarning::where('teacher_id', $teacherId)
+            ->with(['buyer', 'purchasable'])
+            ->latest()
+            ->latest('id')
+            ->get()
+            ->groupBy(fn (TeacherEarning $sale) => (int) $sale->buyer_id)
+            ->map(fn (Collection $sales, int $buyerId): array => [
+                'student' => $sales->first()->buyer,
+                'purchases_count' => $sales->count(),
+                'total_price' => (int) $sales->sum('price'),
+                'last_purchase_at' => $sales->max('created_at'),
+                'is_subscriber' => $activeSubscriberIds->has($buyerId),
+                'sales' => $sales->values(),
+            ])
+            ->values();
     }
 
     /**

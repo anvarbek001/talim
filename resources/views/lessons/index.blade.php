@@ -155,7 +155,7 @@
                     <div class="side-card-title"><i class="bi bi-exclamation-triangle"></i> {{ __('YouTube sozlamasi') }}</div>
                     <p>{{ __('Video') }} <b>{{ __('Public') }}</b> {{ __('yoki') }} <b>{{ __('Unlisted') }}</b> {{ __("bo'lishi shart.") }} <b>{{ __('Private') }}</b> {{ __("videoni o'quvchilar ko'ra olmaydi.") }}</p>
                     <p><strong>{{ __('Tavsiya:') }}</strong> <b>{{ __('Unlisted') }}</b> {{ __("— video YouTube qidiruvida chiqmaydi, faqat DarsQil orqali ko'rinadi.") }}</p>
-                    <a href="https://claude.ai/code/artifact/e55c5b5e-8e23-475f-b2f7-a427c7603d8c" target="_blank" rel="noopener">{{ __("Qadamma-qadam yo'riqnoma") }} <i class="bi bi-box-arrow-up-right"></i></a>
+                    <a href="{{ route('guides.youtube') }}">{{ __("Qadamma-qadam yo'riqnoma") }} <i class="bi bi-arrow-right"></i></a>
                 </div>
             </aside>
         </div>

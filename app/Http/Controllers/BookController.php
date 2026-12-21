@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookRequest;
 use App\Models\Book;
 use App\Models\BookFile;
+use App\Models\LessonFile;
 use App\Services\BookService;
 use App\Services\ContentProtection;
+use App\Support\GroupPage;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
@@ -45,7 +47,20 @@ class BookController extends Controller implements HasMiddleware
             'q' => trim((string) $request->query('q', '')),
         ]);
 
-        return view('books.mine', compact('books'));
+        // Darslarga biriktirilgan fayllar (PDF/qo'llanma) — kitob emas, lekin o'qituvchi ularni ham shu yerda ko'radi.
+        $lessonMaterials = config('features.lessons_enabled')
+            ? GroupPage::make(
+                LessonFile::where('type', 'file')
+                    ->whereHas('lesson', fn ($query) => $query->where('user_id', Auth::id()))
+                    ->with('lesson:id,title')
+                    ->latest('id')
+                    ->get(),
+                'materiallar',
+                12,
+            )
+            : null;
+
+        return view('books.mine', compact('books', 'lessonMaterials'));
     }
 
     public function edit(Book $book)

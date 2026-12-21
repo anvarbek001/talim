@@ -78,11 +78,7 @@
                             <div>
                                 <h2 class="h5 fw-bold mb-1">{{ $section->title }}</h2>
                                 <div class="text-muted small">
-                                    {{ $section->grade?->title }}
-                                    @if ($section->user)
-                                        · {{ $section->user->name }}
-                                    @endif
-                                    · {{ trans_choice(':count ta mavzu', $section->topics_count) }}
+                                    {{ collect([$section->grade?->badgeTitle(), $section->user?->name, trans_choice(':count ta mavzu', $section->topics_count)])->filter()->implode(' · ') }}
                                 </div>
                             </div>
                             @if ($section->isFree())

@@ -62,8 +62,8 @@
                 @else
                     <span class="pub-chip is-locked"><i class="bi bi-lock"></i> {{ __('Obuna bilan') }}</span>
                 @endif
-                @if ($lesson->grade)
-                    <span class="pub-chip">{{ $lesson->grade->title }}</span>
+                @if ($lesson->grade?->badgeTitle())
+                    <span class="pub-chip">{{ $lesson->grade->badgeTitle() }}</span>
                 @endif
                 @if ($lesson->user)
                     <a href="{{ Localized::route('catalog.teacher', $lesson->user->publicSlug()) }}" class="pub-chip text-decoration-none"><i class="bi bi-person"></i> {{ $lesson->user->name }}</a>

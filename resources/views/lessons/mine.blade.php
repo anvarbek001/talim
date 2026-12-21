@@ -88,7 +88,9 @@
                                 <div class="mine-section-title">{{ $section?->title ?? "Bo'limga biriktirilmagan darslar" }}</div>
                                 <div class="mine-section-meta">
                                     <span><i class="bi bi-book"></i> {{ $firstLesson->science->title ?? '—' }}</span>
-                                    <span><i class="bi bi-mortarboard"></i> {{ $firstLesson->grade->title ?? '—' }}</span>
+                                    @if ($firstLesson->grade?->badgeTitle())
+                                        <span><i class="bi bi-mortarboard"></i> {{ $firstLesson->grade->badgeTitle() }}</span>
+                                    @endif
                                 </div>
                             </div>
                             <span class="mine-section-count">{{ trans_choice(':count ta dars', $sectionLessons->count()) }}</span>
@@ -133,9 +135,11 @@
                                         <span class="lesson-chip" style="background:{{ $accent }}1A;color:{{ $accent }};">
                                             <i class="bi bi-book"></i> {{ $lesson->science->title ?? '—' }}
                                         </span>
-                                        <span class="lesson-chip lesson-chip-muted">
-                                            <i class="bi bi-mortarboard"></i> {{ $lesson->grade->title ?? '—' }}
-                                        </span>
+                                        @if ($lesson->grade?->badgeTitle())
+                                            <span class="lesson-chip lesson-chip-muted">
+                                                <i class="bi bi-mortarboard"></i> {{ $lesson->grade->badgeTitle() }}
+                                            </span>
+                                        @endif
                                         <span class="lesson-chip lesson-chip-muted">
                                             <i class="bi bi-clock"></i> {{ $lesson->created_at->diffForHumans() }}
                                         </span>

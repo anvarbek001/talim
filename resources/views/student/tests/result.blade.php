@@ -30,6 +30,7 @@
             'aiTitle' => __("\"Nega xato?\" — SI tushuntiradi"),
             'aiText' => __("Tez orada har bir xato javobingiz uchun sun'iy intellekt qisqa va tushunarli izoh beradi: to'g'ri javob nima uchun to'g'ri va qayerda adashdingiz."),
             'aiFeatures' => [__("Har bir xato uchun izoh"), __("Oddiy tilda"), __("Mavzuni takrorlash uchun maslahat")],
+            'aiFeature' => 'explain',
             'aiLiveText' => __("Har bir xato javob ostidagi \"Nega xato?\" tugmasini bosing — SI to'g'ri javobni sodda tilda tushuntirib beradi."),
         ])
 

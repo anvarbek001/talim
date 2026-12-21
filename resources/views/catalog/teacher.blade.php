@@ -14,7 +14,9 @@
             array_filter([
                 '@type' => 'Person',
                 'name' => $teacher->name,
-                'jobTitle' => __("O'qituvchi"),
+                'jobTitle' => $teacher->teaching_subject ? __(':subject o\'qituvchisi', ['subject' => $teacher->teaching_subject]) : __("O'qituvchi"),
+                'description' => $teacher->bio ? \Illuminate\Support\Str::limit($teacher->bio, 300) : null,
+                'sameAs' => array_values($teacher->socialLinks()) ?: null,
                 'url' => Localized::route('catalog.teacher', $teacher->publicSlug()),
                 'image' => $teacher->avatarUrl(),
                 'knowsAbout' => $sciences->pluck('title')->values()->all(),
@@ -49,11 +51,30 @@
                 @endif
                 <div>
                     <h1 class="fw-bold mb-1">{{ $teacher->name }}</h1>
+                    @php
+                        $teacherMeta = collect([
+                            $teacher->teaching_subject ? __(':subject o\'qituvchisi', ['subject' => $teacher->teaching_subject]) : null,
+                            $teacher->experience_years ? __(':count yillik tajriba', ['count' => $teacher->experience_years]) : null,
+                        ])->filter();
+                        $socialIcons = ['telegram' => 'bi-telegram', 'instagram' => 'bi-instagram', 'youtube' => 'bi-youtube'];
+                    @endphp
+                    @if ($teacherMeta->isNotEmpty())
+                        <div class="mb-2 opacity-75">{{ $teacherMeta->implode(' · ') }}</div>
+                    @endif
                     <div class="d-flex flex-wrap gap-2">
                         @foreach ($sciences as $science)
                             <a href="{{ Localized::route('catalog.science', $science->slug()) }}" class="pub-chip text-decoration-none">{{ $science->title }}</a>
                         @endforeach
                     </div>
+                    @if ($teacher->socialLinks())
+                        <div class="d-flex gap-2 mt-2 teacher-social">
+                            @foreach ($teacher->socialLinks() as $network => $url)
+                                <a href="{{ $url }}" target="_blank" rel="noopener nofollow" class="pub-chip text-decoration-none" title="{{ ucfirst($network) }}" aria-label="{{ ucfirst($network) }}">
+                                    <i class="bi {{ $socialIcons[$network] }}"></i> {{ ucfirst($network) }}
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -68,6 +89,13 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
+                @if (filled($teacher->bio))
+                    <div class="pub-card mb-3">
+                        <h2 class="h5 fw-bold mb-2">{{ __("O'qituvchi haqida") }}</h2>
+                        <p class="mb-0" style="white-space:pre-line;">{{ $teacher->bio }}</p>
+                    </div>
+                @endif
+
                 @if ($freeLessons->isNotEmpty())
                     <div class="pub-card mb-3">
                         @include('catalog.partials.lesson-list', ['title' => __('Bepul darslar'), 'lessons' => $freeLessons, 'freeLessonIds' => $freeLessons->pluck('id')->all()])
@@ -80,7 +108,7 @@
                         <div>
                             <div class="fw-bold">{{ $section->title }}</div>
                             <div class="small text-muted">
-                                {{ $section->science?->title }} · {{ $section->grade?->title }}
+                                {{ collect([$section->science?->title, $section->grade?->badgeTitle()])->filter()->implode(' · ') }}
                                 · {{ trans_choice(':count ta dars', $section->lessons_count) }}
                                 · {{ trans_choice(':count ta mavzu', $section->topics_count) }}
                             </div>

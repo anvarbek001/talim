@@ -646,7 +646,7 @@
                 display: flex;
                 align-items: flex-end;
                 gap: clamp(4px, 2vw, 12px);
-                height: 120px;
+                height: 150px;
                 padding-top: 8px;
             }
 
@@ -681,6 +681,20 @@
                 font-size: .72rem;
                 color: var(--muted);
                 font-weight: 600;
+                text-align: center;
+                line-height: 1.2;
+            }
+
+            .week-lbl span {
+                display: block;
+                font-size: .64rem;
+                font-weight: 500;
+            }
+
+            .week-val {
+                font-size: .74rem;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
             }
 
             /* Comments */
@@ -1031,7 +1045,7 @@
             </a>
             <a href="{{ route('interesting.index') }}"
                 class="nav-link {{ request()->routeIs('interesting.*', 'anagramma.*', 'yesno.*', 'games.*') ? 'active' : '' }}">
-                <i class="bi bi-controller"></i> {{ __('Qiziqarli darslar') }}
+                <i class="bi bi-controller"></i> {{ __("O'quv o'yinlari") }}
             </a>
 
             <div class="nav-eyebrow">{{ __('Auditoriya') }}</div>
@@ -1078,7 +1092,7 @@
             </form>
             <a href="{{ route('logout') }}" class="nav-link logout-link"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
+                <i class="bi bi-door-open"></i> {{ __('Chiqish') }}
             </a>
 
             <div class="sidebar-foot">
@@ -1096,7 +1110,7 @@
                 </div>
                 <a href="#" class="logout-icon-btn" title="{{ __('Chiqish') }}"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                    <i class="bi bi-box-arrow-right"></i>
+                    <i class="bi bi-door-open"></i>
                 </a>
             </div>
         </aside>
@@ -1113,17 +1127,7 @@
                         <i class="bi bi-sun-fill"></i>
                     </button>
                     @include('layouts.partials.suggestion-button')
-                    <a href="{{ route('logout') }}" class="icon-btn logout-topbar-btn" title="{{ __('Chiqish') }}"
-                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="bi bi-box-arrow-right"></i>
-                    </a>
-                    <div class="avatar-lg">
-                        @if (auth()->user()->avatarUrl())
-                            <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}">
-                        @else
-                            {{ auth()->user()->initials() }}
-                        @endif
-                    </div>
+                    @include('layouts.partials.account-menu')
                 </div>
             </div>
             @yield('content')
@@ -1166,7 +1170,7 @@
             <a href="{{ route('topics.index') }}" class="sheet-link"><i class="bi bi-diagram-3"></i> {{ __("Bo'lim va mavzular") }}</a>
             <a href="{{ route('tests.index') }}" class="sheet-link"><i class="bi bi-patch-question"></i> {{ __('Testlarim') }}</a>
             <a href="{{ route('books.mine') }}" class="sheet-link"><i class="bi bi-journal-bookmark-fill"></i> {{ __('Kitoblarim') }}</a>
-            <a href="{{ route('interesting.index') }}" class="sheet-link"><i class="bi bi-controller"></i> {{ __('Qiziqarli darslar') }}</a>
+            <a href="{{ route('interesting.index') }}" class="sheet-link"><i class="bi bi-controller"></i> {{ __("O'quv o'yinlari") }}</a>
             <a href="{{ route('teacher-students.index') }}" class="sheet-link"><i class="bi bi-mortarboard"></i> {{ __("O'quvchilarim") }}</a>
             @if (config('features.live_lessons_enabled'))
                 <a href="{{ route('groups.index') }}" class="sheet-link"><i class="bi bi-camera-video-fill"></i> {{ __('Guruhlar / Jonli darslar') }}</a>
@@ -1181,7 +1185,7 @@
             <div class="sheet-divider"></div>
             <a href="{{ route('logout') }}" class="sheet-link logout-link"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
+                <i class="bi bi-door-open"></i> {{ __('Chiqish') }}
             </a>
         </div>
 

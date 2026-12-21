@@ -66,7 +66,7 @@ test('teachers can use interesting lessons inside the teacher panel', function (
     $this->actingAs($teacher)
         ->get(route('interesting.index'))
         ->assertOk()
-        ->assertSee('Qiziqarli darslar')
+        ->assertSee("O'quv o'yinlari")
         ->assertSee(route('tests.index'), false);
 
     $this->actingAs($teacher)->get(route('anagramma.index'))->assertOk();
@@ -91,15 +91,22 @@ test('students cannot open interesting lessons management', function () {
         ->assertRedirect(route('student_dashboard'));
 });
 
-test('teacher and student panels no longer link to the settings page', function (string $role, string $routeName) {
+test('teacher and student panels reach settings only through the account menu', function (string $role, string $routeName) {
     $user = User::factory()->create();
     $user->assignRole($role);
 
-    $this->actingAs($user)
+    $html = $this->actingAs($user)
         ->get(route($routeName))
         ->assertOk()
-        ->assertDontSee(route('profile.edit'), false)
-        ->assertDontSee('Sozlamalar');
+        ->getContent();
+
+    $menuStart = strpos($html, '<details class="account-menu"');
+    $menuEnd = strpos($html, '</details>', (int) $menuStart);
+    $withoutMenu = substr($html, 0, (int) $menuStart).substr($html, (int) $menuEnd);
+
+    expect($menuStart)->not->toBeFalse()
+        ->and(substr($html, (int) $menuStart, $menuEnd - $menuStart))->toContain(route('profile.edit'))
+        ->and(substr_count($withoutMenu, '>'.__('Sozlamalar').'<'))->toBe(0);
 })->with([
     ['teacher', 'dashboard'],
     ['student', 'student_dashboard'],

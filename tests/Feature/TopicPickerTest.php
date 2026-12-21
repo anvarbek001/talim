@@ -28,7 +28,7 @@ test('the test page groups topics like the lesson page and offers live search', 
 
     $html = $this->actingAs($teacher)->get(route('tests.index'))
         ->assertOk()
-        ->assertSee('<optgroup label="Fizika · 7-sinf · Mexanika">', false)
+        ->assertSee('<optgroup label="Mexanika — Fizika · 7-sinf">', false)
         ->assertSee('id="topic_test_topic_id"', false)
         ->assertSee('id="edit_topic_test_topic_id"', false)
         ->assertSee('data-science="'.$topic->science_id.'"', false)
@@ -47,7 +47,7 @@ test('the lesson page and the ai test generator use the searchable topic picker'
         ->assertOk()
         ->assertSee('id="lessonTopic"', false)
         ->assertSee('data-topic-picker-search', false)
-        ->assertSee('<optgroup label="Fizika · 7-sinf · Mexanika">', false);
+        ->assertSee('<optgroup label="Mexanika — Fizika · 7-sinf">', false);
 
     $this->actingAs($teacher)
         ->withSession(['ai_questions' => [['question' => 'Savol?', 'options' => ['a', 'b', 'c', 'd'], 'correct_index' => 0, 'explanation' => '']]])
@@ -55,7 +55,7 @@ test('the lesson page and the ai test generator use the searchable topic picker'
         ->assertOk()
         ->assertSee('id="save_topic_id"', false)
         ->assertSee('data-topic-picker-search', false)
-        ->assertSee('<optgroup label="Fizika · 7-sinf · Mexanika">', false);
+        ->assertSee('<optgroup label="Mexanika — Fizika · 7-sinf">', false);
 });
 
 test('the topic picker keeps the previously chosen topic after a validation error', function () {

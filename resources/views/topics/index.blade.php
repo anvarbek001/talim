@@ -38,6 +38,7 @@
             @include('layouts.partials.ai-coming-soon', [
                 'aiTitle' => __("SI bilan bo'lim va mavzular tuzish"),
                 'aiText' => __("Fan va sinfni tanlang — sun'iy intellekt butun o'quv rejani bo'lim va mavzular bilan tuzib beradi yoki mavjud bo'limga yangi mavzular taklif qiladi."),
+                'aiFeature' => 'curriculum',
                 'aiFeatures' => [__("Butun reja bir bosishda"), __("Mavjud bo'limga mavzu qo'shish"), __("Tahrirlash imkoni")],
             ])
         @endif
@@ -260,7 +261,9 @@
                                         <div class="section-block-info">
                                             <span class="section-block-title"><i class="bi bi-folder2"></i> {{ $section?->title }}</span>
                                             <span class="section-block-meta">
-                                                <span class="topic-chip">{{ $sectionTopics->first()->grade?->title }}</span>
+                                                @if ($sectionTopics->first()->grade?->badgeTitle())
+                                                    <span class="topic-chip">{{ $sectionTopics->first()->grade->badgeTitle() }}</span>
+                                                @endif
                                                 <span class="price-chip {{ ($section?->price ?? 0) > 0 ? 'is-paid' : '' }}">
                                                     {{ ($section?->price ?? 0) > 0 ? number_format($section->price, 0, '.', ' ')." so'm" : 'Bepul' }}
                                                 </span>

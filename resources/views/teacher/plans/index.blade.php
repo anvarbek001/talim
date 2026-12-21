@@ -63,8 +63,11 @@
 
         @include('layouts.partials.ai-coming-soon', [
             'aiTitle' => __("SI yordamchi — Premium paketga qo'shiladi"),
-            'aiText' => __("Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili tez orada ishga tushadi. Narxlar ishga tushganda e'lon qilinadi."),
+            'aiText' => \App\Models\Setting::aiEnabled()
+                ? __("Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili — Premium paketga bonus sifatida beriladi.")
+                : __("Test va o'yinlarni sun'iy intellekt bilan tuzish hamda o'quvchilar natijalarini SI tahlili tez orada ishga tushadi. Narxlar ishga tushganda e'lon qilinadi."),
             'aiFeatures' => [__("SI bilan test tuzish"), __("SI bilan o'yin tuzish"), __("Natijalar tahlili")],
+            'aiLiveText' => __("SI Premium paketingizga bonus sifatida qo'shilgan: Testlarim, O'quv o'yinlari va O'quvchilarim sahifalarida ishlatishingiz mumkin."),
         ])
 
         {{-- ALOHIDA TARIFLAR --}}

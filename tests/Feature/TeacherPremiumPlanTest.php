@@ -37,11 +37,11 @@ test('the plans page shows the premium plan and every separate plan with prices'
         ->assertOk()
         ->assertSee('Premium paket')
         ->assertSee('210 000')
-        ->assertSee('230 000')
-        ->assertSee('20 000')
+        ->assertSee('214 000')
+        ->assertSee('4 000')
         ->assertSee('15 000')
         ->assertSee('80 000')
-        ->assertSee('215 000')
+        ->assertSee('199 000')
         ->assertSee(route('student-purchases.store', ['all_access', AllAccessPlan::current()->id]), false);
 });
 

@@ -59,9 +59,11 @@
                             <span class="lesson-chip" style="background:{{ $accent }}1A;color:{{ $accent }};">
                                 <i class="bi bi-book"></i> {{ $lesson->science->title ?? '—' }}
                             </span>
-                            <span class="lesson-chip lesson-chip-muted">
-                                <i class="bi bi-mortarboard"></i> {{ $lesson->grade->title ?? '—' }}
-                            </span>
+                            @if ($lesson->grade?->badgeTitle())
+                                <span class="lesson-chip lesson-chip-muted">
+                                    <i class="bi bi-mortarboard"></i> {{ $lesson->grade->badgeTitle() }}
+                                </span>
+                            @endif
                             <span class="lesson-chip lesson-chip-muted">
                                 <i class="bi bi-collection"></i> {{ $lesson->section->title ?? '—' }}
                             </span>

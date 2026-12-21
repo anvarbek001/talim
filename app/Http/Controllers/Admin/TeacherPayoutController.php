@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
+use App\Models\PayoutRequest;
 use App\Models\TeacherEarning;
 use App\Models\TeacherPayout;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -62,9 +64,18 @@ class TeacherPayoutController extends Controller implements HasMiddleware
             ->paginate(AdminController::PER_PAGE, pageName: 'payouts')
             ->withQueryString();
 
-        $tabs = ['teachers' => "O'qituvchilar", 'earnings' => 'Daromadlar', 'payouts' => 'Berilgan pullar'];
+        $payoutRequests = PayoutRequest::with('teacher')
+            ->when($teacherId, fn ($query) => $query->where('teacher_id', $teacherId))
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [PayoutRequest::STATUS_PENDING])
+            ->latest()
+            ->paginate(AdminController::PER_PAGE, pageName: 'requests')
+            ->withQueryString();
+
+        $pendingRequestsCount = PayoutRequest::where('status', PayoutRequest::STATUS_PENDING)->count();
+
+        $tabs = ['requests' => "So'rovlar", 'teachers' => "O'qituvchilar", 'earnings' => 'Daromadlar', 'payouts' => 'Berilgan pullar'];
         $tab = $request->query('tab');
-        $tab = is_string($tab) && isset($tabs[$tab]) ? $tab : ($teacherId ? 'earnings' : 'teachers');
+        $tab = is_string($tab) && isset($tabs[$tab]) ? $tab : ($teacherId ? 'earnings' : ($pendingRequestsCount > 0 ? 'requests' : 'teachers'));
 
         return view('admin.payouts.index', [
             'tab' => $tab,
@@ -72,6 +83,8 @@ class TeacherPayoutController extends Controller implements HasMiddleware
             'teachers' => $teachers,
             'earnings' => $earnings,
             'payouts' => $payouts,
+            'payoutRequests' => $payoutRequests,
+            'pendingRequestsCount' => $pendingRequestsCount,
             'selectedTeacher' => $teacherId ? User::find($teacherId) : null,
             'totalOwed' => $this->totalOwed(),
             'totalEarned' => (int) TeacherEarning::sum('amount'),
@@ -100,6 +113,64 @@ class TeacherPayoutController extends Controller implements HasMiddleware
         }
 
         return back()->with('success', "{$teacher->name} uchun ".number_format((int) $validated['amount'], 0, '.', ' ')." so'm berildi deb qayd etildi");
+    }
+
+    /**
+     * Admin so'ralgan summani kartaga o'tkazdi: TeacherPayout yoziladi (balansdan yechiladi)
+     * va so'rov "To'landi" bo'ladi.
+     */
+    public function markRequestPaid(Request $request, PayoutRequest $payoutRequest): RedirectResponse
+    {
+        if (! $payoutRequest->isPending()) {
+            return back()->with('error', "Bu so'rov allaqachon yakunlangan.");
+        }
+
+        try {
+            DB::transaction(function () use ($request, $payoutRequest): void {
+                $locked = PayoutRequest::whereKey($payoutRequest->id)->lockForUpdate()->firstOrFail();
+                abort_unless($locked->isPending(), 409);
+
+                $payout = $this->earningServ->recordPayout(
+                    $locked->teacher,
+                    $request->user(),
+                    $locked->amount,
+                    "So'rov #{$locked->id}: karta ".$locked->maskedCard(),
+                );
+
+                $locked->update([
+                    'status' => PayoutRequest::STATUS_PAID,
+                    'processed_by' => $request->user()->id,
+                    'teacher_payout_id' => $payout->id,
+                    'processed_at' => now(),
+                ]);
+            });
+        } catch (Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "{$payoutRequest->teacher?->name} so'rovi to'landi deb belgilandi: ".number_format($payoutRequest->amount, 0, '.', ' ')." so'm");
+    }
+
+    public function rejectRequest(Request $request, PayoutRequest $payoutRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'admin_note' => ['required', 'string', 'max:255'],
+        ], [
+            'admin_note.required' => 'Rad etish sababini yozing — o\'qituvchi uni ko\'radi.',
+        ]);
+
+        if (! $payoutRequest->isPending()) {
+            return back()->with('error', "Bu so'rov allaqachon yakunlangan.");
+        }
+
+        $payoutRequest->update([
+            'status' => PayoutRequest::STATUS_REJECTED,
+            'admin_note' => $validated['admin_note'],
+            'processed_by' => $request->user()->id,
+            'processed_at' => now(),
+        ]);
+
+        return back()->with('success', "So'rov rad etildi.");
     }
 
     /**

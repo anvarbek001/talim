@@ -1040,7 +1040,7 @@
         </form>
         <a href="{{ route('logout') }}" class="nav-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
+            <i class="bi bi-door-open"></i> {{ __('Chiqish') }}
         </a>
 
         <div class="sidebar-foot">
@@ -1057,7 +1057,7 @@
             </div>
             <a href="#" class="logout-icon-btn" title="{{ __('Chiqish') }}"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <i class="bi bi-box-arrow-right"></i>
+                <i class="bi bi-door-open"></i>
             </a>
         </div>
     </aside>
@@ -1075,17 +1075,7 @@
                     <i class="bi bi-sun-fill"></i>
                 </button>
                 @include('layouts.partials.suggestion-button')
-                <a href="{{ route('logout') }}" class="icon-btn logout-topbar-btn" title="{{ __('Chiqish') }}"
-                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                    <i class="bi bi-box-arrow-right"></i>
-                </a>
-                <div class="avatar-lg">
-                    @if (auth()->user()->avatarUrl())
-                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}">
-                    @else
-                        {{ auth()->user()->initials() }}
-                    @endif
-                </div>
+                @include('layouts.partials.account-menu')
             </div>
         </div>
 
@@ -1180,7 +1170,7 @@
         <div class="sheet-divider"></div>
         <a href="{{ route('logout') }}" class="sheet-link logout-link"
             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="bi bi-box-arrow-right"></i> {{ __('Chiqish') }}
+            <i class="bi bi-door-open"></i> {{ __('Chiqish') }}
         </a>
     </div>
 

@@ -103,6 +103,13 @@
         /* Maydonlar */
         .set-fields { display: grid; gap: 14px; }
         .set-fields.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .set-fields.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .set-textarea { height: auto; min-height: 110px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+        .set-public { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+        .set-public-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+        .set-public-head > i { color: var(--primary); font-size: 1.1rem; margin-top: 1px; }
+        .set-public-head strong { display: block; font-size: .9rem; color: var(--text); }
+        .set-public-head span { font-size: .8rem; color: var(--muted); }
         .set-field label { display: block; font-size: .82rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
         .set-input-wrap { position: relative; }
         .set-input-wrap > i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -147,7 +154,7 @@
         @media (max-width: 640px) {
             .set-hero { flex-direction: column; text-align: center; }
             .set-hero-tags { justify-content: center; }
-            .set-fields.is-2 { grid-template-columns: 1fr; }
+            .set-fields.is-2, .set-fields.is-3 { grid-template-columns: 1fr; }
             .set-card { padding: 18px; }
             .set-actions .set-btn { flex: 1; }
         }

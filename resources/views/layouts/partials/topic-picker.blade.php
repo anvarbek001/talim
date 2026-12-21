@@ -1,5 +1,6 @@
 {{--
-    Mavzu tanlash: fan · sinf · bo'lim bo'yicha guruhlangan select + jonli qidiruv.
+    Mavzu tanlash: bo'lim bo'yicha guruhlangan (optgroup: "Bo'lim — fan · sinf") select + jonli qidiruv.
+    Bo'limlar yaratilish tartibida, mavzular bo'lim ichidagi tartib raqami bilan ("1. Kirish").
     Qidiruv yozilishi bilan (tugmasiz) ro'yxat filtrlanadi; bitta natija qolsa — o'zi tanlanadi.
 
     Parametrlar:
@@ -21,9 +22,17 @@
         ->sortBy([
             fn ($a, $b) => strcmp((string) $a->science?->title, (string) $b->science?->title),
             fn ($a, $b) => $a->grade_id <=> $b->grade_id,
-            fn ($a, $b) => strcmp((string) $a->section?->title, (string) $b->section?->title),
+            fn ($a, $b) => (int) $a->section_id <=> (int) $b->section_id,
+            fn ($a, $b) => $a->id <=> $b->id,
         ])
-        ->groupBy(fn ($topic) => $topic->science?->title.' · '.$topic->grade?->title.' · '.$topic->section?->title);
+        ->groupBy(fn ($topic) => (int) $topic->section_id)
+        ->mapWithKeys(function ($sectionTopics) {
+            $first = $sectionTopics->first();
+            $meta = collect([$first->science?->title, $first->grade?->badgeTitle()])->filter()->implode(' · ');
+            $label = ($first->section?->title ?? __("Bo'limsiz")).($meta !== '' ? ' — '.$meta : '');
+
+            return [$label => $sectionTopics->values()];
+        });
 @endphp
 
 <div class="topic-picker" data-topic-picker>
@@ -38,7 +47,7 @@
             <optgroup label="{{ $groupLabel }}">
                 @foreach ($groupTopics as $topic)
                     <option value="{{ $topic->id }}" @selected($selected === $topic->id)
-                        @if ($withMeta) data-science="{{ $topic->science_id }}" data-grade="{{ $topic->grade_id }}" data-section="{{ $topic->section_id }}" @endif>{{ $topic->title }}</option>
+                        @if ($withMeta) data-science="{{ $topic->science_id }}" data-grade="{{ $topic->grade_id }}" data-section="{{ $topic->section_id }}" @endif>{{ $loop->iteration }}. {{ $topic->title }}</option>
                 @endforeach
             </optgroup>
         @endforeach

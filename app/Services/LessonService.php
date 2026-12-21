@@ -47,7 +47,7 @@ class LessonService
                 'id' => $section->id,
                 'title' => $section->title,
                 'science' => $section->science?->title,
-                'grade' => $section->grade?->title,
+                'grade' => $section->grade?->badgeTitle(),
                 'count' => (int) $counts[$section->id],
             ]);
 

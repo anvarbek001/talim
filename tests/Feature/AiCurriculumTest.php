@@ -221,7 +221,7 @@ test('topics and video lessons live on separate pages', function () {
     $this->actingAs($teacher)->get(route('lesson'))
         ->assertOk()
         ->assertSee('id="lessonForm"', false)
-        ->assertSee('<optgroup label="Fizika · 7-sinf · Mexanika">', false)
+        ->assertSee('<optgroup label="Mexanika — Fizika · 7-sinf">', false)
         ->assertSee(route('topics.index'), false)
         ->assertDontSee('id="sectionTopicForm"', false);
 });

@@ -64,6 +64,79 @@
             </div>
         </div>
 
+        @if ($user->hasRole('teacher'))
+            <div class="set-public">
+                <div class="set-public-head">
+                    <i class="bi bi-globe2"></i>
+                    <div>
+                        <strong>{{ __('Ommaviy profil') }}</strong>
+                        <span>{{ __("Bu ma'lumotlar o'qituvchi sahifangizda (katalogda) ko'rinadi va o'quvchilarga sizni tanlashga yordam beradi.") }}</span>
+                    </div>
+                </div>
+
+                <div class="set-fields">
+                    <div class="set-fields is-2">
+                        <div class="set-field">
+                            <label for="teaching_subject">{{ __('Fan / mutaxassislik') }}</label>
+                            <div class="set-input-wrap">
+                                <i class="bi bi-journal-bookmark"></i>
+                                <input id="teaching_subject" name="teaching_subject" type="text" maxlength="120"
+                                    class="set-input @error('teaching_subject') is-invalid @enderror"
+                                    value="{{ old('teaching_subject', $user->teaching_subject) }}" placeholder="{{ __('Masalan: Matematika') }}">
+                            </div>
+                            @error('teaching_subject')
+                                <div class="set-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="set-field">
+                            <label for="experience_years">{{ __('Tajriba (yil)') }}</label>
+                            <div class="set-input-wrap">
+                                <i class="bi bi-award"></i>
+                                <input id="experience_years" name="experience_years" type="number" min="0" max="60"
+                                    class="set-input @error('experience_years') is-invalid @enderror"
+                                    value="{{ old('experience_years', $user->experience_years) }}" placeholder="5">
+                            </div>
+                            @error('experience_years')
+                                <div class="set-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="set-field">
+                        <label for="bio">{{ __("O'zingiz haqingizda") }}</label>
+                        <textarea id="bio" name="bio" rows="4" maxlength="1000" class="set-input set-textarea @error('bio') is-invalid @enderror"
+                            placeholder="{{ __("Qayerda dars bergansiz, qanday natijalarga erishgansiz, darslaringiz kimlar uchun?") }}">{{ old('bio', $user->bio) }}</textarea>
+                        <div class="set-hint">{{ __('1000 belgigacha.') }}</div>
+                        @error('bio')
+                            <div class="set-error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="set-fields is-3">
+                        @foreach ([
+                            ['name' => 'telegram_url', 'label' => 'Telegram', 'icon' => 'bi-telegram', 'placeholder' => 'https://t.me/...'],
+                            ['name' => 'instagram_url', 'label' => 'Instagram', 'icon' => 'bi-instagram', 'placeholder' => 'https://instagram.com/...'],
+                            ['name' => 'youtube_url', 'label' => 'YouTube', 'icon' => 'bi-youtube', 'placeholder' => 'https://youtube.com/@...'],
+                        ] as $social)
+                            <div class="set-field">
+                                <label for="{{ $social['name'] }}">{{ $social['label'] }}</label>
+                                <div class="set-input-wrap">
+                                    <i class="bi {{ $social['icon'] }}"></i>
+                                    <input id="{{ $social['name'] }}" name="{{ $social['name'] }}" type="url" maxlength="255"
+                                        class="set-input @error($social['name']) is-invalid @enderror"
+                                        value="{{ old($social['name'], $user->{$social['name']}) }}" placeholder="{{ $social['placeholder'] }}">
+                                </div>
+                                @error($social['name'])
+                                    <div class="set-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+
         @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
             <div class="set-note">
                 <i class="bi bi-exclamation-triangle-fill"></i>

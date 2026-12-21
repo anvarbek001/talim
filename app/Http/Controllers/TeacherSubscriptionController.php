@@ -31,8 +31,9 @@ class TeacherSubscriptionController extends Controller
             'subscriptions' => $subscriptions,
             'activeCount' => $activeSubscriptions->count(),
             'monthlyIncome' => (int) $activeSubscriptions->sum('price'),
-            'sectionsCount' => $teacher->sections()->count(),
-            'booksCount' => $teacher->books()->count(),
+            // Obuna faqat pullik materiallarni ochadi — bepullari hammaga ochiq, ular sanalmaydi.
+            'sectionsCount' => $teacher->sections()->where('price', '>', 0)->count(),
+            'booksCount' => $teacher->books()->where('price', '>', 0)->count(),
         ]);
     }
 
@@ -49,10 +50,18 @@ class TeacherSubscriptionController extends Controller
             'subscription_price.max' => 'Narx juda katta.',
         ]);
 
-        $request->user()->update($validated);
+        $teacher = $request->user();
+        $teacher->update($validated);
 
-        return redirect()->route('teacher-subscription.index')->with('success', (int) $validated['subscription_price'] > 0
-            ? 'Obuna narxi saqlandi — o\'quvchilar endi sizga obuna bo\'la oladi.'
-            : 'Obuna o\'chirildi — o\'quvchilar sizga obuna bo\'la olmaydi.');
+        $hasPaidMaterials = $teacher->sections()->where('price', '>', 0)->exists()
+            || $teacher->books()->where('price', '>', 0)->exists();
+
+        return redirect()->route('teacher-subscription.index')
+            ->with('success', (int) $validated['subscription_price'] > 0
+                ? __("Obuna narxi saqlandi — o'quvchilar endi sizga obuna bo'la oladi.")
+                : __("Obuna o'chirildi — o'quvchilar sizga obuna bo'la olmaydi."))
+            ->with('warning', (int) $validated['subscription_price'] > 0 && ! $hasPaidMaterials
+                ? __("Diqqat: hozir pullik bo'lim yoki kitobingiz yo'q, obuna o'quvchiga qo'shimcha hech narsa ochmaydi. Avval bo'lim yoki kitobga narx qo'ying.")
+                : null);
     }
 }

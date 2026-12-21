@@ -204,7 +204,8 @@ class GoogleAuthController extends Controller
         // email_verified_at $fillable'da yo'q (mass-assignment himoyasi) —
         // Google email egaligini allaqachon tasdiqlagani uchun shu yerda
         // to'g'ridan-to'g'ri o'rnatiladi.
-        $user->forceFill(['email_verified_at' => now()])->save();
+        // Parol tasodifiy — foydalanuvchi uni bilmaydi, "Sozlamalar"da "Parol o'rnatish" ko'rsatiladi.
+        $user->forceFill(['email_verified_at' => now(), 'password_set_at' => null])->save();
 
         event(new Registered($user));
         $user->assignRole($role);

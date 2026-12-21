@@ -20,19 +20,31 @@
         <div class="page-head fade-up">
             <div>
                 <h1>{{ __("O'quvchilarim") }}</h1>
-                <p class="page-sub">{{ __("Testlaringizni yechgan barcha o'quvchilar va ularning natijalari shu yerda.") }}</p>
+                <p class="page-sub">{{ __("Testlaringizni yechgan va materialingizni sotib olgan o'quvchilar shu yerda.") }}</p>
             </div>
         </div>
+
+        <nav class="students-tabs fade-up" aria-label="{{ __("O'quvchilar turi") }}">
+            <a href="{{ route('teacher-students.index') }}" @class(['students-tab', 'is-active' => $tab === 'testlar'])>
+                <i class="bi bi-patch-check"></i> {{ __('Test yechganlar') }} <span>{{ $students->count() }}</span>
+            </a>
+            <a href="{{ route('teacher-students.index', ['tab' => 'xaridorlar']) }}" @class(['students-tab', 'is-active' => $tab === 'xaridorlar'])>
+                <i class="bi bi-bag-check"></i> {{ __('Sotib olganlar') }} <span>{{ $buyersCount }}</span>
+            </a>
+        </nav>
 
         @include('layouts.partials.ai-coming-soon', [
             'aiTitle' => __("SI bilan natijalar tahlili"),
             'aiText' => __("Sun'iy intellekt har bir o'quvchining natijalarini tahlil qilib, zaif mavzularni, ko'p takrorlanadigan xatolarni va nimaga e'tibor berish kerakligini ko'rsatadi."),
             'aiFeatures' => [__("Zaif mavzular"), __("Guruh bo'yicha umumiy tahlil"), __("Yozma javoblarga ball taklifi")],
+            'aiFeature' => 'teacher-analysis',
             'aiLiveText' => __("Barcha o'quvchilar bo'yicha umumiy tahlil uchun pastdagi tugmani bosing. Bitta o'quvchi tahlili — uning kartasini ochganda. Yozma javoblarga ball taklifi — natija sahifasida."),
             'aiInsight' => $students->isNotEmpty() ? ['url' => route('teacher-ai.analysis'), 'label' => __("Guruh bo'yicha umumiy tahlil")] : null,
         ])
 
-        @if ($students->isEmpty())
+        @if ($tab === 'xaridorlar')
+            @include('teacher.students.partials.buyers')
+        @elseif ($students->isEmpty())
             <div class="students-empty fade-up">
                 <div class="students-empty-icon"><i class="bi bi-mortarboard"></i></div>
                 <div class="students-empty-title">{{ __("Hozircha natija yo'q") }}</div>
@@ -112,6 +124,13 @@
     </div>
 
     <style>
+        .students-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 18px; }
+        .students-tab { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-weight: 700; font-size: .86rem; text-decoration: none; }
+        .students-tab:hover { border-color: var(--primary); color: var(--primary); }
+        .students-tab span { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: .74rem; text-align: center; background: var(--primary-soft); color: var(--primary); }
+        .students-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .students-tab.is-active span { background: rgba(255, 255, 255, .25); color: #fff; }
+
         .page-head h1 {
             font-size: 1.5rem;
             margin: 4px 0 6px;

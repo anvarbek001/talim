@@ -50,12 +50,84 @@
             @foreach ($tabs as $key => $label)
                 <a href="{{ route('admin.payouts.index', ['tab' => $key] + ($key === 'teachers' ? request()->only('q') : request()->only('teacher'))) }}"
                     class="admin-tab {{ $key === $tab ? 'active' : '' }}" @if ($key === $tab) aria-current="page" @endif>
-                    {{ $label }} <span>{{ ['teachers' => $teachers, 'earnings' => $earnings, 'payouts' => $payouts][$key]->total() }}</span>
+                    {{ $label }} <span>{{ $key === 'requests' ? $pendingRequestsCount : ['teachers' => $teachers, 'earnings' => $earnings, 'payouts' => $payouts][$key]->total() }}</span>
                 </a>
             @endforeach
         </div>
 
-        @if ($tab === 'teachers')
+        @if ($tab === 'requests')
+        <div class="card fade-up" style="animation-delay:.08s;">
+            <div class="card-head">
+                <div class="card-title">Pul yechib olish so'rovlari{{ $selectedTeacher ? ' — '.$selectedTeacher->name : '' }}</div>
+            </div>
+            @if ($payoutRequests->isEmpty())
+                <div class="empty-hint"><i class="bi bi-info-circle"></i> Hozircha so'rovlar yo'q.</div>
+            @else
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Sana</th>
+                                <th>O'qituvchi</th>
+                                <th>Summa</th>
+                                <th>Karta</th>
+                                <th>Holat</th>
+                                <th>Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($payoutRequests as $payoutRequest)
+                                <tr>
+                                    <td class="cell-muted" data-label="Sana">{{ $payoutRequest->created_at->format('d.m.Y H:i') }}</td>
+                                    <td data-label="O'qituvchi">
+                                        <span class="cell-strong">{{ $payoutRequest->teacher?->name ?? '—' }}</span>
+                                        <div class="cell-muted">{{ $payoutRequest->teacher?->email }}</div>
+                                    </td>
+                                    <td class="cell-strong" data-label="Summa">{{ number_format($payoutRequest->amount, 0, '.', ' ') }} so'm</td>
+                                    <td data-label="Karta">
+                                        @if ($payoutRequest->isPending())
+                                            <span class="cell-strong" style="font-family:monospace;letter-spacing:.5px;">{{ $payoutRequest->formattedCard() }}</span>
+                                        @else
+                                            <span class="cell-muted">{{ $payoutRequest->maskedCard() }}</span>
+                                        @endif
+                                        <div class="cell-muted">{{ $payoutRequest->card_holder }}</div>
+                                    </td>
+                                    <td data-label="Holat">
+                                        @php($statusColor = ['pending' => 'amber', 'paid' => 'mint', 'rejected' => 'coral'][$payoutRequest->status] ?? 'amber')
+                                        <span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;color:var(--{{ $statusColor }});background:var(--{{ $statusColor }}-soft);">{{ \App\Models\PayoutRequest::STATUS_LABELS[$payoutRequest->status] ?? $payoutRequest->status }}</span>
+                                        @if ($payoutRequest->admin_note)
+                                            <div class="cell-muted">{{ $payoutRequest->admin_note }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="actions-cell">
+                                        @if ($payoutRequest->isPending())
+                                            <form method="POST" action="{{ route('admin.payouts.requests.paid', $payoutRequest) }}" style="display:inline;"
+                                                onsubmit="return confirm('Pulni kartaga o\'tkazdingizmi? Summa o\'qituvchi balansidan yechiladi.');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2"></i> To'landi</button>
+                                            </form>
+                                            <form method="POST" action="{{ route('admin.payouts.requests.reject', $payoutRequest) }}" style="display:inline;"
+                                                onsubmit="const reason = prompt('Rad etish sababi (o\'qituvchi ko\'radi):'); if (!reason) return false; this.admin_note.value = reason; return true;">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="admin_note">
+                                                <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-x-lg"></i> Rad etish</button>
+                                            </form>
+                                        @else
+                                            <span class="cell-muted">{{ $payoutRequest->processed_at?->format('d.m.Y') ?? '—' }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @include('admin.partials.pager', ['paginator' => $payoutRequests])
+            @endif
+        </div>
+
+        @elseif ($tab === 'teachers')
         <form method="GET" action="{{ route('admin.payouts.index') }}" class="filter-bar fade-up">
             <input type="hidden" name="tab" value="teachers">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="O'qituvchi ismi yoki email..." class="filter-input">

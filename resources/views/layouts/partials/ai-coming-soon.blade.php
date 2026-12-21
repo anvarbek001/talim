@@ -1,23 +1,29 @@
 {{--
-    "Tez orada: SI yordamchi" reklama bloki. SI hali ulanmagan — bu faqat
-    e'lon. Narx ko'rsatilmaydi.
+    SI yordamchi bloki. Holat hamma sahifada bir xil: admin SI'ni yoqmagan bo'lsa
+    "Tez orada", yoqqan va foydalanuvchi foydalana olsa "Ishlayapti", obunasi
+    bo'lmasa "Premium obunachilar uchun". Foydalanuvchi blokni yig'ib qo'yishi
+    mumkin (brauzerda eslab qolinadi).
 
     @param string $aiTitle     Sarlavha
     @param string $aiText      Qisqa tavsif
     @param array<int, string> $aiFeatures  Kichik "chip"lar ro'yxati
     @param string|null $aiActionUrl  (ixtiyoriy) SI sinov rejimida ochiq bo'lsa — "Sinab ko'rish" havolasi
     @param string|null $aiLiveText   (ixtiyoriy) SI yoqilganda (features.ai_enabled) ko'rsatiladigan matn
+    @param string|null $aiFeature    (ixtiyoriy) AiUsageLimiter vazifa kaliti — bugun nechta qolganini ko'rsatish uchun
     @param array|null  $aiInsight    (ixtiyoriy) SI yoqilganda banner ichidagi tahlil tugmasi:
                                      ['url' => ..., 'label' => ..., 'payload' => [...]]
 --}}
 @php
-    $aiIsLive = (auth()->user()?->canUseAi() ?? false) && (! empty($aiLiveText) || ! empty($aiActionUrl) || ! empty($aiInsight));
+    $aiIsLive = auth()->user()?->canUseAi() ?? false;
     // SI admin tomonidan yoqilgan, lekin foydalanuvchida obuna yo'q — SI obunaga bonus ekanini aytamiz.
     $aiLocked = ! $aiIsLive && auth()->check() && ! auth()->user()->canUseAi() && \App\Models\Setting::aiEnabled();
     $aiLockedForTeacher = $aiLocked && auth()->user()->hasRole('teacher');
     $aiOnTrial = $aiIsLive && auth()->user()->isOnAiTrial();
+    $aiRemaining = $aiIsLive && ! $aiOnTrial && ! empty($aiFeature)
+        ? app(\App\Services\Ai\AiUsageLimiter::class)->remainingToday($aiFeature, auth()->user())
+        : null;
 @endphp
-<div class="ai-soon fade-up">
+<div class="ai-soon fade-up" data-ai-banner>
     <div class="ai-soon-icon"><i class="bi bi-stars"></i></div>
     <div class="ai-soon-body">
         <div class="ai-soon-head">
@@ -31,6 +37,11 @@
                 <span class="ai-soon-badge"><i class="bi bi-hourglass-split"></i> {{ __('Tez orada') }}</span>
             @endif
             <span class="ai-soon-title">{{ $aiTitle }}</span>
+            @if ($aiRemaining !== null)
+                <span class="ai-soon-limit">{{ __('Bugun :limit dan :left qoldi', ['limit' => \App\Services\Ai\AiUsageLimiter::DAILY_LIMIT, 'left' => $aiRemaining]) }}</span>
+            @endif
+            <button type="button" class="ai-soon-toggle" data-ai-banner-toggle aria-expanded="true"
+                title="{{ __('Yig\'ish / ochish') }}" aria-label="{{ __('Yig\'ish / ochish') }}"><i class="bi bi-chevron-up"></i></button>
         </div>
         <p class="ai-soon-text">{{ $aiIsLive && ! empty($aiLiveText) ? $aiLiveText : $aiText }}</p>
         @if ($aiLocked)
@@ -80,7 +91,7 @@
         @endif
     @endauth
     --}}
-    <button type="button" class="ai-soon-btn" data-suggestion-open title="{{ __("SI'dan nimani kutayotganingizni yozing") }}">
+    <button type="button" class="ai-soon-btn ai-soon-extra" data-suggestion-open title="{{ __("SI'dan nimani kutayotganingizni yozing") }}">
         <i class="bi bi-chat-heart"></i> {{ __('Fikr bildirish') }}
     </button>
 </div>
@@ -109,6 +120,50 @@
         .ai-soon-btn:hover { border-color: #7C5CFF; color: #7C5CFF; }
         .ai-soon-btn-primary { border: none; color: #fff; background: linear-gradient(90deg, #7C5CFF, #F2A93B); text-decoration: none; }
         .ai-soon-btn-primary:hover { color: #fff; filter: brightness(1.08); }
+        .ai-soon-limit { font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg-soft, rgba(0,0,0,.04)); border: 1px solid var(--line); color: var(--text); }
+        .ai-soon-toggle { margin-left: auto; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .ai-soon-toggle:hover { color: #7C5CFF; border-color: #7C5CFF; }
+        .ai-soon.is-collapsed { padding-top: 10px; padding-bottom: 10px; margin-bottom: 16px; }
+        .ai-soon.is-collapsed .ai-soon-icon { width: 32px; height: 32px; font-size: 1rem; border-radius: 10px; animation: none; }
+        .ai-soon.is-collapsed .ai-soon-head { margin-bottom: 0; }
+        .ai-soon.is-collapsed .ai-soon-body > :not(.ai-soon-head),
+        .ai-soon.is-collapsed > .ai-soon-btn { display: none; }
+        .ai-soon.is-collapsed .ai-soon-toggle i { transform: rotate(180deg); }
         @media (max-width: 640px) { .ai-soon { padding: 14px; } .ai-soon-btn { width: 100%; justify-content: center; } }
     </style>
+    <script>
+        (function () {
+            var storageKey = 'dq-ai-banner-collapsed';
+            var isCollapsed = function () { try { return localStorage.getItem(storageKey) === '1'; } catch (e) { return false; } };
+            var apply = function (banner, collapsed) {
+                banner.classList.toggle('is-collapsed', collapsed);
+                var toggle = banner.querySelector('[data-ai-banner-toggle]');
+                if (toggle) { toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true'); }
+            };
+            var init = function () {
+                document.querySelectorAll('[data-ai-banner]').forEach(function (banner) {
+                    apply(banner, isCollapsed());
+                    var toggle = banner.querySelector('[data-ai-banner-toggle]');
+                    if (!toggle || toggle.dataset.bound) { return; }
+                    toggle.dataset.bound = '1';
+                    toggle.addEventListener('click', function () {
+                        var collapsed = !banner.classList.contains('is-collapsed');
+                        try { localStorage.setItem(storageKey, collapsed ? '1' : '0'); } catch (e) {}
+                        apply(banner, collapsed);
+                    });
+                });
+            };
+            if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+        })();
+    </script>
 @endonce
+<script>
+    (function () {
+        try {
+            if (localStorage.getItem('dq-ai-banner-collapsed') === '1') {
+                var banners = document.querySelectorAll('[data-ai-banner]');
+                banners[banners.length - 1].classList.add('is-collapsed');
+            }
+        } catch (e) {}
+    })();
+</script>

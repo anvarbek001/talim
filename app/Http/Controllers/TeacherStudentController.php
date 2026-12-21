@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\TestAttempt;
 use App\Models\TestAttemptAnswer;
+use App\Services\StudentPaymentService;
 use App\Services\StudentTestService;
 use App\Services\TeacherStudentService;
+use App\Support\GroupPage;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -23,11 +25,19 @@ class TeacherStudentController extends Controller implements HasMiddleware
         return ['auth'];
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $tab = $request->query('tab') === 'xaridorlar' ? 'xaridorlar' : 'testlar';
         $students = $this->teacherStudentServ->studentsForTeacher(Auth::id());
+        $buyers = $this->teacherStudentServ->buyersForTeacher(Auth::id());
 
-        return view('teacher.students.index', compact('students'));
+        return view('teacher.students.index', [
+            'tab' => $tab,
+            'students' => $students,
+            'buyersCount' => $buyers->count(),
+            'buyers' => GroupPage::make($buyers, 'sahifa', 15),
+            'typeLabels' => StudentPaymentService::TYPE_LABELS,
+        ]);
     }
 
     public function show(TestAttempt $attempt)

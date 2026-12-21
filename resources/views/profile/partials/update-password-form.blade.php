@@ -1,9 +1,15 @@
+@php($hasPassword = $user->hasPassword())
 <section>
     <div class="set-head">
         <span class="set-head-icon is-mint"><i class="bi bi-shield-lock"></i></span>
         <div>
-            <h2>{{ __("Parolni o'zgartirish") }}</h2>
-            <p>{{ __("Hisobingiz xavfsiz bo'lishi uchun kamida 8 belgidan iborat, boshqa joyda ishlatilmagan parol tanlang.") }}</p>
+            @if ($hasPassword)
+                <h2>{{ __("Parolni o'zgartirish") }}</h2>
+                <p>{{ __("Hisobingiz xavfsiz bo'lishi uchun kamida 8 belgidan iborat, boshqa joyda ishlatilmagan parol tanlang.") }}</p>
+            @else
+                <h2>{{ __("Parol o'rnatish") }}</h2>
+                <p>{{ __("Siz Google orqali kirgansiz, shuning uchun hisobingizda parol yo'q. Parol o'rnatsangiz, email va parol bilan ham kira olasiz. Google orqali kirish ishlashda davom etadi.") }}</p>
+            @endif
         </div>
     </div>
 
@@ -12,11 +18,11 @@
         @method('put')
 
         <div class="set-fields">
-            @foreach ([
-                ['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => __('Joriy parol'), 'auto' => 'current-password'],
+            @foreach (array_filter([
+                $hasPassword ? ['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => __('Joriy parol'), 'auto' => 'current-password'] : null,
                 ['id' => 'update_password_password', 'name' => 'password', 'label' => __('Yangi parol'), 'auto' => 'new-password'],
                 ['id' => 'update_password_password_confirmation', 'name' => 'password_confirmation', 'label' => __('Yangi parolni takrorlang'), 'auto' => 'new-password'],
-            ] as $field)
+            ]) as $field)
                 <div class="set-field">
                     <label for="{{ $field['id'] }}">{{ $field['label'] }}</label>
                     <div class="set-input-wrap has-toggle">
@@ -36,9 +42,11 @@
         </div>
 
         <div class="set-actions">
-            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> {{ __('Parolni yangilash') }}</button>
+            <button type="submit" class="set-btn is-primary"><i class="bi bi-check2"></i> {{ $hasPassword ? __('Parolni yangilash') : __("Parol o'rnatish") }}</button>
             @if (session('status') === 'password-updated')
                 <span class="set-saved"><i class="bi bi-check-circle-fill"></i> {{ __('Parol yangilandi') }}</span>
+            @elseif (session('status') === 'password-set')
+                <span class="set-saved"><i class="bi bi-check-circle-fill"></i> {{ __("Parol o'rnatildi") }}</span>
             @endif
         </div>
     </form>

@@ -29,10 +29,10 @@ class TeacherController extends Controller
         $stats = $this->statisticsServ->overview($teacherId);
         $weeklyActivity = $this->statisticsServ->weeklyActivity($teacherId);
         $recentLessons = $lessonsEnabled ? $this->statisticsServ->recentLessons($teacherId) : collect();
-        $recentPurchases = $this->statisticsServ->recentPurchases($teacherId);
+        $recentSales = $this->statisticsServ->recentSales($teacherId);
         $typeLabels = StudentPaymentService::TYPE_LABELS;
 
-        return view('teacher_dashboard', compact('stats', 'weeklyActivity', 'recentLessons', 'recentPurchases', 'typeLabels'));
+        return view('teacher_dashboard', compact('stats', 'weeklyActivity', 'recentLessons', 'recentSales', 'typeLabels'));
     }
 
     /**

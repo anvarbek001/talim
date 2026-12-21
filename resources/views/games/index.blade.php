@@ -280,6 +280,7 @@
             'aiTitle' => __("SI bilan o'yin tuzish"),
             'aiText' => __("Mavzuni yozing — sun'iy intellekt bu o'yin uchun so'zlar, savollar va juftliklarni o'zi tayyorlab beradi."),
             'aiFeatures' => [__("Bir bosishda to'plam"), __("Sinf darajasiga moslash"), __("Tahrirlash imkoni")],
+            'aiFeature' => 'games',
             'aiLiveText' => __("To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi."),
         ])
 

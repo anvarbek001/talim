@@ -74,6 +74,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\YesNoController;
 use App\Http\Controllers\YesNoPlayController;
 use App\Http\Controllers\YoutubeAuthController;
+use App\Http\Controllers\YoutubeGuideController;
 use App\Models\PlatformClick;
 use Illuminate\Support\Facades\Route;
 
@@ -142,6 +143,9 @@ Route::middleware('auth')->group(function () {
 
     // Claude konnektori qo'llanmasi: kim ulay oladi va qanday ulanadi (o'ngdagi yumaloq tugma).
     Route::get('/claude-ulash', ClaudeGuideController::class)->middleware('platform')->name('claude-guide');
+
+    // Video dars uchun YouTube sozlamasi yo'riqnomasi (avval tashqi havola edi).
+    Route::get('/yoriqnoma/youtube', YoutubeGuideController::class)->middleware('platform')->name('guides.youtube');
 
     // O'z Claude API kalitini ulash — ulangan bo'lsa SI uning kaliti orqali ishlaydi.
     Route::controller(AiConnectionController::class)->middleware('claude.connect')->prefix('ai/connection')->name('ai-connection.')->group(function () {
@@ -349,6 +353,8 @@ Route::middleware(['auth'])->group(function () {
         Route::controller(AdminTeacherPayoutController::class)->prefix('teacher-payouts')->name('payouts.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/{teacher}', 'store')->name('store');
+            Route::patch('/requests/{payoutRequest}/paid', 'markRequestPaid')->name('requests.paid');
+            Route::patch('/requests/{payoutRequest}/reject', 'rejectRequest')->name('requests.reject');
         });
     });
 
@@ -393,6 +399,9 @@ Route::middleware(['auth'])->group(function () {
 
         // O'qituvchi hisobi: balans, to'ldirish, sotuvlardan daromad, berilgan pullar.
         Route::get('/teacher/wallet', [TeacherWalletController::class, 'index'])->name('teacher-wallet.index');
+        Route::post('/teacher/wallet/payout-requests', [TeacherWalletController::class, 'storePayoutRequest'])
+            ->middleware('throttle:10,1')
+            ->name('teacher-wallet.payout-requests.store');
 
         // O'quvchi o'qituvchilarni ko'radi va ularga shu yerdan obuna bo'ladi.
         Route::get('/student/teachers', [StudentTeacherController::class, 'index'])->name('student-teachers.index');

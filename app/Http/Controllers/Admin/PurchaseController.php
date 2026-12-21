@@ -35,7 +35,7 @@ class PurchaseController extends Controller implements HasMiddleware
         LanguageExamTest::class => 'Til imtihoni',
         User::class => "O'qituvchi obunasi",
         GroupPlan::class => 'Guruh tarifi',
-        GamePlan::class => 'Qiziqarli darslar obunasi',
+        GamePlan::class => "O'quv o'yinlari obunasi",
         AllAccessPlan::class => 'Premium paket',
     ];
 

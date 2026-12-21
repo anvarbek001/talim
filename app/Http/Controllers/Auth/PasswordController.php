@@ -15,8 +15,11 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        // Google orqali kirgan va hali parol o'rnatmagan foydalanuvchi joriy parolni bilmaydi.
+        $hasPassword = $request->user()->hasPassword();
+
         $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
+            'current_password' => $hasPassword ? ['required', 'current_password'] : ['nullable'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
@@ -24,6 +27,6 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return back()->with('status', 'password-updated');
+        return back()->with('status', $hasPassword ? 'password-updated' : 'password-set');
     }
 }

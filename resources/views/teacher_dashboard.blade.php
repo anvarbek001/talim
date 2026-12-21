@@ -27,14 +27,15 @@
             <div class="stat-card fade-up" style="animation-delay:.08s;">
                 <div class="stat-icon" style="background:var(--mint-soft);color:var(--mint);"><i class="bi bi-people"></i>
                 </div>
-                <div class="stat-num" data-count="{{ $stats['subscribers_count'] }}">0</div>
-                <div class="stat-lbl">{{ __('Obunachilarim') }}</div>
-                <div class="stat-delta {{ $stats['subscribers_delta'] > 0 ? 'up' : '' }}">
-                    @if ($stats['subscribers_delta'] > 0)
-                        <i class="bi bi-arrow-up-short"></i> {{ __('+:v1 shu oy', ['v1' => $stats['subscribers_delta']]) }}
+                <div class="stat-num" data-count="{{ $stats['buyers_count'] }}">0</div>
+                <div class="stat-lbl">{{ __('Xaridorlarim') }}</div>
+                <div class="stat-delta {{ $stats['sales_delta'] > 0 ? 'up' : '' }}">
+                    @if ($stats['sales_delta'] > 0)
+                        <i class="bi bi-arrow-up-short"></i> {{ __('+:v1 sotuv shu oy', ['v1' => $stats['sales_delta']]) }}
                     @else
-                        {{ __("Shu oy yangisi yo'q") }}
+                        {{ __("Shu oy sotuv yo'q") }}
                     @endif
+                    · {{ __('faol obunachi: :v1', ['v1' => $stats['subscribers_count']]) }}
                 </div>
             </div>
             <div class="stat-card fade-up" style="animation-delay:.14s;">
@@ -91,15 +92,16 @@
                 <div class="card fade-up" style="animation-delay:.16s;">
                     <div class="card-head">
                         <div class="card-title">{{ __('Haftalik faollik') }}</div>
-                        <span class="card-link" style="color:var(--muted);">{{ __('Testga urinishlar soni') }}</span>
+                        <span class="card-link" style="color:var(--muted);">{{ __('Testga urinishlar · :from–:to', ['from' => $weeklyActivity->first()['day'], 'to' => $weeklyActivity->last()['day']]) }}</span>
                     </div>
                     <div class="week-chart">
                         @foreach ($weeklyActivity as $i => $day)
-                            <div class="week-col">
+                            <div class="week-col" title="{{ $day['label'] }}, {{ $day['day'] }}: {{ trans_choice(':count ta urinish', $day['count']) }}">
+                                <div class="week-val">{{ $day['count'] }}</div>
                                 <div class="week-bar"
                                     style="height:{{ max(6, round($day['count'] / $maxWeeklyCount * 100)) }}%;animation-delay:{{ .05 + $i * .05 }}s;"
-                                    title="{{ trans_choice(':count ta urinish', $day['count']) }}"></div>
-                                <div class="week-lbl">{{ $day['label'] }}</div>
+                                    ></div>
+                                <div class="week-lbl">{{ $day['label'] }}<span>{{ $day['day'] }}</span></div>
                             </div>
                         @endforeach
                     </div>
@@ -110,26 +112,28 @@
             <div>
                 <div class="card fade-up" style="animation-delay:.14s;">
                     <div class="card-head">
-                        <div class="card-title">{{ __("So'nggi xaridlar") }}</div>
+                        <div class="card-title">{{ __("So'nggi sotuvlar") }}</div>
+                        <a href="{{ route('teacher-wallet.index') }}" class="card-link">{{ __("Barchasini ko'rish") }}</a>
                     </div>
 
-                    @forelse ($recentPurchases as $purchase)
+                    @forelse ($recentSales as $sale)
                         <div class="comment-row">
                             <div class="comment-avatar" style="background:var(--primary);">
-                                {{ mb_substr($purchase->user->name ?? '?', 0, 1) }}
+                                {{ mb_substr($sale->buyer->name ?? '?', 0, 1) }}
                             </div>
                             <div>
-                                <div class="comment-name">{{ $purchase->user->name ?? "O'chirilgan foydalanuvchi" }}</div>
+                                <div class="comment-name">{{ $sale->buyer->name ?? __("O'chirilgan foydalanuvchi") }}</div>
                                 <div class="comment-text">
-                                    <strong>{{ $typeLabels[$purchase->purchasable_type] ?? '' }}</strong> —
-                                    {{ $purchase->purchasable->title ?? '—' }}
-                                    ({{ __(":amount so'm", ['amount' => number_format($purchase->price, 0, '.', ' ')]) }})
+                                    <strong>{{ $typeLabels[$sale->purchasable_type] ?? '' }}</strong> —
+                                    {{ $sale->purchasable instanceof \App\Models\User ? __('Oylik obuna') : ($sale->purchasable->title ?? '—') }}
+                                    ({{ __(":amount so'm", ['amount' => number_format($sale->price, 0, '.', ' ')]) }})
                                 </div>
-                                <div class="comment-meta">{{ $purchase->created_at->diffForHumans() }}</div>
+                                <div class="comment-meta">{{ $sale->created_at->diffForHumans() }} ·
+                                    <span style="color:var(--mint);font-weight:700;">+{{ __(":amount so'm", ['amount' => number_format($sale->amount, 0, '.', ' ')]) }}</span></div>
                             </div>
                         </div>
                     @empty
-                        <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">{{ __("Hali xarid bo'lmagan.") }}</p>
+                        <p style="color:var(--muted);font-size:.88rem;padding:8px 0;">{{ __("Hali sotuv bo'lmagan.") }}</p>
                     @endforelse
                 </div>
 

@@ -38,6 +38,12 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
         'email',
         'password',
         'avatar',
+        'bio',
+        'teaching_subject',
+        'experience_years',
+        'telegram_url',
+        'instagram_url',
+        'youtube_url',
         'subscription_price',
         'google_id',
         'university_id',
@@ -69,7 +75,50 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
             'claude_api_key' => 'encrypted',
             'claude_connected_at' => 'datetime',
             'ai_trial_used_at' => 'datetime',
+            'password_set_at' => 'datetime',
+            'experience_years' => 'integer',
         ];
+    }
+
+    /**
+     * Parol har o'zgarganda "parol o'rnatilgan" deb belgilanadi. Google orqali yaratilgan
+     * hisobda tasodifiy parol bor — u yerda belgi keyin olib tashlanadi (GoogleAuthController).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->isDirty('password')) {
+                $user->password_set_at = now();
+            }
+        });
+    }
+
+    /**
+     * Foydalanuvchi o'zi parol o'rnatganmi. Google orqali kirganlarda parol yo'q —
+     * "Sozlamalar"da joriy parol so'ralmaydi, "Parol o'rnatish" ko'rsatiladi.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_set_at !== null;
+    }
+
+    /**
+     * O'qituvchining ommaviy sahifadagi ijtimoiy tarmoq havolalari (bo'shlari olib tashlangan).
+     *
+     * @return array<string, string>
+     */
+    public function socialLinks(): array
+    {
+        return array_filter([
+            'telegram' => $this->telegram_url,
+            'instagram' => $this->instagram_url,
+            'youtube' => $this->youtube_url,
+        ]);
+    }
+
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class, 'teacher_id');
     }
 
     /**

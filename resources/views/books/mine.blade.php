@@ -8,7 +8,7 @@
         <div class="page-head fade-up mine-head">
             <div>
                 <h1>{{ __('Kitoblarim') }}</h1>
-                <p class="page-sub">{{ __("Joylagan kitob va qo'llanmalaringiz shu yerda to'planadi.") }}</p>
+                <p class="page-sub">{{ __("Kitoblar — alohida joylanadigan va sotiladigan PDF'lar. Video darslarga biriktirilgan fayllar pastdagi \"Dars materiallari\" bo'limida.") }}</p>
             </div>
             <a href="{{ route('book') }}" class="btn-primary mine-add-btn">
                 <i class="bi bi-cloud-upload"></i> {{ __('Yangi kitob joylash') }}
@@ -36,7 +36,12 @@
                     <div class="mine-empty-title">{{ __('":v1" bo\'yicha kitob topilmadi', ['v1' => request('q')]) }}</div>
                 @else
                     <div class="mine-empty-title">{{ __('Hali kitob joylanmagan') }}</div>
-                    <div class="mine-empty-sub">{{ __("Birinchi kitobingizni joylab, o'quvchilaringizga yetkazing.") }}</div>
+                    <div class="mine-empty-sub">
+                        {{ __("Birinchi kitobingizni joylab, o'quvchilaringizga yetkazing.") }}
+                        @if ($lessonMaterials?->total())
+                            {{ __("Darslarga biriktirgan fayllaringiz pastda — \"Dars materiallari\"da.") }}
+                        @endif
+                    </div>
                     <a href="{{ route('book') }}" class="btn-primary">
                         <i class="bi bi-cloud-upload"></i> {{ __('Kitob joylash') }}
                     </a>
@@ -96,7 +101,41 @@
             </div>
             {{ $books->links() }}
         @endif
+
+        @if ($lessonMaterials?->total())
+            <div class="card fade-up lesson-materials" id="materiallar">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title"><i class="bi bi-paperclip"></i> {{ __('Dars materiallari') }}</div>
+                        <div class="lesson-materials-sub">{{ __("Video darslarga biriktirilgan fayllar. Ular dars bilan birga ochiladi, alohida sotilmaydi. O'zgartirish — \"Mening darslarim\" sahifasida.") }}</div>
+                    </div>
+                    <a href="{{ route('lessons.mine') }}" class="card-link">{{ __('Mening darslarim') }}</a>
+                </div>
+                <div class="lesson-materials-list">
+                    @foreach ($lessonMaterials as $material)
+                        <a href="{{ route('lesson-files.stream', $material) }}" target="_blank" rel="noopener" class="lesson-material">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <span class="lesson-material-name">{{ basename($material->lesson_file) }}</span>
+                            <span class="lesson-material-lesson">{{ $material->lesson?->title }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                {{ $lessonMaterials->links() }}
+            </div>
+        @endif
     </div>
+
+    <style>
+        .lesson-materials { margin-top: 22px; padding: 18px; }
+        .lesson-materials .card-title i { color: var(--primary); }
+        .lesson-materials-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+        .lesson-materials-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+        .lesson-material { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+        .lesson-material:hover { border-color: var(--primary); color: var(--text); }
+        .lesson-material i { grid-row: span 2; font-size: 1.3rem; color: var(--primary); }
+        .lesson-material-name { font-weight: 700; font-size: .86rem; overflow-wrap: anywhere; }
+        .lesson-material-lesson { font-size: .76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    </style>
 
     <style>
         .page-head {

@@ -14,6 +14,14 @@
         @if (session('success'))
             <div class="sub-alert sub-alert-success fade-up"><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</div>
         @endif
+        @if (session('warning'))
+            <div class="sub-alert sub-alert-warning fade-up"><i class="bi bi-exclamation-triangle-fill"></i> {{ session('warning') }}</div>
+        @elseif ($sectionsCount + $booksCount === 0)
+            <div class="sub-alert sub-alert-warning fade-up">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                {{ __("Sizda hozircha pullik bo'lim yoki kitob yo'q — bepul materiallar hammaga ochiq, shuning uchun obuna o'quvchiga qo'shimcha hech narsa ochmaydi. Obunani yoqishdan oldin bo'lim yoki kitobga narx qo'ying.") }}
+            </div>
+        @endif
 
         <div class="sub-grid">
             <div class="card fade-up sub-price-card">
@@ -50,7 +58,7 @@
                     <li>{{ __('Siz shu yerda oylik narxni belgilaysiz.') }}</li>
                     <li>{{ __("O'quvchi") }} <strong>{{ __('"O\'qituvchilar"') }}</strong> {{ __("bo'limida sizni topib, balansidan to'laydi. Pullik bo'lim yoki kitobingizni ochmoqchi bo'lganda ham obuna taklif qilinadi.") }}</li>
                     <li>{{ __('Obuna') }} <strong>{{ __('1 oy') }}</strong> {{ __("amal qiladi. Shu vaqt ichida o'quvchi sizning") }}
-                        <strong>{{ trans_choice(":v1 ta bo'lim", $sectionsCount, ['v1' => $sectionsCount]) }}</strong> {{ __('va') }} <strong>{{ trans_choice(':v1 ta kitobingizni', $booksCount, ['v1' => $booksCount]) }}</strong> {{ __("alohida to'lamasdan ochadi.") }}</li>
+                        <strong>{{ trans_choice(":v1 ta pullik bo'lim", $sectionsCount, ['v1' => $sectionsCount]) }}</strong> {{ __('va') }} <strong>{{ trans_choice(':v1 ta pullik kitobingizni', $booksCount, ['v1' => $booksCount]) }}</strong> {{ __("alohida to'lamasdan ochadi. Bepul materiallar obunasiz ham ochiq.") }}</li>
                     <li>{{ __("Muddat tugagach, o'quvchi obunani qayta sotib oladi.") }}</li>
                 </ol>
             </div>
@@ -258,6 +266,16 @@
         .sub-alert-success {
             background: var(--mint-soft);
             color: var(--mint);
+        }
+
+        .sub-alert-warning {
+            background: rgba(242, 169, 59, .14);
+            color: #B86E00;
+            border: 1px solid rgba(242, 169, 59, .4);
+        }
+
+        [data-theme="dark"] .sub-alert-warning {
+            color: #F2A93B;
         }
 
         @media (max-width: 900px) {

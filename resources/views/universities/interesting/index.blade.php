@@ -1,6 +1,6 @@
 @extends(auth()->user()->isUniversityUser() ? 'layouts.university' : 'layouts.teacher')
 
-@section('title', __('Qiziqarli darslar'))
+@section('title', __("O'quv o'yinlari"))
 @section('body')
     <style>
         .games-grid {
@@ -493,8 +493,8 @@
     <div class="page fade-up">
         <div class="page-head">
             <div>
-                <div class="greet-eyebrow">O'yinlar</div>
-                <h1>Qiziqarli darslar</h1>
+                <div class="greet-eyebrow">{{ __("O'yin bilan o'rganish") }}</div>
+                <h1>{{ __("O'quv o'yinlari") }}</h1>
                 <p class="page-sub">O'ynab o'rganing: o'quvchilar uchun turli usuldagi o'quv o'yinlari. To'plam yarating, QR kodni ko'rsating — o'quvchilar telefonidan o'ynaydi.</p>
             </div>
         </div>
@@ -503,6 +503,7 @@
             'aiTitle' => "SI bilan o'yinlarni tez tuzish",
             'aiText' => "Tez orada mavzu nomini yozishning o'zi kifoya bo'ladi — anagramma so'zlari, viktorina savollari va boshqa o'yinlar to'plamini sun'iy intellekt tayyorlaydi.",
             'aiFeatures' => ["Barcha o'yin turlari uchun", "Fan atamalaridan so'zlar", "Vaqtingizni tejaydi"],
+            'aiFeature' => 'games',
             'aiLiveText' => "To'plamni oching yoki yangisini yarating — to'plam sahifasidagi \"SI bilan to'ldirish\" blokiga mavzuni yozing, qolganini SI qiladi.",
         ])
 

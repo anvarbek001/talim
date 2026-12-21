@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Grade;
 use App\Models\Science;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ScienceGradeSeeder extends Seeder
@@ -41,8 +40,8 @@ class ScienceGradeSeeder extends Seeder
         }
 
         foreach (range(1, 11) as $i) {
-            Grade::firstOrCreate(['title' => $i . '-sinf']);
+            Grade::firstOrCreate(['title' => $i.'-sinf']);
         }
-        Grade::create(['title' => 'boshqa']);
+        Grade::firstOrCreate(['title' => Grade::GENERAL_TITLE]);
     }
 }

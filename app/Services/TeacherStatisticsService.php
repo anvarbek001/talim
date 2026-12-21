@@ -2,13 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Book;
-use App\Models\DtmTest;
-use App\Models\LanguageExamTest;
 use App\Models\Lesson;
 use App\Models\Purchase;
-use App\Models\Section;
-use App\Models\SertifikatTest;
 use App\Models\TeacherEarning;
 use App\Models\TestAttempt;
 use App\Models\User;
@@ -44,6 +39,9 @@ class TeacherStatisticsService
         $subscribersCount = $subscriberPurchases->filter(fn (Purchase $p) => $p->isActive())->count();
         $subscribersDelta = $subscriberPurchases->where('created_at', '>=', $monthStart)->count();
 
+        $buyersCount = TeacherEarning::where('teacher_id', $teacherId)->distinct()->count('buyer_id');
+        $salesDelta = TeacherEarning::where('teacher_id', $teacherId)->where('created_at', '>=', $monthStart)->count();
+
         $studentsCount = $this->teacherStudentServ->studentsForTeacher($teacherId)->count();
 
         $thisMonthRevenue = $this->netRevenue($teacherId, $monthStart, now());
@@ -57,6 +55,8 @@ class TeacherStatisticsService
             'lessons_delta' => $lessonsDelta,
             'subscribers_count' => $subscribersCount,
             'subscribers_delta' => $subscribersDelta,
+            'buyers_count' => $buyersCount,
+            'sales_delta' => $salesDelta,
             'students_count' => $studentsCount,
             'monthly_revenue' => $thisMonthRevenue,
             'revenue_delta_percent' => $revenueDeltaPercent,
@@ -68,7 +68,7 @@ class TeacherStatisticsService
      * testlariga topshirilgan urinishlar soni. "Ko'rishlar" o'rniga real
      * o'quvchi faolligini ko'rsatadi.
      *
-     * @return Collection<int, array{label: string, date: string, count: int}>
+     * @return Collection<int, array{label: string, day: string, date: string, count: int}>
      */
     public function weeklyActivity(int $teacherId): Collection
     {
@@ -87,6 +87,7 @@ class TeacherStatisticsService
 
                 return [
                     'label' => __(self::UZ_WEEKDAYS[$date->dayOfWeekIso]),
+                    'day' => $date->format('d.m'),
                     'date' => $date->format('Y-m-d'),
                     'count' => $byDay->get($date->format('Y-m-d'), collect())->count(),
                 ];
@@ -108,16 +109,17 @@ class TeacherStatisticsService
     }
 
     /**
-     * O'qituvchining kontenti (bo'lim/kitob/test) yoki o'ziga obunasi
-     * bo'yicha so'nggi xaridlar — "sharhlar" o'rniga real savdo oqimi.
+     * So'nggi sotuvlar — o'qituvchi hisobiga tushgan daromad yozuvlaridan ("Hisobim" bilan bir xil).
+     * Xarid yozuvi o'chirilsa yoki obuna yangilanib ustidan yozilsa ham sotuv yo'qolmaydi.
      *
-     * @return Collection<int, Purchase>
+     * @return Collection<int, TeacherEarning>
      */
-    public function recentPurchases(int $teacherId, int $limit = 5): Collection
+    public function recentSales(int $teacherId, int $limit = 5): Collection
     {
-        return $this->teacherPurchasesQuery($teacherId)
-            ->with(['user', 'purchasable'])
+        return TeacherEarning::where('teacher_id', $teacherId)
+            ->with(['buyer', 'purchasable'])
             ->latest()
+            ->latest('id')
             ->limit($limit)
             ->get();
     }
@@ -127,24 +129,6 @@ class TeacherStatisticsService
         return (int) TeacherEarning::where('teacher_id', $teacherId)
             ->whereBetween('created_at', [$from, $to])
             ->sum('amount');
-    }
-
-    /**
-     * Shu o'qituvchining sotiladigan kontenti (bo'lim/kitob/DTM/sertifikat/til
-     * imtihoni testi) yoki o'zining obunasi bo'yicha barcha xaridlar.
-     */
-    protected function teacherPurchasesQuery(int $teacherId)
-    {
-        $ownedIds = fn (string $model) => $model::select('id')->where('user_id', $teacherId);
-
-        return Purchase::where(function ($query) use ($teacherId, $ownedIds) {
-            $query->where(fn ($q) => $q->where('purchasable_type', Section::class)->whereIn('purchasable_id', $ownedIds(Section::class)))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', Book::class)->whereIn('purchasable_id', $ownedIds(Book::class)))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', DtmTest::class)->whereIn('purchasable_id', $ownedIds(DtmTest::class)))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', SertifikatTest::class)->whereIn('purchasable_id', $ownedIds(SertifikatTest::class)))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', LanguageExamTest::class)->whereIn('purchasable_id', $ownedIds(LanguageExamTest::class)))
-                ->orWhere(fn ($q) => $q->where('purchasable_type', User::class)->where('purchasable_id', $teacherId));
-        });
     }
 
     /**
