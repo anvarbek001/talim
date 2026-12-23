@@ -270,7 +270,7 @@ function tabsSetup(): array
     return compact('teacher', 'first', 'second');
 }
 
-test('my lessons shows section tabs and opens all sections by default', function () {
+test('my lessons shows section tabs and opens only the first section by default', function () {
     ['teacher' => $teacher, 'first' => $first, 'second' => $second] = tabsSetup();
 
     $this->actingAs($teacher)->get(route('lessons.mine'))
@@ -279,7 +279,7 @@ test('my lessons shows section tabs and opens all sections by default', function
         ->assertSee(route('lessons.mine', ['section' => $second->id]), false)
         ->assertSee(route('lessons.mine', ['section' => 'all']), false)
         ->assertSee('lesson-card-title">Misr piramidalari darsi', false)
-        ->assertSee('lesson-card-title">Amir Temur darsi', false);
+        ->assertDontSee('lesson-card-title">Amir Temur darsi', false);
 });
 
 test('clicking a section tab loads only that sections lessons', function () {

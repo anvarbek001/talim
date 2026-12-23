@@ -30,7 +30,7 @@
         '@type' => 'EducationalOrganization',
         'name' => 'DarsQil',
         'url' => rtrim(config('seo.url'), '/').'/',
-        'logo' => asset('favicon.ico'),
+        'logo' => asset('icons/icon-512.png'),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>
     @stack('jsonld')

@@ -48,7 +48,14 @@
     </div>
 
     <style>
-        .suggestion-btn { color: #F2A93B; }
+        .suggestion-btn { color: #F2A93B; animation: sg-blink 2.4s ease-in-out infinite; }
+        .suggestion-btn:hover, .suggestion-btn:focus-visible { animation-play-state: paused; opacity: 1; }
+        /* Tugma sekin "o'chib-yonib" turadi — foydalanuvchi uni sezishi uchun. */
+        @keyframes sg-blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(242, 169, 59, .45); }
+            50% { opacity: .35; box-shadow: 0 0 0 6px rgba(242, 169, 59, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) { .suggestion-btn { animation: none; } }
         .sg-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(8, 12, 28, .55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; }
         .sg-overlay[hidden] { display: none; }
         .sg-dialog { width: 100%; max-width: 500px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }

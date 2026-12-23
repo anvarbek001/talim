@@ -54,12 +54,16 @@ class LessonController extends Controller
         $q = trim((string) $request->query('q', ''));
         $sectionTabs = $this->lessonServ->lessonSectionTabs(Auth::id());
 
-        // Standart holatda ("Hammasi") barcha darslar bo'limlar bo'yicha guruhlab ko'rsatiladi;
-        // bo'lim tabi tanlansa — faqat shu bo'lim.
+        // Darslar ko'p bo'lsa sahifa sekinlashmasligi uchun standart holatda faqat birinchi
+        // bo'lim ochiladi; boshqa bo'lim — tabi bosilganda, hammasi — "Hammasi" bosilganda.
+        // Qidiruvda (bo'lim tanlanmagan bo'lsa) barcha bo'limlardan izlanadi.
         $requested = $request->query('section');
-        $activeSection = $requested !== null && $requested !== 'all' && $sectionTabs->contains('id', (int) $requested)
-            ? (int) $requested
-            : 'all';
+        $activeSection = match (true) {
+            $requested === 'all' => 'all',
+            $requested !== null && $sectionTabs->contains('id', (int) $requested) => (int) $requested,
+            $q !== '' || $sectionTabs->isEmpty() => 'all',
+            default => $sectionTabs->first()['id'],
+        };
 
         $filters = ['q' => $q];
         if ($activeSection !== 'all') {

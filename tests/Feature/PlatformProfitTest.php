@@ -139,7 +139,7 @@ test('old fully credited sales are corrected once and only with --apply', functi
     expect($teacher->fresh()->balance)->toBe(150000)
         ->and($subscription->fresh()->platform_amount)->toBe(-900);
 
-    $this->artisan('sales:correct-old --apply')->expectsOutputToContain("4500 so'm ayrildi")->assertSuccessful();
+    $this->artisan('sales:correct-old --apply')->expectsOutputToContain("4 500 so'm ayrildi")->assertSuccessful();
     $this->artisan('sales:correct-old --apply')->expectsOutputToContain("eski sotuv yo'q")->assertSuccessful();
 
     expect($teacher->fresh()->balance)->toBe(145500)

@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    @include('partials.favicon')
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@hasSection('title') @yield('title') — DarsQil @else OTM kabineti — DarsQil @endif</title>
 
@@ -82,7 +83,7 @@
                 <h1>{{ auth()->user()->name ?? '' }}</h1>
                 <div class="balance">
                     <p><span style="color: greenyellow;">Balans:</span> <span
-                            style="color:skyblue;">{{ auth()->user()->balance }}</span></p>
+                            style="color:skyblue;">{{ number_format((int) auth()->user()->balance, 0, '.', ' ') }} so'm</span></p>
                 </div>
             </div>
             <div class="topbar-right">

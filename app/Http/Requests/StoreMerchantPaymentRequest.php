@@ -35,8 +35,8 @@ class StoreMerchantPaymentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount.min' => 'Eng kamida :min so\'m to\'lash mumkin.',
-            'amount.max' => 'Eng ko\'pi bilan :max so\'m to\'lash mumkin.',
+            'amount.min' => 'Eng kamida '.number_format(ClickPaymentService::MIN_TOPUP_AMOUNT, 0, '.', ' ').' so\'m to\'lash mumkin.',
+            'amount.max' => 'Eng ko\'pi bilan '.number_format(self::MAX_AMOUNT, 0, '.', ' ').' so\'m to\'lash mumkin.',
         ];
     }
 }

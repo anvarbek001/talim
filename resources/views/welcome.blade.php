@@ -31,7 +31,7 @@
             'name' => 'DarsQil',
             'alternateName' => __("DarsQil — onlayn ta'lim platformasi"),
             'url' => rtrim(config('seo.url'), '/') . '/',
-            'logo' => asset('favicon.ico'),
+            'logo' => asset('icons/icon-512.png'),
             'description' => $seoDescription,
             'address' => [
                 '@type' => 'PostalAddress',

@@ -63,9 +63,9 @@ class CorrectOldTeacherSales extends Command
 
         if ($apply) {
             $this->clearStatistics();
-            $this->info("Balanslardan jami {$total} so'm ayrildi.");
+            $this->info('Balanslardan jami '.number_format($total, 0, '.', ' ')." so'm ayrildi.");
         } else {
-            $this->warn("Hech narsa o'zgarmadi. Jami {$total} so'm ayirish uchun: php artisan sales:correct-old --apply".($debt ? ' --debt' : ''));
+            $this->warn("Hech narsa o'zgarmadi. Jami ".number_format($total, 0, '.', ' ')." so'm ayirish uchun: php artisan sales:correct-old --apply".($debt ? ' --debt' : ''));
         }
 
         return self::SUCCESS;

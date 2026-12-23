@@ -16,7 +16,7 @@
 <meta name="robots" content="{{ $seoRobots }}">
 <meta name="author" content="{{ config('seo.site_name') }}">
 <link rel="canonical" href="{{ $seoUrl }}">
-<link rel="icon" href="{{ asset('favicon.ico') }}">
+@include('partials.favicon')
 <meta name="theme-color" content="#141B33">
 
 {{-- Google Search Console va Yandex Webmaster tasdiqlash kodlari (.env orqali kiritiladi) --}}
