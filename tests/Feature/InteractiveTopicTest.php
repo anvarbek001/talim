@@ -2,6 +2,7 @@
 
 use App\Enums\InteractiveTopic;
 use App\Models\User;
+use App\Support\InteractiveLabs;
 use App\Support\PeriodicTable;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -99,3 +100,88 @@ test('every reaction is balanced and involves its element', function () {
 
     expect($withReactions)->toBeGreaterThanOrEqual(30);
 });
+
+test('every lab opens for teachers and students with its script module', function (InteractiveTopic $topic) {
+    foreach (['teacher', 'student'] as $role) {
+        $this->actingAs(User::factory()->{$role}()->create())
+            ->get(route('interactive.show', $topic))
+            ->assertSuccessful()
+            ->assertSee('id="labData"', false)
+            ->assertSee($topic->label());
+    }
+
+    expect(public_path('js/interactive/labs/'.$topic->value.'.js'))->toBeFile();
+})->with(labTopics(...));
+
+test('lab controls start from a valid value', function (InteractiveTopic $topic) {
+    foreach (InteractiveLabs::for($topic)['controls'] as $control) {
+        match ($control['type']) {
+            'range' => expect($control['value'])->toBeGreaterThanOrEqual($control['min'])->toBeLessThanOrEqual($control['max']),
+            'choice' => expect(array_column($control['options'], 'value'))->toContain($control['value']),
+            default => expect($control['label'])->not->toBeEmpty(),
+        };
+    }
+})->with(labTopics(...));
+
+test('labs are fully translated into russian', function (InteractiveTopic $topic) {
+    app()->setLocale('ru');
+    $lab = InteractiveLabs::for($topic);
+    $texts = [$topic->label(), $topic->description(), $topic->science(), $lab['theory'], ...$lab['tasks'], ...array_values($lab['readouts']), ...array_column($lab['controls'], 'label'), ...array_column($lab['controls'], 'unit')];
+
+    foreach ($lab['controls'] as $control) {
+        array_push($texts, ...array_column($control['options'] ?? [], 'label'));
+    }
+    array_walk_recursive($lab['labels'], function (string $text) use (&$texts) {
+        $texts[] = $text;
+    });
+
+    foreach ($texts as $text) {
+        expect(looksUzbek($text))->toBeFalse($text);
+    }
+})->with(labTopics(...));
+
+test('the periodic table is fully translated into russian', function () {
+    $uzbek = PeriodicTable::elements();
+    app()->setLocale('ru');
+    $russian = PeriodicTable::elements();
+
+    foreach ($russian as $index => $element) {
+        expect($element['name'])->toMatch('/^\p{Cyrillic}+$/u')
+            ->and($element['uses'])->toMatch('/\p{Cyrillic}/u')
+            ->and(looksUzbek($element['uses']))->toBeFalse($element['uses'])
+            ->and($element['reactions'])->toHaveCount(count($uzbek[$index]['reactions']))
+            ->and(trans('elements.reactions', [], 'ru')[$element['symbol']] ?? [])->toHaveCount(count($element['reactions']));
+
+        foreach ($element['reactions'] as $reaction) {
+            expect($reaction['note'])->toMatch('/\p{Cyrillic}/u')
+                ->and(looksUzbek($reaction['note']))->toBeFalse($reaction['note']);
+        }
+    }
+});
+
+test('every topic is for grade seven or above and the list can be filtered by grade', function () {
+    foreach (InteractiveTopic::cases() as $topic) {
+        expect($topic->grades())->not->toBeEmpty()
+            ->and(min($topic->grades()))->toBeGreaterThanOrEqual(7)
+            ->and(max($topic->grades()))->toBeLessThanOrEqual(11);
+    }
+
+    $this->actingAs(User::factory()->student()->create())->get(route('interactive.index'))
+        ->assertSuccessful()
+        ->assertSee('data-grade="11"', false)
+        ->assertSee('data-grades="'.implode(' ', InteractiveTopic::Integral->grades()).'"', false);
+});
+
+/** Matnda tarjima qilinmagan (lotin harfli, uzun) so'z bormi: formula, birlik va manba muallifi (Micklin) bundan mustasno. */
+function looksUzbek(string $text): bool
+{
+    return preg_match("/(?<![A-Za-z':])[A-Z]?[a-z'‘’]{4,}/u", str_replace('Micklin', '', $text)) === 1;
+}
+
+/**
+ * @return list<InteractiveTopic>
+ */
+function labTopics(): array
+{
+    return array_values(array_filter(InteractiveTopic::cases(), fn (InteractiveTopic $topic) => $topic !== InteractiveTopic::PeriodicTable));
+}

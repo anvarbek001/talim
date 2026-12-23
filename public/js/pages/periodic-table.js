@@ -12,7 +12,7 @@ let atomViewer = null;
 let reactionPlayer = null;
 
 /* ----- Qidiruv va filtr ----- */
-const normalize = (text) => text.toLowerCase().replace(/[‘’ʻʼ`']/g, '');
+const normalize = (text) => text.toLowerCase().replace(/[‘’ʻʼ`']/g, '').replace(/ё/g, 'е');
 
 function matches(element, query) {
     const inCategory = !activeCategory

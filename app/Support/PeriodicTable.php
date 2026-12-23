@@ -378,7 +378,10 @@ ROWS;
      */
     public static function elements(): array
     {
-        return array_map(static function (string $line): array {
+        /** @var array{names?: array<string, string>, uses?: array<string, string>, reactions?: array<string, list<string>>} $texts */
+        $texts = app()->getLocale() === 'ru' ? trans('elements', [], 'ru') : [];
+
+        return array_map(static function (string $line) use ($texts): array {
             [$z, $symbol, $name, $mass, $category, $electronegativity, $melting, $boiling, $oxidation, $uses]
                 = explode('|', trim($line));
 
@@ -389,7 +392,7 @@ ROWS;
             return [
                 'z' => (int) $z,
                 'symbol' => $symbol,
-                'name' => $name,
+                'name' => $texts['names'][$symbol] ?? $name,
                 'mass' => $mass,
                 'category' => $category,
                 'electronegativity' => $electronegativity ?: null,
@@ -397,13 +400,17 @@ ROWS;
                 'boiling' => $boilingPoint,
                 'sublimes' => $sublimes,
                 'oxidation' => $oxidation === '' ? null : $oxidation,
-                'uses' => $uses,
+                'uses' => $texts['uses'][$symbol] ?? $uses,
                 'phase' => self::phase($meltingPoint, $boilingPoint),
                 ...self::position((int) $z),
                 'shells' => self::shells((int) $z),
                 'reactions' => array_map(
-                    static fn (array $reaction): array => [...self::parseEquation($reaction[0]), 'note' => $reaction[1]],
-                    self::REACTIONS[$symbol] ?? [],
+                    static fn (array $reaction, int $index): array => [
+                        ...self::parseEquation($reaction[0]),
+                        'note' => $texts['reactions'][$symbol][$index] ?? $reaction[1],
+                    ],
+                    $reactions = self::REACTIONS[$symbol] ?? [],
+                    array_keys($reactions),
                 ),
             ];
         }, preg_split('/\R/', trim(self::ROWS)));

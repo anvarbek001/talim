@@ -1,0 +1,54 @@
+/* Interaktiv laboratoriya sahifalari */
+.lab-back { font-size: .84rem; font-weight: 600; color: var(--primary); text-decoration: none; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+.lab-main { min-width: 0; }
+.lab-stage { position: relative; height: clamp(380px, 62vh, 580px); border-radius: 18px; overflow: hidden; background: #10142A; }
+.lab-stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.lab-stage.is-draggable canvas { cursor: grab; touch-action: none; }
+.lab-stage.is-draggable canvas:active { cursor: grabbing; }
+.lab-stage:fullscreen { height: 100vh; border-radius: 0; }
+.lab-message { position: absolute; inset: 0; margin: 0; padding: 24px; display: flex; align-items: center; justify-content: center; text-align: center; color: #E8ECFF; }
+.lab-message[hidden] { display: none; }
+.lab-tools { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.lab-tools button { width: 38px; height: 38px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1rem; cursor: pointer; }
+.lab-tools button[hidden] { display: none; }
+.lab-tools button:hover { background: rgba(255, 255, 255, .26); }
+.lab-tools button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lab-info { margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: var(--primary-soft); color: var(--text); font-size: .92rem; line-height: 1.55; }
+.lab-info strong { display: block; font-size: 1.02rem; }
+
+.lab-panel { margin: 0; padding: 18px; min-width: 0; }
+.lab-controls { display: grid; gap: 15px; }
+.lab-control[hidden] { display: none; }
+.lab-control label, .lab-control .lab-name { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: .86rem; font-weight: 600; color: var(--text); }
+.lab-control output { font-variant-numeric: tabular-nums; color: var(--primary); white-space: nowrap; }
+.lab-control input[type="range"] { width: 100%; height: 24px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.lab-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-options button { padding: 7px 11px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: .82rem; font-weight: 600; cursor: pointer; }
+.lab-options button[hidden] { display: none; }
+.lab-options button:hover { border-color: var(--primary); }
+.lab-options button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+[data-theme="dark"] .lab-options button[aria-pressed="true"] { color: #14121F; }
+.lab-control label.lab-toggle { justify-content: flex-start; align-items: center; margin: 0; cursor: pointer; }
+.lab-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.lab-control .btn-primary { width: 100%; }
+.lab-readouts { margin: 16px 0 0; }
+.lab-readouts:empty { display: none; }
+.lab-readouts div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .86rem; }
+.lab-readouts dt { font-weight: 400; color: var(--muted); }
+.lab-readouts dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.lab-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.lab-notes .card { margin: 0; }
+.lab-notes h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.lab-notes p, .lab-notes li { font-size: .92rem; line-height: 1.6; }
+.lab-notes p { margin: 0; }
+.lab-notes ol { margin: 0; padding-left: 20px; }
+.lab-notes li + li { margin-top: 6px; }
+.lab-notes .lab-formula { margin-bottom: 10px; font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+
+@media (max-width: 1100px) { .lab { grid-template-columns: minmax(0, 1fr) 290px; } }
+@media (max-width: 960px) {
+    .lab, .lab-notes { grid-template-columns: minmax(0, 1fr); }
+    .lab-stage { height: clamp(300px, 52vh, 460px); }
+}
