@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     // Video darslar hozircha o'chirilgan (config/features.php) — bu test
@@ -20,4 +22,16 @@ test('the student dashboard shows a subjects section linking to lessons and test
     $response->assertSee($lesson->science->title);
     $response->assertSee(route('student-lessons.teachers', $lesson->science), false);
     $response->assertSee(route('student-tests.index', ['science' => $lesson->science->id]), false);
+});
+
+test('the dashboard outputs its own page styles', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $html = $this->actingAs(User::factory()->student()->create())
+        ->get(route('student_dashboard'))
+        ->assertSuccessful()
+        ->getContent();
+
+    expect(Str::before($html, '</head>'))->toContain('.stats-grid {')
+        ->and(file_get_contents(public_path('css/layouts/student.css')))->not->toContain('@yield');
 });

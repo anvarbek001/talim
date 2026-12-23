@@ -17,15 +17,10 @@
         }
         moreBtn?.addEventListener('click', openSheet);
         sheetOverlay?.addEventListener('click', closeSheet);
-        const toggleBtn = document.getElementById('themeToggle');
+        // Tun/kun rejimi Sozlamalar sahifasida almashtiriladi, bu yerda faqat qo'llanadi.
         const saved = localStorage.getItem('darsqil-theme');
         if (saved) root.setAttribute('data-theme', saved);
 
-        toggleBtn.addEventListener('click', () => {
-            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-            localStorage.setItem('darsqil-theme', next);
-        });
     
         // Test vaqti: 1 soatdan ko'p bo'lsa "1:05:09", aks holda "05:09".
         window.formatTestTime = function(totalSeconds) {

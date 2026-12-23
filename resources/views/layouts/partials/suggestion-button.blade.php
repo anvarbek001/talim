@@ -5,7 +5,8 @@
 --}}
 <button type="button" class="icon-btn suggestion-btn" id="suggestionOpenBtn"
     title="{{ __('Taklif yoki kamchilik haqida xabar berish') }}" aria-haspopup="dialog">
-    <i class="bi bi-lightbulb"></i>
+    <i class="bi bi-lightbulb-fill"></i>
+    <span>{{ __('Taklif va kamchilik') }}</span>
 </button>
 
 @once
@@ -48,14 +49,15 @@
     </div>
 
     <style>
-        .suggestion-btn { color: #F2A93B; animation: sg-blink 2.4s ease-in-out infinite; }
-        .suggestion-btn:hover, .suggestion-btn:focus-visible { animation-play-state: paused; opacity: 1; }
-        /* Tugma sekin "o'chib-yonib" turadi — foydalanuvchi uni sezishi uchun. */
-        @keyframes sg-blink {
-            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(242, 169, 59, .45); }
-            50% { opacity: .35; box-shadow: 0 0 0 6px rgba(242, 169, 59, 0); }
+        /* Rangli fon: ko'zga tashlanadi, lekin yonib-o'chmaydi. */
+        .icon-btn.suggestion-btn { width: auto; gap: 7px; padding: 0 14px; border: 0; background: linear-gradient(120deg, #FFC145, #F2932B); color: #3A2200; font-weight: 700; }
+        .icon-btn.suggestion-btn:hover { color: #3A2200; filter: brightness(1.06); }
+        .suggestion-btn span { font-size: .84rem; white-space: nowrap; }
+        @media (max-width: 1320px) {
+            .icon-btn.suggestion-btn { width: 42px; padding: 0; }
+            .suggestion-btn span { display: none; }
         }
-        @media (prefers-reduced-motion: reduce) { .suggestion-btn { animation: none; } }
+        @media (max-width: 767px) { .icon-btn.suggestion-btn { width: 38px; } }
         .sg-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(8, 12, 28, .55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; }
         .sg-overlay[hidden] { display: none; }
         .sg-dialog { width: 100%; max-width: 500px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }

@@ -47,5 +47,10 @@
         .goal-day { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: .7rem; background: var(--bg-soft); color: var(--muted); }
         .goal-day.is-partial { background: var(--amber-soft); color: var(--amber); }
         .goal-day.is-reached { background: var(--mint); color: #fff; }
+        @media (max-width: 480px) {
+            .goal-widget:not(.is-compact) { flex-direction: column; align-items: stretch; gap: 12px; }
+            .goal-progress { min-width: 0; }
+            .goal-day { flex: 1 1 0; width: auto; min-width: 0; }
+        }
     </style>
 @endonce

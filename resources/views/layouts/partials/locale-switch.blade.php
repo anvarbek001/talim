@@ -9,4 +9,6 @@
     .locale-switch { display: inline-flex; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; overflow: hidden; height: 38px; }
     .locale-switch button { border: 0; background: transparent; color: inherit; font-weight: 700; font-size: .78rem; padding: 0 10px; cursor: pointer; opacity: .6; }
     .locale-switch button.is-active { background: var(--navy, #141b33); color: #fff; opacity: 1; cursor: default; }
+    /* Telefonda joy tejash: faqat almashtiriladigan til ko'rinadi. */
+    @media (max-width: 480px) { .locale-switch button.is-active { display: none; } }
 </style>

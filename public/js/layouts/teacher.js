@@ -19,15 +19,10 @@
             }
             moreBtn?.addEventListener('click', openSheet);
             sheetOverlay?.addEventListener('click', closeSheet);
-            const toggleBtn = document.getElementById('themeToggle');
+            // Tun/kun rejimi Sozlamalar sahifasida almashtiriladi, bu yerda faqat qo'llanadi.
             const saved = localStorage.getItem('darsqil-theme');
             if (saved) root.setAttribute('data-theme', saved);
 
-            toggleBtn.addEventListener('click', () => {
-                const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-                root.setAttribute('data-theme', next);
-                localStorage.setItem('darsqil-theme', next);
-            });
 
             // Animated count-up numbers
             document.querySelectorAll('.stat-num[data-count]').forEach(el => {

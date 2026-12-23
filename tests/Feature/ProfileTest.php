@@ -136,3 +136,12 @@ test('correct password must be provided to delete account', function () {
 
     $this->assertNotNull($user->fresh());
 });
+
+test('the theme is switched in the settings instead of the navbar', function (string $role) {
+    $user = User::factory()->{$role}()->create();
+
+    $this->actingAs($user)->get(route('profile.edit'))
+        ->assertSuccessful()
+        ->assertSee('id="settingsThemeToggle"', false)
+        ->assertDontSee('id="themeToggle"', false);
+})->with(['teacher', 'student']);

@@ -78,7 +78,8 @@
             const root = document.documentElement;
             const checkbox = document.getElementById('settingsThemeToggle');
 
-            checkbox.checked = root.getAttribute('data-theme') === 'dark';
+            // Layout skripti rejimni keyinroq qo'llaydi, shuning uchun saqlangan qiymat o'qiladi.
+            checkbox.checked = (localStorage.getItem('darsqil-theme') || root.getAttribute('data-theme')) === 'dark';
 
             checkbox.addEventListener('change', () => {
                 const next = checkbox.checked ? 'dark' : 'light';

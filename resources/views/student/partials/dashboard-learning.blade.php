@@ -77,5 +77,10 @@
     .learn-card-sub { font-size: .8rem; color: var(--muted); margin: 0; }
     .learn-link { border: 0; background: none; padding: 0; color: var(--primary); font-weight: 600; text-decoration: underline; }
     .learn-start { border: 0; border-radius: 10px; padding: 6px 14px; background: var(--primary); color: #fff; font-weight: 700; font-size: .8rem; }
-    @media (max-width: 720px) { .learn-grid { grid-template-columns: 1fr; } }
+    /* Tor ekranda kunlik maqsad butun qatorni egallaydi, qolgan kartalar sig'ganicha teriladi. */
+    @media (max-width: 1280px) {
+        .learn-grid { display: flex; flex-wrap: wrap; }
+        .learn-grid .learn-card { flex: 1 1 220px; min-width: 0; }
+        .learn-grid .goal-widget { flex: 1 1 100%; min-width: 0; }
+    }
 </style>

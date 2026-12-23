@@ -42,6 +42,10 @@
         </div>
 
         <div class="set-grid">
+            <div class="set-card fade-up" style="animation-delay:.05s;">
+                @include('profile.partials.theme-toggle')
+            </div>
+
             @if ($isTeacher)
                 <div class="set-card fade-up" style="animation-delay:.06s;">
                     @include('profile.partials.update-profile-information-form')
@@ -55,12 +59,6 @@
             <div class="set-card fade-up" style="animation-delay:.12s;">
                 @include('profile.partials.update-password-form')
             </div>
-
-            @unless ($isTeacher)
-                <div class="set-card fade-up" style="animation-delay:.15s;">
-                    @include('profile.partials.theme-toggle')
-                </div>
-            @endunless
 
             @if ($isTeacher)
                 <div class="set-card is-danger fade-up" style="animation-delay:.18s;">

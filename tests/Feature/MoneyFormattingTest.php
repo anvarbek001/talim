@@ -24,11 +24,11 @@ test('the university panel shows the balance formatted', function () {
         ->assertSee("1 250 000 so'm", false);
 });
 
-test('the suggestion button blinks slowly but respects reduced motion', function () {
+test('the suggestion button stands out with a coloured background and does not blink', function () {
     $this->actingAs(User::factory()->student()->create())->get(route('student_dashboard'))
         ->assertOk()
-        ->assertSee('animation: sg-blink 2.4s ease-in-out infinite', false)
-        ->assertSee('prefers-reduced-motion', false);
+        ->assertSee('.icon-btn.suggestion-btn { width: auto;', false)
+        ->assertDontSee('sg-blink', false);
 });
 
 test('every page links a real favicon including google-friendly 48px multiples', function () {

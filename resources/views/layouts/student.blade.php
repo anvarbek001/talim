@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}">
 
     <link rel="stylesheet" href="{{ asset('css/layouts/student.css') }}?v={{ @filemtime(public_path('css/layouts/student.css')) }}">
+    {{-- Sahifaning o'z uslublari. Statik CSS faylga ko'chirilmasin: Blade u yerda ishlamaydi. --}}
+    <style>@yield('styles')</style>
     @include('layouts.partials.ui-kit')
 </head>
 
@@ -113,11 +115,8 @@
                 <h1>{!! __('Salom, :name!', ['name' => trim(view('layouts.partials.user-name', ['name' => explode(' ', auth()->user()->name)[0], 'withBadge' => false])->render())]) !!}@include('layouts.partials.user-name', ['name' => '', 'onlyBadge' => true])</h1>
             </div>
             <div class="topbar-right">
+                    @include('layouts.partials.interactive-button')
                     @include('layouts.partials.locale-switch')
-                <button class="icon-btn theme-toggle" id="themeToggle" title="{{ __('Rejimni almashtirish') }}">
-                    <i class="bi bi-moon-stars-fill"></i>
-                    <i class="bi bi-sun-fill"></i>
-                </button>
                 @include('layouts.partials.suggestion-button')
                 @include('layouts.partials.account-menu')
             </div>

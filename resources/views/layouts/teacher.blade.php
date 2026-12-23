@@ -138,11 +138,8 @@
                     <h1>@include('layouts.partials.user-name', ['name' => auth()->user()->name])</h1>
                 </div>
                 <div class="topbar-right">
+                    @include('layouts.partials.interactive-button')
                     @include('layouts.partials.locale-switch')
-                    <button class="icon-btn theme-toggle" id="themeToggle" title="{{ __('Rejimni almashtirish') }}">
-                        <i class="bi bi-moon-stars-fill"></i>
-                        <i class="bi bi-sun-fill"></i>
-                    </button>
                     @include('layouts.partials.suggestion-button')
                     @include('layouts.partials.account-menu')
                 </div>

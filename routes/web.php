@@ -11,6 +11,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GamePlayController;
 use App\Http\Controllers\GroupInviteController;
 use App\Http\Controllers\GuestAiTrialController;
+use App\Http\Controllers\InteractiveTopicController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
@@ -194,6 +195,12 @@ Route::middleware(['auth'])->group(function () {
 
         // O'quvchi kabineti sahifalari.
         Route::middleware('role:student')->group(base_path('routes/student.php'));
+
+        // Interaktiv mavzular — o'qituvchi va o'quvchi uchun umumiy animatsiyalar.
+        Route::controller(InteractiveTopicController::class)->middleware('role:teacher,inspector,student')->prefix('interaktiv-mavzular')->name('interactive.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{topic}', 'show')->name('show');
+        });
 
     });
 
