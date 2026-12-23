@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\InteractiveScience;
 use App\Enums\InteractiveTopic;
 use App\Models\User;
 use App\Support\InteractiveLabs;
@@ -15,13 +16,28 @@ test('teachers and students can open the interactive topics', function (string $
 
     $this->actingAs($user)->get(route('interactive.index'))
         ->assertSuccessful()
-        ->assertSee(route('interactive.show', InteractiveTopic::PeriodicTable), false);
+        ->assertSee(route('interactive.science', InteractiveScience::Chemistry), false)
+        ->assertDontSee(route('interactive.show', InteractiveTopic::PeriodicTable), false);
 
     $this->actingAs($user)->get(route('interactive.show', InteractiveTopic::PeriodicTable))
         ->assertSuccessful()
         ->assertSee('data-z="118"', false)
         ->assertSee('id="ptData"', false);
 })->with(['teacher', 'student']);
+
+test('a science page lists only its own topics and each topic links back to it', function (InteractiveScience $science) {
+    $student = User::factory()->student()->create();
+    $response = $this->actingAs($student)->get(route('interactive.science', $science))->assertSuccessful();
+
+    expect($science->topics())->not->toBeEmpty();
+    foreach (InteractiveTopic::cases() as $topic) {
+        $link = '"'.route('interactive.show', $topic).'"';
+        $topic->science() === $science ? $response->assertSee($link, false) : $response->assertDontSee($link, false);
+    }
+
+    $this->actingAs($student)->get(route('interactive.show', $science->topics()[0]))
+        ->assertSee(route('interactive.science', $science), false);
+})->with(InteractiveScience::cases());
 
 test('the navbar links to the interactive topics in both cabinets', function () {
     $this->actingAs(User::factory()->student()->create())->get(route('student_dashboard'))
@@ -47,6 +63,8 @@ test('guests are redirected and unknown topics are not found', function () {
     $this->actingAs(User::factory()->student()->create())
         ->get('/interaktiv-mavzular/mavjud-emas')
         ->assertNotFound();
+
+    $this->get('/interaktiv-mavzular/fan/mavjud-emas')->assertNotFound();
 });
 
 test('the periodic table holds all 118 elements in unique positions', function () {
@@ -126,7 +144,7 @@ test('lab controls start from a valid value', function (InteractiveTopic $topic)
 test('labs are fully translated into russian', function (InteractiveTopic $topic) {
     app()->setLocale('ru');
     $lab = InteractiveLabs::for($topic);
-    $texts = [$topic->label(), $topic->description(), $topic->science(), $lab['theory'], ...$lab['tasks'], ...array_values($lab['readouts']), ...array_column($lab['controls'], 'label'), ...array_column($lab['controls'], 'unit')];
+    $texts = [$topic->label(), $topic->description(), $topic->science()->label(), $lab['theory'], ...$lab['tasks'], ...array_values($lab['readouts']), ...array_column($lab['controls'], 'label'), ...array_column($lab['controls'], 'unit')];
 
     foreach ($lab['controls'] as $control) {
         array_push($texts, ...array_column($control['options'] ?? [], 'label'));
@@ -166,7 +184,7 @@ test('every topic is for grade seven or above and the list can be filtered by gr
             ->and(max($topic->grades()))->toBeLessThanOrEqual(11);
     }
 
-    $this->actingAs(User::factory()->student()->create())->get(route('interactive.index'))
+    $this->actingAs(User::factory()->student()->create())->get(route('interactive.science', InteractiveScience::Mathematics))
         ->assertSuccessful()
         ->assertSee('data-grade="11"', false)
         ->assertSee('data-grades="'.implode(' ', InteractiveTopic::Integral->grades()).'"', false);

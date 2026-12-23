@@ -12,7 +12,7 @@
     <div class="page pt-page">
         <div class="page-head">
             <div>
-                <a href="{{ route('interactive.index') }}" class="pt-back"><i class="bi bi-arrow-left"></i> {{ __('Interaktiv mavzular') }}</a>
+                <a href="{{ route('interactive.science', $topic->science()) }}" class="pt-back"><i class="bi bi-arrow-left"></i> {{ $topic->science()->label() }}</a>
                 <h1>{{ $topic->label() }}</h1>
                 <p class="page-sub">{{ __('Elementni bosing: atomi, xossalari va reaksiyalari ochiladi.') }}</p>
             </div>

@@ -199,6 +199,7 @@ Route::middleware(['auth'])->group(function () {
         // Interaktiv mavzular — o'qituvchi va o'quvchi uchun umumiy animatsiyalar.
         Route::controller(InteractiveTopicController::class)->middleware('role:teacher,inspector,student')->prefix('interaktiv-mavzular')->name('interactive.')->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/fan/{science}', 'science')->name('science');
             Route::get('/{topic}', 'show')->name('show');
         });
 

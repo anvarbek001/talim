@@ -23,57 +23,17 @@ class InteractiveLabs
     use BiologyLabs, ChemistryLabs, GeographyLabs, MathematicsLabs, PhysicsLabs;
 
     /**
+     * Sozlamalar mavzu nomi bilan bir xil metodda: masalan, GasLaws => gasLaws().
+     *
      * @return Lab
      */
     public static function for(InteractiveTopic $topic): array
     {
-        return match ($topic) {
-            InteractiveTopic::Pendulum => self::pendulum(),
-            InteractiveTopic::Projectile => self::projectile(),
-            InteractiveTopic::Circuit => self::circuit(),
-            InteractiveTopic::Lens => self::lens(),
-            InteractiveTopic::FunctionGraph => self::functionGraph(),
-            InteractiveTopic::Solids => self::solids(),
-            InteractiveTopic::UnitCircle => self::unitCircle(),
-            InteractiveTopic::Cell => self::cell(),
-            InteractiveTopic::Dna => self::dna(),
-            InteractiveTopic::Heart => self::heart(),
-            InteractiveTopic::SolarSystem => self::solarSystem(),
-            InteractiveTopic::Seasons => self::seasons(),
-            InteractiveTopic::Volcano => self::volcano(),
-            InteractiveTopic::ChemicalBond => self::chemicalBond(),
-            InteractiveTopic::CrystalLattice => self::crystalLattice(),
-            InteractiveTopic::ReactionRate => self::reactionRate(),
-            InteractiveTopic::Electrolysis => self::electrolysis(),
-            InteractiveTopic::Neutralization => self::neutralization(),
-            InteractiveTopic::GasLaws => self::gasLaws(),
-            InteractiveTopic::InclinedPlane => self::inclinedPlane(),
-            InteractiveTopic::Waves => self::waves(),
-            InteractiveTopic::Induction => self::induction(),
-            InteractiveTopic::Pythagoras => self::pythagoras(),
-            InteractiveTopic::Vectors => self::vectors(),
-            InteractiveTopic::Derivative => self::derivative(),
-            InteractiveTopic::Probability => self::probability(),
-            InteractiveTopic::Photosynthesis => self::photosynthesis(),
-            InteractiveTopic::CellDivision => self::cellDivision(),
-            InteractiveTopic::Mendel => self::mendel(),
-            InteractiveTopic::Digestion => self::digestion(),
-            InteractiveTopic::AralSea => self::aralSea(),
-            InteractiveTopic::Climate => self::climate(),
-            InteractiveTopic::Atmosphere => self::atmosphere(),
-            InteractiveTopic::Plates => self::plates(),
-            InteractiveTopic::MassConservation => self::massConservation(),
-            InteractiveTopic::OrganicMolecules => self::organicMolecules(),
-            InteractiveTopic::Buoyancy => self::buoyancy(),
-            InteractiveTopic::Refraction => self::refraction(),
-            InteractiveTopic::Triangles => self::triangles(),
-            InteractiveTopic::Integral => self::integral(),
-            InteractiveTopic::Silkworm => self::silkworm(),
-            InteractiveTopic::Ecosystem => self::ecosystem(),
-            InteractiveTopic::Coordinates => self::coordinates(),
-            InteractiveTopic::WaterCycle => self::waterCycle(),
-            InteractiveTopic::PeriodicTable => throw new \InvalidArgumentException('Davriy jadvalning o\'z sahifasi bor.'),
-        };
+        if ($topic === InteractiveTopic::PeriodicTable) {
+            throw new \InvalidArgumentException('Davriy jadvalning o\'z sahifasi bor.');
+        }
+
+        return self::{lcfirst($topic->name)}();
     }
 
     /**

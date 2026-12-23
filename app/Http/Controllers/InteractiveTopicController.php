@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InteractiveScience;
 use App\Enums\InteractiveTopic;
 use App\Support\InteractiveLabs;
 use App\Support\PeriodicTable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
@@ -18,10 +18,19 @@ class InteractiveTopicController extends Controller
     {
         return view('interactive.index', [
             'layout' => $this->layoutFor($request),
-            'topicsByScience' => collect(InteractiveTopic::cases())
-                ->groupBy(fn (InteractiveTopic $topic): string => $topic->science())
-                ->map(fn (Collection $topics): Collection => $topics->sortBy(fn (InteractiveTopic $topic): int => min($topic->grades()))->values()),
-            'grades' => collect(InteractiveTopic::cases())->flatMap(fn (InteractiveTopic $topic): array => $topic->grades())->unique()->sort()->values(),
+            'sciences' => InteractiveScience::cases(),
+        ]);
+    }
+
+    public function science(Request $request, InteractiveScience $science): View
+    {
+        $topics = $science->topics();
+
+        return view('interactive.science', [
+            'layout' => $this->layoutFor($request),
+            'science' => $science,
+            'topics' => $topics,
+            'grades' => collect($topics)->flatMap(fn (InteractiveTopic $topic): array => $topic->grades())->unique()->sort()->values(),
         ]);
     }
 

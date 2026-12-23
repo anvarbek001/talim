@@ -299,4 +299,1492 @@ trait BiologyLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function microscope(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Preparat'), [
+                    'onion' => __("Piyoz po'sti"),
+                    'blood' => __('Odam qoni'),
+                    'infusoria' => __('Hovuz suvi'),
+                    'bacteria' => __('Bakteriyalar'),
+                ], 'onion'),
+                self::choice('eyepiece', __('Okulyar'), ['10' => '10×', '15' => '15×'], '10'),
+                self::choice('objective', __('Obyektiv'), ['4' => '4×', '10' => '10×', '40' => '40×'], '10'),
+                self::range('focus', __('Fokus vinti'), 0, 100, 1, 35),
+                self::button('auto', __("Aniq ko'rinishni topish")),
+            ],
+            'readouts' => [
+                'zoom' => __('Umumiy kattalashtirish'),
+                'field' => __("Ko'rish maydoni"),
+                'size' => __("Obyekt o'lchami"),
+                'image' => __('Tasvir'),
+            ],
+            'labels' => [
+                'micro' => __('μm'),
+                'sharp' => __('aniq'),
+                'blurry' => __('xira, vintni buring'),
+                'samples' => [
+                    'onion' => [__("Piyoz po'sti"), __("Zich joylashgan cho'ziq hujayralar, qobig'i va yadrosi ko'rinadi.")],
+                    'blood' => [__('Odam qoni'), __("Qizil hujayralar yadrosiz, oq hujayralarda yadro bo'yalib ko'rinadi.")],
+                    'infusoria' => [__('Infuzoriya'), __('Hovuz suvida tez suzadigan bir hujayrali hayvon.')],
+                    'bacteria' => [__('Bakteriyalar'), __("Juda mayda: 400 marta kattalashtirishda ham tayoqchalar arang ko'rinadi.")],
+                ],
+            ],
+            'theory' => __("Umumiy kattalashtirish okulyar va obyektiv kattalashtirishlari ko'paytmasiga teng. Kattalashtirish ortsa, ko'rish maydoni kichrayadi, shuning uchun ish kichik obyektivdan boshlanadi. Hujayralar bo'yalgan holda ko'rsatilgan, 40× obyektivdagi manzara haqiqiy nisbatlarda."),
+            'formula' => __('okulyar × obyektiv'),
+            'tasks' => [
+                __('Piyoz hujayrasini 40× da toping va fokuslang.'),
+                __('Qon hujayrasi piyoz hujayrasidan necha marta kichik?'),
+                __("Buyum oynasiga nega qoplag'ich oyna qo'yiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function microorganisms(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Organizm'), [
+                    'bacteria' => __('Bakteriya'),
+                    'fungus' => __("Zamburug'"),
+                    'algae' => __("Suvo'tlar"),
+                    'lichen' => __('Lishaynik'),
+                ], 'bacteria'),
+                self::range('temperature', __('Harorat'), 0, 80, 1, 37, '°C', ['kind' => ['bacteria']]),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'time' => __("O'tgan vaqt"),
+                'doubling' => __("Ikki marta ko'payish vaqti"),
+                'number' => __('Bakteriyalar soni'),
+                'food' => __('Oziqlanishi'),
+            ],
+            'labels' => [
+                'thousand' => __('ming'),
+                'million' => __('mln'),
+                'hours' => __('soat'),
+                'dying' => __("nobud bo'lmoqda"),
+                'sleeping' => __("ko'paymayapti"),
+                'log' => __('soni'),
+                'mycelium' => __('mitseliy (ildiz emas!)'),
+                'spores' => __('sporalar'),
+                'chlamydomonas' => __('xlamidomonada'),
+                'spirogyra' => __('spirogira'),
+                'algaeCell' => __("suvo't hujayralari"),
+                'fungusThread' => __("zamburug' iplari"),
+                'sugar' => __('organik modda beradi'),
+                'water' => __('suv va mineral tuz beradi'),
+                'stone' => __('tosh'),
+                'food' => [
+                    'bacteria' => __("ko'pi tayyor organik modda bilan"),
+                    'fungus' => __('tayyor organik modda bilan'),
+                    'algae' => __('fotosintez'),
+                    'lichen' => __('birgalikda, fotosintez orqali'),
+                ],
+                'kinds' => [
+                    'bacteria' => [
+                        __('Bakteriya'),
+                        __("Yadrosi yo'q bir hujayrali organizm. Qulay sharoitda taxminan 20 daqiqada ikkiga bo'linadi."),
+                    ],
+                    'fungus' => [
+                        __("Zamburug'"),
+                        __('Asosiy tanasi yer ostidagi mitseliy, biz teradigan qismi esa spora hosil qiluvchi meva tanasi.'),
+                    ],
+                    'algae' => [__("Suvo'tlar"), __("Ildizi, poyasi va bargi yo'q. Suvda fotosintez qilib, kislorod ajratadi.")],
+                    'lichen' => [
+                        __('Lishaynik'),
+                        __("Zamburug' va suvo'tning birgalikdagi hayoti (simbioz). Toza havo belgisi hisoblanadi."),
+                    ],
+                ],
+            ],
+            'theory' => __("Bakteriyalar soni geometrik progressiya bilan ortadi, keyin oziq tugashi sabab to'xtaydi. Sovuq ularni o'ldirmaydi, faqat sekinlashtiradi, qaynatish esa ko'pini nobud qiladi. Foydali turlari qatiq va ichaklarda, zararlilari kasallik keltirib chiqaradi. O'sish modeli taxminiy."),
+            'formula' => null,
+            'tasks' => [
+                __("4 °C va 37 °C dagi o'sishni solishtiring: muzlatgich nega kerak?"),
+                __("Bitta bakteriyadan 5 soatda nechta bo'ladi?"),
+                __("Zamburug' nega o'simlik emas?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function flower(): array
+    {
+        return [
+            'controls' => [
+                self::choice('mode', __("Ko'rinish"), ['parts' => __('Gul qismlari'), 'process' => __('Changlanish jarayoni')], 'process'),
+                self::choice('part', __('Qism'), [
+                    'petal' => __('Gultoj'),
+                    'sepal' => __('Kosacha'),
+                    'stamen' => __('Changchi'),
+                    'pistil' => __("Urug'chi"),
+                    'ovary' => __('Tuguncha'),
+                ], 'stamen'),
+                self::choice('way', __('Changlanish'), ['insect' => __('Hasharot bilan'), 'wind' => __('Shamol bilan'), 'self' => __("O'zidan")], 'insect'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => ['stage' => __('Rivojlanish bosqichi'), 'way' => __('Usulga misol'), 'result' => __('Natija')],
+            'labels' => [
+                'fruit' => __("tugunchadan meva, urug'kurtakdan urug'"),
+                'ways' => [
+                    'insect' => __("olma, g'o'za, beda"),
+                    'wind' => __("makkajo'xori, terak, yong'oq"),
+                    'self' => __("bug'doy, no'xat"),
+                ],
+                'parts' => [
+                    'petal' => [__('Gultoj'), __('Yorqin rangi va hidi hasharotlarni jalb qiladi.')],
+                    'sepal' => [__('Kosacha'), __("G'unchani ochilguncha himoya qiladi.")],
+                    'stamen' => [__('Changchi'), __("Changdonida chang donachalari yetiladi, ichida erkak jinsiy hujayralar hosil bo'ladi.")],
+                    'pistil' => [__("Urug'chi"), __('Tumshuqcha, ustuncha va tugunchadan iborat.')],
+                    'ovary' => [__('Tuguncha'), __("Ichida urug'kurtak bor, urug'lanishdan keyin mevaga aylanadi.")],
+                ],
+                'stages' => [
+                    [__('Changlanish'), __("Chang donachasi urug'chi tumshuqchasiga tushadi.")],
+                    [
+                        __('Chang nayi'),
+                        __("Chang donachasi unib, nay ustuncha orqali tugunchaga o'sadi. Nayda ikki sperm hujayra bor."),
+                    ],
+                    [__("Qo'sh urug'lanish"), __("Bir sperm tuxum hujayra bilan, ikkinchisi markaziy hujayra bilan qo'shiladi.")],
+                    [__("Meva va urug'"), __("Gultoj quriydi, tuguncha mevaga, urug'kurtak urug'ga aylanadi.")],
+                ],
+            ],
+            'theory' => __("Changlanish va urug'lanish ikki xil jarayon: avval chang tumshuqchaga tushadi, keyin jinsiy hujayralar qo'shiladi. Qo'sh urug'lanish faqat gulli o'simliklarga xos: undan murtak va oziq zaxirasi (endosperm) hosil bo'ladi. Uni 1898-yilda S. Navashin kashf etgan."),
+            'formula' => null,
+            'tasks' => [
+                __('Shamol bilan changlanadigan gullar nega xira va hidsiz?'),
+                __("Asalarilar yo'qolsa, hosil bilan nima bo'ladi?"),
+                __("Olma mevasining danagi va eti gulning qaysi qismidan hosil bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function germination(): array
+    {
+        return [
+            'controls' => [
+                self::range('water', __('Tuproq namligi'), 0, 100, 5, 60, '%'),
+                self::range('temperature', __('Harorat'), 0, 45, 1, 24, '°C'),
+                self::toggle('air', __('Tuproqda havo bor'), true),
+                self::toggle('light', __("Yorug'lik tushishi"), true),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'day' => __('Kun'),
+                'stage' => __('Rivojlanish bosqichi'),
+                'speed' => __("O'sish tezligi"),
+                'light' => __('Rangi'),
+            ],
+            'labels' => [
+                'green' => __("yashil, xlorofill hosil bo'ladi"),
+                'pale' => __("oqish, fotosintez yo'q"),
+                'day' => __('-kun'),
+                'reasons' => [
+                    'dry' => __('suv yetishmaydi'),
+                    'flood' => __("suv ko'p, urug' nafas ololmaydi"),
+                    'air' => __("havo (kislorod) yo'q"),
+                    'cold' => __('juda sovuq'),
+                    'hot' => __('juda issiq'),
+                ],
+                'stages' => [
+                    [__("Urug' bo'kadi"), __("Suv shimib kattalashadi, po'sti yoriladi, fermentlar ishga tushadi.")],
+                    [__('Ildizcha chiqadi'), __("Birinchi bo'lib ildizcha o'sadi va suv shima boshlaydi.")],
+                    [__("Poyacha ko'tariladi"), __('Egilgan poyacha tuproqni yorib chiqadi.')],
+                    [__("Urug'pallalar ochiladi"), __("Nihol hali urug'dagi zaxira hisobiga yashaydi.")],
+                    [__('Chin barglar'), __("Yorug'likda fotosintez boshlanadi, nihol mustaqil oziqlanadi.")],
+                ],
+            ],
+            'theory' => __("Unish uchun suv, kislorod va mos harorat kerak. Yorug'lik ko'pchilik urug'larga unish uchun shart emas, lekin keyin fotosintez uchun zarur. Rasmda loviya ko'rsatilgan, muddatlar taxminiy."),
+            'formula' => null,
+            'tasks' => [
+                __("Yorug'likni o'chirib unib ko'ring: nihol qanday bo'ldi?"),
+                __('Dehqonlar ekishdan keyin qatqaloqni nega yumshatadi?'),
+                __('Chigit necha gradusda ekiladi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function stomata(): array
+    {
+        return [
+            'controls' => [
+                self::range('light', __("Yorug'lik tushishi"), 0, 100, 5, 80, '%'),
+                self::range('water', __('Tuproqdagi suv'), 0, 100, 5, 70, '%'),
+                self::range('heat', __('Harorat'), 5, 50, 1, 25, '°C'),
+                self::range('humidity', __('Havo namligi'), 10, 100, 5, 40, '%'),
+                self::range('wind', __('Shamol'), 0, 15, 1, 3, 'm/s'),
+            ],
+            'readouts' => [
+                'stomata' => __("Og'izchalar"),
+                'water' => __("Bug'lanish"),
+                'gas' => __('CO₂ kirishi'),
+                'state' => __("O'simlik holati"),
+            ],
+            'labels' => [
+                'closed' => __('yopiq'),
+                'open' => __('ochiq'),
+                'unit' => __('g/(m²·soat)'),
+                'stops' => __("to'xtab qolgan"),
+                'goes' => __('davom etmoqda'),
+                'wilts' => __("so'lmoqda"),
+                'normal' => __('yaxshi holatda'),
+            ],
+            'theory' => __("Og'izchani ikki yopuvchi hujayra ochib-yopadi: suvga to'lsa egilib, tirqish ochiladi. U orqali CO₂ kiradi, kislorod va suv bug'i chiqadi. Bug'lanish suvni naylar bo'ylab yuqoriga tortadi va bargni sovitadi. Suv kam bo'lsa, og'izchalar yopiladi, fotosintez ham sekinlashadi. Raqamlar taxminiy."),
+            'formula' => null,
+            'tasks' => [
+                __("Eng ko'p bug'lanish bo'ladigan sharoitni tanlang."),
+                __('Saksovul bargi nega juda mayda?'),
+                __("Jazirama tushda og'izchalar nega yopiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function protozoa(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Hayvon turi'), ['amoeba' => __('Amyoba'), 'paramecium' => __('Tufelka'), 'euglena' => __('Yashil evglena')], 'amoeba'),
+                self::choice('light', __("Yorug'lik qayerdan"), ['left' => __('Chapdan'), 'right' => __("O'ngdan")], 'right'),
+                self::button('split', __("Bo'linib ko'payish")),
+            ],
+            'readouts' => [
+                'movement' => __("Harakat a'zosi"),
+                'feeding' => __('Oziqlanishi'),
+                'size' => __("O'lchami"),
+                'eaten' => __('Yedi'),
+            ],
+            'labels' => [
+                'split' => __("hujayra ikkiga bo'linadi"),
+                'kinds' => [
+                    'amoeba' => [
+                        __('soxta oyoqlar'),
+                        __("bakteriya va suvo'tlarni qamrab oladi"),
+                        __('0,2–0,5 mm'),
+                        __('Amyoba'),
+                        __("Doimiy shakli yo'q. Oziqni soxta oyoqlari bilan o'rab, hazm vakuolasida hazm qiladi."),
+                    ],
+                    'paramecium' => [
+                        __('kipriklar'),
+                        __('bakteriyalarni kiprikchalar bilan haydaydi'),
+                        __('0,1–0,3 mm'),
+                        __('Tufelka'),
+                        __('Ikki yadrosi va ikki qisqaruvchi vakuolasi bor, ortiqcha suvni chiqaradi.'),
+                    ],
+                    'euglena' => [
+                        __('xivchin'),
+                        __("yorug'da fotosintez, qorong'ida tayyor modda"),
+                        __('≈ 0,05 mm'),
+                        __('Yashil evglena'),
+                        __("Qizil ko'zchasi bilan yorug'likni sezib, unga tomon suzadi."),
+                    ],
+                ],
+            ],
+            'theory' => __("Bir hujayrali organizmda barcha hayotiy jarayonni bitta hujayra bajaradi: harakatlanadi, oziqlanadi, nafas oladi va ko'payadi. Qisqaruvchi vakuola ortiqcha suvni haydaydi. Noqulay sharoitda ko'pchiligi sista hosil qiladi. Bezgak plazmodiysi va ichburug' amyobasi kasallik qo'zg'atadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Evglenaga yorug'likni boshqa tomondan bering."),
+                __("Evglena nega ham o'simlikka, ham hayvonga o'xshaydi?"),
+                __('Ariq suvini nega qaynatib ichish kerak?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function vertebrateHearts(): array
+    {
+        return [
+            'controls' => [
+                self::choice('animal', __('Hayvon turi'), [
+                    'fish' => __('Baliq'),
+                    'frog' => __('Baqa'),
+                    'reptile' => __('Kaltakesak'),
+                    'bird' => __('Qush'),
+                    'mammal' => __('Sutemizuvchi'),
+                ], 'fish'),
+                self::range('speed', __('Yurak urishi'), 20, 200, 10, 70, __('1/min')),
+            ],
+            'readouts' => [
+                'chambers' => __('Yurak kameralari'),
+                'circles' => __('Qon aylanish doiralari'),
+                'blood' => __('Tanaga boradigan qon'),
+                'warm' => __('Tana harorati'),
+            ],
+            'labels' => [
+                'atrium' => __("bo'lmacha"),
+                'ventricle' => __('qorincha'),
+                'gills' => __('jabra'),
+                'lungs' => __("o'pka"),
+                'lungsSkin' => __("o'pka va teri"),
+                'body' => __('tana'),
+                'view' => __("old tomondan ko'rinish, sxema"),
+                'animals' => [
+                    'fish' => [
+                        __('Baliq'),
+                        __("arterial (jabradan o'tgan)"),
+                        __("o'zgaruvchan"),
+                        __('Yurak faqat venoz qonni haydaydi: jabra, keyin darrov tana.'),
+                    ],
+                    'frog' => [
+                        __('Baqa'),
+                        __('aralash qon'),
+                        __("o'zgaruvchan"),
+                        __("Ikki doira paydo bo'ladi, lekin bitta qorinchada qon aralashadi. Teri orqali ham nafas oladi."),
+                    ],
+                    'reptile' => [
+                        __('Kaltakesak'),
+                        __('qisman aralash'),
+                        __("o'zgaruvchan"),
+                        __("Qorinchada chala to'siq bor. Timsohda to'siq to'liq, yurak 4 kamerali."),
+                    ],
+                    'bird' => [
+                        __('Qush'),
+                        __('arterial'),
+                        __('doimiy, 40–42 °C'),
+                        __("Qon aralashmaydi, to'qimalarga ko'p kislorod boradi, uchish uchun energiya yetarli."),
+                    ],
+                    'mammal' => [
+                        __('Sutemizuvchi'),
+                        __('arterial'),
+                        __('doimiy, 36–39 °C'),
+                        __("To'rt kamerali yurak, ikki to'liq ajralgan doira. Odamda ham shunday."),
+                    ],
+                ],
+            ],
+            'theory' => __("Umurtqalilar quruqlikka chiqqani sari yurak kameralari ko'payadi va kislorodli qon kislorodsizidan ajraladi. Qushlar va sutemizuvchilarda qon aralashmaydi, moddalar almashinuvi jadal, shuning uchun tana harorati doimiy. Qizil — kislorodga boy, ko'k — kam, binafsha — aralash qon."),
+            'formula' => null,
+            'tasks' => [
+                __('Baqa va qush qonidagi farqni toping.'),
+                __('Kaltakesak nega ertalab oftobda isinadi?'),
+                __("Baliq yuragidan qanday qon o'tadi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function metamorphosis(): array
+    {
+        return [
+            'controls' => [
+                self::choice('animal', __('Hayvon turi'), ['frog' => __('Baqa'), 'butterfly' => __('Kapalak'), 'locust' => __('Chigirtka')], 'frog'),
+                self::range('stage', __('Rivojlanish bosqichi'), 1, 5, 1, 1),
+                self::toggle('play', __("Avtomatik o'tish"), true),
+            ],
+            'readouts' => [
+                'stage' => __('Rivojlanish bosqichi'),
+                'breathing' => __('Nafas olishi'),
+                'days' => __('Davomiyligi'),
+                'type' => __('Rivojlanish turi'),
+            ],
+            'labels' => [
+                'types' => ['frog' => __('metamorfoz bilan'), 'butterfly' => __("to'liq o'zgarish"), 'locust' => __("chala o'zgarish")],
+                'stages' => [
+                    'frog' => [
+                        [__('Tuxum (uvildiriq)'), __("Suvga qo'yiladi, shilimshiq qobiq himoya qiladi."), '—', __('1–2 hafta')],
+                        [
+                            __('Itbaliq'),
+                            __("Baliqqa o'xshaydi: dumi, tashqi jabralari bor, yuragi 2 kamerali."),
+                            __('jabra'),
+                            __('3–5 hafta'),
+                        ],
+                        [
+                            __('Orqa oyoqlar chiqadi'),
+                            __("Jabralari yopiladi, o'pka rivojlana boshlaydi."),
+                            __("jabra, keyin o'pka"),
+                            __('3–4 hafta'),
+                        ],
+                        [__('Old oyoqlar, dum qisqaradi'), __('Quruqlikka chiqa boshlaydi.'), __("o'pka va teri"), __('1–2 hafta')],
+                        [
+                            __('Voyaga yetgan baqa'),
+                            __('3 kamerali yurak, hasharotlar bilan oziqlanadi.'),
+                            __("o'pka va teri"),
+                            __('bir necha yil'),
+                        ],
+                    ],
+                    'butterfly' => [
+                        [__('Tuxum'), __("Barg ostiga qo'yiladi."), '—', __('4–10 kun')],
+                        [
+                            __('Qurt (lichinka)'),
+                            __("Ko'p yeydi, bir necha marta po'st tashlaydi. Ekinlarga zarar yetkazishi mumkin."),
+                            __('traxeya'),
+                            __('2–5 hafta'),
+                        ],
+                        [__("G'umbak"), __('Harakatsiz, ichida tana butunlay qayta quriladi.'), __('traxeya'), __('1–3 hafta')],
+                        [
+                            __('Voyaga yetgan kapalak'),
+                            __('Gul sharbati bilan oziqlanadi, gullarni changlatadi.'),
+                            __('traxeya'),
+                            __('2–4 hafta'),
+                        ],
+                    ],
+                    'locust' => [
+                        [__('Tuxumlar'), __("Ko'zachada, tuproqda qishlaydi."), '—', __('bir necha oy')],
+                        [__('Kichik lichinka'), __("Voyaga yetganiga o'xshaydi, lekin qanotsiz."), __('traxeya'), __('1–2 hafta')],
+                        [
+                            __('Katta lichinka'),
+                            __("Har po'st tashlaganda kattalashadi, qanot boshlang'ichlari ko'rinadi."),
+                            __('traxeya'),
+                            __('2–3 hafta'),
+                        ],
+                        [
+                            __('Voyaga yetgan chigirtka'),
+                            __("Qanotli, to'da bo'lib uchib, ekinlarga katta zarar yetkazadi."),
+                            __('traxeya'),
+                            __('1–2 oy'),
+                        ],
+                    ],
+                ],
+            ],
+            'theory' => __("To'liq o'zgarishda (kapalak, pashsha, qo'ng'iz) g'umbak bosqichi bor va lichinka voyaga yetganiga o'xshamaydi. Chala o'zgarishda (chigirtka, suvarak) g'umbak bo'lmaydi. Baqaning itbalig'i ajdodlari suvda yashaganini eslatadi. Muddatlar tur va haroratga bog'liq."),
+            'formula' => null,
+            'tasks' => [
+                __('Ipak qurti qaysi turga kiradi?'),
+                __("G'umbak bosqichi nega foydali?"),
+                __('Itbaliq va baqa nega bir-biri bilan oziq uchun raqobat qilmaydi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function muscles(): array
+    {
+        return [
+            'controls' => [
+                self::toggle('move', __("Qo'lni harakatlantirish"), true),
+                self::range('angle', __('Bukilish burchagi'), 0, 140, 5, 60, '°'),
+                self::range('load', __("Qo'ldagi yuk"), 0, 12, 1, 3, 'kg'),
+                self::button('rest', __('Dam olish')),
+            ],
+            'readouts' => [
+                'biceps' => __('Ikki boshli muskul'),
+                'triceps' => __('Uch boshli muskul'),
+                'load' => __("Yuk og'irligi"),
+                'force' => __('Muskul kuchi'),
+                'fatigue' => __('Charchash'),
+            ],
+            'labels' => [
+                'contracted' => __('qisqargan'),
+                'relaxed' => __("bo'shashgan"),
+                'bicepsName' => __('ikki boshli (bukuvchi)'),
+                'tricepsName' => __('uch boshli (yozuvchi)'),
+                'elbow' => __("tirsak bo'g'imi"),
+            ],
+            'theory' => __("Muskul faqat torta oladi, itara olmaydi, shuning uchun bo'g'imda ikki qarama-qarshi muskul ishlaydi. Muskul tirsakka juda yaqin birikkan, shu sabab u yuk og'irligidan taxminan 8 marta katta kuch beradi, lekin qo'l tez va keng harakat qiladi. Hisobda yelka 32 cm, birikish joyi 4 cm deb olingan."),
+            'formula' => 'F · 4 cm = P · 32 cm',
+            'tasks' => [
+                __('5 kg yukda muskul qancha kuch beradi?'),
+                __("Qaysi muskul qo'lni yozadi?"),
+                __('Charchagan muskulga nega dam kerak?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function blood(): array
+    {
+        return [
+            'controls' => [
+                self::choice('view', __("Ko'rinish"), ['cells' => __('Qon tarkibi'), 'group' => __('Qon quyish')], 'cells'),
+                self::choice('part', __('Qism'), [
+                    'red' => __('Eritrotsitlar'),
+                    'white' => __('Leykotsitlar'),
+                    'plate' => __('Trombotsitlar'),
+                    'plasma' => __('Plazma'),
+                ], 'red'),
+                self::choice('donor', __('Donor'), ['O' => 'I (0)', 'A' => 'II (A)', 'B' => 'III (B)', 'AB' => 'IV (AB)'], 'A'),
+                self::choice('donorRh', __('Donor rezusi'), ['plus' => 'Rh+', 'minus' => 'Rh−'], 'plus'),
+                self::choice('patient', __('Bemor'), ['O' => 'I (0)', 'A' => 'II (A)', 'B' => 'III (B)', 'AB' => 'IV (AB)'], 'AB'),
+                self::choice('patientRh', __('Bemor rezusi'), ['plus' => 'Rh+', 'minus' => 'Rh−'], 'plus'),
+            ],
+            'readouts' => [
+                'donor' => __('Donor qoni'),
+                'patient' => __('Bemor qoni'),
+                'antibodies' => __('Bemor plazmasidagi antitanalar'),
+                'result' => __('Eritrotsit quyish'),
+            ],
+            'labels' => [
+                'none' => __("yo'q"),
+                'yes' => __('mumkin'),
+                'no' => __('mumkin emas'),
+                'donorTitle' => __('donor'),
+                'patientTitle' => __('bemor'),
+                'goodTitle' => __('Mos'),
+                'goodText' => __("Bemorda donor eritrotsitlariga qarshi antitana yo'q."),
+                'badTitle' => __('Mos emas'),
+                'badText' => __('Antitanalar eritrotsitlarni bir-biriga yopishtiradi (agglutinatsiya), bu hayot uchun xavfli.'),
+                'parts' => [
+                    'red' => [
+                        __('Eritrotsitlar'),
+                        __("Gemoglobin yordamida kislorod tashiydi. 1 mm³ da 4–5 mln, 120 kun yashaydi, yadrosi yo'q."),
+                    ],
+                    'white' => [__('Leykotsitlar'), __('Mikroblardan himoya qiladi. 1 mm³ da 4–9 ming, yadrosi bor.')],
+                    'plate' => [__('Trombotsitlar'), __("Qon ivishini ta'minlaydi, yarani berkitadi.")],
+                    'plasma' => [__('Plazma'), __('Qonning suyuq qismi (55%): 90% suv, oqsil, tuz, glukoza.')],
+                ],
+            ],
+            'theory' => __("Eritrotsitda A (uchburchak) va B (kvadrat) antigenlari bo'lishi mumkin. Plazmada esa o'zida yo'q antigenga qarshi antitana (α yoki β) bor. Uchrashsa, eritrotsitlar yopishadi. I (0) Rh− eritrotsitlarini hammaga, IV (AB) Rh+ odamga hammadan quyish mumkin deb hisoblanadi, lekin shifoxonada avval bir xil guruh tanlanadi va albatta sinov o'tkaziladi."),
+            'formula' => null,
+            'tasks' => [
+                __('II (A) Rh− bemorga kimlar qon bera oladi?'),
+                __('I (0) Rh− ni donor qilib, hamma bemorni tekshiring.'),
+                __("O'z qon guruhingizni nega bilish kerak?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function breathing(): array
+    {
+        return [
+            'controls' => [
+                self::choice('view', __("Ko'rinish"), ['chest' => __("Ko'krak qafasi"), 'alveoli' => __('Alveola')], 'chest'),
+                self::choice('activity', __('Organizm holati'), ['rest' => __('Tinch'), 'walk' => __('Yurish'), 'run' => __('Yugurish')], 'rest'),
+            ],
+            'readouts' => [
+                'phase' => __('Hozir'),
+                'rate' => __('Nafas tezligi'),
+                'volume' => __("O'pkadagi havo"),
+                'minute' => __("1 daqiqada o'tadigan havo"),
+                'air' => __('Havo tarkibi'),
+            ],
+            'labels' => [
+                'inhale' => __('nafas olish'),
+                'exhale' => __('nafas chiqarish'),
+                'perMinute' => __('marta/min'),
+                'diaphragm' => __('diafragma'),
+                'capillary' => __('kapillyar: venoz qon → arterial qon'),
+            ],
+            'theory' => __("O'pkaning o'z muskuli yo'q. Diafragma pastga tushib, qovurg'alar ko'tarilganda ko'krak hajmi ortadi, bosim pasayadi va havo kiradi. Alveola devori bir qavat hujayradan iborat, gazlar diffuziya bilan o'tadi: kislorod qonga, karbonat angidrid havoga. Raqamlar o'rtacha."),
+            'formula' => null,
+            'tasks' => [
+                __('Yugurishda bir daqiqalik havo necha marta ortadi?'),
+                __('1 daqiqada nechta nafas olishingizni sanang.'),
+                __("Chekish alveolalarga qanday ta'sir qiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function kidney(): array
+    {
+        return [
+            'controls' => [
+                self::range('water', __('Kuniga ichilgan suv'), 0.5, 6, 0.5, 2, 'l'),
+                self::range('sweat', __('Terlash'), 0, 3, 0.5, 0.5, 'l'),
+            ],
+            'readouts' => [
+                'filtrate' => __('Sutkada filtrlanadi'),
+                'returned' => __('Qonga qaytadi'),
+                'urine' => __('Siydik'),
+                'colour' => __('Rangi'),
+                'hormone' => __('Suvni ushlovchi gormon'),
+            ],
+            'labels' => [
+                'dark' => __("to'q sariq, suv iching"),
+                'clear' => __('deyarli rangsiz'),
+                'normal' => __('och sariq'),
+                'more' => __("ko'p ajraladi"),
+                'less' => __('kam ajraladi'),
+                'middle' => __("me'yorda"),
+                'water' => __('suv'),
+                'sugar' => __('glukoza'),
+                'urea' => __('mochevina'),
+                'salt' => __('tuzlar'),
+                'glomerulus' => __('kapillyar koptokcha'),
+                'tubule' => __('nefron kanalchasi'),
+            ],
+            'theory' => __("Har buyrakda 1 mln ga yaqin nefron bor. Koptokchada qon bosim ostida filtrlanadi: suv, glukoza, tuz va mochevina o'tadi, hujayra va oqsillar qoladi. Kanalchada glukozaning hammasi va suvning 99% i qonga qaytadi, mochevina esa chiqarib yuboriladi. Siydik hajmi soddalashtirib hisoblangan."),
+            'formula' => null,
+            'tasks' => [
+                __('Issiq kunda siydik nega kamayadi?'),
+                __('Siydikda glukoza topilsa, bu nimani bildiradi?'),
+                __('Buyraklarni asrash uchun nima qilish kerak?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function skin(): array
+    {
+        return [
+            'controls' => [
+                self::range('temperature', __('Havo harorati'), -10, 45, 1, 38, '°C'),
+                self::range('sport', __('Jismoniy yuklama'), 0, 3, 1, 0),
+            ],
+            'readouts' => [
+                'vessels' => __('Teri qon tomirlari'),
+                'sweat' => __('Terlash miqdori'),
+                'hair' => __('Tuklar'),
+                'body' => __('Tana harorati'),
+                'loss' => __('Issiqlik'),
+            ],
+            'labels' => [
+                'wide' => __('kengaygan, teri qizaradi'),
+                'narrow' => __('toraygan, teri oqaradi'),
+                'normal' => __('odatdagi kenglikda'),
+                'hour' => __('soat'),
+                'little' => __("deyarli yo'q"),
+                'raised' => __('tik turibdi'),
+                'flat' => __('yotiq'),
+                'lose' => __("ko'proq chiqariladi"),
+                'save' => __('tejaladi'),
+                'balance' => __('muvozanatda'),
+                'epidermis' => __('epidermis'),
+                'dermis' => __('derma'),
+                'fat' => __("yog' qavati"),
+            ],
+            'theory' => __("Tana harorati doimiy — taxminan 36,6 °C. Issiqda teri tomirlari kengayib, issiqlikni chiqaradi, ter bug'lanib sovitadi. Sovuqda tomirlar torayadi, tuklar ko'tariladi, muskullar titrab issiqlik hosil qiladi. Havo 40 °C atrofida va nam bo'lsa, ter bug'lanmaydi va issiq urishi mumkin."),
+            'formula' => null,
+            'tasks' => [
+                __("Haroratni −5 °C qiling va uch o'zgarishni toping."),
+                __("Saratonda nega ko'proq suv ichish kerak?"),
+                __('Issiq urganda birinchi yordam qanday?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function reflex(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Harakat'), ['knee' => __('Tizza refleksi'), 'hot' => __('Issiq buyum'), 'conscious' => __('Ongli harakat')], 'hot'),
+                self::range('slow', __("Ko'rsatish tezligi"), 0.5, 2, 0.1, 1, '×'),
+                self::button('start', __("Qo'zg'atish")),
+            ],
+            'readouts' => [
+                'step' => __('Rivojlanish bosqichi'),
+                'time' => __('Haqiqiy vaqt'),
+                'center' => __('Markaz'),
+                'speed' => __('Impuls tezligi'),
+            ],
+            'labels' => [
+                'wait' => __('kutilmoqda'),
+                'cord' => __('orqa miya'),
+                'brain' => __('bosh miya'),
+                'fast' => __('120 m/s gacha'),
+                'sense' => __('sezuvchi neyron'),
+                'inter' => __('oraliq neyron, markaz'),
+                'motor' => __('harakatlantiruvchi neyron'),
+                'start' => [
+                    'knee' => [__('Tizza refleksi'), __("Pay urilganda boldir oldinga ko'tariladi. Bunda oraliq neyron qatnashmaydi.")],
+                    'hot' => [__('Issiqdan tortish'), __("Og'riq sezilishidan oldinroq qo'l tortiladi.")],
+                    'conscious' => [__('Ongli harakat'), __("To'pni ko'rib ushlash uchun signal bosh miyaga boradi, shuning uchun sekinroq.")],
+                ],
+                'steps' => [
+                    [__('Retseptor'), __("Ta'sirni sezib, uni nerv impulsiga aylantiradi.")],
+                    [__('Sezuvchi neyron'), __('Impulsni markazga olib boradi.')],
+                    [__('Nerv markazi'), __('Signal qayta ishlanadi va buyruq beriladi.')],
+                    [__('Harakatlantiruvchi neyron'), __('Buyruqni muskulga yetkazadi.')],
+                    [__("Ishchi a'zo"), __('Muskul qisqaradi.')],
+                ],
+            ],
+            'theory' => __("Refleks — nerv tizimi ishtirokida ta'sirga javob. Yoy besh qismdan iborat: retseptor, sezuvchi neyron, markaz, harakatlantiruvchi neyron, ishchi a'zo. Bittasi uzilsa, refleks yo'qoladi. Himoya reflekslari orqa miya orqali o'tadi, miya haqida xabarni keyinroq oladi."),
+            'formula' => null,
+            'tasks' => [
+                __('Issiq buyum va ongli harakat vaqtini solishtiring.'),
+                __("Shifokor nega tizzaga bolg'acha bilan uradi?"),
+                __("Chizg'ich tashlab, o'z reaksiyangizni o'lchang."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function eye(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sight', __("Ko'rish qobiliyati"), ['normal' => __("Normal ko'rish"), 'near' => __("Yaqindan ko'rish"), 'far' => __("Uzoqdan ko'rish")], 'normal'),
+                self::toggle('glasses', __("Ko'zoynak"), false),
+                self::range('distance', __('Buyumgacha masofa'), 0.3, 10, 0.1, 5, 'm'),
+                self::range('light', __("Yorug'lik"), 0, 100, 5, 50, '%'),
+            ],
+            'readouts' => [
+                'image' => __('Tasvir'),
+                'pupil' => __('Qorachiq'),
+                'lens' => __('Gavhar'),
+                'glasses' => __('Kerakli linza'),
+                'flip' => __("To'r pardada"),
+            ],
+            'labels' => [
+                'sharp' => __("to'r pardada, aniq"),
+                'before' => __("to'r parda oldida, xira"),
+                'behind' => __("to'r parda orqasida, xira"),
+                'thick' => __('qavariqroq'),
+                'thin' => __('yassiroq'),
+                'none' => __('kerak emas'),
+                'concave' => __('sochuvchi (−)'),
+                'convex' => __("yig'uvchi (+)"),
+                'flip' => __('teskari va kichraygan'),
+                'retina' => __("to'r parda"),
+                'lensName' => __('gavhar'),
+            ],
+            'theory' => __("Yorug'lik shox parda va gavharda sinib, to'r pardada teskari tasvir hosil qiladi, miya uni to'g'rilab qabul qiladi. Yaqin buyumga qaraganda gavhar qavariqlashadi (akkomodatsiya). Yaqindan ko'radigan ko'z cho'ziqroq, uzoqdan ko'radigan kaltaroq bo'ladi. Qorachiq yorug'da torayadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Yaqindan ko'rishni tanlab, ko'zoynak taqing."),
+                __("Oynaga qarab, chiroqni yoqing: qorachiq qanday o'zgardi?"),
+                __('Telefonga qancha masofadan qarash kerak?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function ear(): array
+    {
+        return [
+            'controls' => [
+                self::range('pitch', __('Tovush balandligi (past → yuqori)'), 0, 9, 1, 5),
+                self::range('loud', __('Tovush qattiqligi'), 10, 130, 5, 60, 'dB'),
+            ],
+            'readouts' => [
+                'frequency' => __('Chastota'),
+                'place' => __("Chig'anoqda sezadigan joy"),
+                'loudness' => __("Quloqqa ta'siri"),
+                'time' => __('Xavfsiz vaqt'),
+            ],
+            'labels' => [
+                'tip' => __('uchida'),
+                'middle' => __("o'rtasida"),
+                'base' => __('asosida'),
+                'pain' => __("og'riq, parda yirtilishi mumkin"),
+                'harm' => __('eshitishga zarar'),
+                'quiet' => __('past tovush'),
+                'safe' => __('xavfsiz'),
+                'never' => __('mumkin emas'),
+                'hour' => __('soat'),
+                'any' => __('cheklanmagan'),
+                'outer' => __('tashqi quloq'),
+                'middleEar' => __("o'rta quloq"),
+                'inner' => __('ichki quloq'),
+            ],
+            'theory' => __("Tovush quloq pardasini tebratadi, uchta eshitish suyakchasi (bolg'acha, sandon, uzangi) tebranishni kuchaytirib, chig'anoqqa uzatadi. Suyuqlikdagi to'lqin tukli hujayralarni qo'zg'atadi, ular nerv impulsi hosil qiladi. Bu hujayralar qayta tiklanmaydi. Odam 20 Hz dan 20 000 Hz gacha eshitadi."),
+            'formula' => null,
+            'tasks' => [
+                __('Naushnikda 100 dB ni qancha tinglash mumkin?'),
+                __("Past va yuqori tovush chig'anoqning qayerida seziladi?"),
+                __('Samolyotda quloq nega bitadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function immunity(): array
+    {
+        return [
+            'controls' => [
+                self::choice('scene', __('Vaziyat'), [
+                    'first' => __('Birinchi marta yuqish'),
+                    'again' => __('Qayta yuqish (30-kun)'),
+                    'vaccine' => __('Emlash, keyin yuqish'),
+                ], 'first'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'day' => __('Kun'),
+                'virus' => __('Viruslar'),
+                'antibody' => __('Antitanalar'),
+                'health' => __('Odam ahvoli'),
+            ],
+            'labels' => [
+                'many' => __("ko'p"),
+                'few' => __('kam'),
+                'none' => __("yo'q"),
+                'ill' => __('kasal'),
+                'well' => __('yaxshi'),
+                'dayAxis' => __('kunlar'),
+                'virusName' => __('virus miqdori'),
+                'antibodyName' => __('antitana miqdori'),
+                'scenes' => [
+                    'first' => [__('Birinchi uchrashuv'), __("Antitana 5–7 kunda paydo bo'ladi, virus bungacha ko'payib ulguradi.")],
+                    'again' => [
+                        __('Xotira ishlaydi'),
+                        __("Xotira hujayralari 1–2 kunda ko'p antitana ishlab chiqaradi. Birinchi kasallik ko'rsatilmagan."),
+                    ],
+                    'vaccine' => [__('Emlash'), __('Zararsizlantirilgan mikrob (kulrang) kasal qilmaydi, lekin xotira hosil qiladi.')],
+                ],
+            ],
+            'theory' => __("Leykotsitlar mikroblarni yutadi (fagotsitoz, I. Mechnikov kashf etgan). Limfotsitlar esa har bir mikrobga mos antitana ishlab chiqaradi. Xotira hujayralari yillab saqlanadi, emlash shunga asoslangan. Egri chiziqlar jarayonni taxminiy ko'rsatadi, kasallikka qarab farq qiladi."),
+            'formula' => null,
+            'tasks' => [
+                __('Birinchi va qayta yuqishda virus miqdorini solishtiring.'),
+                __('Gripp emlashi nega har yili kerak?'),
+                __('Zardob va vaksina nima bilan farq qiladi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function insulin(): array
+    {
+        return [
+            'controls' => [
+                self::choice('state', __('Organizm'), ['healthy' => __("Sog'lom"), 'type1' => __('1-tur diabet'), 'type2' => __('2-tur diabet')], 'healthy'),
+                self::button('eat', __('Shirinlik yeyish')),
+                self::toggle('shot', __('Insulin ukoli (1-tur)'), false),
+                self::toggle('sport', __('Jismoniy harakat'), false),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'sugar' => __('Qondagi glukoza'),
+                'insulin' => __('Insulin'),
+                'glucagon' => __('Glukagon'),
+                'state' => __('Qand darajasi'),
+            ],
+            'labels' => [
+                'none' => __("yo'q"),
+                'high' => __("ko'p"),
+                'low' => __('kam'),
+                'veryHigh' => __('juda yuqori'),
+                'above' => __("me'yordan yuqori"),
+                'below' => __("me'yordan past"),
+                'normal' => __("me'yorda"),
+                'blood' => __('qon'),
+                'pancreas' => __('oshqozon osti bezi'),
+                'liver' => __('jigar (glikogen)'),
+                'cells' => __('muskul hujayralari'),
+                'hours' => __('soat'),
+                'glucose' => __('glukoza'),
+                'insulinName' => __('insulin'),
+            ],
+            'theory' => __("Insulin hujayralarga glukozani o'tkazadigan «kalit»: qand ortsa ajraladi va uni pasaytiradi. Qand kamaysa, glukagon jigardagi glikogenni parchalatadi. 1-tur diabetda insulin ishlab chiqarilmaydi, 2-turda hujayralar uni yomon sezadi. Bu soddalashtirilgan o'quv modeli, davolash bo'yicha maslahat emas."),
+            'formula' => null,
+            'tasks' => [
+                __("Sog'lom va 1-tur holatda shirinlik yeb ko'ring."),
+                __("Jismoniy harakat egri chiziqni qanday o'zgartiradi?"),
+                __('Boshqa qaysi gormonlarni bilasiz?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function proteinSynthesis(): array
+    {
+        return [
+            'controls' => [
+                self::toggle('mutation', __('DNKda mutatsiya'), false),
+                self::range('speed', __("Ko'rsatish tezligi"), 0.5, 2, 0.1, 1, '×'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'phase' => __('Rivojlanish bosqichi'),
+                'codon' => __('Kodon (iRNK)'),
+                'amino' => __('Aminokislota'),
+                'protein' => __('Oqsil zanjiri'),
+            ],
+            'labels' => [
+                'stop' => __('stop-kodon'),
+                'nucleus' => __('yadro'),
+                'polymerase' => __('RNK-polimeraza'),
+                'dna' => __('DNK'),
+                'rna' => __('iRNK'),
+                'ribosome' => __('ribosoma'),
+                'trna' => __('tRNK aminokislota olib keladi'),
+                'phases' => [
+                    [__('Transkripsiya'), __("Yadroda DNKning bir zanjiridan iRNK nusxa olinadi. RNKda T o'rniga U bo'ladi.")],
+                    [
+                        __('Translyatsiya'),
+                        __("Ribosoma iRNKni uchtadan harf (kodon) qilib o'qiydi, tRNK mos aminokislotani keltiradi."),
+                    ],
+                    [__('Tayyor oqsil'), __("Stop-kodonda zanjir ajraladi va o'z shakliga buraladi.")],
+                ],
+            ],
+            'theory' => __("Genetik kod uch harfli: har uch nukleotid bitta aminokislotani bildiradi. Hammasi bo'lib 64 kodon, 20 aminokislota bor, shuning uchun bir aminokislotaga bir necha kodon to'g'ri keladi. Kod deyarli barcha tirik mavjudotlarda bir xil. DNKdagi bitta o'zgarish oqsilni o'zgartirishi mumkin."),
+            'formula' => __('DNK → iRNK → oqsil'),
+            'tasks' => [
+                __('DNK: TAC–GGA. iRNK va antikodonlarni yozing.'),
+                __("Mutatsiyani yoqing: qaysi aminokislota o'zgardi?"),
+                __('300 nukleotidli gen nechta aminokislotani kodlaydi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function enzymes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('enzyme', __('Ferment'), [
+                    'amylase' => __("Amilaza (so'lak)"),
+                    'pepsin' => __('Pepsin (oshqozon)'),
+                    'catalase' => __('Katalaza (jigar)'),
+                ], 'amylase'),
+                self::range('temperature', __('Harorat'), 0, 80, 1, 37, '°C'),
+                self::range('ph', __('Muhit pH'), 0, 14, 0.1, 6.8),
+                self::range('amount', __('Substrat miqdori'), 1, 30, 1, 12),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'speed' => __('Reaksiya tezligi'),
+                'state' => __('Ferment holati'),
+                'reaction' => __('Reaksiya'),
+                'best' => __('Eng qulay sharoit'),
+                'made' => __('Parchalangan molekulalar'),
+            ],
+            'labels' => [
+                'broken' => __('denaturatsiya, shakli buzilgan'),
+                'slow' => __('sekin, lekin buzilmagan'),
+                'works' => __('ishlayapti'),
+                'curve' => __("tezlikning harorat va pH ga bog'liqligi"),
+                'reactions' => [
+                    'amylase' => __('kraxmal → maltoza'),
+                    'pepsin' => __('oqsil → peptidlar'),
+                    'catalase' => '2H₂O₂ → 2H₂O + O₂',
+                ],
+            ],
+            'theory' => __('Ferment — biologik katalizator, asosan oqsil. Substrat uning faol markaziga kalit qulfga tushgandek mos keladi. Ferment reaksiyada sarflanmaydi. Yuqori haroratda oqsil shakli buziladi (denaturatsiya) va tiklanmaydi, sovuqda esa faqat sekinlashadi. Egri chiziqlar soddalashtirilgan.'),
+            'formula' => null,
+            'tasks' => [
+                __('Pepsinni pH 7 da sinang: nima uchun ishlamaydi?'),
+                __("Nonni uzoq chaynasangiz, nega shirin bo'ladi?"),
+                __('Kir yuvish kukunidagi fermentlar nega 40 °C da ishlatiladi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function osmosis(): array
+    {
+        return [
+            'controls' => [
+                self::choice('view', __("Ko'rinish"), ['cell' => __('Hujayra eritmada'), 'membrane' => __('Membrana')], 'cell'),
+                self::choice('cell', __('Hujayra'), ['animal' => __('Eritrotsit'), 'plant' => __("O'simlik hujayrasi")], 'animal'),
+                self::range('outside', __('Tashqi eritmada tuz'), 0, 2, 0.1, 0.9, '%'),
+            ],
+            'readouts' => [
+                'solution' => __('Eritma'),
+                'water' => __('Suv harakati'),
+                'cell' => __('Hujayra holati'),
+                'energy' => __('Energiya (ATF)'),
+            ],
+            'labels' => [
+                'hyper' => __('gipertonik'),
+                'hypo' => __('gipotonik'),
+                'iso' => __('izotonik'),
+                'burst' => __('yorildi (gemoliz)'),
+                'no' => __('sarflanmaydi'),
+                'energies' => __('faqat faol tashishda'),
+                'waterName' => __('suv molekulalari'),
+                'saltName' => __('tuz ionlari'),
+                'simple' => __('diffuziya'),
+                'channel' => __('kanal orqali'),
+                'active' => __('faol tashish'),
+                'flow' => ['hyper' => __('hujayradan chiqadi'), 'hypo' => __('hujayraga kiradi'), 'iso' => __('ikki tomonga teng')],
+                'plant' => ['hyper' => __("plazmoliz, so'liydi"), 'hypo' => __('taranglashgan (turgor)'), 'iso' => __('deyarli tarang')],
+                'animal' => ['hyper' => __('burishib qolgan'), 'hypo' => __('shishgan'), 'iso' => __('odatdagi shaklda')],
+            ],
+            'theory' => __("Osmos — suvning yarim o'tkazgich membrana orqali tuzi ko'p tomonga o'tishi. Qon plazmasida tuz 0,9%, shuning uchun vena ichiga aynan shunday fiziologik eritma quyiladi. O'simlik hujayrasini qattiq devor yorilishdan saqlaydi. Moddani kam joydan ko'p joyga o'tkazish (faol tashish) uchun ATF kerak."),
+            'formula' => null,
+            'tasks' => [
+                __('Tuzni 0% va 2% qilib solishtiring.'),
+                __('Achchiq-chuchukka tuz sepilsa, nega suv chiqadi?'),
+                __("Sho'rlangan yerda g'o'za nega so'liydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function cellRespiration(): array
+    {
+        return [
+            'controls' => [
+                self::toggle('oxygen', __('Kislorod bor'), true),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'stage' => __('Rivojlanish bosqichi'),
+                'atp' => __("Hosil bo'lgan ATF"),
+                'place' => __('Joyi'),
+                'waste' => __('Oxirgi mahsulot'),
+                'part' => __('Energiyadan foydalanish'),
+            ],
+            'labels' => [
+                'lactic' => __('sut kislota'),
+                'cytoplasm' => __('sitoplazma'),
+                'glucose' => __('glukoza (6C)'),
+                'pyruvate' => __('2 ta piruvat (3C)'),
+                'krebs' => __('Krebs sikli'),
+                'chain' => __('elektron zanjiri'),
+                'mitochondrion' => __('mitoxondriya'),
+                'noOxygen' => __("kislorod yo'q"),
+                'stages' => [
+                    [
+                        __('Tayyorgarlik'),
+                        __("Kraxmal glukozagacha parchalanadi, energiya issiqlik bo'lib chiqadi."),
+                        __("hazm a'zolari"),
+                    ],
+                    [
+                        __('Glikoliz'),
+                        __("Glukoza ikkita piruvatga bo'linadi, 2 ATF hosil bo'ladi. Kislorod kerak emas."),
+                        __('sitoplazma'),
+                    ],
+                    [
+                        __('Krebs sikli'),
+                        __("CO₂ ajraladi, vodorod tashuvchilarga o'tadi, yana 2 ATF."),
+                        __('mitoxondriya matriksi'),
+                    ],
+                    [
+                        __('Elektron tashish zanjiri'),
+                        __('Vodorod kislorod bilan birikib suv hosil qiladi, 34 ATF chiqadi.'),
+                        __('mitoxondriya ichki membranasi'),
+                    ],
+                ],
+                'without' => [
+                    [
+                        __('Tayyorgarlik'),
+                        __("Kraxmal glukozagacha parchalanadi, energiya issiqlik bo'lib chiqadi."),
+                        __("hazm a'zolari"),
+                    ],
+                    [
+                        __('Glikoliz'),
+                        __("Glukoza ikkita piruvatga bo'linadi, 2 ATF hosil bo'ladi. Kislorod kerak emas."),
+                        __('sitoplazma'),
+                    ],
+                    [
+                        __("Bijg'ish"),
+                        __('Muskulda piruvat sut kislotaga aylanadi, xamirturushda esa spirt va CO₂ ga.'),
+                        __('sitoplazma'),
+                    ],
+                ],
+            ],
+            'theory' => __("Hujayra glukozani bosqichma-bosqich parchalab, energiyasini ATFga yig'adi. Darslikdagi umumiy hisob — 38 ATF: 2 + 2 + 34. Zamonaviy o'lchovlar bo'yicha haqiqatda 30–32 ga yaqin. Kislorod yetishmasa, faqat glikoliz ishlaydi va sut kislota yig'iladi."),
+            'formula' => __('C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 38 ATF'),
+            'tasks' => [
+                __("Kislorodni o'chiring: ATF necha marta kamaydi?"),
+                __("Yurak muskulida nega mitoxondriya juda ko'p?"),
+                __("Xamir nega ko'tariladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function cellTypes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('cell', __("Ob'ekt"), [
+                    'bacterium' => __('Bakteriya'),
+                    'fungus' => __("Zamburug'"),
+                    'plant' => __("O'simlik hujayrasi"),
+                    'animal' => __('Hayvon hujayrasi'),
+                    'virus' => __('Virus'),
+                ], 'bacterium'),
+            ],
+            'readouts' => [
+                'nucleus' => __('Yadro'),
+                'size' => __("O'lchami"),
+                'dna' => __('Irsiy material'),
+                'wall' => __('Hujayra devori'),
+                'example' => __('Misol'),
+            ],
+            'labels' => [
+                'nucleoid' => __('nukleoid (DNK)'),
+                'plasmid' => __('plazmida'),
+                'wall' => __('hujayra devori'),
+                'flagellum' => __('xivchin'),
+                'rna' => __('RNK yoki DNK'),
+                'capsid' => __('oqsil qobiq (kapsid)'),
+                'spike' => __('tikansimon oqsil'),
+                'nucleusName' => __('yadro'),
+                'mitochondrion' => __('mitoxondriya'),
+                'chloroplast' => __('xloroplast'),
+                'vacuole' => __('vakuola'),
+                'chitin' => __('xitin devor'),
+                'cells' => [
+                    'bacterium' => [
+                        __('Prokariot'),
+                        __("Yadro va membranali organoidlari yo'q, ribosomasi mayda."),
+                        __("yo'q"),
+                        __('1–10 μm'),
+                        __('halqasimon DNK, plazmidalar'),
+                        __('murein'),
+                        __('ichak tayoqchasi, sil bakteriyasi'),
+                    ],
+                    'fungus' => [
+                        __("Eukariot: zamburug'"),
+                        __("Tayyor organik modda bilan oziqlanadi, xloroplasti yo'q."),
+                        __('yadrosi bor'),
+                        __('10–50 μm'),
+                        __('xromosomalar'),
+                        __('xitin'),
+                        __("xamirturush, qo'ziqorin"),
+                    ],
+                    'plant' => [
+                        __("Eukariot: o'simlik"),
+                        __('Xloroplasti va katta vakuolasi bor.'),
+                        __('yadrosi bor'),
+                        __('10–100 μm'),
+                        __('xromosomalar'),
+                        __('sellyuloza'),
+                        __('barg hujayrasi'),
+                    ],
+                    'animal' => [
+                        __('Eukariot: hayvon'),
+                        __("Devori yo'q, shaklini o'zgartira oladi."),
+                        __('yadrosi bor'),
+                        __('10–30 μm'),
+                        __('xromosomalar'),
+                        __("yo'q"),
+                        __('teri, qon hujayrasi'),
+                    ],
+                    'virus' => [
+                        __('Virus — hujayra emas'),
+                        __("Faqat tirik hujayra ichida ko'payadi."),
+                        __("yo'q"),
+                        __('0,02–0,3 μm'),
+                        __('RNK yoki DNK'),
+                        __("yo'q"),
+                        __('gripp, koronavirus'),
+                    ],
+                ],
+            ],
+            'theory' => __("Prokariotlarda yadro yo'q, DNKsi sitoplazmada yotadi. Eukariotlarda DNK yadroda, membranali organoidlar bor. Virus hujayra tuzilishiga ega emas: u oqsil qobiq ichidagi irsiy materialdan iborat. Antibiotiklar bakteriyaga ta'sir qiladi, virusga ta'sir qilmaydi. Rasmlar bir xil masshtabda emas."),
+            'formula' => null,
+            'tasks' => [
+                __("O'simlik va hayvon hujayrasining uch farqini toping."),
+                __('Grippda antibiotik nega yordam bermaydi?'),
+                __("Mitoxondriyaning o'z DNKsi borligi nimani ko'rsatadi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function tissues(): array
+    {
+        return [
+            'controls' => [
+                self::choice('tissue', __("To'qima"), [
+                    'epithelial' => __('Epiteliy'),
+                    'connective' => __('Biriktiruvchi (suyak)'),
+                    'muscle' => __('Muskul'),
+                    'nerve' => __('Nerv'),
+                    'cover' => __("Qoplovchi (o'simlik)"),
+                    'conducting' => __("O'tkazuvchi (o'simlik)"),
+                ], 'epithelial'),
+            ],
+            'readouts' => ['job' => __('Bajaradigan ishi'), 'where' => __('Joylashgan yeri'), 'cells' => __('Hujayralari')],
+            'labels' => [
+                'dendrite' => __('dendritlar'),
+                'axon' => __('akson'),
+                'xylem' => __('naylar: suv ↑'),
+                'phloem' => __('elaksimon naylar: shakar ↓'),
+                'tissues' => [
+                    'epithelial' => [
+                        __("Epiteliy to'qima"),
+                        __("Rasmda nafas yo'lidagi kiprikli epiteliy: changni tashqariga haydaydi."),
+                        __("himoya, so'rish, ajratish"),
+                        __('teri usti, ichak, bezlar'),
+                        __('zich joylashgan'),
+                    ],
+                    'connective' => [
+                        __("Biriktiruvchi to'qima"),
+                        __("Rasmda suyak to'qimasi: qattiq modda halqalari orasida tirik hujayralar."),
+                        __('tayanch, tashish, zaxira'),
+                        __("suyak, tog'ay, qon, yog'"),
+                        __("oraliq modda ko'p"),
+                    ],
+                    'muscle' => [
+                        __("Muskul to'qimasi"),
+                        __("Rasmda ko'ndalang-targ'il muskul: ixtiyoriy qisqaradi."),
+                        __('qisqarish, harakat'),
+                        __('skelet muskullari, yurak, ichak'),
+                        __("uzun, ko'p yadroli tolalar"),
+                    ],
+                    'nerve' => [
+                        __("Nerv to'qimasi"),
+                        __('Impuls dendritdan akson oxiriga qarab yuradi.'),
+                        __("qo'zg'alish va o'tkazish"),
+                        __('miya, nervlar'),
+                        __('neyronlar'),
+                    ],
+                    'cover' => [
+                        __("Qoplovchi to'qima"),
+                        __("Barg po'stida og'izchalar bor."),
+                        __('himoya, gaz almashinuvi'),
+                        __("barg po'sti, po'kak"),
+                        __('tiniq, zich'),
+                    ],
+                    'conducting' => [
+                        __("O'tkazuvchi to'qima"),
+                        __('Suv ildizdan bargga, organik moddalar bargdan boshqa qismlarga boradi.'),
+                        __('moddalarni tashish'),
+                        __('poya, ildiz, barg tomirlari'),
+                        __("naylar o'lik, elaksimon naylar tirik"),
+                    ],
+                ],
+            ],
+            'theory' => __("To'qima — tuzilishi, kelib chiqishi va vazifasi o'xshash hujayralar hamda oraliq modda majmuasi. To'qimalardan a'zolar, a'zolardan tizimlar tuziladi. Har bir to'qima hujayrasining shakli vazifasiga mos."),
+            'formula' => null,
+            'tasks' => [
+                __("Yurakda qaysi to'rt to'qima bor?"),
+                __("Qon nega biriktiruvchi to'qima hisoblanadi?"),
+                __("Daraxt po'stlog'i halqa qilib kesilsa, nima bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function naturalSelection(): array
+    {
+        return [
+            'controls' => [
+                self::choice('tree', __("Daraxt po'stlog'i"), ['clean' => __('Toza, och'), 'smoky' => __('Qurum bosgan, qora')], 'smoky'),
+                self::range('start', __('Boshida qora kapalaklar'), 0, 100, 5, 10, '%'),
+                self::range('speed', __('Model tezligi'), 1, 8, 1, 4, '×'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'generation' => __('Avlod'),
+                'dark' => __('Qoralari'),
+                'light' => __('Ochlari'),
+                'better' => __('Kim yaxshi yashirinadi'),
+            ],
+            'labels' => [
+                'lightBetter' => __('och kapalaklar'),
+                'darkBetter' => __('qora kapalaklar'),
+                'axis' => __('avlod'),
+                'darkName' => __('qoralar ulushi'),
+                'lightName' => __('ochlar ulushi'),
+            ],
+            'theory' => __("Angliyada sanoat rivojlangach, qayin kapalaklarining qora turi ko'paygan, havo tozalangach yana kamaygan. Kapalak o'zi rangini o'zgartirmaydi: moslashganlari ko'proq tirik qoladi va nasl qoldiradi. Tanlanish uchun xilma-xillik, irsiyat va yashash uchun kurash kerak. Model tasodifiy, har safar biroz boshqacha chiqadi."),
+            'formula' => null,
+            'tasks' => [
+                __("10-avloddan keyin daraxtni «toza» qiling. Nima bo'ladi?"),
+                __("Boshida qora kapalak 0% bo'lsa, ular paydo bo'ladimi?"),
+                __("Bakteriyalar antibiotikka qanday chidamli bo'lib qoladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function sexLinked(): array
+    {
+        return [
+            'controls' => [
+                self::choice('trait', __('Irsiy belgi'), ['none' => __('Faqat jins'), 'hemophilia' => __('Gemofiliya'), 'colour' => __('Daltonizm')], 'hemophilia'),
+                self::choice('mother', __('Ona'), ['healthy' => __("Sog'lom ona"), 'carrier' => __('Tashuvchi'), 'ill' => __('Kasal ona')], 'carrier'),
+                self::choice('father', __('Ota'), ['healthy' => __("Sog'lom ota"), 'ill' => __('Kasal ota')], 'healthy'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'sex' => __("Qiz / o'g'il ehtimoli"),
+                'sons' => __("Kasal o'g'illar"),
+                'daughters' => __('Kasal qizlar'),
+                'carriers' => __('Tashuvchi qizlar'),
+                'born' => __("Tug'ildi (qiz / o'g'il)"),
+            ],
+            'labels' => [
+                'mother' => __('ona'),
+                'father' => __('ota'),
+                'girl' => __('qiz'),
+                'boy' => __("o'g'il"),
+                'ill' => __('kasal'),
+                'carrier' => __('tashuvchi'),
+                'healthy' => __("sog'lom"),
+                'children' => __('tasodifiy bolalar:'),
+            ],
+            'theory' => __("Ayolda ikkita X, erkakda X va Y xromosoma bor. Bolaning jinsini otadan kelgan xromosoma belgilaydi. Gemofiliya va daltonizm geni X xromosomada, retsessiv. Erkakda X bitta bo'lgani uchun kasallik darhol namoyon bo'ladi, ayol esa tashuvchi bo'lishi mumkin. Doira — ayol, kvadrat — erkak."),
+            'formula' => null,
+            'tasks' => [
+                __("Sog'lom ona va kasal ota: o'g'illar kasal bo'ladimi?"),
+                __("Qiz kasal tug'ilishi uchun ota-ona qanday bo'lishi kerak?"),
+                __("Nega o'g'il va qizlar deyarli teng tug'iladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function population(): array
+    {
+        return [
+            'controls' => [
+                self::choice('mode', __('Model'), ['pair' => __("Yirtqich va o'lja"), 'limited' => __('Oziq cheklangan'), 'free' => __("Cheklovsiz o'sish")], 'pair'),
+                self::range('growth', __("Quyonlarning ko'payishi"), 0.4, 1.2, 0.1, 0.7),
+                self::range('capacity', __("Muhit sig'imi"), 20, 200, 10, 80, '', ['mode' => ['limited']]),
+                self::button('hunt', __('Tulkilarni ovlash')),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'year' => __('Yil'),
+                'prey' => __('Quyonlar'),
+                'predator' => __('Tulkilar'),
+                'state' => __('Hozirgi holati'),
+            ],
+            'labels' => [
+                'manyPrey' => __("oziq ko'p, tulkilar ko'payadi"),
+                'fewPrey' => __('oziq kam, tulkilar kamayadi'),
+                'free' => __('geometrik progressiya'),
+                'full' => __('muvozanat'),
+                'grows' => __("o'sib boryapti"),
+                'years' => __('yillar'),
+                'preyName' => __('quyonlar'),
+                'predatorName' => __('tulkilar'),
+                'limit' => __("muhit sig'imi"),
+            ],
+            'theory' => __("Populyatsiya — bir hududda yashaydigan bir tur vakillari. Cheklov bo'lmasa, soni tezlashib o'sadi, tabiatda esa oziq, joy va kasalliklar uni cheklaydi. Yirtqichlar soni o'ljanikidan kechikib o'zgaradi. Bu Lotka — Volterra modeli, tabiatda manzara murakkabroq."),
+            'formula' => null,
+            'tasks' => [
+                __("Tulkilarni ovlang: quyonlar bilan nima bo'ladi?"),
+                __("Nega yirtqichlarni butunlay yo'q qilib bo'lmaydi?"),
+                __("Odamlar soni qaysi egri chiziqqa o'xshaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function carbonCycle(): array
+    {
+        return [
+            'controls' => [
+                self::range('forest', __("O'rmonlar"), 0, 100, 5, 80, '%'),
+                self::range('factory', __("Yoqilg'i yoqish"), 0, 100, 5, 30, '%'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => [
+                'ppm' => __('Havodagi CO₂'),
+                'year' => __('Yil'),
+                'fuel' => __("Yoqilg'idan uglerod"),
+                'balance' => __('Muvozanat'),
+            ],
+            'labels' => [
+                'unit' => __('mlrd t/yil'),
+                'grows' => __('CO₂ ortib boryapti'),
+                'even' => __('saqlanmoqda'),
+                'photosynthesis' => __('fotosintez'),
+                'breath' => __('hayvonlar nafasi'),
+                'soil' => __('tuproq, chirish'),
+                'coal' => __("ko'mir, neft, gaz"),
+                'ocean' => __('okean'),
+            ],
+            'theory' => __("O'simliklar CO₂ ni yutadi, nafas olish va chirish uni qaytaradi — bu ikki oqim qadimdan muvozanatda. Yoqilg'i yoqilganda millionlab yil yer ostida yotgan uglerod havoga chiqadi. CO₂ miqdori 1850-yildagi taxminan 285 ppm dan 2024-yilda 420 ppm dan oshdi. Model juda sodda, prognoz emas."),
+            'formula' => null,
+            'tasks' => [
+                __("Yoqilg'ini 0 qiling: CO₂ o'zgaradimi?"),
+                __("O'rmonlarni kesib tashlasangiz nima bo'ladi?"),
+                __('Vernadskiy «biosfera» deganda nimani tushungan?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function geneTech(): array
+    {
+        return [
+            'controls' => [
+                self::choice('mode', __("Ko'rinish"), ['mutation' => __('Gen mutatsiyalari'), 'engineering' => __('Gen muhandisligi')], 'engineering'),
+                self::choice('mutation', __('Mutatsiya'), [
+                    'none' => __("Yo'q"),
+                    'replace' => __('Almashinish'),
+                    'delete' => __('Tushib qolish'),
+                    'insert' => __("Qo'shilib qolish"),
+                ], 'replace'),
+                self::button('restart', __('Boshidan boshlash')),
+            ],
+            'readouts' => ['step' => __('Qadam'), 'effect' => __("Nima bo'ladi"), 'result' => __('Natija')],
+            'labels' => [
+                'before' => __('oldin'),
+                'after' => __('mutatsiyadan keyin'),
+                'amino' => __('doiralar — aminokislotalar'),
+                'human' => __('odam DNKsi'),
+                'plasmid' => __('plazmida'),
+                'bacterium' => __('bakteriya'),
+                'insulin' => __('odam insulini'),
+                'effects' => [
+                    'none' => __("o'zgarish yo'q"),
+                    'replace' => __('bitta harf almashdi'),
+                    'delete' => __("o'qish chegarasi surildi"),
+                    'insert' => __("o'qish chegarasi surildi"),
+                ],
+                'results' => [
+                    'none' => __('oqsil odatdagidek'),
+                    'replace' => __("bitta aminokislota boshqa bo'lishi mumkin"),
+                    'delete' => __("keyingi hamma aminokislota o'zgaradi"),
+                    'insert' => __("keyingi hamma aminokislota o'zgaradi"),
+                ],
+                'kinds' => [
+                    'none' => [__('Mutatsiyasiz gen'), __('Har uch harf bitta aminokislotani bildiradi.')],
+                    'replace' => [__('Almashinish'), __("O'roqsimon hujayrali kamqonlik bitta harf almashishidan kelib chiqadi.")],
+                    'delete' => [__('Tushib qolish'), __('Harf tushib qolsa, keyingi uchliklar surilib ketadi.')],
+                    'insert' => [__("Qo'shilib qolish"), __('Ortiqcha harf ham uchliklarni suradi.')],
+                ],
+                'steps' => [
+                    [__('Gen topiladi'), __('Odam DNKsidan insulin geni (qizil) aniqlanadi.')],
+                    [__('Kesish'), __('Restriktaza fermenti genni va bakteriya plazmidasini kesadi.')],
+                    [__('Ulash'), __('Ligaza genni plazmidaga ulaydi.')],
+                    [__('Bakteriyaga kiritish'), __("Plazmida bakteriya hujayrasiga o'tadi.")],
+                    [__("Bakteriyani ko'paytirish"), __("Bakteriyalar ko'payib, odam insulinini ishlab chiqaradi.")],
+                ],
+            ],
+            'theory' => __("Mutatsiya — irsiy materialning tasodifiy o'zgarishi: u foydali, zararli yoki betaraf bo'lishi mumkin. Radiatsiya, ayrim kimyoviy moddalar uni ko'paytiradi. Gen muhandisligi genni bir organizmdan boshqasiga o'tkazadi. Diabet bilan og'riganlar uchun insulin 1982-yildan shu usulda olinadi."),
+            'formula' => null,
+            'tasks' => [
+                __('Almashinish va tushib qolishni solishtiring: qaysi biri xavfliroq?'),
+                __('Nega aynan bakteriya tanlangan?'),
+                __("O'zbekistonda yaratilgan g'o'za navlari haqida ma'lumot toping."),
+            ],
+        ];
+    }
 }
