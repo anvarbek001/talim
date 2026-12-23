@@ -6,12 +6,13 @@ use App\Services\AdminStatisticsService;
 use App\Services\ReferenceDataService;
 use App\Services\StudentStatisticsService;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
 });
 
-test('reference data sciences stay cached until explicitly forgotten', function () {
+test('reference data sciences are served from cache and refreshed when a science changes', function () {
     $servRef = app(ReferenceDataService::class);
 
     $science = new Science(['title' => 'Matematika', 'icon' => 'bi-calculator']);
@@ -20,16 +21,22 @@ test('reference data sciences stay cached until explicitly forgotten', function 
 
     expect($servRef->sciences())->toHaveCount(1);
 
-    // Bypasses the service, so the cached list should not see this yet.
+    // Takroriy o'qish bazaga murojaat qilmaydi.
+    DB::enableQueryLog();
+    $servRef->sciences();
+    expect(DB::getQueryLog())->toBeEmpty();
+    DB::disableQueryLog();
+
+    // Fan qo'shilishi keshni avtomatik tozalaydi (AppServiceProvider).
     $extra = new Science(['title' => 'Fizika', 'icon' => 'bi-lightning-charge']);
     $extra->color = '#000';
     $extra->save();
 
-    expect($servRef->sciences())->toHaveCount(1);
-
-    $servRef->forget();
-
     expect($servRef->sciences())->toHaveCount(2);
+
+    $extra->delete();
+
+    expect($servRef->sciences())->toHaveCount(1);
 });
 
 test('admin overview stats stay cached for the ttl window', function () {

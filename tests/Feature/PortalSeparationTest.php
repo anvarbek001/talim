@@ -23,14 +23,17 @@ test('a university user can open the university section', function () {
         ->assertOk();
 });
 
-test('teachers and students are sent back to their own section from university pages', function (string $role) {
+test('teachers and students are sent back to their own section from university pages', function (string $role, string $home) {
     $user = User::factory()->create();
     $user->assignRole($role);
 
     $this->actingAs($user)
         ->get(route('guruhs.index'))
-        ->assertRedirect(route('dashboard'));
-})->with(['teacher', 'student']);
+        ->assertRedirect(route($home));
+})->with([
+    'teacher' => ['teacher', 'dashboard'],
+    'student' => ['student', 'student_dashboard'],
+]);
 
 test('an admin is sent to the admin dashboard from university pages', function () {
     $admin = User::factory()->create();

@@ -1,0 +1,29 @@
+/*
+ * Bootstrap 5.3 komponentlari (.card, .table, .form-control, .text-muted, .modal ...)
+ * matn/fon rangini o'z o'zgaruvchilaridan oladi va ular doim yorug' mavzuga mo'ljallangan.
+ * Panel layoutlari (o'qituvchi, admin, OTM) esa o'z --text/--card/--muted/--line
+ * o'zgaruvchilari bilan yorug'/qorong'i mavzuni almashtiradi. Bu fayl Bootstrap
+ * o'zgaruvchilarini shu mavzu ranglariga bog'laydi — qorong'i rejimda yozuvlar
+ * fonga qo'shilib qolmaydi. Bootstrap CSS'idan keyin ulanishi shart.
+ */
+:root,
+[data-theme] {
+    --bs-body-color: var(--text);
+    --bs-body-bg: var(--card);
+    --bs-emphasis-color: var(--text);
+    --bs-heading-color: inherit;
+    --bs-secondary-color: var(--muted);
+    --bs-tertiary-color: var(--muted);
+    --bs-secondary-bg: var(--bg-soft);
+    --bs-tertiary-bg: var(--bg-soft);
+    --bs-border-color: var(--line);
+    --bs-border-color-translucent: var(--line);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: var(--muted);
+}

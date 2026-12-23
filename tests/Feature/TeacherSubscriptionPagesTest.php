@@ -10,7 +10,7 @@ beforeEach(function () {
 
 function subscriptionTeacher(int $price = 0): User
 {
-    $teacher = User::factory()->create(['subscription_price' => $price]);
+    $teacher = User::factory()->teacher()->create(['subscription_price' => $price]);
     $teacher->assignRole('teacher');
 
     return $teacher;
@@ -18,7 +18,7 @@ function subscriptionTeacher(int $price = 0): User
 
 function subscriptionStudent(int $balance = 0): User
 {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => $balance])->save();
     $student->assignRole('student');
 
@@ -53,7 +53,7 @@ test('the subscription price cannot be negative', function () {
 test('students cannot open the teacher subscription page', function () {
     $this->actingAs(subscriptionStudent())
         ->get(route('teacher-subscription.index'))
-        ->assertForbidden();
+        ->assertRedirect(route('student_dashboard'));
 });
 
 test('the teacher sees their subscribers', function () {

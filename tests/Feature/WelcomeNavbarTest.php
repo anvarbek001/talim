@@ -10,7 +10,7 @@ beforeEach(function () {
 test('guests see the login and register buttons in the welcome header', function () {
     $this->get(route('welcome'))
         ->assertOk()
-        ->assertSee('btn btn-outline-navy px-4">Kirish</a>', false)
+        ->assertSee('px-4 btn btn-outline-navy">Kirish</a>', false)
         ->assertDontSee('aria-label="Profil menyusi"', false);
 });
 
@@ -27,7 +27,7 @@ test('a logged in user sees their profile menu instead of login and register', f
         ->assertSee(route('dashboard'), false)
         ->assertSee(route('profile.edit'), false)
         ->assertSee(route('logout'), false)
-        ->assertDontSee('btn btn-outline-navy px-4">Kirish</a>', false);
+        ->assertDontSee('px-4 btn btn-outline-navy">Kirish</a>', false);
 });
 
 test('the profile menu shows the student role', function () {

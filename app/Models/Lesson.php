@@ -101,4 +101,28 @@ class Lesson extends Model
 
         return $earlierCount < self::FREE_PREVIEW_COUNT;
     }
+
+    /**
+     * isFreePreview() ning ro'yxatlar uchun varianti: har bir fan bo'yicha
+     * bitta so'rov bilan bepul ko'rinadigan darslar id'larini qaytaradi —
+     * har bir dars uchun alohida COUNT so'rovi yuborilmasligi uchun.
+     *
+     * @param  iterable<int>  $scienceIds
+     * @return array<int, int>
+     */
+    public static function freePreviewIds(iterable $scienceIds): array
+    {
+        return collect($scienceIds)
+            ->filter()
+            ->unique()
+            ->flatMap(fn (int $scienceId) => static::query()
+                ->where('science_id', $scienceId)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->limit(self::FREE_PREVIEW_COUNT)
+                ->pluck('id'))
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+    }
 }

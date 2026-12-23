@@ -3,9 +3,15 @@
 namespace App\Providers;
 
 use App\Contracts\AiClient;
+use App\Enums\FeedbackStatus;
+use App\Enums\SuggestionStatus;
 use App\Models\DtmTest;
+use App\Models\Feedback;
+use App\Models\Grade;
 use App\Models\LanguageExamTest;
+use App\Models\Science;
 use App\Models\SertifikatTest;
+use App\Models\Suggestion;
 use App\Models\TestAttempt;
 use App\Models\Topic;
 use App\Models\TopicTest;
@@ -28,16 +34,20 @@ use App\Repositories\TopicRepository;
 use App\Repositories\TopicTestRepository;
 use App\Services\Ai\ClaudeClientFactory;
 use App\Services\Ai\GeminiClient;
+use App\Services\ReferenceDataService;
 use App\Services\TeacherStudentService;
 use App\Services\TestQuestionImageService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use WeakMap;
@@ -84,6 +94,9 @@ class AppServiceProvider extends ServiceProvider
         $this->deleteQuestionImagesOnCascade();
 
         $this->forgetTeacherResultsCacheOnChange();
+        $this->forgetReferenceDataCacheOnChange();
+        $this->shareAdminNavigationCounts();
+        $this->registerFailoverSessionDriver();
 
         // Claude (MCP) ulanishida foydalanuvchiga ko'rsatiladigan ruxsat sahifasi.
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
@@ -136,6 +149,45 @@ class AppServiceProvider extends ServiceProvider
             $testModel::saved($forgetForTest);
             $testModel::deleted($forgetForTest);
         }
+    }
+
+    /**
+     * Fan yoki sinf qo'shilsa/o'zgarsa/o'chirilsa — keshlangan ro'yxatlar
+     * (ReferenceDataService) darhol tozalanadi, TTL kutilmaydi.
+     */
+    protected function forgetReferenceDataCacheOnChange(): void
+    {
+        $forget = fn () => DB::afterCommit(fn () => app(ReferenceDataService::class)->forget());
+
+        foreach ([Science::class, Grade::class] as $model) {
+            $model::saved($forget);
+            $model::deleted($forget);
+        }
+    }
+
+    /**
+     * Admin menyusidagi "yangi" belgilari — so'rovlar Blade ichida emas, shu yerda.
+     */
+    protected function shareAdminNavigationCounts(): void
+    {
+        View::composer('layouts.admin', function ($view): void {
+            $view->with([
+                'pendingFeedbackCount' => Feedback::where('status', FeedbackStatus::Pending)->count(),
+                'newSuggestionCount' => Suggestion::where('status', SuggestionStatus::New)->count(),
+            ]);
+        });
+    }
+
+    /**
+     * SESSION_DRIVER=failover — sessiyalar Redis'da (alohida bazada) turadi,
+     * Redis ishlamay qolsa `session_failover` kesh ombori orqali bazaga o'tadi.
+     */
+    protected function registerFailoverSessionDriver(): void
+    {
+        Session::extend('failover', fn ($app) => new CacheBasedSessionHandler(
+            $app['cache']->store(config('session.store') ?: 'session_failover'),
+            (int) config('session.lifetime'),
+        ));
     }
 
     protected function guardAgainstLazyLoading(): void

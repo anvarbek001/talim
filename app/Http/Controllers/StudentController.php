@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GroupAssignmentService;
+use App\Services\LearningActivityService;
+use App\Services\ReviewService;
 use App\Services\StudentLessonService;
 use App\Services\StudentStatisticsService;
+use App\Services\TelegramLinkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,6 +16,10 @@ class StudentController extends Controller
     public function __construct(
         protected StudentLessonService $lessonServ,
         protected StudentStatisticsService $statisticsServ,
+        protected LearningActivityService $activityServ,
+        protected ReviewService $reviewServ,
+        protected GroupAssignmentService $assignmentServ,
+        protected TelegramLinkService $telegramLinks,
     ) {}
 
     /**
@@ -34,7 +42,22 @@ class StudentController extends Controller
         $stats = $this->statisticsServ->forUser($userId);
         $leaderboard = $this->statisticsServ->leaderboard(5);
 
-        return view('student_dashboard', compact('recentLessons', 'savedLessons', 'stats', 'leaderboard', 'sciences'));
+        $activity = $this->activityServ->summary($userId);
+        $reviewDue = $this->reviewServ->dueCount($userId);
+        // Faqat hali topshirilmagan vazifalar (muddati o'tganlari ham — kechikib bo'lsa ham topshirish mumkin).
+        $assignments = $this->assignmentServ->forStudent(auth()->user())
+            ->filter(fn (array $row) => $row['attempt'] === null)
+            ->take(5)
+            ->values();
+        $telegram = [
+            'available' => $this->telegramLinks->isAvailable(),
+            'linked' => auth()->user()->telegram_chat_id !== null,
+        ];
+
+        return view('student_dashboard', compact(
+            'recentLessons', 'savedLessons', 'stats', 'leaderboard', 'sciences',
+            'activity', 'reviewDue', 'assignments', 'telegram',
+        ));
     }
 
     /**

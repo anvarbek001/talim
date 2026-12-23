@@ -59,6 +59,7 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
         'password',
         'remember_token',
         'claude_api_key',
+        'telegram_chat_id',
     ];
 
     /**
@@ -77,6 +78,7 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
             'ai_trial_used_at' => 'datetime',
             'password_set_at' => 'datetime',
             'experience_years' => 'integer',
+            'telegram_chat_id' => 'integer',
         ];
     }
 
@@ -580,6 +582,30 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
     public function isUniversityUser(): bool
     {
         return $this->university_id !== null;
+    }
+
+    /**
+     * Platforma hisobida o'quvchi/o'qituvchi/nazoratchi/admin rollaridan hech biri yo'q.
+     * OTM hisoblari o'z bo'limida ishlaydi va bu rollarni talab qilmaydi.
+     */
+    public function needsRole(): bool
+    {
+        return ! $this->isUniversityUser() && ! $this->hasAnyRole(['student', 'teacher', 'inspector', 'admin']);
+    }
+
+    /**
+     * Foydalanuvchining "uy" sahifasi (kabineti) — kirgandan keyin va
+     * o'ziga tegishli bo'lmagan sahifaga kirganda shu yerga yuboriladi.
+     */
+    public function homeRouteName(): string
+    {
+        return match (true) {
+            $this->isUniversityUser() => 'universities.index',
+            $this->hasRole('admin') => 'admin.dashboard',
+            $this->hasRole('student') => 'student_dashboard',
+            $this->hasAnyRole(['teacher', 'inspector']) => 'dashboard',
+            default => 'role.choose',
+        };
     }
 
     public function canViewUniversity(): bool

@@ -14,7 +14,7 @@ beforeEach(function () {
 });
 
 test('a teacher can filter their own books by title', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     makeBook($teacher)->update(['title' => 'Algebra asoslari']);
     makeBook($teacher)->update(['title' => 'Fizika qonunlari']);
 
@@ -26,7 +26,7 @@ test('a teacher can filter their own books by title', function () {
 });
 
 test('a teacher can filter their own lessons by title', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     makeLessonForBrowsing($teacher, lessonTitle: 'Kvadrat tenglamalar');
     makeLessonForBrowsing($teacher, lessonTitle: 'Chiziqli tenglamalar');
 
@@ -40,7 +40,7 @@ test('a teacher can filter their own lessons by title', function () {
 });
 
 test('a teacher can filter their own tests by title', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $science = Science::firstOrCreate(['title' => 'Matematika'], ['icon' => 'bi-calculator', 'color' => '#000']);
     $grade = Grade::firstOrCreate(['title' => '5-sinf']);
     $section = Section::create([

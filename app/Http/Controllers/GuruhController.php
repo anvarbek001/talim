@@ -7,6 +7,7 @@ use App\Models\Baho;
 use App\Models\Course;
 use App\Models\Guruh;
 use App\Models\Student;
+use App\Support\SafeOfficeUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,10 +19,14 @@ class GuruhController extends Controller
     public function index()
     {
         $courses = Course::all();
-        $guruhs = Guruh::where('user_id', Auth::id())->with(['user', 'course'])->get();
-        $students = Student::where('user_id', Auth::id())->with(['course', 'guruh'])->orderBy('id', 'DESC')->get();
+        // Har guruh kartasida faqat soni va 5 ta avatar ko'rsatiladi — barcha
+        // talabalarni yuklash o'rniga soni hisoblanadi va 5 tasi olinadi.
+        $guruhs = Guruh::where('user_id', Auth::id())
+            ->with(['user', 'course', 'students' => fn ($query) => $query->select(['id', 'guruh_id', 'name', 'photo'])->orderByDesc('id')->limit(5)])
+            ->withCount('students')
+            ->get();
 
-        return view('universities.guruhs.index', compact('courses', 'guruhs', 'students'));
+        return view('universities.guruhs.index', compact('courses', 'guruhs'));
     }
 
     public function store(Request $request)
@@ -59,6 +64,8 @@ class GuruhController extends Controller
 
     public function update(Request $request, Guruh $guruh)
     {
+        abort_unless($guruh->user_id === Auth::id(), 403);
+
         $request->validate([
             'course_id' => 'required|exists:courses,id',
             'title' => 'required|string|max:255',
@@ -136,7 +143,7 @@ class GuruhController extends Controller
     public function importStudents(Request $request, $guruhId)
     {
         $request->validate([
-            'excel_file' => 'required|mimes:xlsx,xls',
+            'excel_file' => 'required|file|mimes:xlsx,xls|max:5120',
         ]);
 
         $guruh = Guruh::where(['user_id' => Auth::id(), 'id' => $guruhId])->first();
@@ -145,10 +152,14 @@ class GuruhController extends Controller
             return back()->with('error', __('Guruh topilmadi'));
         }
 
+        SafeOfficeUpload::ensureSafe($request->file('excel_file'), 'excel_file', ['xlsx', 'xls']);
+
         try {
             Excel::import(
                 new StudentsImport($guruh->id, $guruh->course_id),
-                $request->file('excel_file')
+                $request->file('excel_file'),
+                null,
+                SafeOfficeUpload::excelReaderType($request->file('excel_file'))
             );
         } catch (ValidationException $e) {
             $failures = $e->failures();

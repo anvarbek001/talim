@@ -245,7 +245,21 @@ class ClickPaymentService
             return $response + $this->error(-1, 'SIGN CHECK FAILED');
         }
 
-        $transaction = ClickTransaction::find($this->extractTransactionId($params));
+        // Click bir xil complete'ni bir vaqtda qayta yuborishi mumkin — qator
+        // qulflanadi, aks holda balans/xarid ikki marta yozilib ketadi.
+        return DB::transaction(fn () => $this->completeLocked($params, $response));
+    }
+
+    /**
+     * complete() ning qulf ostidagi qismi.
+     *
+     * @param  array<string, mixed>  $params
+     * @param  array<string, mixed>  $response
+     * @return array<string, mixed>
+     */
+    protected function completeLocked(array $params, array $response): array
+    {
+        $transaction = ClickTransaction::whereKey($this->extractTransactionId($params))->lockForUpdate()->first();
 
         if (! $transaction) {
             return $response + $this->error(-5, 'Transaction does not exist');
@@ -255,8 +269,16 @@ class ClickPaymentService
             return $response + $this->error(-2, 'Incorrect parameter amount');
         }
 
+        if ((int) ($params['merchant_prepare_id'] ?? 0) !== $transaction->id) {
+            return $response + $this->error(-6, 'Transaction does not exist');
+        }
+
         if ($transaction->isPaid()) {
             return $response + ['merchant_confirm_id' => $transaction->id, 'error' => 0, 'error_note' => 'Already confirmed'];
+        }
+
+        if ($transaction->status === 'cancelled') {
+            return $response + $this->error(-9, 'Transaction cancelled');
         }
 
         if ((int) ($params['error'] ?? 0) < 0) {
@@ -353,7 +375,7 @@ class ClickPaymentService
     protected function notifyMerchant(ClickTransaction $transaction): void
     {
         if ($transaction->type === 'external' && $transaction->merchant?->callback_url) {
-            NotifyMerchantOfPayment::dispatch($transaction);
+            NotifyMerchantOfPayment::dispatch($transaction)->afterCommit();
         }
     }
 

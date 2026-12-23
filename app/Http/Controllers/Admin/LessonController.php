@@ -34,7 +34,7 @@ class LessonController extends Controller implements HasMiddleware
             'science_id' => $request->query('science'),
         ]);
 
-        $teachers = User::whereHas('lessons')->orderBy('name')->get();
+        $teachers = User::whereHas('lessons')->orderBy('name')->get(['id', 'name']);
         $sciences = $this->referenceDataServ->sciences();
 
         return view('admin.lessons.index', compact('lessons', 'teachers', 'sciences'));

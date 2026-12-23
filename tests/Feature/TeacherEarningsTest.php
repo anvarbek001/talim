@@ -125,7 +125,7 @@ test('a teacher sees balance, top-up form and sales on the wallet page', functio
 test('students cannot open the teacher wallet page', function () {
     $this->actingAs(earningUser('student'))
         ->get(route('teacher-wallet.index'))
-        ->assertForbidden();
+        ->assertRedirect(route('student_dashboard'));
 });
 
 test('a teacher top-up returns to the wallet page after click checkout', function () {

@@ -83,7 +83,7 @@ function imageQuestion(array $extra = []): array
 }
 
 test('a teacher can attach an image to a topic test question', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)
@@ -102,7 +102,7 @@ test('a teacher can attach an image to a topic test question', function () {
 });
 
 test('a question image must be an image file', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)
@@ -115,7 +115,7 @@ test('a question image must be an image file', function () {
 });
 
 test('editing a test keeps an unchanged image and deletes a removed one', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -139,7 +139,7 @@ test('editing a test keeps an unchanged image and deletes a removed one', functi
 });
 
 test('replacing an image uploads the new file and deletes the old one', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -161,7 +161,7 @@ test('replacing an image uploads the new file and deletes the old one', function
 });
 
 test('an image path that does not belong to the test cannot be reused', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
     Storage::disk(TestQuestionImageService::DISK)->put('avatars/someone-else.png', 'x');
 
@@ -173,7 +173,7 @@ test('an image path that does not belong to the test cannot be reused', function
 });
 
 test('deleting a test deletes its question images', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -190,7 +190,7 @@ test('deleting a test deletes its question images', function () {
 });
 
 test('a sertifikat test question can have an image too', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $science = imageTestScience('Ingliz tili');
 
     $this->actingAs($teacher)
@@ -211,7 +211,7 @@ test('a sertifikat test question can have an image too', function () {
 });
 
 test('the tests page shows existing question images for editing', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -228,7 +228,7 @@ test('the tests page shows existing question images for editing', function () {
 });
 
 test('a question image may be at most 2 MB', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)
@@ -258,8 +258,8 @@ test('the image url follows the address the site is opened from, not APP_URL', f
 });
 
 test('students see the question image on the take page', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -277,7 +277,7 @@ test('students see the question image on the take page', function () {
 });
 
 test('dtm and language exam tests store, replace and delete question images', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $this->actingAs($teacher);
     $science = imageTestScience('Ingliz tili');
     $disk = Storage::disk(TestQuestionImageService::DISK);
@@ -322,7 +322,7 @@ test('dtm and language exam tests store, replace and delete question images', fu
 });
 
 test('deleting a topic also deletes the images of its tests', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $topic = imageTestTopic($teacher);
 
     $this->actingAs($teacher)->post(route('topic-tests.store'), imageTopicTestPayload($topic, [
@@ -337,8 +337,8 @@ test('deleting a topic also deletes the images of its tests', function () {
 });
 
 test('deleting a teacher deletes only their own test images', function () {
-    $teacher = User::factory()->create();
-    $otherTeacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $otherTeacher = User::factory()->teacher()->create();
     $science = imageTestScience('Ingliz tili');
     $disk = Storage::disk(TestQuestionImageService::DISK);
 

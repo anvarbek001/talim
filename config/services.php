@@ -71,6 +71,9 @@ return [
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        // Bot @username'i (masalan darsqil_bot) — o'quvchilar hisobini botga
+        // ulash havolasi (t.me/<bot>?start=...) uchun. Bo'sh bo'lsa ulash yashiriladi.
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
     ],
 
     // Google Gemini (Interactions API). Kalit: https://aistudio.google.com

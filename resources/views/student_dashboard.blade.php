@@ -312,6 +312,8 @@
             @endif
         </div>
 
+        @include('student.partials.dashboard-learning')
+
         @if (config('features.lessons_enabled'))
             <!-- SUBJECTS -->
             <div class="card fade-up" style="animation-delay:.06s;">

@@ -16,9 +16,24 @@ Artisan::command('inspire', function () {
 // yuklash (UploadLessonVideoToYoutube) shu tarzda ishlaydi. Buning uchun
 // hosting cPanel'da FAQAT bitta cron kerak:
 //   * * * * * php /home/.../artisan schedule:run >> /dev/null 2>&1
-Schedule::command('queue:work --stop-when-empty --max-time=55')
-    ->everyMinute()
-    ->withoutOverlapping();
+//
+// QUEUE_CONNECTION=failover bo'lsa (Redis + database), ikkala navbat ham
+// bo'shatiladi: Redis ishlamay qolgan paytda bazaga tushgan ishlar ham bajariladi.
+$queueConnections = config('queue.default') === 'failover'
+    ? array_values(array_diff((array) config('queue.connections.failover.connections'), ['sync', 'deferred', 'background']))
+    : [config('queue.default')];
+$maxSeconds = intdiv(55, max(count($queueConnections), 1));
+
+foreach ($queueConnections as $queueConnection) {
+    Schedule::command("queue:work {$queueConnection} --stop-when-empty --max-time={$maxSeconds}")
+        ->everyMinute()
+        ->withoutOverlapping();
+}
 
 // Eski tashrif yozuvlari (Visit::KEEP_DAYS) bazada to'planib qolmasin.
 Schedule::command('model:prune', ['--model' => [Visit::class]])->daily();
+
+// O'quvchilarga Telegram eslatmalari: vazifa muddati (har soatda tekshiriladi)
+// va kechki takrorlash/streak eslatmasi.
+Schedule::command('reminders:assignments')->hourly()->withoutOverlapping();
+Schedule::command('reminders:daily')->dailyAt('19:00')->withoutOverlapping();

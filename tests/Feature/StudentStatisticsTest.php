@@ -64,8 +64,8 @@ test('guests cannot see the student statistics page', function () {
 test('a student sees their own average score and appears on the leaderboard', function () {
     Role::firstOrCreate(['name' => 'student', 'guard_name' => 'web']);
 
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->assignRole('student');
 
     $topicTest = makeStatisticsTopicTest($teacher);
@@ -92,7 +92,7 @@ test('a student sees their own average score and appears on the leaderboard', fu
 });
 
 test('the statistics page renders even when the student role does not exist yet', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $response = $this->actingAs($student)->get(route('student-statistics.index'));
 
@@ -100,7 +100,7 @@ test('the statistics page renders even when the student role does not exist yet'
 });
 
 test('the progress page shows tabs for overview, certificates and rating', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $response = $this->actingAs($student)->get(route('student-statistics.index'));
 
@@ -114,10 +114,10 @@ test('the progress page shows tabs for overview, certificates and rating', funct
 test('the leaderboard only ranks students, never teachers, admins or university accounts', function () {
     $this->seed(RolePermissionSeeder::class);
 
-    $student = User::factory()->create(['name' => 'Oddiy Oquvchi']);
+    $student = User::factory()->student()->create(['name' => 'Oddiy Oquvchi']);
     $student->assignRole('student');
 
-    $teacherAlsoStudent = User::factory()->create(['name' => 'Oqituvchi Ham']);
+    $teacherAlsoStudent = User::factory()->teacher()->create(['name' => 'Oqituvchi Ham']);
     $teacherAlsoStudent->assignRole(['student', 'teacher']);
 
     $adminAlsoStudent = User::factory()->create(['name' => 'Admin Ham']);

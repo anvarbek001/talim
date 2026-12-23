@@ -24,7 +24,7 @@ function fakeGoogleUser(string $email = 'yangi@gmail.com'): void
         'id' => 'google-123',
         'name' => 'Google Foydalanuvchi',
         'email' => $email,
-    ]));
+    ])->setRaw(['email_verified' => true]));
 }
 
 test('login and register pages show the google buttons', function () {

@@ -36,7 +36,7 @@ function sertifikatTestPayload(Science $science, array $overrides = []): array
 }
 
 test('a teacher can create a sertifikat test with questions and options', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
 
     $response = $this->actingAs($user)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science));
@@ -53,7 +53,7 @@ test('a teacher can create a sertifikat test with questions and options', functi
 });
 
 test('a sertifikat test can be created with a nonzero price', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
 
     $this->actingAs($user)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science, ['price' => 40000]));
@@ -62,7 +62,7 @@ test('a sertifikat test can be created with a nonzero price', function () {
 });
 
 test('creating a sertifikat test requires at least one question', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
 
     $response = $this->actingAs($user)->post(
@@ -75,7 +75,7 @@ test('creating a sertifikat test requires at least one question', function () {
 });
 
 test('a teacher can update their own sertifikat test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
     $this->actingAs($user)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science));
     $sertifikatTest = SertifikatTest::first();
@@ -90,8 +90,8 @@ test('a teacher can update their own sertifikat test', function () {
 });
 
 test('a teacher cannot delete another teacher\'s sertifikat test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
     $this->actingAs($owner)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science));
     $sertifikatTest = SertifikatTest::first();
@@ -103,7 +103,7 @@ test('a teacher cannot delete another teacher\'s sertifikat test', function () {
 });
 
 test('a teacher can delete their own sertifikat test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
     $this->actingAs($user)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science));
     $sertifikatTest = SertifikatTest::first();
@@ -115,7 +115,7 @@ test('a teacher can delete their own sertifikat test', function () {
 });
 
 test('a teacher can create a sertifikat test with a written (essay) section', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
 
     $payload = sertifikatTestPayload($science, [
@@ -137,7 +137,7 @@ test('a teacher can create a sertifikat test with a written (essay) section', fu
 });
 
 test('updating a sertifikat test replaces its written questions', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeSertifikatScience();
     $this->actingAs($user)->post(route('sertifikat-tests.store'), sertifikatTestPayload($science, [
         'written_questions' => [['text' => 'Eski savol', 'max_score' => 5]],

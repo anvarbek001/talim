@@ -11,14 +11,14 @@ beforeEach(function () {
 });
 
 test('lesson routes 404 for teachers while the feature is disabled', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $this->actingAs($teacher)->get(route('lesson'))->assertNotFound();
     $this->actingAs($teacher)->get(route('lessons.mine'))->assertNotFound();
 });
 
 test('lesson routes 404 for students while the feature is disabled', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $this->actingAs($student)->get(route('student-lessons.index'))->assertNotFound();
 });
@@ -31,7 +31,7 @@ test('the admin lessons route 404s while the feature is disabled', function () {
 });
 
 test('the teacher dashboard does not link to lessons while the feature is disabled', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $response = $this->actingAs($teacher)->get(route('dashboard'));
 
@@ -41,7 +41,7 @@ test('the teacher dashboard does not link to lessons while the feature is disabl
 });
 
 test('the student dashboard does not link to lessons while the feature is disabled', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $response = $this->actingAs($student)->get(route('student_dashboard'));
 

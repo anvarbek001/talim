@@ -16,7 +16,7 @@ function makeSectionPricingScienceGrade(): array
 }
 
 test('a teacher can create a new section with a price', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$science, $grade] = makeSectionPricingScienceGrade();
 
     $response = $this->actingAs($user)->post(route('sections.store'), [
@@ -36,7 +36,7 @@ test('a teacher can create a new section with a price', function () {
 });
 
 test('a new section defaults to free when no price is given', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$science, $grade] = makeSectionPricingScienceGrade();
 
     $this->actingAs($user)->post(route('sections.store'), [
@@ -50,7 +50,7 @@ test('a new section defaults to free when no price is given', function () {
 });
 
 test('a teacher can edit their own section price', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$science, $grade] = makeSectionPricingScienceGrade();
     $section = Section::create([
         'user_id' => $user->id,
@@ -70,8 +70,8 @@ test('a teacher can edit their own section price', function () {
 });
 
 test('a teacher cannot edit another teacher\'s section price', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     [$science, $grade] = makeSectionPricingScienceGrade();
     $section = Section::create([
         'user_id' => $owner->id,

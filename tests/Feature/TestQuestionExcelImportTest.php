@@ -83,7 +83,7 @@ test('the excel parser skips blank rows and rows with fewer than two options', f
 
 test('a teacher can create a topic test by uploading an excel file', function () {
     Storage::fake('local');
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     $response = $this->actingAs($user)->post(route('topic-tests.store'), [
@@ -107,7 +107,7 @@ test('a teacher can create a topic test by uploading an excel file', function ()
 
 test('uploading an excel file with no usable rows fails validation', function () {
     Storage::fake('local');
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     Excel::store(new class extends TestQuestionsTemplateExport
@@ -137,7 +137,7 @@ test('uploading an excel file with no usable rows fails validation', function ()
 
 test('excel upload still works when the browser also submits the hidden blank manual question', function () {
     Storage::fake('local');
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     // This mirrors exactly what the browser submits today: the manual qb-list

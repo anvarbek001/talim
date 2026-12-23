@@ -22,6 +22,14 @@ class TelegramBotService
     /**
      * @param  array<string, mixed>|null  $replyMarkup
      */
+    /**
+     * HTML parse_mode uchun matnni xavfsiz qiladi (qo'shtirnoq va apostrof o'zgarmaydi).
+     */
+    public static function escape(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_NOQUOTES, 'UTF-8');
+    }
+
     public function sendMessage(int $chatId, string $text, ?array $replyMarkup = null): bool
     {
         $payload = [

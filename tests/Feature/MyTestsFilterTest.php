@@ -12,7 +12,7 @@ use App\Models\User;
  */
 function myTestsSetup(): array
 {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $grade = Grade::firstOrCreate(['title' => '7-sinf']);
     $math = Science::firstOrCreate(['title' => 'Matematika'], ['icon' => 'bi-calculator', 'color' => '#000']);
     $physics = Science::firstOrCreate(['title' => 'Fizika'], ['icon' => 'bi-magnet', 'color' => '#000']);

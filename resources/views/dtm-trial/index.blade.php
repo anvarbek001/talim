@@ -22,7 +22,7 @@
                 'about' => collect([$test->block1Science?->title, $test->block2Science?->title])->filter()->values()->all(),
             ],
         ])->all(),
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>
 @endpush
 

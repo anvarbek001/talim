@@ -55,7 +55,8 @@ class PublicCatalogService
 
     public function findScienceBySlug(string $slug): ?Science
     {
-        return Science::query()->get()->first(fn (Science $science) => $science->slug() === $slug);
+        // Fanlar ro'yxati keshda turadi — har katalog so'rovida jadval qayta o'qilmaydi.
+        return app(ReferenceDataService::class)->sciences()->first(fn (Science $science) => $science->slug() === $slug);
     }
 
     /**
@@ -129,7 +130,7 @@ class PublicCatalogService
                 'sections' => $sections,
                 'freeLessons' => $lessons->filter(fn (Lesson $lesson) => in_array($lesson->id, $freeIds, true))->values(),
                 'lessonsCount' => $lessons->count(),
-                'studentsCount' => app(TeacherStudentService::class)->studentsForTeacher($teacher->id)->count(),
+                'studentsCount' => app(TeacherStudentService::class)->studentsCountForTeacher($teacher->id),
             ];
         });
     }
@@ -201,12 +202,7 @@ class PublicCatalogService
     public function freeLessonIds(int $scienceId): array
     {
         return Cache::remember("catalog:free-lessons:{$scienceId}", now()->addMinutes(self::CACHE_MINUTES), function () use ($scienceId): array {
-            $previewIds = Lesson::query()
-                ->where('science_id', $scienceId)
-                ->orderBy('created_at')
-                ->orderBy('id')
-                ->limit(Lesson::FREE_PREVIEW_COUNT)
-                ->pluck('id');
+            $previewIds = collect(Lesson::freePreviewIds([$scienceId]));
 
             $freeSectionLessonIds = Lesson::query()
                 ->where('science_id', $scienceId)

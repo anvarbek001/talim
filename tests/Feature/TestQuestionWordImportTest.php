@@ -46,7 +46,7 @@ test('word parser skips options with fewer than two entries and ignores stray te
 });
 
 test('a teacher can create a topic test by uploading a word file', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     $response = $this->actingAs($user)->post(route('topic-tests.store'), [
@@ -69,7 +69,7 @@ test('a teacher can create a topic test by uploading a word file', function () {
 });
 
 test('uploading a word file with no usable questions fails validation', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     $phpWord = new PhpWord;

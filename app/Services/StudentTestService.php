@@ -24,7 +24,7 @@ class StudentTestService
     public const WEAK_SUBJECT_PERCENT = 60;
 
     /** @var array<string, class-string<Model>> */
-    protected const TYPE_MAP = [
+    public const TYPE_MAP = [
         'topic' => TopicTest::class,
         'dtm' => DtmTest::class,
         'sertifikat' => SertifikatTest::class,
@@ -43,7 +43,11 @@ class StudentTestService
         LanguageExamTestWrittenQuestion::class => 'languageExamTest',
     ];
 
-    public function __construct(protected PurchaseService $purchaseServ) {}
+    public function __construct(
+        protected PurchaseService $purchaseServ,
+        protected ReviewService $reviewServ,
+        protected LearningActivityService $activityServ,
+    ) {}
 
     /**
      * O'quvchi uchun barcha testlar: har biriga fan, o'qituvchi va kirish holati qo'shiladi.
@@ -309,8 +313,11 @@ class StudentTestService
             throw new Exception('Bu urinish allaqachon yakunlangan', 409);
         }
 
-        return DB::transaction(function () use ($attempt, $mcqAnswers, $writtenAnswers) {
+        $submitted = DB::transaction(function () use ($attempt, $mcqAnswers, $writtenAnswers) {
             $testable = $attempt->testable()->with('questions.options')->first();
+            $now = now();
+            // Javoblar bitta INSERT bilan yoziladi (DTM'da ~90 savol — 90 ta alohida so'rov emas).
+            $answerRows = [];
 
             foreach ($testable->questions as $question) {
                 $selectedOptionId = $mcqAnswers[$question->id] ?? null;
@@ -320,31 +327,41 @@ class StudentTestService
 
                 $weight = $question instanceof DtmTestQuestion ? $question->weight() : 1;
 
-                TestAttemptAnswer::create([
+                $answerRows[] = [
                     'test_attempt_id' => $attempt->id,
                     'questionable_type' => $question::class,
                     'questionable_id' => $question->id,
                     'selected_option_id' => $selectedOption?->id,
+                    'answer_text' => null,
                     'score' => $selectedOption && $selectedOption->is_correct ? $weight : 0,
                     'max_score' => $weight,
-                    'graded_at' => now(),
-                ]);
+                    'graded_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
 
             if ($testable instanceof SertifikatTest || $testable instanceof LanguageExamTest) {
                 foreach ($testable->writtenQuestions as $writtenQuestion) {
                     $text = trim((string) ($writtenAnswers[$writtenQuestion->id] ?? ''));
 
-                    TestAttemptAnswer::create([
+                    $answerRows[] = [
                         'test_attempt_id' => $attempt->id,
                         'questionable_type' => $writtenQuestion::class,
                         'questionable_id' => $writtenQuestion->id,
+                        'selected_option_id' => null,
                         'answer_text' => $text !== '' ? $text : null,
                         'score' => null,
                         'max_score' => $writtenQuestion->max_score,
                         'graded_at' => null,
-                    ]);
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
                 }
+            }
+
+            foreach (array_chunk($answerRows, 500) as $chunk) {
+                TestAttemptAnswer::insert($chunk);
             }
 
             $attempt->update([
@@ -366,6 +383,28 @@ class StudentTestService
 
             return $attempt->fresh(['answers', 'testable']);
         });
+
+        $this->recordLearningProgress($submitted);
+
+        return $submitted;
+    }
+
+    /**
+     * Kunlik maqsad/streak va "Xatolar ustida ishlash" ro'yxatini yangilaydi.
+     * Muallif o'z testini ko'rib chiqayotganda hisobga olinmaydi.
+     */
+    protected function recordLearningProgress(TestAttempt $attempt): void
+    {
+        if ((int) $attempt->testable?->user_id === (int) $attempt->user_id) {
+            return;
+        }
+
+        $answeredCount = $attempt->answers
+            ->filter(fn (TestAttemptAnswer $answer) => $answer->selected_option_id !== null || $answer->answer_text !== null)
+            ->count();
+
+        $this->activityServ->record($attempt->user_id, $answeredCount);
+        $this->reviewServ->recordAttempt($attempt);
     }
 
     public function result(TestAttempt $attempt, int $userId): TestAttempt

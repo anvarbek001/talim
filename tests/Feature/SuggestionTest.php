@@ -59,13 +59,11 @@ test('suggestions are validated', function () {
 });
 
 test('the suggestion button is shown in the student and teacher panels', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)->get(route('student_dashboard'))
+    $this->actingAs(User::factory()->student()->create())->get(route('student_dashboard'))
         ->assertOk()
         ->assertSee('id="suggestionOpenBtn"', false);
 
-    $this->actingAs($user)->get(route('tests.index'))
+    $this->actingAs(User::factory()->teacher()->create())->get(route('tests.index'))
         ->assertOk()
         ->assertSee('id="suggestionOpenBtn"', false);
 });

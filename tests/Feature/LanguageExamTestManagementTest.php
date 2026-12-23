@@ -37,7 +37,7 @@ function languageExamTestPayload(Science $science, array $overrides = []): array
 }
 
 test('a teacher can create a language exam test with questions and options', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
 
     $response = $this->actingAs($user)->post(route('language-exam-tests.store'), languageExamTestPayload($science));
@@ -55,7 +55,7 @@ test('a teacher can create a language exam test with questions and options', fun
 });
 
 test('a language exam test can be created with a nonzero price', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
 
     $this->actingAs($user)->post(route('language-exam-tests.store'), languageExamTestPayload($science, ['price' => 50000]));
@@ -64,7 +64,7 @@ test('a language exam test can be created with a nonzero price', function () {
 });
 
 test('creating a language exam test requires a valid exam type', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
 
     $response = $this->actingAs($user)->post(
@@ -77,7 +77,7 @@ test('creating a language exam test requires a valid exam type', function () {
 });
 
 test('creating a language exam test requires at least one question', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
 
     $response = $this->actingAs($user)->post(
@@ -90,7 +90,7 @@ test('creating a language exam test requires at least one question', function ()
 });
 
 test('a teacher can update their own language exam test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
     $this->actingAs($user)->post(route('language-exam-tests.store'), languageExamTestPayload($science));
     $languageExamTest = LanguageExamTest::first();
@@ -106,8 +106,8 @@ test('a teacher can update their own language exam test', function () {
 });
 
 test('a teacher cannot delete another teacher\'s language exam test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
     $this->actingAs($owner)->post(route('language-exam-tests.store'), languageExamTestPayload($science));
     $languageExamTest = LanguageExamTest::first();
@@ -119,7 +119,7 @@ test('a teacher cannot delete another teacher\'s language exam test', function (
 });
 
 test('a teacher can delete their own language exam test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
     $this->actingAs($user)->post(route('language-exam-tests.store'), languageExamTestPayload($science));
     $languageExamTest = LanguageExamTest::first();
@@ -131,7 +131,7 @@ test('a teacher can delete their own language exam test', function () {
 });
 
 test('a teacher can create a language exam test with a written (essay) section', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
 
     $payload = languageExamTestPayload($science, [
@@ -153,7 +153,7 @@ test('a teacher can create a language exam test with a written (essay) section',
 });
 
 test('updating a language exam test replaces its written questions', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $science = makeLanguageExamScience();
     $this->actingAs($user)->post(route('language-exam-tests.store'), languageExamTestPayload($science, [
         'written_questions' => [['text' => 'Eski savol', 'max_score' => 5]],

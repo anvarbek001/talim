@@ -18,7 +18,16 @@ class TopicTest extends Model
         'title',
         'description',
         'duration_minutes',
+        'is_shared',
+        'copied_from_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_shared' => 'boolean',
+        ];
+    }
 
     public function user(): BelongsTo
     {
@@ -43,6 +52,14 @@ class TopicTest extends Model
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    /**
+     * "Savollar bazasi"dan nusxa olingan bo'lsa — asl test.
+     */
+    public function copiedFrom(): BelongsTo
+    {
+        return $this->belongsTo(TopicTest::class, 'copied_from_id');
     }
 
     public function questions(): HasMany

@@ -202,7 +202,7 @@ test('excel parser reports rows with a missing or invalid correct answer', funct
 ]);
 
 test('a broken file upload shows the problem instead of saving wrong answers', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeExcelImportTopic($user);
 
     $response = $this->actingAs($user)->post(route('topic-tests.store'), [

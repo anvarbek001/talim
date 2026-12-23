@@ -36,8 +36,8 @@ function makeLanguageExamFlowTest(User $teacher, int $price = 0): LanguageExamTe
 }
 
 test('the student catalog lists language exam tests', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     makeLanguageExamFlowTest($teacher);
 
     $response = $this->actingAs($student)->get(route('student-tests.index'));
@@ -47,8 +47,8 @@ test('the student catalog lists language exam tests', function () {
 });
 
 test('a student can take and submit a language exam test, leaving the written part pending grading', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeLanguageExamFlowTest($teacher);
 
     $this->actingAs($student)->post(route('student-tests.start', ['language_exam', $test->id]));
@@ -74,8 +74,8 @@ test('a student can take and submit a language exam test, leaving the written pa
 });
 
 test('a teacher can grade a pending written answer on a language exam test', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeLanguageExamFlowTest($teacher);
 
     $this->actingAs($student)->post(route('student-tests.start', ['language_exam', $test->id]));
@@ -109,9 +109,9 @@ test('a teacher can grade a pending written answer on a language exam test', fun
 });
 
 test('a teacher cannot grade a language exam written answer belonging to another teacher\'s test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
-    $student = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeLanguageExamFlowTest($owner);
 
     $this->actingAs($student)->post(route('student-tests.start', ['language_exam', $test->id]));
@@ -142,8 +142,8 @@ test('a teacher cannot grade a language exam written answer belonging to another
 });
 
 test('a student can purchase a paid language exam test directly and then start it', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 30000])->save();
     $test = makeLanguageExamFlowTest($teacher, 30000);
 
@@ -161,8 +161,8 @@ test('a student can purchase a paid language exam test directly and then start i
 });
 
 test('a student is shown the locked view when starting a paid language exam test without purchasing it', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeLanguageExamFlowTest($teacher, 30000);
 
     $response = $this->actingAs($student)->post(route('student-tests.start', ['language_exam', $test->id]));

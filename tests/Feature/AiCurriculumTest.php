@@ -21,7 +21,7 @@ beforeEach(function () {
 
 function curriculumTeacher(): User
 {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $teacher->assignRole('teacher');
 
     return grantAiAccess($teacher);
@@ -147,15 +147,15 @@ test('the topics page links to the curriculum generator only when ai is enabled'
 });
 
 test('students cannot open the curriculum generator', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->assignRole('student');
     grantAiAccess($student);
 
-    $this->actingAs($student)->get(route('teacher-ai.curriculum.create'))->assertForbidden();
+    $this->actingAs($student)->get(route('teacher-ai.curriculum.create'))->assertRedirect(route('student_dashboard'));
 });
 
 test('premium games open without a subscription while the testing flag is on', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $teacher->assignRole('teacher');
 
     expect($teacher->canUsePremiumGames())->toBeFalse();

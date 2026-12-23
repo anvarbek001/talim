@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\SafeOfficeUpload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 
@@ -21,6 +22,8 @@ class TestQuestionFileParser
      */
     public function parse(UploadedFile $file, string $field = 'questions_file'): array
     {
+        SafeOfficeUpload::ensureSafe($file, $field);
+
         return $this->isWord($file)
             ? $this->wordParser->parse($file, $field)
             : $this->excelParser->parse($file, $field);

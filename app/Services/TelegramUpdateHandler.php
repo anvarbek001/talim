@@ -38,6 +38,7 @@ class TelegramUpdateHandler
     public function __construct(
         protected TelegramBotService $bot,
         protected TelegramReportService $reports,
+        protected TelegramLinkService $links,
     ) {}
 
     /**
@@ -60,9 +61,25 @@ class TelegramUpdateHandler
             return;
         }
 
+        if (preg_match('/^\/start\s+'.TelegramLinkService::START_PREFIX.'([A-Za-z0-9]{32})$/', $text, $matches)) {
+            $this->linkAccount($chatId, $matches[1]);
+
+            return;
+        }
+
         $command = Str::before(Str::lower($text), '@');
 
-        if (in_array($command, ['/start', '/login'], true) && ! $this->authorizedChat($chatId)) {
+        if ($command === '/stop' && ! $this->authorizedChat($chatId)) {
+            $this->bot->sendMessage($chatId, $this->links->unlinkChat($chatId)
+                ? "🔕 Eslatmalar o'chirildi. Qayta ulash uchun saytdagi \"Telegram'ni ulash\" tugmasini bosing."
+                : 'Bu chat hech qaysi hisobga ulanmagan.', $this->removeKeyboard());
+
+            return;
+        }
+
+        $isLinkedStudentStart = $command === '/start' && $this->links->userForChat($chatId) !== null;
+
+        if (in_array($command, ['/start', '/login'], true) && ! $isLinkedStudentStart && ! $this->authorizedChat($chatId)) {
             $this->startLogin($chatId);
 
             return;
@@ -85,6 +102,12 @@ class TelegramUpdateHandler
 
         $chat = $this->authorizedChat($chatId);
 
+        if (! $chat && ($linkedUser = $this->links->userForChat($chatId))) {
+            $this->bot->sendMessage($chatId, '👋 <b>'.TelegramBotService::escape($linkedUser->name)."</b>, bu chatga DarsQil eslatmalari keladi: yangi vazifalar, muddatlar va takrorlash.\nO'chirish: /stop", $this->removeKeyboard());
+
+            return;
+        }
+
         if (! $chat) {
             $this->bot->sendMessage($chatId, "🔒 Bu bot faqat DarsQil administratorlari uchun.\nKirish uchun /login buyrug'ini yuboring.", $this->removeKeyboard());
 
@@ -102,6 +125,15 @@ class TelegramUpdateHandler
             in_array($text, [self::BUTTON_LOGOUT, '/logout'], true) => $this->logout($chat),
             default => $this->bot->sendMessage($chatId, 'Buyruq tushunilmadi. Pastdagi tugmalardan foydalaning 👇', $this->menu()),
         };
+    }
+
+    protected function linkAccount(int $chatId, string $token): void
+    {
+        $user = $this->links->complete($token, $chatId);
+
+        $this->bot->sendMessage($chatId, $user
+            ? '✅ <b>'.TelegramBotService::escape($user->name)."</b>, hisobingiz ulandi!\nEndi yangi vazifalar, muddat eslatmalari va takrorlash vaqti shu yerga keladi.\nO'chirish: /stop"
+            : "⚠️ Havola eskirgan yoki noto'g'ri. Saytdan \"Telegram'ni ulash\" tugmasini qayta bosing.", $this->removeKeyboard());
     }
 
     /**

@@ -19,7 +19,7 @@
             'name' => $science->title,
             'url' => Localized::route('catalog.science', $science->slug()),
         ])->all(),
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>
 @endpush
 

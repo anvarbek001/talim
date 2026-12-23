@@ -11,6 +11,7 @@ use App\Models\TestAttempt;
 use App\Models\TopicTest;
 use App\Models\User;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -80,24 +81,42 @@ class TeacherStudentService
     }
 
     /**
-     * @return Collection<int, array{student: User, attempts_count: int, average_percent: float, last_activity: Carbon|null, attempts: Collection<int, TestAttempt>}>
+     * O'qituvchi testlariga topshirilgan urinishlar soni bo'yicha noyob o'quvchilar —
+     * bitta COUNT(DISTINCT) so'rovi (studentsForTeacher() kabi hamma narsani yuklamaydi).
      */
-    protected function buildStudentsForTeacher(int $teacherId): Collection
+    public function studentsCountForTeacher(int $teacherId): int
+    {
+        return $this->submittedAttemptsQuery($teacherId)->distinct()->count('user_id');
+    }
+
+    /**
+     * @return Builder<TestAttempt>
+     */
+    protected function submittedAttemptsQuery(int $teacherId): Builder
     {
         $topicTestIds = TopicTest::select('id')->where('user_id', $teacherId);
         $dtmTestIds = DtmTest::select('id')->where('user_id', $teacherId);
         $sertifikatTestIds = SertifikatTest::select('id')->where('user_id', $teacherId);
         $languageExamTestIds = LanguageExamTest::select('id')->where('user_id', $teacherId);
 
-        $attempts = TestAttempt::with(['user', 'testable'])
-            ->withExists(['answers as has_pending_grading' => fn ($query) => $query->whereNull('graded_at')])
+        return TestAttempt::query()
             ->where('status', 'submitted')
             ->where(function ($query) use ($topicTestIds, $dtmTestIds, $sertifikatTestIds, $languageExamTestIds) {
                 $query->where(fn ($q) => $q->where('testable_type', TopicTest::class)->whereIn('testable_id', $topicTestIds))
                     ->orWhere(fn ($q) => $q->where('testable_type', DtmTest::class)->whereIn('testable_id', $dtmTestIds))
                     ->orWhere(fn ($q) => $q->where('testable_type', SertifikatTest::class)->whereIn('testable_id', $sertifikatTestIds))
                     ->orWhere(fn ($q) => $q->where('testable_type', LanguageExamTest::class)->whereIn('testable_id', $languageExamTestIds));
-            })
+            });
+    }
+
+    /**
+     * @return Collection<int, array{student: User, attempts_count: int, average_percent: float, last_activity: Carbon|null, attempts: Collection<int, TestAttempt>}>
+     */
+    protected function buildStudentsForTeacher(int $teacherId): Collection
+    {
+        $attempts = $this->submittedAttemptsQuery($teacherId)
+            ->with(['user', 'testable'])
+            ->withExists(['answers as has_pending_grading' => fn ($query) => $query->whereNull('graded_at')])
             ->latest('submitted_at')
             ->get();
 

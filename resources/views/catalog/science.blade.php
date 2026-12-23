@@ -44,7 +44,7 @@
                 'itemListElement' => $courses->values()->map(fn ($course, $index) => ['@type' => 'ListItem', 'position' => $index + 1, 'item' => $course])->all(),
             ],
         ],
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>
 @endpush
 

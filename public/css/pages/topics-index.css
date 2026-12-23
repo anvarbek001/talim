@@ -1,0 +1,60 @@
+        .page-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
+        .topics-page .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+        .head-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 700; font-size: .84rem; text-decoration: none; transition: .2s; white-space: nowrap; }
+        .head-link:hover { border-color: var(--primary); color: var(--primary); }
+        .stat-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .stat-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+        .stat-tile > i { width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); font-size: 1.05rem; }
+        .stat-tile b { display: block; font-size: 1.25rem; line-height: 1.1; }
+        .stat-tile span { font-size: .76rem; color: var(--muted); }
+
+        .ai-curriculum-link { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 18px; border-radius: 16px; text-decoration: none; color: var(--text); background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg, #7C5CFF, #F2A93B, #12B886) border-box; border: 1.5px solid transparent; box-shadow: var(--shadow-sm); transition: .2s; }
+        .ai-curriculum-link:hover { transform: translateY(-1px); color: var(--text); }
+        .ai-curriculum-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem; background: linear-gradient(135deg, #7C5CFF, #F2A93B); }
+        .ai-curriculum-body { flex: 1; display: grid; gap: 2px; min-width: 0; }
+        .ai-curriculum-title { font-weight: 800; }
+        .ai-curriculum-text { font-size: .84rem; color: var(--muted); }
+        .ai-curriculum-beta { font-size: .6rem; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--mint-soft); color: var(--mint); vertical-align: middle; }
+        .ai-curriculum-arrow { color: #7C5CFF; font-size: 1.2rem; }
+
+        /* Keng ekranda: chapda yaratish formasi, o'ngda ro'yxat; torroq ekranda ustma-ust. */
+        .topics-layout { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+        .topics-layout .card { margin-bottom: 0; }
+        .topics-create .split-row { grid-template-columns: 1fr; gap: 14px; }
+        .topics-create .split-divider { display: none; }
+        .topics-create .split-col-head { flex-wrap: wrap; }
+        .topics-create .form-actions .btn-primary { width: 100%; justify-content: center; }
+        .topics-list-card { min-height: 100%; }
+
+        /* Bo'limlar yig'iladigan (akkordeon): odatda faqat sarlavha ko'rinadi. */
+        .topics-filter-row { grid-template-columns: 180px minmax(0, 1fr) auto; }
+        .tf-toggle-all { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); font-weight: 700; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+        .tf-toggle-all:hover { border-color: var(--primary); color: var(--primary); }
+        .section-block { margin-bottom: 8px; transition: border-color .2s; }
+        .section-block-head { cursor: pointer; user-select: none; }
+        .section-block-head:hover { background: var(--primary-soft); }
+        .section-block-head:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+        .section-chevron { color: var(--muted); transition: transform .2s; flex-shrink: 0; }
+        .section-block.is-open { border-color: rgba(124, 92, 255, .45); }
+        .section-block.is-open .section-chevron { transform: rotate(90deg); color: var(--primary); }
+        .section-block .section-topics { display: none; }
+        .section-block.is-open .section-topics { display: block; }
+
+        @media (max-width: 1180px) {
+            .topics-layout { grid-template-columns: 1fr; }
+            .topics-create .split-row { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 760px) {
+            .topics-create .split-row { grid-template-columns: 1fr; }
+            .stat-strip { gap: 8px; }
+            .topics-filter-row { grid-template-columns: 1fr; }
+            .tf-toggle-all { padding: 10px 14px; justify-content: center; }
+            .stat-tile { padding: 10px; gap: 8px; }
+            .stat-tile > i { width: 32px; height: 32px; }
+            .head-link { width: 100%; justify-content: center; }
+            .section-block-head { align-items: flex-start; }
+            .topic-row { padding: 9px 10px; }
+            .topic-row-num { display: none; }
+            .ai-curriculum-text { display: none; }
+        }
+    

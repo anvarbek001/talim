@@ -50,8 +50,8 @@ function submitSertifikatAttempt(SertifikatTest $test, User $student, string $wr
 }
 
 test('a teacher can see and grade a pending written answer from the student result page', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeGradingSertifikatTest($teacher);
     $attempt = submitSertifikatAttempt($test, $student);
 
@@ -80,9 +80,9 @@ test('a teacher can see and grade a pending written answer from the student resu
 });
 
 test('a teacher cannot grade written answers belonging to another teacher\'s test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
-    $student = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeGradingSertifikatTest($owner);
     $attempt = submitSertifikatAttempt($test, $student);
 
@@ -102,8 +102,8 @@ test('a teacher cannot grade written answers belonging to another teacher\'s tes
 });
 
 test('a grading score cannot exceed the written question\'s max score', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeGradingSertifikatTest($teacher);
     $attempt = submitSertifikatAttempt($test, $student);
 
@@ -120,8 +120,8 @@ test('a grading score cannot exceed the written question\'s max score', function
 });
 
 test('grading an answer that does not belong to the given attempt is rejected', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeGradingSertifikatTest($teacher);
     $attemptA = submitSertifikatAttempt($test, $student, 'Birinchi javob.');
     $attemptB = submitSertifikatAttempt($test, User::factory()->create(), 'Ikkinchi javob.');

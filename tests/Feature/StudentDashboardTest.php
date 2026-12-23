@@ -9,8 +9,8 @@ beforeEach(function () {
 });
 
 test('the student dashboard shows a subjects section linking to lessons and tests', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $response = $this->actingAs($student)->get(route('student_dashboard'));

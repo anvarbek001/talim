@@ -50,7 +50,7 @@ class TestController extends Controller implements HasMiddleware
             ->orWhereHas('dtmTests')
             ->orWhereHas('sertifikatTests')
             ->orWhereHas('languageExamTests')
-        )->orderBy('name')->get();
+        )->orderBy('name')->get(['id', 'name']);
 
         $lists = ['topic' => $topicTests, 'dtm' => $dtmTests, 'sertifikat' => $sertifikatTests, 'language-exam' => $languageExamTests];
         $type = $request->query('type');

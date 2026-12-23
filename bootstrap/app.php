@@ -7,9 +7,11 @@ use App\Http\Middleware\EnsureGamesSubscription;
 use App\Http\Middleware\EnsureLessonsEnabled;
 use App\Http\Middleware\EnsureLiveLessonsEnabled;
 use App\Http\Middleware\EnsureUserCanUseInterestingLessons;
+use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsPlatformMember;
 use App\Http\Middleware\EnsureUserIsUniversity;
+use App\Http\Middleware\RejectForgedUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetPublicLocale;
 use App\Http\Middleware\SetUserLocale;
@@ -29,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'role' => EnsureUserHasRole::class,
             'lessons.enabled' => EnsureLessonsEnabled::class,
             'live.enabled' => EnsureLiveLessonsEnabled::class,
             'claude.connect' => EnsureClaudeConnectEnabled::class,
@@ -49,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', TrackVisit::class);
 
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(RejectForgedUploads::class);
 
         $middleware->redirectGuestsTo(fn () => route('welcome'));
 

@@ -61,8 +61,8 @@ test('guests cannot see the student lessons catalog', function () {
 });
 
 test('a student sees the sciences grid first', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $response = $this->actingAs($student)->get(route('student-lessons.index'));
@@ -73,8 +73,8 @@ test('a student sees the sciences grid first', function () {
 });
 
 test('a student can drill down from science to teacher to lessons', function () {
-    $teacher = User::factory()->create(['name' => 'Ismoil Rahimov']);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Ismoil Rahimov']);
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $teachersResponse = $this->actingAs($student)->get(route('student-lessons.teachers', $lesson->science));
@@ -88,8 +88,8 @@ test('a student can drill down from science to teacher to lessons', function () 
 });
 
 test('the teachers listing shows a subscribe button when the teacher set a subscription price', function () {
-    $teacher = User::factory()->create(['name' => 'Ismoil Rahimov', 'subscription_price' => 30000]);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Ismoil Rahimov', 'subscription_price' => 30000]);
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $response = $this->actingAs($student)->get(route('student-lessons.teachers', $lesson->science));
@@ -101,9 +101,9 @@ test('the teachers listing shows a subscribe button when the teacher set a subsc
 
 test('the teachers listing shows "obuna faol" once the student has subscribed to that teacher', function () {
     $this->seed(RolePermissionSeeder::class);
-    $teacher = User::factory()->create(['name' => 'Ismoil Rahimov', 'subscription_price' => 30000]);
+    $teacher = User::factory()->teacher()->create(['name' => 'Ismoil Rahimov', 'subscription_price' => 30000]);
     $teacher->assignRole('teacher');
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 30000])->save();
     $lesson = makeLessonForBrowsing($teacher);
 
@@ -116,20 +116,24 @@ test('the teachers listing shows "obuna faol" once the student has subscribed to
 });
 
 test('a student can open a free-preview lesson and watch it', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
 
     $response->assertOk();
     $response->assertSee($lesson->title);
-    $response->assertSee('youtube.com/embed/aqz-KE-bpKQ', false);
+    $lessonVideo = $lesson->lessonfiles()->first();
+    $response->assertSee('data-video-id="'.$lessonVideo->id.'"', false);
+    $this->actingAs($student)->getJson(route('lesson-files.embed', $lessonVideo))
+        ->assertOk()
+        ->assertJsonFragment(['embedUrl' => $lessonVideo->embedUrl()]);
 });
 
 test('the teacher initials are shown as an avatar on the lesson watch page', function () {
-    $teacher = User::factory()->create(['name' => 'Ismoil Rahimov']);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Ismoil Rahimov']);
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
@@ -140,8 +144,8 @@ test('the teacher initials are shown as an avatar on the lesson watch page', fun
 });
 
 test('a priced lesson beyond the free preview limit is locked without a purchase', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
 
     $lessons = [];
     for ($i = 1; $i <= Lesson::FREE_PREVIEW_COUNT + 1; $i++) {
@@ -158,8 +162,8 @@ test('a priced lesson beyond the free preview limit is locked without a purchase
 });
 
 test('a student who purchased a priced lesson can watch it beyond the free preview limit', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
 
     $lessons = [];
     for ($i = 1; $i <= Lesson::FREE_PREVIEW_COUNT + 1; $i++) {
@@ -174,12 +178,16 @@ test('a student who purchased a priced lesson can watch it beyond the free previ
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lockedLesson));
 
     $response->assertOk();
-    $response->assertSee('youtube.com/embed/aqz-KE-bpKQ', false);
+    $lockedLessonVideo = $lockedLesson->lessonfiles()->first();
+    $response->assertSee('data-video-id="'.$lockedLessonVideo->id.'"', false);
+    $this->actingAs($student)->getJson(route('lesson-files.embed', $lockedLessonVideo))
+        ->assertOk()
+        ->assertJsonFragment(['embedUrl' => $lockedLessonVideo->embedUrl()]);
 });
 
 test('a student can save and unsave a lesson', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $save = $this->actingAs($student)->post(route('student-lessons.save', $lesson));
@@ -196,9 +204,9 @@ test('a student can save and unsave a lesson', function () {
 });
 
 test('saving a lesson does not leak between students', function () {
-    $teacher = User::factory()->create();
-    $studentA = User::factory()->create();
-    $studentB = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $studentA = User::factory()->student()->create();
+    $studentB = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher);
 
     $this->actingAs($studentA)->post(route('student-lessons.save', $lesson));

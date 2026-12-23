@@ -48,7 +48,7 @@ test('video file is stored temporarily and uploaded to youtube via a queued job'
         $mock->shouldReceive('upload')->once()->andReturn('FAKE_YT_ID');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
     $video = UploadedFile::fake()->create('dars.mp4', 500, 'video/mp4');
 
@@ -83,7 +83,7 @@ test('a topic can have several named videos uploaded at once', function () {
         $mock->shouldReceive('upload')->twice()->andReturn('YT_ID_1', 'YT_ID_2');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
     $videoOne = UploadedFile::fake()->create('qism1.mp4', 400, 'video/mp4');
     $videoTwo = UploadedFile::fake()->create('qism2.mp4', 400, 'video/mp4');
@@ -109,7 +109,7 @@ test('a youtube link is stored directly as a ready video without uploading', fun
         $mock->shouldNotReceive('upload');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
 
     $response = $this->actingAs($user)->post(route('lessons.store'), [
@@ -138,7 +138,7 @@ test('a video row can mix an uploaded file and a youtube link across the same le
         $mock->shouldReceive('upload')->once()->andReturn('UPLOADED_ID');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
     $video = UploadedFile::fake()->create('dars.mp4', 500, 'video/mp4');
 
@@ -165,7 +165,7 @@ test('an invalid youtube link fails validation', function () {
         $mock->shouldNotReceive('upload');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
 
     $response = $this->actingAs($user)->post(route('lessons.store'), [
@@ -183,7 +183,7 @@ test('a lesson file starts as pending and turns failed if the youtube upload thr
         $mock->shouldReceive('upload')->once()->andThrow(new Exception('YouTube API xatosi'));
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
     $video = UploadedFile::fake()->create('dars.mp4', 500, 'video/mp4');
 
@@ -211,7 +211,7 @@ test('non video file is stored privately instead of youtube, never on the public
         $mock->shouldNotReceive('upload');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopic($user);
     $book = UploadedFile::fake()->create('qollanma.pdf', 200, 'application/pdf');
 
@@ -234,7 +234,7 @@ test('lesson upload requires a topic and at least one file', function () {
         $mock->shouldNotReceive('upload');
     });
 
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
 
     $response = $this->actingAs($user)->post(route('lessons.store'), []);
 
@@ -242,8 +242,8 @@ test('lesson upload requires a topic and at least one file', function () {
 });
 
 test('my lessons page only shows the authenticated user\'s own lessons with a youtube embed', function () {
-    $userA = User::factory()->create();
-    $userB = User::factory()->create();
+    $userA = User::factory()->teacher()->create();
+    $userB = User::factory()->teacher()->create();
 
     $topicA = makeTopic($userA);
     $lessonA = Lesson::create([
@@ -282,5 +282,9 @@ test('my lessons page only shows the authenticated user\'s own lessons with a yo
     $response->assertOk();
     $response->assertSee('Foydalanuvchi A darsi');
     $response->assertDontSee('Foydalanuvchi B darsi');
-    $response->assertSee('https://www.youtube.com/embed/AAA111', false);
+    $lessonAVideo = $lessonA->lessonfiles()->first();
+    $response->assertSee('data-video-id="'.$lessonAVideo->id.'"', false);
+    $this->actingAs($userA)->getJson(route('lesson-files.embed', $lessonAVideo))
+        ->assertOk()
+        ->assertJsonFragment(['embedUrl' => $lessonAVideo->embedUrl()]);
 });

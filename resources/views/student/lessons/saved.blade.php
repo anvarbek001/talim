@@ -38,7 +38,7 @@
         @else
             <div class="lessons-grid">
                 @foreach ($lessons as $index => $lesson)
-                    @include('student.lessons.partials._lesson_card', ['lesson' => $lesson, 'savedIds' => $savedIds, 'index' => $index])
+                    @include('student.lessons.partials._lesson_card', ['lesson' => $lesson, 'savedIds' => $savedIds, 'freePreviewIds' => $freePreviewIds, 'index' => $index])
                 @endforeach
             </div>
         @endif

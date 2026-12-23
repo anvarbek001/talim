@@ -91,11 +91,28 @@ return [
             'driver' => 'octane',
         ],
 
+        // Production: CACHE_STORE=failover — Redis ishlamasa kesh avtomatik
+        // bazaga (database) o'tadi, sayt to'xtab qolmaydi.
         'failover' => [
             'driver' => 'failover',
             'stores' => [
+                'redis',
                 'database',
-                'array',
+            ],
+        ],
+
+        // Sessiyalar uchun (SESSION_DRIVER=failover, AppServiceProvider'da ro'yxatga olingan).
+        'redis_session' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_SESSION_CONNECTION', 'session'),
+            'lock_connection' => env('REDIS_SESSION_CONNECTION', 'session'),
+        ],
+
+        'session_failover' => [
+            'driver' => 'failover',
+            'stores' => [
+                'redis_session',
+                'database',
             ],
         ],
 

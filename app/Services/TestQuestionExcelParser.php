@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\SafeOfficeUpload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
@@ -35,7 +36,7 @@ class TestQuestionExcelParser
     public function parse(UploadedFile $file, string $field = 'questions_file'): array
     {
         try {
-            $rows = (Excel::toCollection(null, $file)->first() ?? collect())->map(fn ($row) => $row->toArray())->values()->all();
+            $rows = (Excel::toCollection(null, $file, null, SafeOfficeUpload::excelReaderType($file))->first() ?? collect())->map(fn ($row) => $row->toArray())->values()->all();
         } catch (Throwable) {
             throw ValidationException::withMessages([
                 $field => "Excel faylni o'qib bo'lmadi. Fayl .xlsx yoki .xls formatida ekanini tekshiring.",

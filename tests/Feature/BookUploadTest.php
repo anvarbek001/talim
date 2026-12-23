@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 test('a teacher can upload a book with one pdf file', function () {
     Storage::fake('local');
 
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $pdf = UploadedFile::fake()->create('kitob.pdf', 200, 'application/pdf');
 
     $response = $this->actingAs($teacher)->post(route('books.store'), [
@@ -35,7 +35,7 @@ test('a teacher can upload a book with one pdf file', function () {
 test('a teacher can upload a book with multiple pdf files', function () {
     Storage::fake('local');
 
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $response = $this->actingAs($teacher)->post(route('books.store'), [
         'title' => 'Fizika qo\'llanma',
@@ -55,7 +55,7 @@ test('a teacher can upload a book with multiple pdf files', function () {
 });
 
 test('book upload requires a title and at least one pdf file', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $response = $this->actingAs($teacher)->post(route('books.store'), []);
 
@@ -63,7 +63,7 @@ test('book upload requires a title and at least one pdf file', function () {
 });
 
 test('book upload rejects non pdf files', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $response = $this->actingAs($teacher)->post(route('books.store'), [
         'title' => 'Noto\'g\'ri format',
@@ -75,8 +75,8 @@ test('book upload rejects non pdf files', function () {
 });
 
 test('my books page only shows the authenticated teacher\'s own books', function () {
-    $teacherA = User::factory()->create();
-    $teacherB = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create();
+    $teacherB = User::factory()->teacher()->create();
 
     $bookA = Book::create(['user_id' => $teacherA->id, 'title' => 'Kitob A', 'price' => 0]);
     $bookA->files()->create(['file_path' => 'books/a.pdf', 'original_name' => 'a.pdf']);

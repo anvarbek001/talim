@@ -49,7 +49,7 @@
                             <div class="section-heading"><i class="bi bi-collection"></i> {{ $sectionTitle }}</div>
                             <div class="lessons-grid">
                                 @foreach ($sectionLessons as $index => $lesson)
-                                    @include('student.lessons.partials._lesson_card', ['lesson' => $lesson, 'savedIds' => $savedIds, 'index' => $index])
+                                    @include('student.lessons.partials._lesson_card', ['lesson' => $lesson, 'savedIds' => $savedIds, 'freePreviewIds' => $freePreviewIds, 'index' => $index])
                                 @endforeach
                             </div>
                         </div>

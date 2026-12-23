@@ -42,7 +42,7 @@ class TeacherStatisticsService
         $buyersCount = TeacherEarning::where('teacher_id', $teacherId)->distinct()->count('buyer_id');
         $salesDelta = TeacherEarning::where('teacher_id', $teacherId)->where('created_at', '>=', $monthStart)->count();
 
-        $studentsCount = $this->teacherStudentServ->studentsForTeacher($teacherId)->count();
+        $studentsCount = $this->teacherStudentServ->studentsCountForTeacher($teacherId);
 
         $thisMonthRevenue = $this->netRevenue($teacherId, $monthStart, now());
         $prevMonthRevenue = $this->netRevenue($teacherId, $prevMonthStart, $prevMonthEnd);

@@ -22,7 +22,7 @@ beforeEach(function () {
 
 function aiGeneratorTeacher(): User
 {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $teacher->assignRole('teacher');
 
     return grantAiAccess($teacher);
@@ -157,11 +157,11 @@ test('the tests page links to the generator when ai is enabled', function () {
 });
 
 test('students cannot use the generator', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->assignRole('student');
     grantAiAccess($student);
 
-    $this->actingAs($student)->get(route('teacher-ai.tests.create'))->assertForbidden();
+    $this->actingAs($student)->get(route('teacher-ai.tests.create'))->assertRedirect(route('student_dashboard'));
 });
 
 test('the gemini client reads text from every known response shape', function (array $body) {

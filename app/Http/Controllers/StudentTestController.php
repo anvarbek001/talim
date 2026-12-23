@@ -9,6 +9,7 @@ use App\Models\TestAttempt;
 use App\Models\TestAttemptAnswer;
 use App\Models\TopicTest;
 use App\Services\ContentProtection;
+use App\Services\GroupAssignmentService;
 use App\Services\PurchaseService;
 use App\Services\StudentTestService;
 use App\Support\GroupPage;
@@ -31,6 +32,7 @@ class StudentTestController extends Controller implements HasMiddleware
         protected StudentTestService $studentTestServ,
         protected PurchaseService $purchaseServ,
         protected ContentProtection $protection,
+        protected GroupAssignmentService $assignmentServ,
     ) {}
 
     public static function middleware(): array
@@ -134,7 +136,8 @@ class StudentTestController extends Controller implements HasMiddleware
 
     /**
      * Pullik testni faqat sotib olgan (mavzu testlarida — bo'limni yoki o'qituvchi obunasini olgan)
-     * o'quvchi yecha oladi. Testning muallifi va admin har doim kira oladi.
+     * o'quvchi yecha oladi. Testning muallifi va admin har doim kira oladi; o'qituvchi guruhiga
+     * vazifa qilib bergan test esa shu guruh a'zolari uchun ochiq.
      */
     protected function canTake(Model $testable): bool
     {
@@ -144,7 +147,8 @@ class StudentTestController extends Controller implements HasMiddleware
             return true;
         }
 
-        return $this->purchaseServ->hasAccess($user, $this->purchasableFor($testable));
+        return $this->purchaseServ->hasAccess($user, $this->purchasableFor($testable))
+            || $this->assignmentServ->grantsAccess($user, $testable);
     }
 
     protected function purchasableFor(Model $testable): Purchasable

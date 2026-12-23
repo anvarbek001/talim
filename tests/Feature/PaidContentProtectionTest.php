@@ -68,7 +68,7 @@ function grantProtectedPurchase(User $student, object $purchasable): void
 }
 
 test('a bought paid book opens with the copy and screenshot guard and the buyer watermark', function () {
-    $student = User::factory()->create(['name' => 'Ali Valiyev']);
+    $student = User::factory()->student()->create(['name' => 'Ali Valiyev']);
     $book = protectedBook(User::factory()->create(), 10000);
     grantProtectedPurchase($student, $book);
 
@@ -82,7 +82,7 @@ test('a bought paid book opens with the copy and screenshot guard and the buyer 
 });
 
 test('free books and the author see no guard', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $freeBook = protectedBook($teacher, 0);
     $paidBook = protectedBook($teacher, 10000);
 
@@ -94,7 +94,7 @@ test('free books and the author see no guard', function () {
 });
 
 test('a paid book pdf cannot be opened or downloaded by its direct link', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $book = protectedBook(User::factory()->create(), 10000);
     grantProtectedPurchase($student, $book);
     $url = route('books.stream', [$book, $book->files->first()]);
@@ -116,15 +116,15 @@ test('a paid book pdf cannot be opened or downloaded by its direct link', functi
 });
 
 test('the author can still open their own paid book file directly', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $book = protectedBook($teacher, 10000);
 
     $this->actingAs($teacher)->get(route('books.stream', [$book, $book->files->first()]))->assertOk();
 });
 
 test('a paid lesson is guarded and its pdf is served only to the protected viewer', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create(['name' => 'Laylo']);
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create(['name' => 'Laylo']);
     ['section' => $section, 'lesson' => $lesson] = protectedCurriculum($teacher, 15000);
     grantProtectedPurchase($student, $section);
     Storage::disk('local')->put('lessons/x/qollanma.pdf', '%PDF-1.4 maxfiy');
@@ -143,8 +143,8 @@ test('a paid lesson is guarded and its pdf is served only to the protected viewe
 });
 
 test('word and powerpoint attachments of a paid lesson are not handed out to students', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     ['section' => $section, 'lesson' => $lesson] = protectedCurriculum($teacher, 15000);
     grantProtectedPurchase($student, $section);
     Storage::disk('local')->put('lessons/x/taqdimot.pptx', 'PK maxfiy');
@@ -162,8 +162,8 @@ test('word and powerpoint attachments of a paid lesson are not handed out to stu
 });
 
 test('a paid test is guarded while taking it and on its result page', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     ['section' => $section, 'topic' => $topic] = protectedCurriculum($teacher, 15000);
     $test = app(TopicTestService::class)->create([
         'science_id' => $section->science_id, 'grade_id' => $section->grade_id, 'section_id' => $section->id,
@@ -182,8 +182,8 @@ test('a paid test is guarded while taking it and on its result page', function (
 });
 
 test('a free test is not guarded', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     ['section' => $section, 'topic' => $topic] = protectedCurriculum($teacher, 0);
     $test = app(TopicTestService::class)->create([
         'science_id' => $section->science_id, 'grade_id' => $section->grade_id, 'section_id' => $section->id,

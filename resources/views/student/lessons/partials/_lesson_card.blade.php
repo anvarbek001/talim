@@ -3,6 +3,7 @@
     $pendingVideo = $lesson->lessonfiles->first(fn ($f) => $f->isVideo() && $f->isPending());
     $accent = $lesson->science->color ?? '#6C5CE7';
     $isSaved = in_array($lesson->id, $savedIds ?? [], true);
+    $isFreePreview = isset($freePreviewIds) ? in_array($lesson->id, $freePreviewIds, true) : $lesson->isFreePreview();
 @endphp
 
 <div class="lesson-card fade-up" style="animation-delay:{{ min(($index ?? 0) * 0.05, 0.3) }}s;">
@@ -19,7 +20,7 @@
                 <i class="bi bi-camera-reels-fill"></i>
             </div>
         @endif
-        @if (! $lesson->isFreePreview())
+        @if (! $isFreePreview)
             <span class="lesson-lock"><i class="bi bi-lock-fill"></i></span>
         @endif
     </a>

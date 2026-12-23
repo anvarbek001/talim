@@ -9,9 +9,9 @@ test('guests cannot see the payments page', function () {
 });
 
 test('a student only sees their own purchase history with the correct total', function () {
-    $teacher = User::factory()->create();
-    $studentA = User::factory()->create();
-    $studentB = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $studentA = User::factory()->student()->create();
+    $studentB = User::factory()->student()->create();
 
     $section = makePurchaseTopic($teacher, 50000)->section;
 
@@ -33,7 +33,7 @@ test('a student only sees their own purchase history with the correct total', fu
 });
 
 test('a student with no purchases sees an empty state', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $response = $this->actingAs($student)->get(route('student-payments.index'));
 

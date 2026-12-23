@@ -12,8 +12,8 @@ beforeEach(function () {
 });
 
 test('student books catalog can be filtered by title', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     makeBook($teacher)->update(['title' => 'Algebra asoslari']);
     makeBook($teacher)->update(['title' => 'Fizika qonunlari']);
 
@@ -25,8 +25,8 @@ test('student books catalog can be filtered by title', function () {
 });
 
 test('student lessons sciences grid can be filtered by science name', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     makeLessonForBrowsing($teacher, scienceTitle: 'Matematika', lessonTitle: 'Dars 1');
     makeLessonForBrowsing($teacher, scienceTitle: 'Kimyo', lessonTitle: 'Dars 2');
 
@@ -38,8 +38,8 @@ test('student lessons sciences grid can be filtered by science name', function (
 });
 
 test('student lessons by-teacher list can be filtered by lesson title', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $science = Science::firstOrCreate(['title' => 'Matematika'], ['icon' => 'bi-calculator', 'color' => '#6C5CE7']);
     makeLessonForBrowsing($teacher, scienceTitle: 'Matematika', lessonTitle: 'Kvadrat tenglamalar');
     makeLessonForBrowsing($teacher, scienceTitle: 'Matematika', lessonTitle: 'Chiziqli tenglamalar');
@@ -52,8 +52,8 @@ test('student lessons by-teacher list can be filtered by lesson title', function
 });
 
 test('student tests catalog can be filtered by science, type and title', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeLessonForBrowsing($teacher, scienceTitle: 'Matematika', lessonTitle: 'Dars');
 
     $otherScience = Science::firstOrCreate(['title' => 'Ingliz tili'], ['icon' => 'bi-translate', 'color' => '#000']);

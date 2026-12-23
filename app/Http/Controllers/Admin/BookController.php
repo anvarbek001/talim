@@ -29,7 +29,7 @@ class BookController extends Controller implements HasMiddleware
             'teacher_id' => $request->query('teacher'),
         ]);
 
-        $teachers = User::whereHas('books')->orderBy('name')->get();
+        $teachers = User::whereHas('books')->orderBy('name')->get(['id', 'name']);
 
         return view('admin.books.index', compact('books', 'teachers'));
     }

@@ -12,10 +12,28 @@ use Illuminate\Validation\Rule;
 
 class FanController extends Controller
 {
+    /**
+     * Fan joriy foydalanuvchiga tegishli ekanini tekshiradi.
+     */
+    private function ownFan(Fan $fan): Fan
+    {
+        abort_unless($fan->user_id === Auth::id(), 403);
+
+        return $fan;
+    }
+
+    /**
+     * Faqat joriy foydalanuvchining o'z guruhlariga ishora qiluvchi qoida.
+     */
+    private function ownGuruhRule(): array
+    {
+        return ['required', Rule::exists('guruhs', 'id')->where('user_id', Auth::id())];
+    }
+
     public function store(Request $request)
     {
         $request->validate([
-            'guruh_id' => 'required',
+            'guruh_id' => $this->ownGuruhRule(),
             'title' => 'required',
             'desc' => 'nullable|string',
         ]);
@@ -33,7 +51,7 @@ class FanController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'guruh_id' => 'required',
+            'guruh_id' => $this->ownGuruhRule(),
             'title' => 'required',
             'desc' => 'nullable|string',
         ]);
@@ -72,6 +90,8 @@ class FanController extends Controller
 
     public function show(Request $request, Fan $fan)
     {
+        $this->ownFan($fan);
+
         $fan->load(['user', 'guruh.course']);
 
         $students = $fan->guruh
@@ -93,6 +113,8 @@ class FanController extends Controller
 
     public function darsQoshish(Request $request, Fan $fan)
     {
+        $this->ownFan($fan);
+
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'desc' => 'nullable|string',
@@ -117,6 +139,8 @@ class FanController extends Controller
 
     public function darsOchirish(Dars $dars)
     {
+        abort_unless($dars->fan && $dars->fan->user_id === Auth::id(), 403);
+
         DB::transaction(function () use ($dars) {
             Baho::where('dars_id', $dars->id)->delete(); // baholar FK sabab avval o'chadi
             $dars->delete();
@@ -127,6 +151,8 @@ class FanController extends Controller
 
     public function bahoSaqlash(Request $request, Fan $fan)
     {
+        $this->ownFan($fan);
+
         $data = $request->validate([
             'dars_id' => ['required', Rule::exists('dars', 'id')->where('fan_id', $fan->id)],
             'bahos' => ['nullable', 'array'],
@@ -146,27 +172,63 @@ class FanController extends Controller
 
         $studentIds = $guruh->students()->pluck('id')->all();
 
-        foreach ($data['bahos'] ?? [] as $studentId => $value) {
-            if (! in_array((int) $studentId, $studentIds, true)) {
-                continue;
+        // Mavjud baholar bitta so'rovda olinadi; yangilari bitta INSERT bilan,
+        // o'chiriladiganlari bitta DELETE bilan — talaba boshiga 2 ta so'rov emas.
+        $existing = Baho::where('dars_id', $dars->id)->get()->keyBy('student_id');
+        $now = now();
+        $attributes = [
+            'user_id' => Auth::id(),
+            'course_id' => $guruh->course_id,
+            'guruh_id' => $guruh->id,
+            'fan_id' => $fan->id,
+        ];
+
+        DB::transaction(function () use ($data, $studentIds, $existing, $dars, $attributes, $now) {
+            $deleteIds = [];
+            $insertRows = [];
+
+            foreach ($data['bahos'] ?? [] as $studentId => $value) {
+                $studentId = (int) $studentId;
+
+                if (! in_array($studentId, $studentIds, true)) {
+                    continue;
+                }
+
+                $current = $existing->get($studentId);
+
+                if ($value === null || $value === '') {
+                    if ($current) {
+                        $deleteIds[] = $current->id;
+                    }
+
+                    continue;
+                }
+
+                if ($current) {
+                    if ((int) $current->baho !== (int) $value) {
+                        $current->update($attributes + ['baho' => $value]);
+                    }
+
+                    continue;
+                }
+
+                $insertRows[] = $attributes + [
+                    'dars_id' => $dars->id,
+                    'student_id' => $studentId,
+                    'baho' => (int) $value,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
 
-            $where = ['dars_id' => $data['dars_id'], 'student_id' => $studentId];
-
-            if ($value === null || $value === '') {
-                Baho::where($where)->delete();
-
-                continue;
+            if ($deleteIds) {
+                Baho::whereKey($deleteIds)->delete();
             }
 
-            Baho::updateOrCreate($where, [
-                'user_id' => Auth::id(),
-                'course_id' => $guruh->course_id,
-                'guruh_id' => $guruh->id,
-                'fan_id' => $fan->id,
-                'baho' => $value,
-            ]);
-        }
+            if ($insertRows) {
+                Baho::insert($insertRows);
+            }
+        });
 
         return redirect()
             ->route('fans.show', ['fan' => $fan->id, 'dars' => $data['dars_id']])

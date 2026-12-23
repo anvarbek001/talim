@@ -9,6 +9,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -61,6 +62,13 @@ class GoogleAuthController extends Controller
                 ->with('error', __("Google orqali kirishda xatolik yuz berdi. Qayta urinib ko'ring."));
         }
 
+        // Google email egaligini tasdiqlamagan bo'lsa, shu email bilan mavjud
+        // hisobga bog'lash yoki "tasdiqlangan" hisob yaratish xavfli (hisobni egallab olish).
+        if (($googleUser->getRaw()['email_verified'] ?? false) !== true || blank($googleUser->getEmail())) {
+            return redirect()->route('login')
+                ->with('error', __("Google hisobingizdagi email tasdiqlanmagan. Avval Google'da emailni tasdiqlang yoki parol bilan kiring."));
+        }
+
         $profile = [
             'id' => $googleUser->getId(),
             'name' => $googleUser->getName() ?: $googleUser->getNickname() ?: $googleUser->getEmail(),
@@ -70,7 +78,7 @@ class GoogleAuthController extends Controller
         if ($existing = $this->findExisting($profile)) {
             $this->linkIfNeeded($existing, $profile);
 
-            if ($this->needsRole($existing)) {
+            if ($existing->needsRole()) {
                 $role = $request->session()->pull('google_signup_role');
 
                 if (in_array($role, ['student', 'teacher'], true)) {
@@ -109,7 +117,11 @@ class GoogleAuthController extends Controller
                 ->with('error', __("Google orqali ro'yxatdan o'tish muddati tugagan. Qaytadan urinib ko'ring."));
         }
 
-        return view('auth.google-choose-role');
+        $pendingUser = User::find($request->session()->get('google_pending_user_id'));
+
+        return view('auth.google-choose-role', [
+            'email' => $pendingUser?->email ?? $request->session()->get('google_pending.email'),
+        ]);
     }
 
     /**
@@ -125,7 +137,7 @@ class GoogleAuthController extends Controller
             $user = User::find($pendingUserId);
 
             if ($user) {
-                if ($this->needsRole($user)) {
+                if ($user->needsRole()) {
                     $user->assignRole($request->string('role')->value());
                 }
                 Auth::login($user);
@@ -168,15 +180,6 @@ class GoogleAuthController extends Controller
     }
 
     /**
-     * Platforma hisobida o'quvchi/o'qituvchi/admin rollaridan hech biri yo'q.
-     * OTM hisoblari o'z bo'limida ishlaydi va bu rollarni talab qilmaydi.
-     */
-    protected function needsRole(User $user): bool
-    {
-        return ! $user->isUniversityUser() && ! $user->hasAnyRole(['student', 'teacher', 'admin']);
-    }
-
-    /**
      * @param  array{id: string, name: string, email: string}  $profile
      */
     protected function linkIfNeeded(User $user, array $profile): void
@@ -190,6 +193,18 @@ class GoogleAuthController extends Controller
      * @param  array{id: string, name: string, email: string}  $profile
      */
     protected function createFromGoogle(array $profile, string $role): User
+    {
+        $user = DB::transaction(fn (): User => $this->createGoogleUserWithRole($profile, $role));
+
+        event(new Registered($user));
+
+        return $user;
+    }
+
+    /**
+     * @param  array{id: string, name: string, email: string}  $profile
+     */
+    protected function createGoogleUserWithRole(array $profile, string $role): User
     {
         $user = User::create([
             'name' => $profile['name'],
@@ -205,9 +220,12 @@ class GoogleAuthController extends Controller
         // Google email egaligini allaqachon tasdiqlagani uchun shu yerda
         // to'g'ridan-to'g'ri o'rnatiladi.
         // Parol tasodifiy — foydalanuvchi uni bilmaydi, "Sozlamalar"da "Parol o'rnatish" ko'rsatiladi.
-        $user->forceFill(['email_verified_at' => now(), 'password_set_at' => null])->save();
+        $user->forceFill([
+            'email_verified_at' => now(),
+            'password_set_at' => null,
+            'locale' => app()->getLocale(),
+        ])->save();
 
-        event(new Registered($user));
         $user->assignRole($role);
 
         return $user;

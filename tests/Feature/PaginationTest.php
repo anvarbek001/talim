@@ -26,7 +26,7 @@ test('admin users list paginates at 10 per page', function () {
 });
 
 test('teacher own books list paginates at 12 per page', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     for ($i = 1; $i <= 13; $i++) {
         makeBook($teacher)->update(['title' => "Kitob {$i}"]);
@@ -43,8 +43,8 @@ test('teacher own books list paginates at 12 per page', function () {
 });
 
 test('student book catalog paginates at 12 per page', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
 
     for ($i = 1; $i <= 13; $i++) {
         makeBook($teacher)->update(['title' => "Kitob {$i}"]);
@@ -62,7 +62,7 @@ test('student book catalog paginates at 12 per page', function () {
 test('admin tests index paginates each test type independently by page name', function () {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
 
     $science = Science::firstOrCreate(['title' => 'Ingliz tili'], ['icon' => 'bi-translate', 'color' => '#000']);
 

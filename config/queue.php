@@ -81,11 +81,13 @@ return [
             'driver' => 'background',
         ],
 
+        // Production: QUEUE_CONNECTION=failover — Redis ishlamasa ishlar bazaga
+        // yoziladi. Ikkala navbatni ham scheduler bo'shatadi (routes/console.php).
         'failover' => [
             'driver' => 'failover',
             'connections' => [
+                'redis',
                 'database',
-                'deferred',
             ],
         ],
 

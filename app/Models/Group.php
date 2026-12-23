@@ -52,6 +52,11 @@ class Group extends Model
         return $this->hasMany(GroupInvite::class);
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(GroupAssignment::class);
+    }
+
     public function liveSessions(): HasMany
     {
         return $this->hasMany(LiveSession::class);

@@ -122,7 +122,7 @@
                         @else
                             <div class="row g-3">
                                 @foreach ($courseGuruhs as $guruh)
-                                    @php $guruhStudents = $students->where('guruh_id', $guruh->id); @endphp
+                                    @php $guruhStudents = $guruh->students; @endphp
                                     <div class="col-md-6 col-lg-4">
                                         <div class="card h-100">
                                             <div class="card-body d-flex flex-column">
@@ -132,7 +132,7 @@
                                                         <div class="text-muted small">{{ $course->title }}</div>
                                                     </div>
                                                     <span class="badge bg-primary-subtle text-primary">
-                                                        {{ $guruhStudents->count() }} ta
+                                                        {{ $guruh->students_count }} ta
                                                     </span>
                                                 </div>
 
@@ -145,9 +145,9 @@
                                                     @empty
                                                         <span class="text-muted small">Hali o'quvchi yo'q</span>
                                                     @endforelse
-                                                    @if ($guruhStudents->count() > 5)
+                                                    @if ($guruh->students_count > 5)
                                                         <span class="badge bg-light text-dark ms-1">
-                                                            +{{ $guruhStudents->count() - 5 }}
+                                                            +{{ $guruh->students_count - 5 }}
                                                         </span>
                                                     @endif
                                                 </div>

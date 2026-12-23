@@ -24,7 +24,7 @@
         'name' => __("DarsQil o'qituvchi tariflari"),
         'brand' => ['@type' => 'Brand', 'name' => 'DarsQil'],
         'offers' => $offers->all(),
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>
 @endpush
 

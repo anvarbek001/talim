@@ -78,7 +78,7 @@ function dtmTestPayload(Science $block1, Science $block2, array $overrides = [])
 }
 
 test('a teacher can create a dtm test with all 3 blocks and 90 questions', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
 
     $response = $this->actingAs($user)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2));
@@ -99,7 +99,7 @@ test('a teacher can create a dtm test with all 3 blocks and 90 questions', funct
 });
 
 test('a dtm test can be created with a nonzero price', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
 
     $this->actingAs($user)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2, ['price' => 30000]));
@@ -108,7 +108,7 @@ test('a dtm test can be created with a nonzero price', function () {
 });
 
 test('creating a dtm test fails when block question counts are wrong', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
 
     $questions = dtmFullQuestionSet();
@@ -124,7 +124,7 @@ test('creating a dtm test fails when block question counts are wrong', function 
 });
 
 test('creating a dtm test requires block1 and block2 sciences to differ', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1] = makeDtmSciences();
 
     $response = $this->actingAs($user)->post(
@@ -137,7 +137,7 @@ test('creating a dtm test requires block1 and block2 sciences to differ', functi
 });
 
 test('a teacher can update their own dtm test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
     $this->actingAs($user)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2));
     $dtmTest = DtmTest::first();
@@ -152,8 +152,8 @@ test('a teacher can update their own dtm test', function () {
 });
 
 test('a teacher cannot delete another teacher\'s dtm test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
     $this->actingAs($owner)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2));
     $dtmTest = DtmTest::first();
@@ -165,7 +165,7 @@ test('a teacher cannot delete another teacher\'s dtm test', function () {
 });
 
 test('the tests page renders the teacher\'s dtm test including block 3 questions', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
     $this->actingAs($user)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2));
 
@@ -176,7 +176,7 @@ test('the tests page renders the teacher\'s dtm test including block 3 questions
 });
 
 test('a teacher can delete their own dtm test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     [$block1, $block2] = makeDtmSciences();
     $this->actingAs($user)->post(route('dtm-tests.store'), dtmTestPayload($block1, $block2));
     $dtmTest = DtmTest::first();

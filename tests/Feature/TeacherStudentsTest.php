@@ -56,8 +56,8 @@ test('guests cannot see the teacher students page', function () {
 });
 
 test('a teacher sees students who submitted their tests, with scores', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create(['name' => 'Ali Valiyev']);
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create(['name' => 'Ali Valiyev']);
     $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -77,8 +77,8 @@ test('a teacher sees students who submitted their tests, with scores', function 
 });
 
 test('the script that expands a student card to show their results is rendered', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -93,9 +93,9 @@ test('the script that expands a student card to show their results is rendered',
 });
 
 test('a teacher does not see students from another teacher\'s tests', function () {
-    $teacherA = User::factory()->create();
-    $teacherB = User::factory()->create();
-    $student = User::factory()->create(['name' => 'Zulfiya Nomozova']);
+    $teacherA = User::factory()->teacher()->create();
+    $teacherB = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create(['name' => 'Zulfiya Nomozova']);
     $test = makeTeacherStudentsTopicTest($teacherA, 'Boshqa test');
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -109,8 +109,8 @@ test('a teacher does not see students from another teacher\'s tests', function (
 });
 
 test('a teacher can see the full question-by-question detail of a student attempt', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create(['name' => 'Ali Valiyev']);
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create(['name' => 'Ali Valiyev']);
     $test = makeTeacherStudentsTopicTest($teacher, 'Batafsil test');
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -133,9 +133,9 @@ test('a teacher can see the full question-by-question detail of a student attemp
 });
 
 test('a teacher cannot view another teacher\'s student attempt detail', function () {
-    $teacherA = User::factory()->create();
-    $teacherB = User::factory()->create();
-    $student = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create();
+    $teacherB = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makeTeacherStudentsTopicTest($teacherA, 'Yopiq test');
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -164,7 +164,7 @@ function submitTeacherStudentsAttempt(User $student, TopicTest $test): TestAttem
 }
 
 test('the teacher results list is served from the cache on repeat visits', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
     submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
 
@@ -179,7 +179,7 @@ test('the teacher results list is served from the cache on repeat visits', funct
 });
 
 test('a new submitted result refreshes the cached teacher results', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
     submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
 
@@ -193,7 +193,7 @@ test('a new submitted result refreshes the cached teacher results', function () 
 });
 
 test('deleting a test refreshes the cached teacher results', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $test = makeTeacherStudentsTopicTest($teacher, 'Nazorat ishi');
     submitTeacherStudentsAttempt(User::factory()->create(['name' => 'Ali Valiyev']), $test);
 

@@ -181,12 +181,15 @@
                     <div class="auth-eyebrow mb-2">{{ __('Deyarli tayyor') }}</div>
                     <h3 class="mb-4">{{ __('Rolingizni tanlang') }}</h3>
 
-                    <div class="google-account-chip">
-                        <i class="bi bi-google"></i>
-                        <span>{{ __(':email bilan davom etyapsiz', ['email' => session('google_pending.email')]) }}</span>
-                    </div>
+                    @php($accountEmail = $email ?? session('google_pending.email'))
+                    @if ($accountEmail)
+                        <div class="google-account-chip">
+                            <i class="bi {{ isset($action) ? 'bi-person-circle' : 'bi-google' }}"></i>
+                            <span>{{ __(':email bilan davom etyapsiz', ['email' => $accountEmail]) }}</span>
+                        </div>
+                    @endif
 
-                    <form method="POST" action="{{ route('google.complete') }}">
+                    <form method="POST" action="{{ $action ?? route('google.complete') }}">
                         @csrf
 
                         <div class="mb-4">

@@ -66,8 +66,8 @@ function subscribeStudentTo(User $student, User $teacher): Purchase
 }
 
 test('tests are grouped by science and every card names its teacher', function () {
-    $teacher = User::factory()->create(['name' => 'Karimov Ustoz']);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Karimov Ustoz']);
+    $student = User::factory()->student()->create();
     $test = makeCatalogTopicTest($teacher, 'Kasrlar nazorati');
 
     $this->actingAs($student)
@@ -77,9 +77,9 @@ test('tests are grouped by science and every card names its teacher', function (
 });
 
 test('tests can be grouped by teacher with the subscription status in the header', function () {
-    $teacher = User::factory()->create(['name' => 'Obunali Ustoz', 'subscription_price' => 20000]);
-    $otherTeacher = User::factory()->create(['name' => 'Boshqa Ustoz', 'subscription_price' => 15000]);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Obunali Ustoz', 'subscription_price' => 20000]);
+    $otherTeacher = User::factory()->teacher()->create(['name' => 'Boshqa Ustoz', 'subscription_price' => 15000]);
+    $student = User::factory()->student()->create();
     makeCatalogTopicTest($teacher, 'Birinchi test');
     makeCatalogTopicTest($otherTeacher, 'Ikkinchi test');
     subscribeStudentTo($student, $teacher);
@@ -91,8 +91,8 @@ test('tests can be grouped by teacher with the subscription status in the header
 });
 
 test('a paid topic test is shown as opened by the teacher subscription', function () {
-    $teacher = User::factory()->create(['name' => 'Obunali Ustoz']);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['name' => 'Obunali Ustoz']);
+    $student = User::factory()->student()->create();
     $test = makeCatalogTopicTest($teacher, 'Pullik test');
     $test->section->update(['price' => 30000]);
 
@@ -111,9 +111,9 @@ test('a paid topic test is shown as opened by the teacher subscription', functio
 });
 
 test('tests can be searched by teacher name and filtered by teacher', function () {
-    $teacherA = User::factory()->create(['name' => 'Aliyev Sardor']);
-    $teacherB = User::factory()->create(['name' => 'Rahimova Nilufar']);
-    $student = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create(['name' => 'Aliyev Sardor']);
+    $teacherB = User::factory()->teacher()->create(['name' => 'Rahimova Nilufar']);
+    $student = User::factory()->student()->create();
     $sardorTest = makeCatalogTopicTest($teacherA, 'Sardor testi');
     $nilufarTest = makeCatalogTopicTest($teacherB, 'Nilufar testi');
     $startUrl = fn (TopicTest $test) => route('student-tests.start', ['topic', $test->id]);
@@ -130,9 +130,9 @@ test('tests can be searched by teacher name and filtered by teacher', function (
 });
 
 test('books are grouped by teacher and show access through the subscription', function () {
-    $teacherA = User::factory()->create(['name' => 'Aliyev Sardor']);
-    $teacherB = User::factory()->create(['name' => 'Rahimova Nilufar']);
-    $student = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create(['name' => 'Aliyev Sardor']);
+    $teacherB = User::factory()->teacher()->create(['name' => 'Rahimova Nilufar']);
+    $student = User::factory()->student()->create();
     makeCatalogBook($teacherB, 'Nilufar kitobi', 25000);
     makeCatalogBook($teacherA, 'Sardor kitobi');
     subscribeStudentTo($student, $teacherB);
@@ -144,9 +144,9 @@ test('books are grouped by teacher and show access through the subscription', fu
 });
 
 test('books can be searched by teacher name and filtered by teacher', function () {
-    $teacherA = User::factory()->create(['name' => 'Aliyev Sardor']);
-    $teacherB = User::factory()->create(['name' => 'Rahimova Nilufar']);
-    $student = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create(['name' => 'Aliyev Sardor']);
+    $teacherB = User::factory()->teacher()->create(['name' => 'Rahimova Nilufar']);
+    $student = User::factory()->student()->create();
     makeCatalogBook($teacherA, 'Sardor kitobi');
     makeCatalogBook($teacherB, 'Nilufar kitobi');
 

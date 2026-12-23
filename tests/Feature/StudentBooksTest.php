@@ -16,9 +16,9 @@ function makeBook(User $teacher, int $price = 0): Book
 }
 
 test('student catalog lists books from multiple teachers', function () {
-    $teacherA = User::factory()->create();
-    $teacherB = User::factory()->create();
-    $student = User::factory()->create();
+    $teacherA = User::factory()->teacher()->create();
+    $teacherB = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
 
     $bookA = Book::create(['user_id' => $teacherA->id, 'title' => 'Kitob A', 'price' => 0]);
     $bookA->files()->create(['file_path' => "books/{$bookA->id}/a.pdf", 'original_name' => 'a.pdf']);
@@ -34,8 +34,8 @@ test('student catalog lists books from multiple teachers', function () {
 });
 
 test('a student is blocked from an unpurchased paid book and sees the locked view', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 10000);
 
     $response = $this->actingAs($student)->get(route('books.view', $book));
@@ -45,8 +45,8 @@ test('a student is blocked from an unpurchased paid book and sees the locked vie
 });
 
 test('a student can open a free book without purchasing', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 0);
 
     $response = $this->actingAs($student)->get(route('books.view', $book));
@@ -56,8 +56,8 @@ test('a student can open a free book without purchasing', function () {
 });
 
 test('a student can open a book after purchasing it', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $book = makeBook($teacher, 10000);
 
@@ -70,7 +70,7 @@ test('a student can open a book after purchasing it', function () {
 });
 
 test('the owning teacher can view their own priced book without purchasing', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $book = makeBook($teacher, 10000);
 
     $response = $this->actingAs($teacher)->get(route('books.view', $book));
@@ -80,8 +80,8 @@ test('the owning teacher can view their own priced book without purchasing', fun
 });
 
 test('the stream route returns 403 for a student without access', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 10000);
 
     $response = $this->actingAs($student)->get(route('books.stream', [$book, $book->files->first()]));
@@ -90,7 +90,7 @@ test('the stream route returns 403 for a student without access', function () {
 });
 
 test('the stream route returns 404 when the book file does not belong to the book', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $bookA = makeBook($teacher, 0);
     $bookB = makeBook($teacher, 0);
 
@@ -100,8 +100,8 @@ test('the stream route returns 404 when the book file does not belong to the boo
 });
 
 test('the stream response uses inline disposition for a free book', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 0);
 
     Storage::disk('local')->put($book->files->first()->file_path, '%PDF-1.4 fake');
@@ -115,8 +115,8 @@ test('the stream response uses inline disposition for a free book', function () 
 });
 
 test('purchasing the same book twice does not create a duplicate purchase', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $book = makeBook($teacher, 10000);
 
@@ -129,7 +129,7 @@ test('purchasing the same book twice does not create a duplicate purchase', func
 test('a teacher should stay in the teacher workspace when viewing a book they can access', function () {
     $this->seed(RolePermissionSeeder::class);
 
-    $owner = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
     $owner->assignRole('teacher');
 
     $viewer = User::factory()->create();
@@ -138,15 +138,17 @@ test('a teacher should stay in the teacher workspace when viewing a book they ca
     $book = makeBook($owner, 0);
 
     $response = $this->actingAs($viewer)->get(route('books.view', $book));
-    dump(substr($response->getContent(), 0, 5000));
 
     $response->assertOk();
-    $response->assertSee('O&#039;qituvchi kabineti — DarsQil');
-    $response->assertDontSee('O&#039;quvchi kabineti — DarsQil');
+    // Kitob sahifasi sarlavhasi kitob nomi bo'ladi — shuning uchun o'qituvchi
+    // ish joyi menyusidagi bosh sahifa havolasi bo'yicha tekshiriladi.
+    $response->assertSee($book->title);
+    $response->assertSee('href="'.route('dashboard').'"', false);
+    $response->assertDontSee(route('student_dashboard'), false);
 });
 
 test('a teacher can edit their own uploaded book', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $book = makeBook($teacher, 10000);
 
     $editResponse = $this->actingAs($teacher)->get(route('books.edit', $book));
@@ -170,8 +172,8 @@ test('a teacher can edit their own uploaded book', function () {
 });
 
 test('a student without enough balance cannot purchase a book', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 10000);
 
     $response = $this->actingAs($student)->post(route('student-purchases.store', ['book', $book->id]));
@@ -182,9 +184,9 @@ test('a student without enough balance cannot purchase a book', function () {
 
 test('the catalog hides the buy buttons for a book covered by an active teacher subscription', function () {
     $this->seed(RolePermissionSeeder::class);
-    $teacher = User::factory()->create(['subscription_price' => 20000]);
+    $teacher = User::factory()->teacher()->create(['subscription_price' => 20000]);
     $teacher->assignRole('teacher');
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 20000])->save();
     $book = makeBook($teacher, 15000);
 
@@ -197,8 +199,8 @@ test('the catalog hides the buy buttons for a book covered by an active teacher 
 });
 
 test('the catalog shows the buy buttons again once a book purchase has expired', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $book = makeBook($teacher, 10000);
 
@@ -212,8 +214,8 @@ test('the catalog shows the buy buttons again once a book purchase has expired',
 });
 
 test('a student cannot purchase a free book', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $book = makeBook($teacher, 0);
 
     app(PurchaseService::class)->purchase($student, $book);

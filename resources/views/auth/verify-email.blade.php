@@ -1,32 +1,29 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+@extends('layouts.auth-simple')
+
+@section('title', __('Emailni tasdiqlash'))
+
+@section('content')
+    <div class="auth-eyebrow mb-2">{{ __('Deyarli tayyor') }}</div>
+    <h3 class="mb-2">{{ __('Emailni tasdiqlash') }}</h3>
+    <p class="auth-desc mb-4">
+        {{ __("Ro'yxatdan o'tganingiz uchun rahmat! Boshlashdan oldin emailingizga yuborilgan havolani bosib, manzilni tasdiqlang. Xat kelmagan bo'lsa, qayta yuboramiz.") }}
+    </p>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <div class="status-box mb-4">
+            {{ __('Tasdiqlash havolasi emailingizga qayta yuborildi.') }}
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
-            @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
-        </form>
-
+    <div class="d-flex align-items-center justify-content-between">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
+            <button type="submit" class="btn btn-link link-muted p-0">{{ __('Chiqish') }}</button>
+        </form>
 
-            <button type="submit"
-                class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
-                {{ __('Log Out') }}
-            </button>
+        <form method="POST" action="{{ route('verification.send') }}">
+            @csrf
+            <button type="submit" class="btn btn-gold">{{ __('Havolani qayta yuborish') }}</button>
         </form>
     </div>
-</x-guest-layout>
+@endsection

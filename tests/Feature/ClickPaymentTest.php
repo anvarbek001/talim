@@ -255,3 +255,70 @@ test('click complete webhook cancellation does not create a purchase', function 
     expect($transaction->fresh()->status)->toBe('cancelled');
     expect(Purchase::count())->toBe(0);
 });
+
+test('a repeated complete callback credits a top-up only once', function () {
+    $student = User::factory()->create();
+    $student->forceFill(['balance' => 0])->save();
+
+    $transaction = ClickTransaction::create([
+        'user_id' => $student->id, 'type' => 'topup', 'amount' => 50000, 'status' => 'prepared',
+        'click_trans_id' => '777',
+    ]);
+
+    $payload = [
+        'click_trans_id' => '777', 'merchant_trans_id' => (string) $transaction->id,
+        'merchant_prepare_id' => (string) $transaction->id,
+        'amount' => 50000, 'action' => 1, 'sign_time' => now()->toDateTimeString(),
+        'error' => 0,
+    ];
+    $payload['sign_string'] = clickSign($payload, true);
+
+    $this->post(route('click.complete'), $payload)->assertJsonPath('error', 0);
+    $this->post(route('click.complete'), $payload)->assertJsonPath('error_note', 'Already confirmed');
+
+    expect($student->fresh()->balance)->toBe(50000);
+});
+
+test('a cancelled click transaction cannot be completed later', function () {
+    $student = User::factory()->create();
+    $student->forceFill(['balance' => 0])->save();
+
+    $transaction = ClickTransaction::create([
+        'user_id' => $student->id, 'type' => 'topup', 'amount' => 50000, 'status' => 'cancelled',
+        'click_trans_id' => '888',
+    ]);
+
+    $payload = [
+        'click_trans_id' => '888', 'merchant_trans_id' => (string) $transaction->id,
+        'merchant_prepare_id' => (string) $transaction->id,
+        'amount' => 50000, 'action' => 1, 'sign_time' => now()->toDateTimeString(),
+        'error' => 0,
+    ];
+    $payload['sign_string'] = clickSign($payload, true);
+
+    $this->post(route('click.complete'), $payload)->assertJsonPath('error', -9);
+
+    expect($transaction->fresh()->status)->toBe('cancelled');
+    expect($student->fresh()->balance)->toBe(0);
+});
+
+test('click complete rejects a merchant_prepare_id that does not match the transaction', function () {
+    $student = User::factory()->create();
+
+    $transaction = ClickTransaction::create([
+        'user_id' => $student->id, 'type' => 'topup', 'amount' => 50000, 'status' => 'prepared',
+        'click_trans_id' => '999',
+    ]);
+
+    $payload = [
+        'click_trans_id' => '999', 'merchant_trans_id' => (string) $transaction->id,
+        'merchant_prepare_id' => (string) ($transaction->id + 100),
+        'amount' => 50000, 'action' => 1, 'sign_time' => now()->toDateTimeString(),
+        'error' => 0,
+    ];
+    $payload['sign_string'] = clickSign($payload, true);
+
+    $this->post(route('click.complete'), $payload)->assertJsonPath('error', -6);
+
+    expect($transaction->fresh()->status)->toBe('prepared');
+});

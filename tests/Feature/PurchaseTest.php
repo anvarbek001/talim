@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Book;
 use App\Models\Grade;
 use App\Models\Lesson;
 use App\Models\Purchase;
@@ -99,8 +100,8 @@ function makePurchaseTopicTest(User $teacher, int $sectionPrice): TopicTest
 }
 
 test('a student can purchase a test\'s section and then start the test', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $test = makePurchaseTopicTest($teacher, 10000);
 
@@ -115,8 +116,8 @@ test('a student can purchase a test\'s section and then start the test', functio
 });
 
 test('a student is shown the locked view when starting a test whose section is unpurchased', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makePurchaseTopicTest($teacher, 10000);
 
     $response = $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -126,8 +127,8 @@ test('a student is shown the locked view when starting a test whose section is u
 });
 
 test('a test in a free section is startable without any purchase', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makePurchaseTopicTest($teacher, 0);
 
     $response = $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
@@ -137,8 +138,8 @@ test('a test in a free section is startable without any purchase', function () {
 });
 
 test('purchasing the same section twice does not create a duplicate purchase or double-charge the balance', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $test = makePurchaseTopicTest($teacher, 10000);
 
@@ -150,8 +151,8 @@ test('purchasing the same section twice does not create a duplicate purchase or 
 });
 
 test('a student without enough balance cannot purchase a paid section', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 5000])->save();
     $test = makePurchaseTopicTest($teacher, 10000);
 
@@ -163,16 +164,16 @@ test('a student without enough balance cannot purchase a paid section', function
 });
 
 test('a student cannot purchase a free section', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $test = makePurchaseTopicTest($teacher, 0);
 
     app(PurchaseService::class)->purchase($student, $test->section);
 })->throws(Exception::class, 'Bu material bepul — xarid qilish shart emas');
 
 test('purchasing a section unlocks both its lessons and its topic test', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 12000])->save();
     $test = makePurchaseTopicTest($teacher, 12000);
     $section = $test->section;
@@ -201,7 +202,11 @@ test('purchasing a section unlocks both its lessons and its topic test', functio
 
     $lessonResponse = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
     $lessonResponse->assertOk();
-    $lessonResponse->assertSee('youtube.com/embed/aqz-KE-bpKQ', false);
+    $lessonVideo = $lesson->lessonfiles()->first();
+    $lessonResponse->assertSee('data-video-id="'.$lessonVideo->id.'"', false);
+    $this->actingAs($student)->getJson(route('lesson-files.embed', $lessonVideo))
+        ->assertOk()
+        ->assertJsonFragment(['embedUrl' => $lessonVideo->embedUrl()]);
 
     $testResponse = $this->actingAs($student)->post(route('student-tests.start', ['topic', $test->id]));
     $testResponse->assertRedirect();
@@ -209,8 +214,8 @@ test('purchasing a section unlocks both its lessons and its topic test', functio
 });
 
 test('the free-preview lessons remain accessible regardless of price', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $lesson = makePurchaseLesson($teacher, 15000);
 
     expect($lesson->isFreePreview())->toBeTrue();
@@ -218,12 +223,16 @@ test('the free-preview lessons remain accessible regardless of price', function 
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
 
     $response->assertOk();
-    $response->assertSee('youtube.com/embed/aqz-KE-bpKQ', false);
+    $lessonVideo = $lesson->lessonfiles()->first();
+    $response->assertSee('data-video-id="'.$lessonVideo->id.'"', false);
+    $this->actingAs($student)->getJson(route('lesson-files.embed', $lessonVideo))
+        ->assertOk()
+        ->assertJsonFragment(['embedUrl' => $lessonVideo->embedUrl()]);
 });
 
 test('a section purchase grants exactly one month of access', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 10000])->save();
     $section = Section::create([
         'user_id' => $teacher->id, 'science_id' => makePurchaseScience()->id,
@@ -238,8 +247,8 @@ test('a section purchase grants exactly one month of access', function () {
 });
 
 test('access is revoked once the subscription expires, and repurchasing renews it at the current price', function () {
-    $teacher = User::factory()->create();
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 100000])->save();
     $section = Section::create([
         'user_id' => $teacher->id, 'science_id' => makePurchaseScience()->id,
@@ -265,16 +274,16 @@ test('access is revoked once the subscription expires, and repurchasing renews i
 });
 
 test('subscribing to a teacher unlocks all of that teacher\'s sections and books without buying them individually', function () {
-    $teacher = User::factory()->create(['subscription_price' => 25000]);
+    $teacher = User::factory()->teacher()->create(['subscription_price' => 25000]);
     $teacher->assignRole('teacher');
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 25000])->save();
 
     $section = Section::create([
         'user_id' => $teacher->id, 'science_id' => makePurchaseScience()->id,
         'grade_id' => Grade::create(['title' => '9-sinf'])->id, 'title' => 'Bo\'lim', 'price' => 50000,
     ]);
-    $book = \App\Models\Book::create(['user_id' => $teacher->id, 'title' => 'Kitob', 'price' => 30000]);
+    $book = Book::create(['user_id' => $teacher->id, 'title' => 'Kitob', 'price' => 30000]);
 
     expect(app(PurchaseService::class)->hasAccess($student, $section))->toBeFalse();
 
@@ -288,9 +297,9 @@ test('subscribing to a teacher unlocks all of that teacher\'s sections and books
 });
 
 test('a student cannot buy a teacher subscription from a teacher who set no price', function () {
-    $teacher = User::factory()->create(['subscription_price' => 0]);
+    $teacher = User::factory()->teacher()->create(['subscription_price' => 0]);
     $teacher->assignRole('teacher');
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 50000])->save();
 
     $response = $this->actingAs($student)->post(route('student-purchases.store', ['teacher', $teacher->id]));
@@ -326,9 +335,9 @@ function makeGatedPurchaseLesson(User $teacher, int $sectionPrice): Lesson
 }
 
 test('the locked paywall offers a teacher-subscription alternative when the teacher set a price', function () {
-    $teacher = User::factory()->create(['subscription_price' => 40000]);
+    $teacher = User::factory()->teacher()->create(['subscription_price' => 40000]);
     $teacher->assignRole('teacher');
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $lesson = makeGatedPurchaseLesson($teacher, 12000);
 
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
@@ -339,8 +348,8 @@ test('the locked paywall offers a teacher-subscription alternative when the teac
 });
 
 test('the locked paywall has no teacher-subscription alternative when the teacher set no price', function () {
-    $teacher = User::factory()->create(['subscription_price' => 0]);
-    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create(['subscription_price' => 0]);
+    $student = User::factory()->student()->create();
     $lesson = makeGatedPurchaseLesson($teacher, 12000);
 
     $response = $this->actingAs($student)->get(route('student-lessons.show', $lesson));
@@ -351,7 +360,7 @@ test('the locked paywall has no teacher-subscription alternative when the teache
 
 test('a non-teacher user cannot be purchased as a teacher subscription', function () {
     $notATeacher = User::factory()->create(['subscription_price' => 10000]);
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->forceFill(['balance' => 50000])->save();
 
     $response = $this->actingAs($student)->post(route('student-purchases.store', ['teacher', $notATeacher->id]));

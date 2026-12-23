@@ -21,7 +21,7 @@ class EnsureUserIsUniversity
         $user = $request->user();
 
         if ($user && ! $user->isUniversityUser()) {
-            return redirect()->route($user->hasRole('admin') ? 'admin.dashboard' : 'dashboard');
+            return redirect()->route($user->homeRouteName());
         }
 
         return $next($request);

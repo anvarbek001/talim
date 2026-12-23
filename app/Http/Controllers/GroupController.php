@@ -7,6 +7,7 @@ use App\Http\Requests\GroupInviteRequest;
 use App\Http\Requests\GroupRequest;
 use App\Models\Group;
 use App\Models\User;
+use App\Services\GroupAssignmentService;
 use App\Services\GroupService;
 use App\Services\LiveSessionService;
 use App\Services\ReferenceDataService;
@@ -21,6 +22,7 @@ class GroupController extends Controller
         protected GroupService $groupServ,
         protected LiveSessionService $liveSessionServ,
         protected ReferenceDataService $referenceDataServ,
+        protected GroupAssignmentService $assignmentServ,
     ) {}
 
     public static function middleware(): array
@@ -72,7 +74,12 @@ class GroupController extends Controller
         $sessions = $this->liveSessionServ->sessionsForGroup($group);
         $inviteLink = $this->groupServ->inviteLink($group);
 
-        return view('groups.show', compact('group', 'isTeacher', 'isLocked', 'sessions', 'inviteLink'));
+        $assignments = $isTeacher
+            ? $this->assignmentServ->progressFor($group)
+            : $this->assignmentServ->forStudent(Auth::user())->filter(fn (array $row) => (int) $row['assignment']->group_id === (int) $group->id)->values();
+        $assignableTests = $isTeacher ? $this->assignmentServ->assignableTestsFor(Auth::user()) : collect();
+
+        return view('groups.show', compact('group', 'isTeacher', 'isLocked', 'sessions', 'inviteLink', 'assignments', 'assignableTests'));
     }
 
     public function addMember(GroupInviteRequest $request, Group $group)

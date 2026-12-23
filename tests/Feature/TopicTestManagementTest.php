@@ -59,7 +59,7 @@ test('guests cannot see the tests page', function () {
 });
 
 test('a teacher can create a topic test with questions and options', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
 
     $response = $this->actingAs($user)->post(route('topic-tests.store'), topicTestPayload($topic));
@@ -78,7 +78,7 @@ test('a teacher can create a topic test with questions and options', function ()
 });
 
 test('a topic test\'s price comes from its section, not its own record', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
     $topic->section->update(['price' => 25000]);
 
@@ -90,7 +90,7 @@ test('a topic test\'s price comes from its section, not its own record', functio
 });
 
 test('creating a topic test requires at least one question', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
 
     $payload = topicTestPayload($topic, ['questions' => []]);
@@ -102,7 +102,7 @@ test('creating a topic test requires at least one question', function () {
 });
 
 test('creating a topic test requires the correct answer to point at a real option', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
 
     $payload = topicTestPayload($topic);
@@ -115,7 +115,7 @@ test('creating a topic test requires the correct answer to point at a real optio
 });
 
 test('a teacher can update their own topic test and questions are replaced', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
     $this->actingAs($user)->post(route('topic-tests.store'), topicTestPayload($topic));
     $topicTest = TopicTest::first();
@@ -142,8 +142,8 @@ test('a teacher can update their own topic test and questions are replaced', fun
 });
 
 test('a teacher cannot update another teacher\'s topic test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($owner);
     $this->actingAs($owner)->post(route('topic-tests.store'), topicTestPayload($topic));
     $topicTest = TopicTest::first();
@@ -159,7 +159,7 @@ test('a teacher cannot update another teacher\'s topic test', function () {
 });
 
 test('a teacher can delete their own topic test', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
     $this->actingAs($user)->post(route('topic-tests.store'), topicTestPayload($topic));
     $topicTest = TopicTest::first();
@@ -171,8 +171,8 @@ test('a teacher can delete their own topic test', function () {
 });
 
 test('a teacher cannot delete another teacher\'s topic test', function () {
-    $owner = User::factory()->create();
-    $intruder = User::factory()->create();
+    $owner = User::factory()->teacher()->create();
+    $intruder = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($owner);
     $this->actingAs($owner)->post(route('topic-tests.store'), topicTestPayload($topic));
     $topicTest = TopicTest::first();
@@ -184,8 +184,8 @@ test('a teacher cannot delete another teacher\'s topic test', function () {
 });
 
 test('the tests page only lists the authenticated teacher\'s own topic tests', function () {
-    $userA = User::factory()->create();
-    $userB = User::factory()->create();
+    $userA = User::factory()->teacher()->create();
+    $userB = User::factory()->teacher()->create();
     $topicA = makeTopicTestFixture($userA);
     $topicB = makeTopicTestFixture($userB);
 
@@ -200,7 +200,7 @@ test('the tests page only lists the authenticated teacher\'s own topic tests', f
 });
 
 test('the tests page renders an edit payload with the topic test\'s questions', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->teacher()->create();
     $topic = makeTopicTestFixture($user);
     $this->actingAs($user)->post(route('topic-tests.store'), topicTestPayload($topic));
     $topicTest = TopicTest::first();

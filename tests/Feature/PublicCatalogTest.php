@@ -304,3 +304,13 @@ test('sitemap lists public catalog pages in both languages', function () {
         ->assertSee(route('catalog.lesson', $data['paidLesson']->publicSlug()), false)
         ->assertSee(route('pricing'), false);
 });
+
+test('lesson titles cannot break out of the json-ld script tag', function () {
+    $data = catalogSetup();
+    $data['freeLesson']->update(['title' => 'Dars</script><script>alert(1)</script>']);
+
+    $this->get(route('catalog.lesson', $data['freeLesson']->fresh()->publicSlug()))
+        ->assertOk()
+        ->assertDontSee('</script><script>alert(1)', false)
+        ->assertSee('</script>', false);
+});

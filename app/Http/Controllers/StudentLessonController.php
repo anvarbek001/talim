@@ -32,8 +32,9 @@ class StudentLessonController extends Controller implements HasMiddleware
         if ($showSaved) {
             $lessons = $this->lessonServ->saved(Auth::id());
             $savedIds = $this->lessonServ->savedIds(Auth::id());
+            $freePreviewIds = $this->lessonServ->freePreviewIds($lessons);
 
-            return view('student.lessons.saved', compact('lessons', 'savedIds'));
+            return view('student.lessons.saved', compact('lessons', 'savedIds', 'freePreviewIds'));
         }
 
         $q = trim((string) $request->query('q', ''));
@@ -63,14 +64,12 @@ class StudentLessonController extends Controller implements HasMiddleware
     {
         $q = trim((string) $request->query('q', ''));
 
-        $lessons = $this->lessonServ->lessonsByTeacherAndScience($science, $teacher)
-            ->when($q !== '', fn ($items) => $items->filter(
-                fn (Lesson $lesson) => str_contains(mb_strtolower($lesson->title), mb_strtolower($q))
-            ));
+        $lessons = $this->lessonServ->lessonsByTeacherAndScience($science, $teacher, $q);
         $savedIds = $this->lessonServ->savedIds(Auth::id());
+        $freePreviewIds = $this->lessonServ->freePreviewIds($lessons);
         $grouped = $lessons->groupBy(fn (Lesson $lesson) => $lesson->grade->title ?? '—');
 
-        return view('student.lessons.by-teacher', compact('science', 'teacher', 'grouped', 'savedIds'));
+        return view('student.lessons.by-teacher', compact('science', 'teacher', 'grouped', 'savedIds', 'freePreviewIds'));
     }
 
     public function show(Lesson $lesson)
@@ -91,7 +90,7 @@ class StudentLessonController extends Controller implements HasMiddleware
         }
 
         $related = $this->lessonServ->related($lesson);
-        $isSaved = in_array($lesson->id, $this->lessonServ->savedIds(Auth::id()), true);
+        $isSaved = $this->lessonServ->isSaved(Auth::id(), $lesson->id);
 
         $isProtected = $this->protection->isLessonProtectedFor(Auth::user(), $lesson);
 

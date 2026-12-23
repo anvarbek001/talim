@@ -24,6 +24,12 @@ trait RedirectsAfterAuthentication
             return redirect()->route('universities.index');
         }
 
+        // Roli yo'q hisob avval rolini tanlaydi — aks holda o'qituvchi kabinetiga tushib qolardi.
+        // Guruh taklifi sessiyada qoladi va rol tanlangach qabul qilinadi.
+        if ($user->needsRole()) {
+            return redirect()->route('role.choose');
+        }
+
         // Guruh taklif havolasi orqali kelgan bo'lsa — kirishi/ro'yxatdan
         // o'tishi bilanoq shu guruhga qo'shib, to'g'ridan-to'g'ri guruh
         // sahifasiga yuboramiz.
@@ -37,11 +43,7 @@ trait RedirectsAfterAuthentication
             }
         }
 
-        $default = match (true) {
-            $user->hasRole('student') => route('student_dashboard', absolute: false),
-            $user->hasRole('admin') => route('admin.dashboard', absolute: false),
-            default => route('dashboard', absolute: false),
-        };
+        $default = route($user->homeRouteName(), absolute: false);
 
         return redirect()->intended($default);
     }

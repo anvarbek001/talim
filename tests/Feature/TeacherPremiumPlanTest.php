@@ -16,7 +16,7 @@ beforeEach(function () {
 
 function premiumTeacher(int $balance = 0): User
 {
-    $teacher = User::factory()->create(['balance' => $balance]);
+    $teacher = User::factory()->teacher()->create(['balance' => $balance]);
     $teacher->assignRole('teacher');
 
     return $teacher;
@@ -46,10 +46,10 @@ test('the plans page shows the premium plan and every separate plan with prices'
 });
 
 test('students cannot open the teacher plans page', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $student->assignRole('student');
 
-    $this->actingAs($student)->get(route('teacher-plans.index'))->assertForbidden();
+    $this->actingAs($student)->get(route('teacher-plans.index'))->assertRedirect(route('student_dashboard'));
 });
 
 test('buying the premium plan from balance unlocks premium games and the group limit', function () {

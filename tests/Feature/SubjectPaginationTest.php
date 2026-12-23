@@ -35,7 +35,7 @@ function paginatedScience(User $teacher, string $title, int $tests): Science
 
 function subjectDtmAttempt(User $student): TestAttempt
 {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     [$math, $physics, $history] = collect(['Matematika', 'Fizika', 'Tarix'])
         ->map(fn (string $title) => Science::firstOrCreate(['title' => $title], ['icon' => 'bi-book', 'color' => '#000']))->all();
     $question = fn (int $block, Science $science, string $text) => [
@@ -57,7 +57,7 @@ function subjectDtmAttempt(User $student): TestAttempt
 }
 
 test('every science in my tests has its own pages', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $math = paginatedScience($teacher, 'Matematika', MyTestsService::PER_PAGE + 2);
     $physics = paginatedScience($teacher, 'Fizika', MyTestsService::PER_PAGE + 1);
 
@@ -75,10 +75,10 @@ test('every science in my tests has its own pages', function () {
 });
 
 test('every science in the student catalogue has its own pages', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     $math = paginatedScience($teacher, 'Matematika', StudentTestController::TESTS_PER_GROUP + 1);
     paginatedScience($teacher, 'Fizika', 2);
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $this->actingAs($student)->get(route('student-tests.index'))->assertOk()
         ->assertSeeInOrder(['Fizika-02-test', 'Matematika-01-test', 'Matematika-12-test'])
@@ -93,7 +93,7 @@ test('every science in the student catalogue has its own pages', function () {
 });
 
 test('a dtm test is taken and reviewed subject by subject', function () {
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
     $attempt = subjectDtmAttempt($student);
 
     $page = $this->actingAs($student)->get(route('student-tests.show', $attempt))->assertOk();
@@ -114,10 +114,10 @@ test('a dtm test is taken and reviewed subject by subject', function () {
 });
 
 test('a single subject test has no subject tabs', function () {
-    $teacher = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
     paginatedScience($teacher, 'Matematika', 1);
     TopicTest::sole()->questions()->create(['question' => 'Yagona savol', 'order' => 0]);
-    $student = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $this->actingAs($student)->post(route('student-tests.start', ['topic', TopicTest::sole()->id]));
     $this->get(route('student-tests.show', TestAttempt::sole()))->assertOk()
