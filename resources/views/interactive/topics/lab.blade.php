@@ -12,7 +12,7 @@
     <div class="page">
         <div class="page-head">
             <div>
-                <a href="{{ route('interactive.science', $topic->science()) }}" class="lab-back"><i class="bi bi-arrow-left"></i> {{ $topic->science()->label() }}</a>
+                @include('interactive.partials.back-link', ['class' => 'lab-back'])
                 <h1>{{ $topic->label() }}</h1>
                 <p class="page-sub">{{ $topic->description() }}</p>
             </div>

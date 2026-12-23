@@ -39,6 +39,18 @@ test('a science page lists only its own topics and each topic links back to it',
         ->assertSee(route('interactive.science', $science), false);
 })->with(InteractiveScience::cases());
 
+test('leaving a topic returns to its own card in the list', function (InteractiveTopic $topic) {
+    $student = User::factory()->student()->create();
+
+    $this->actingAs($student)->get(route('interactive.show', $topic))
+        ->assertSuccessful()
+        ->assertSee('href="'.route('interactive.science', $topic->science()).'#'.$topic->value.'"', false);
+
+    $this->actingAs($student)->get(route('interactive.science', $topic->science()))
+        ->assertSuccessful()
+        ->assertSee('id="'.$topic->value.'"', false);
+})->with([InteractiveTopic::PeriodicTable, InteractiveTopic::Earthquake]);
+
 test('the navbar links to the interactive topics in both cabinets', function () {
     $this->actingAs(User::factory()->student()->create())->get(route('student_dashboard'))
         ->assertSuccessful()
