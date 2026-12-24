@@ -80,6 +80,9 @@
                         <li>{{ __("Bo'lim, mavzu, video dars va testlar joylash") }}</li>
                         <li>{{ __("O'z narxingizni belgilab sotish") }}</li>
                         <li>{{ trans_choice(':count ta guruh (jonli darslar)', $freeGroupSlots) }}</li>
+                        @if ($freeLiveMinutes > 0)
+                            <li>{{ __('Oyiga :minutes ishtirokchi-daqiqa jonli dars', ['minutes' => number_format($freeLiveMinutes, 0, '.', ' ')]) }}</li>
+                        @endif
                         <li>{{ __("O'quvchilar natijalari") }}</li>
                         <li>{{ __("Sun'iy intellektni 1 marta bepul sinab ko'rish") }}</li>
                     </ul>

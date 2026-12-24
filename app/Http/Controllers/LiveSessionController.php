@@ -7,7 +7,9 @@ use App\Http\Requests\LiveSessionRequest;
 use App\Models\Group;
 use App\Models\LiveSession;
 use App\Services\LiveKitTokenService;
+use App\Services\LiveLimitService;
 use App\Services\LiveSessionService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 
 class LiveSessionController extends Controller
@@ -17,6 +19,7 @@ class LiveSessionController extends Controller
     public function __construct(
         protected LiveSessionService $liveSessionServ,
         protected LiveKitTokenService $tokenServ,
+        protected LiveLimitService $liveLimitServ,
     ) {}
 
     public static function middleware(): array
@@ -34,6 +37,11 @@ class LiveSessionController extends Controller
         $this->abortIfGroupLocked($group);
 
         $data = $request->validated();
+        // Rejalashtirish mumkin: dars vaqtigacha yangi oy boshlanishi yoki obuna olinishi mumkin.
+        if (blank($data['scheduled_at'] ?? null)) {
+            $this->abortIfLimitReached($group);
+        }
+
         $session = $this->liveSessionServ->schedule($group, $data, Auth::id());
 
         if (blank($data['scheduled_at'] ?? null)) {
@@ -48,6 +56,7 @@ class LiveSessionController extends Controller
         $this->authorizeTeacher($liveSession->group);
         $this->abortIfGroupLocked($liveSession->group);
         abort_if($liveSession->hasEnded(), 422, 'Bu dars allaqachon yakunlangan.');
+        $this->abortIfLimitReached($liveSession->group, $liveSession);
 
         $this->liveSessionServ->start($liveSession);
 
@@ -82,6 +91,7 @@ class LiveSessionController extends Controller
         $this->authorizeAccess($group);
         $this->abortIfGroupLocked($group);
         abort_unless($liveSession->canJoin(), 404);
+        $this->abortIfLimitReached($group, $liveSession);
 
         $isModerator = $group->isTeacher(Auth::user());
 
@@ -94,6 +104,7 @@ class LiveSessionController extends Controller
         $this->authorizeAccess($group);
         $this->abortIfGroupLocked($group);
         abort_unless($liveSession->canJoin(), 422, "Bu darsga endi qo'shilib bo'lmaydi.");
+        $this->abortIfLimitReached($group, $liveSession);
 
         if (! $this->tokenServ->isConfigured()) {
             return response()->json([
@@ -125,10 +136,33 @@ class LiveSessionController extends Controller
     /**
      * Ishtirokchilar tomonidan yengil polling — o'qituvchi darsni tugatganda
      * ularning brauzeri avtomatik ravishda xonadan chiqishi uchun ishlatiladi.
+     * Shu so'rov bilan ishtirokchining xonadagi vaqti ham o'lchanadi.
      */
     public function status(LiveSession $liveSession)
     {
-        return response()->json(['status' => $liveSession->fresh()->status]);
+        $this->liveLimitServ->touch($liveSession, Auth::user());
+
+        return response()->json(['status' => $liveSession->status]);
+    }
+
+    /**
+     * O'qituvchining oylik bepul limiti tugagan bo'lsa, yangi dars boshlanmaydi.
+     * Davom etayotgan dars uzilmaydi: unga kirish va qayta kirish ochiq qoladi.
+     */
+    protected function abortIfLimitReached(Group $group, ?LiveSession $session = null): void
+    {
+        if (($session && $this->liveLimitServ->isRunning($session)) || ! $this->liveLimitServ->isExhausted($group->teacher)) {
+            return;
+        }
+
+        $isTeacher = $group->isTeacher(Auth::user());
+        $message = $isTeacher
+            ? __('Bu oygi bepul jonli dars limitingiz tugadi. Limit keyingi oyning 1-sanasida yangilanadi, obuna bilan esa darsni hozir boshlashingiz mumkin.')
+            : __("O'qituvchining bu oygi bepul jonli dars limiti tugagan.");
+
+        throw new HttpResponseException(request()->expectsJson()
+            ? response()->json(['message' => $message, 'upgrade_url' => $isTeacher ? route('teacher-plans.index') : null], 403)
+            : redirect()->route('groups.show', $group)->with('error', $message));
     }
 
     protected function authorizeTeacher(Group $group): void

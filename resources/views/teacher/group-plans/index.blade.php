@@ -64,7 +64,11 @@
                     <div class="plan-name">{{ $plan->name }}</div>
                     <div class="plan-price">{{ number_format($plan->price, 0, '.', ' ') }} <span>{{ __("so'm / oy") }}</span></div>
                     <div class="plan-desc">{{ __("Bir vaqtning o'zida") }} <strong>{{ $plan->max_groups }} tagacha</strong>
-                        {{ __('guruh ochib turish imkoni.') }}</div>
+                        {{ __('guruh ochib turish imkoni.') }}
+                        @if (config('livekit.free_monthly_minutes') > 0)
+                            {{ __("Jonli darslarga oylik daqiqa limiti qo'yilmaydi.") }}
+                        @endif
+                    </div>
 
                     <div class="plan-buy-row">
                         <form action="{{ route('student-purchases.store', ['group_plan', $plan->id]) }}" method="POST">

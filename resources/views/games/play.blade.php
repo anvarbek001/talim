@@ -13,14 +13,14 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}">
     <style>
         :root {
-            --bg: #FAFAFB;
-            --bg-soft: #F2F1F7;
+            --bg: #F0EFF6;
+            --bg-soft: #E9E7F2;
             --card: #FFFFFF;
-            --line: #ECEBF2;
+            --line: #C9C6D9;
             --text: #17171D;
-            --muted: #83828F;
+            --muted: #646272;
             --primary: #6C5CE7;
-            --primary-soft: #EFEAFE;
+            --primary-soft: #E5DEFE;
             --mint: #12B886;
             --mint-soft: #E3F9F1;
             --coral: #FF6B6B;

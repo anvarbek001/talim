@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 
 class LiveSessionService
 {
+    public function __construct(protected LiveLimitService $liveLimitServ) {}
+
     /**
      * Darsni rejalashtirish (kelajakdagi vaqtga) yoki $scheduledAt bo'sh
      * bo'lsa — o'qituvchi xohlagan onda "hozir boshlash" uchun yaratish.
@@ -58,9 +60,13 @@ class LiveSessionService
 
     public function recordJoin(LiveSession $session, User $user): void
     {
+        // Oldingi kirish "chiqdi" deb belgilanmay qolgan bo'lsa (brauzer to'satdan yopilgan), yopiladi.
+        $this->recordLeave($session, $user);
+
         $session->participants()->create([
             'user_id' => $user->id,
             'joined_at' => now(),
+            'last_seen_at' => now(),
         ]);
 
         // Guruh o'qituvchisi darsni endi boshlagan bo'lsa, avtomatik "live"ga o'tkazamiz.
@@ -71,12 +77,12 @@ class LiveSessionService
 
     public function recordLeave(LiveSession $session, User $user): void
     {
+        $this->liveLimitServ->touch($session, $user, force: true);
+
         $session->participants()
             ->where('user_id', $user->id)
             ->whereNull('left_at')
-            ->latest('joined_at')
-            ->first()
-            ?->update(['left_at' => now()]);
+            ->update(['left_at' => now()]);
     }
 
     /**

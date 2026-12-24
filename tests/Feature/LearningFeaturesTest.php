@@ -314,3 +314,27 @@ test('a review item whose question was deleted is cleaned up', function () {
     expect(app(ReviewService::class)->nextDue($student->id))->toBeNull()
         ->and(ReviewItem::count())->toBe(0);
 });
+
+test('the assignments panel shows the state of every assignment to the teacher and the student', function () {
+    $teacher = User::factory()->create();
+    $teacher->assignRole('teacher');
+    [$anna, $bek] = User::factory()->count(2)->create()->each(fn (User $user) => $user->assignRole('student'));
+    $group = learnGroup($teacher, $anna, $bek);
+    $tests = collect(range(1, 3))->map(fn () => learnTopicTest($teacher));
+    foreach ([now()->addDays(3), now()->subDay(), now()->addDays(5)] as $index => $dueAt) {
+        GroupAssignment::create(['group_id' => $group->id, 'testable_type' => TopicTest::class, 'testable_id' => $tests[$index]->id, 'assigned_by' => $teacher->id, 'due_at' => $dueAt]);
+    }
+    learnSubmit($anna, $tests[0]);
+    learnSubmit($bek, $tests[0]);
+    learnSubmit($anna, $tests[2]);
+
+    $this->actingAs($teacher)->get(route('groups.show', $group))
+        ->assertOk()
+        ->assertSee(['task-card is-done', 'task-card is-late', 'task-card is-open'], false)
+        ->assertSee(['Hamma topshirdi', "Muddati o'tgan", 'Davom etmoqda', 'Topshirdi: 2/2', 'Topshirdi: 1/2', "O'rtacha: 50%"]);
+
+    $this->actingAs($bek)->get(route('groups.show', $group))
+        ->assertOk()
+        ->assertSee(['Topshirildi', "Muddati o'tgan", 'Topshirilmagan'])
+        ->assertDontSee(['Topshirmaganlar', route('group-assignments.store', $group)]);
+});

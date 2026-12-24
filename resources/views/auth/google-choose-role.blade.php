@@ -143,7 +143,7 @@
             align-items: center;
             gap: 10px;
             padding: 12px 14px;
-            border: 1.5px solid #E7E4DA;
+            border: 1.5px solid #BDB6A2;
             border-radius: 10px;
             font-size: .88rem;
             font-weight: 600;

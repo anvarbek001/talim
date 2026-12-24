@@ -87,7 +87,7 @@
 
         .form-control {
             border-radius: 9px;
-            border: 1.5px solid #E7E4DA;
+            border: 1.5px solid #BDB6A2;
             padding: 10px 14px;
         }
 

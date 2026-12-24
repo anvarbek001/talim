@@ -23,7 +23,7 @@
     .guest-ai-result { margin-top: 12px; display: grid; gap: 10px; }
     .guest-ai-q { background: #fff; color: #1b1b18; border-radius: 12px; padding: 12px 14px; }
     .guest-ai-q-text { font-weight: 600; margin-bottom: 8px; }
-    .guest-ai-opt { display: block; width: 100%; text-align: left; border: 1px solid #e7e4da; background: #fafaf7; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: .9rem; }
+    .guest-ai-opt { display: block; width: 100%; text-align: left; border: 1px solid #BDB6A2; background: #fafaf7; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: .9rem; }
     .guest-ai-opt.is-correct { background: #d9f2e9; border-color: #1f8a70; }
     .guest-ai-opt.is-wrong { background: #fde2e2; border-color: #e5484d; }
     .guest-ai-expl { font-size: .82rem; color: #6b7280; display: none; }

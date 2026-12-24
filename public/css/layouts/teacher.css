@@ -1,20 +1,20 @@
             :root {
-                --bg: #FAFAFB;
-                --bg-soft: #F2F1F7;
+                --bg: #F0EFF6;
+                --bg-soft: #E9E7F2;
                 --card: #FFFFFF;
-                --line: #ECEBF2;
+                --line: #C9C6D9;
                 --text: #17171D;
-                --muted: #83828F;
+                --muted: #646272;
                 --primary: #6C5CE7;
-                --primary-soft: #EFEAFE;
+                --primary-soft: #E5DEFE;
                 --mint: #12B886;
                 --mint-soft: #E3F9F1;
                 --coral: #FF6B6B;
                 --coral-soft: #FFE9E9;
                 --amber: #FFB020;
                 --amber-soft: #FFF3DC;
-                --shadow: 0 14px 34px -16px rgba(30, 25, 60, .14);
-                --shadow-sm: 0 6px 16px -8px rgba(30, 25, 60, .10);
+                --shadow: 0 14px 34px -16px rgba(30, 25, 60, .24);
+                --shadow-sm: 0 6px 16px -8px rgba(30, 25, 60, .18);
                 --rail-w: 236px;
             }
 

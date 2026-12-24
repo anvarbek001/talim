@@ -11,15 +11,21 @@
         @if ($assignableTests->isEmpty())
             <p class="hint-text">{{ __('Vazifa berish uchun avval') }} <a href="{{ route('tests.index') }}">{{ __('test tuzing') }}</a>.</p>
         @else
-            <form method="POST" action="{{ route('group-assignments.store', $group) }}" class="session-form">
+            <form method="POST" action="{{ route('group-assignments.store', $group) }}" class="task-form">
                 @csrf
-                <select name="test" required aria-label="{{ __('Test') }}">
-                    <option value="">{{ __('Test tanlang') }}</option>
-                    @foreach ($assignableTests as $key => $label)
-                        <option value="{{ $key }}" @selected(old('test') === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <input type="datetime-local" name="due_at" required value="{{ old('due_at', now()->addDays(3)->setTime(20, 0)->format('Y-m-d\TH:i')) }}" aria-label="{{ __('Muddat') }}">
+                <label class="task-field is-wide">
+                    <span>{{ __('Test') }}</span>
+                    <select name="test" required>
+                        <option value="">{{ __('Test tanlang') }}</option>
+                        @foreach ($assignableTests as $key => $label)
+                            <option value="{{ $key }}" @selected(old('test') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="task-field">
+                    <span>{{ __('Muddat') }}</span>
+                    <input type="datetime-local" name="due_at" required value="{{ old('due_at', now()->addDays(3)->setTime(20, 0)->format('Y-m-d\TH:i')) }}">
+                </label>
                 <button type="submit" class="btn-primary"><i class="bi bi-send-check"></i> {{ __('Vazifa berish') }}</button>
             </form>
             <p class="hint-text">{{ __("Vazifa qilingan test guruh a'zolari uchun bepul ochiladi. Telegram'ni ulagan o'quvchilarga xabar va muddatdan bir kun oldin eslatma boradi.") }}</p>
@@ -33,49 +39,62 @@
     @endif
 
     @if ($assignments->isEmpty())
-        <div class="empty-inline">{{ __('Hali vazifa berilmagan.') }}</div>
+        <div class="task-empty"><i class="bi bi-journal-plus"></i> {{ __('Hali vazifa berilmagan.') }}</div>
     @else
-        <div class="session-list">
+        <div class="task-list">
             @foreach ($assignments as $row)
-                @php($assignment = $row['assignment'])
-                <div class="session-item">
-                    <div class="session-item-main">
-                        @if ($isTeacher)
-                            <span class="status-dot status-{{ $row['pending']->isEmpty() ? 'ended' : ($assignment->isOverdue() ? 'cancelled' : 'scheduled') }}"></span>
-                        @else
-                            <span class="status-dot status-{{ $row['attempt'] ? 'ended' : ($assignment->isOverdue() ? 'cancelled' : 'live') }}"></span>
-                        @endif
-                        <div>
-                            <div class="session-item-title">{{ $assignment->testable->title }}</div>
-                            <div class="session-item-meta">
-                                {{ __('Muddat') }}: {{ $assignment->due_at->format('d.m.Y H:i') }}
-                                @if ($assignment->isOverdue())
-                                    · <span class="text-danger">{{ __("muddati o'tgan") }}</span>
-                                @endif
-                                @if ($isTeacher)
-                                    · {{ __('Topshirdi') }}: {{ $row['submitted']->count() }}/{{ $group->members->count() }}
-                                    @if ($row['averagePercent'] !== null)
-                                        · {{ __("O'rtacha") }}: {{ $row['averagePercent'] }}%
-                                    @endif
-                                @elseif ($row['attempt'])
-                                    · {{ __('Natija') }}: {{ (float) $row['attempt']->score }}/{{ (float) $row['attempt']->max_score }}
-                                @endif
-                            </div>
-                            @if ($isTeacher && $row['pending']->isNotEmpty())
-                                <details class="session-item-meta">
-                                    <summary>{{ __('Topshirmaganlar') }} ({{ $row['pending']->count() }})</summary>
-                                    {{ $row['pending']->pluck('name')->implode(', ') }}
-                                </details>
+                @php
+                    $assignment = $row['assignment'];
+                    $isOverdue = $assignment->isOverdue();
+                    $isDone = $isTeacher ? $group->members->isNotEmpty() && $row['pending']->isEmpty() : (bool) $row['attempt'];
+                    [$tone, $icon, $status] = match (true) {
+                        $isDone => ['done', 'bi-check2-circle', $isTeacher ? __('Hamma topshirdi') : __('Topshirildi')],
+                        $isOverdue => ['late', 'bi-alarm', __("Muddati o'tgan")],
+                        default => ['open', 'bi-hourglass-split', $isTeacher ? __('Davom etmoqda') : __('Topshirilmagan')],
+                    };
+                @endphp
+                <article class="task-card is-{{ $tone }}">
+                    <span class="task-icon"><i class="bi {{ $icon }}"></i></span>
+                    <div class="task-body">
+                        <div class="task-top">
+                            <h3>{{ $assignment->testable->title }}</h3>
+                            <span class="task-chip">{{ $status }}</span>
+                        </div>
+                        <div class="task-meta">
+                            <span><i class="bi bi-calendar-event"></i> {{ $assignment->due_at->format('d.m.Y H:i') }}</span>
+                            @unless ($isOverdue || $isDone)
+                                <span><i class="bi bi-clock"></i> {{ $assignment->due_at->diffForHumans() }}</span>
+                            @endunless
+                            @if ($isTeacher && $row['averagePercent'] !== null)
+                                <span><i class="bi bi-graph-up"></i> {{ __("O'rtacha") }}: {{ $row['averagePercent'] }}%</span>
+                            @elseif (! $isTeacher && $row['attempt'])
+                                <span><i class="bi bi-award"></i> {{ __('Natija') }}: {{ (float) $row['attempt']->score }}/{{ (float) $row['attempt']->max_score }}</span>
                             @endif
                         </div>
+                        @if ($isTeacher && $group->members->isNotEmpty())
+                            <div class="task-progress">
+                                <progress max="{{ $group->members->count() }}" value="{{ $row['submitted']->count() }}" aria-label="{{ __('Topshirdi') }}"></progress>
+                                <span>{{ __('Topshirdi') }}: {{ $row['submitted']->count() }}/{{ $group->members->count() }}</span>
+                            </div>
+                            @if ($row['pending']->isNotEmpty())
+                                <details class="task-pending">
+                                    <summary>{{ __('Topshirmaganlar') }} ({{ $row['pending']->count() }})</summary>
+                                    <div>
+                                        @foreach ($row['pending'] as $member)
+                                            <span>{{ $member->name }}</span>
+                                        @endforeach
+                                    </div>
+                                </details>
+                            @endif
+                        @endif
                     </div>
-                    <div class="session-item-actions">
+                    <div class="task-actions">
                         @if ($isTeacher)
                             <form method="POST" action="{{ route('group-assignments.destroy', $assignment) }}"
                                 onsubmit="return confirm(@js(__('Vazifa olib tashlansinmi?')));">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="icon-btn-sm" title="{{ __('Olib tashlash') }}"><i class="bi bi-x-lg"></i></button>
+                                <button type="submit" class="icon-btn-sm" title="{{ __('Olib tashlash') }}" aria-label="{{ __('Olib tashlash') }}"><i class="bi bi-trash"></i></button>
                             </form>
                         @elseif ($row['attempt'])
                             <a href="{{ route('student-tests.result', $row['attempt']) }}" class="btn-secondary btn-sm">{{ __('Natija') }}</a>
@@ -86,7 +105,7 @@
                             </form>
                         @endif
                     </div>
-                </div>
+                </article>
             @endforeach
         </div>
     @endif

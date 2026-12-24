@@ -36,7 +36,7 @@
     @stack('jsonld')
 
     <style>
-        :root { --navy: #141b33; --gold: #f2a93b; --gold-soft: #fcebc7; --teal: #1f8a70; --paper: #f7f6f2; --ink: #1b1b18; --muted: #6b7280; --line: #e7e4da; }
+        :root { --navy: #141b33; --gold: #f2a93b; --gold-soft: #fcebc7; --teal: #1f8a70; --paper: #f7f6f2; --ink: #1b1b18; --muted: #6b7280; --line: #BDB6A2; }
         body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); }
         h1, h2, h3, .pub-brand { font-family: 'Sora', sans-serif; }
         .pub-nav { background: var(--navy); }

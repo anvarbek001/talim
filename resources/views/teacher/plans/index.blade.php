@@ -113,7 +113,11 @@
                     <div class="tp-card-name">Guruh tarifi: {{ $plan->name }}</div>
                     <div class="tp-card-price">{{ $money($plan->price) }} <span>{{ __("so'm / oy") }}</span></div>
                     <div class="tp-card-desc">{{ __('Bir vaqtda') }} <strong>{{ $plan->max_groups }} tagacha</strong> {{ __('guruh va jonli darslar') }}
-                        {{ __('(bepul: :v1 ta).', ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}</div>
+                        {{ __('(bepul: :v1 ta).', ['v1' => \App\Models\User::FREE_GROUP_SLOTS]) }}
+                        @if (config('livekit.free_monthly_minutes') > 0)
+                            {{ __("Jonli darslarga oylik daqiqa limiti qo'yilmaydi.") }}
+                        @endif
+                    </div>
                     @unless ($isActive || $bundlePurchase)
                         <div class="tp-buy-col">
                             <form action="{{ route('click.pay', ['group_plan', $plan->id]) }}" method="POST">

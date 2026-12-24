@@ -11,6 +11,7 @@ class LiveSessionParticipant extends Model
         'live_session_id',
         'user_id',
         'joined_at',
+        'last_seen_at',
         'left_at',
     ];
 
@@ -18,6 +19,7 @@ class LiveSessionParticipant extends Model
     {
         return [
             'joined_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'left_at' => 'datetime',
         ];
     }

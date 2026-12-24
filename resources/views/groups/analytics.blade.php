@@ -107,8 +107,9 @@
 
     @include('groups.partials.styles')
     <style>
+        .panel + .panel { margin-top: 20px; }
         .analytics-table { font-size: .92rem; margin: 0; }
-        .analytics-bar { display: inline-block; width: 90px; height: 8px; border-radius: 6px; background: rgba(0, 0, 0, .08); overflow: hidden; vertical-align: middle; margin-right: 6px; }
-        .analytics-bar span { display: block; height: 100%; background: #1F8A70; }
+        .analytics-bar { display: inline-block; width: 90px; height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+        .analytics-bar span { display: block; height: 100%; background: var(--mint); }
     </style>
 @endsection

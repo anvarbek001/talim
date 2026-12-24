@@ -56,14 +56,39 @@
                     </div>
 
                     @if ($isTeacher && ! ($isLocked ?? false))
-                        <form method="POST" action="{{ route('live-sessions.store', $group) }}" class="session-form">
+                        @if ($liveLimit)
+                            @php
+                                $people = $group->members->count() + 1;
+                            @endphp
+                            <div class="live-limit {{ $liveLimit['remaining'] === 0 ? 'is-empty' : '' }}">
+                                <div class="live-limit-head">
+                                    <strong>{{ __('Bu oy qolgan bepul limit') }}</strong>
+                                    <span>{{ number_format($liveLimit['remaining'], 0, '.', ' ') }} / {{ number_format($liveLimit['limit'], 0, '.', ' ') }}</span>
+                                </div>
+                                <progress max="{{ $liveLimit['limit'] }}" value="{{ $liveLimit['remaining'] }}" aria-label="{{ __('Bu oy qolgan bepul limit') }}"></progress>
+                                <p>
+                                    @if ($liveLimit['remaining'] === 0)
+                                        {{ __("Limit tugadi: yangi dars keyingi oyning 1-sanasidan yoki obuna bilan boshlanadi.") }}
+                                    @else
+                                        {{ __("Ishtirokchi-daqiqa: darsdagi har bir kishining har daqiqasi sanaladi. Hamma qatnashsa (:people kishi), taxminan :minutes daqiqa darsga yetadi.", ['people' => $people, 'minutes' => intdiv($liveLimit['remaining'], $people)]) }}
+                                    @endif
+                                    <a href="{{ route('teacher-plans.index') }}">{{ __('Obuna bilan limit yo\'q') }}</a>
+                                </p>
+                            </div>
+                        @endif
+                        <form method="POST" action="{{ route('live-sessions.store', $group) }}" class="task-form">
                             @csrf
-                            <input type="text" name="title" placeholder="{{ __('Dars mavzusi (masalan: Kvadrat tenglamalar)') }}" required value="{{ old('title') }}">
-                            <input type="datetime-local" name="scheduled_at" value="{{ old('scheduled_at') }}">
+                            <label class="task-field is-wide">
+                                <span>{{ __('Dars mavzusi') }}</span>
+                                <input type="text" name="title" placeholder="{{ __('Masalan: Kvadrat tenglamalar') }}" required value="{{ old('title') }}">
+                            </label>
+                            <label class="task-field">
+                                <span>{{ __('Vaqti (ixtiyoriy)') }}</span>
+                                <input type="datetime-local" name="scheduled_at" value="{{ old('scheduled_at') }}">
+                            </label>
                             <button type="submit" class="btn-primary"><i class="bi bi-lightning-fill"></i> {{ __('Boshlash / rejalashtirish') }}</button>
                         </form>
-                        <p class="hint-text">{{ __("Vaqtni bo'sh qoldirsangiz, darsni darhol boshlaysiz. Vaqt tanlasangiz —") }}
-                            dars shu vaqtga rejalashtiriladi va istalgan payt "Boshlash" tugmasi bilan ochasiz.</p>
+                        <p class="hint-text">{{ __("Vaqtni bo'sh qoldirsangiz, darsni darhol boshlaysiz. Vaqt tanlasangiz, dars shu vaqtga rejalashtiriladi va uni istalgan payt «Boshlash» tugmasi bilan ochasiz.") }}</p>
                         @error('title')
                             <div class="form-error">{{ $message }}</div>
                         @enderror
@@ -73,31 +98,36 @@
                     @endif
 
                     @if ($sessions->isEmpty())
-                        <div class="empty-inline">{{ __('Hali dars rejalashtirilmagan.') }}</div>
+                        <div class="task-empty"><i class="bi bi-camera-video"></i> {{ __('Hali dars rejalashtirilmagan.') }}</div>
                     @else
-                        <div class="session-list">
+                        <div class="task-list">
                             @foreach ($sessions as $session)
-                                <div class="session-item">
-                                    <div class="session-item-main">
-                                        <span class="status-dot status-{{ $session->status }}"></span>
-                                        <div>
-                                            <div class="session-item-title">{{ $session->title }}</div>
-                                            <div class="session-item-meta">
-                                                @if ($session->status === 'live')
-                                                    {{ __('Hozir jonli efirda') }}
-                                                @elseif ($session->scheduled_at)
-                                                    {{ $session->scheduled_at->translatedFormat('d-M, H:i') }} ga rejalashtirilgan
-                                                @elseif ($session->status === 'scheduled')
-                                                    {{ __('Istalgan vaqtda boshlanishi mumkin') }}
-                                                @elseif ($session->status === 'ended')
-                                                    Yakunlangan · {{ $session->ended_at?->diffForHumans() }}
-                                                @else
-                                                    {{ __('Bekor qilingan') }}
-                                                @endif
-                                            </div>
+                                @php
+                                    [$tone, $icon, $status] = match ($session->status) {
+                                        'live' => ['live', 'bi-broadcast', __('Hozir jonli efirda')],
+                                        'scheduled' => ['open', 'bi-camera-video', __('Kutilmoqda')],
+                                        'ended' => ['done', 'bi-check2-circle', __('Yakunlangan')],
+                                        default => ['off', 'bi-slash-circle', __('Bekor qilingan')],
+                                    };
+                                @endphp
+                                <article class="task-card is-{{ $tone }}">
+                                    <span class="task-icon"><i class="bi {{ $icon }}"></i></span>
+                                    <div class="task-body">
+                                        <div class="task-top">
+                                            <h3>{{ $session->title }}</h3>
+                                            <span class="task-chip">{{ $status }}</span>
+                                        </div>
+                                        <div class="task-meta">
+                                            @if ($session->status === 'ended')
+                                                <span><i class="bi bi-clock-history"></i> {{ $session->ended_at?->diffForHumans() }}</span>
+                                            @elseif ($session->scheduled_at)
+                                                <span><i class="bi bi-calendar-event"></i> {{ $session->scheduled_at->format('d.m.Y H:i') }}</span>
+                                            @elseif ($session->status === 'scheduled')
+                                                <span><i class="bi bi-clock"></i> {{ __('Istalgan vaqtda boshlanishi mumkin') }}</span>
+                                            @endif
                                         </div>
                                     </div>
-                                    <div class="session-item-actions">
+                                    <div class="task-actions">
                                         @if ($session->canJoin() && ! ($isLocked ?? false))
                                             <a href="{{ route('live-sessions.room', $session) }}" class="btn-primary btn-sm">
                                                 <i class="bi bi-box-arrow-in-right"></i> {{ __("Qo'shilish") }}
@@ -117,7 +147,7 @@
                                             </form>
                                         @endif
                                     </div>
-                                </div>
+                                </article>
                             @endforeach
                         </div>
                     @endif

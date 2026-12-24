@@ -172,11 +172,11 @@
             --primary: #4f46e5;
             --primary-hover: #4338ca;
             --primary-light: rgba(79, 70, 229, 0.08);
-            --bg-color: #f8fafc;
+            --bg-color: #eef2f7;
             --card-bg: #ffffff;
             --text-main: #1e293b;
             --text-muted: #64748b;
-            --border-color: #e2e8f0;
+            --border-color: #c3cddb;
             --success-bg: #d1fae5;
             --success-color: #065f46;
             --danger-bg: #fee2e2;
@@ -685,7 +685,7 @@
                 justify-content: space-between;
                 align-items: center;
                 padding: 10px 16px;
-                border-bottom: 1px solid #f1f5f9;
+                border-bottom: 1px solid #c3cddb;
                 text-align: right;
             }
 

@@ -90,7 +90,7 @@
 
         .form-control {
             border-radius: 9px;
-            border: 1.5px solid #E7E4DA;
+            border: 1.5px solid #BDB6A2;
             padding: 10px 14px;
         }
 
@@ -207,7 +207,7 @@
                     </form>
 
                     @if (Route::has('register.university'))
-                        <hr class="my-4" style="border-color:#E7E4DA;">
+                        <hr class="my-4" style="border-color:#BDB6A2;">
                         <p class="text-center text-muted small mb-0">
                             {{ __("Hisobingiz yo'qmi?") }}
                             <a href="{{ route('register.university') }}" class="fw-semibold"

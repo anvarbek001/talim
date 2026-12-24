@@ -24,4 +24,8 @@ return [
     // Kirish tokeni necha soniyadan keyin eskiradi (standart: 4 soat).
     'token_ttl' => env('LIVEKIT_TOKEN_TTL', 4 * 60 * 60),
 
+    // Obunasiz o'qituvchiga oyiga beriladigan ishtirokchi-daqiqa (LiveKit bepul
+    // tarifi butun sayt uchun 5000 ta). 0 — limit qo'yilmaydi.
+    'free_monthly_minutes' => (int) env('LIVEKIT_FREE_MONTHLY_MINUTES', 1000),
+
 ];

@@ -9,6 +9,7 @@ use App\Models\Group;
 use App\Models\User;
 use App\Services\GroupAssignmentService;
 use App\Services\GroupService;
+use App\Services\LiveLimitService;
 use App\Services\LiveSessionService;
 use App\Services\ReferenceDataService;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -23,6 +24,7 @@ class GroupController extends Controller
         protected LiveSessionService $liveSessionServ,
         protected ReferenceDataService $referenceDataServ,
         protected GroupAssignmentService $assignmentServ,
+        protected LiveLimitService $liveLimitServ,
     ) {}
 
     public static function middleware(): array
@@ -73,13 +75,14 @@ class GroupController extends Controller
         }
         $sessions = $this->liveSessionServ->sessionsForGroup($group);
         $inviteLink = $this->groupServ->inviteLink($group);
+        $liveLimit = $isTeacher ? $this->liveLimitServ->summary($group->teacher) : null;
 
         $assignments = $isTeacher
             ? $this->assignmentServ->progressFor($group)
             : $this->assignmentServ->forStudent(Auth::user())->filter(fn (array $row) => (int) $row['assignment']->group_id === (int) $group->id)->values();
         $assignableTests = $isTeacher ? $this->assignmentServ->assignableTestsFor(Auth::user()) : collect();
 
-        return view('groups.show', compact('group', 'isTeacher', 'isLocked', 'sessions', 'inviteLink', 'assignments', 'assignableTests'));
+        return view('groups.show', compact('group', 'isTeacher', 'isLocked', 'sessions', 'inviteLink', 'assignments', 'assignableTests', 'liveLimit'));
     }
 
     public function addMember(GroupInviteRequest $request, Group $group)

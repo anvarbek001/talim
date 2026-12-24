@@ -18,15 +18,15 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css') }}">
     <style>
         body { font-family: 'Inter', sans-serif; background: #F6F5FB; color: #1F1E2B; }
-        .legal-top { background: #fff; border-bottom: 1px solid #ECEBF2; }
+        .legal-top { background: #fff; border-bottom: 1px solid #C9C6D9; }
         .legal-brand { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.25rem; color: #6C5CE7; text-decoration: none; }
         .legal-nav a { color: #5F5E6B; text-decoration: none; font-size: .9rem; font-weight: 600; }
         .legal-nav a.active, .legal-nav a:hover { color: #6C5CE7; }
-        .legal-card { background: #fff; border: 1px solid #ECEBF2; border-radius: 18px; padding: 36px 40px; box-shadow: 0 6px 24px rgba(23, 23, 29, .04); }
+        .legal-card { background: #fff; border: 1px solid #C9C6D9; border-radius: 18px; padding: 36px 40px; box-shadow: 0 6px 24px rgba(23, 23, 29, .04); }
         .legal-card h1 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.75rem; margin-bottom: 6px; }
         .legal-card h2 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; margin: 28px 0 10px; }
         .legal-card p, .legal-card li { line-height: 1.7; font-size: .95rem; }
-        .legal-meta { color: #83828F; font-size: .85rem; margin-bottom: 22px; }
+        .legal-meta { color: #646272; font-size: .85rem; margin-bottom: 22px; }
         .legal-missing { color: #C0392B; font-weight: 700; }
         .legal-requisites { background: #F6F5FB; border-radius: 12px; padding: 16px 20px; }
         .legal-requisites dt { font-weight: 600; }

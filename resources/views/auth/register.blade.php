@@ -91,7 +91,7 @@
 
             .form-control {
                 border-radius: 9px;
-                border: 1.5px solid #E7E4DA;
+                border: 1.5px solid #BDB6A2;
                 padding: 10px 14px;
             }
 
@@ -150,7 +150,7 @@
                 align-items: center;
                 gap: 10px;
                 padding: 12px 14px;
-                border: 1.5px solid #E7E4DA;
+                border: 1.5px solid #BDB6A2;
                 border-radius: 10px;
                 font-size: .88rem;
                 font-weight: 600;
@@ -282,13 +282,13 @@
 
                         @if (config('services.google.client_id'))
                             <div class="d-flex align-items-center gap-3 my-4">
-                                <hr class="flex-grow-1" style="border-color:#E7E4DA;">
+                                <hr class="flex-grow-1" style="border-color:#BDB6A2;">
                                 <span class="text-muted small">{{ __('yoki') }}</span>
-                                <hr class="flex-grow-1" style="border-color:#E7E4DA;">
+                                <hr class="flex-grow-1" style="border-color:#BDB6A2;">
                             </div>
                             {{-- Tanlangan rol (o'quvchi/o'qituvchi) bosilgan paytda ?role= sifatida qo'shib yuboriladi. --}}
                             <button type="button" id="googleSignupBtn" class="btn w-100 d-flex align-items-center justify-content-center gap-2"
-                                style="border-radius:9px;border:1.5px solid #E7E4DA;color:var(--ink);font-weight:600;padding:10px 26px;">
+                                style="border-radius:9px;border:1.5px solid #BDB6A2;color:var(--ink);font-weight:600;padding:10px 26px;">
                                 <i class="bi bi-google" style="color:var(--gold);"></i> {{ __("Google orqali ro'yxatdan o'tish") }}
                             </button>
                         @endif

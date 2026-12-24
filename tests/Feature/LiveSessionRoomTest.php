@@ -43,3 +43,9 @@ test('a group member sees the fullscreen control but not the end button', functi
     $response->assertSee('id="btn-hand"', false);
     $response->assertDontSee('id="btn-end"', false);
 });
+
+test('cameras are capped at 720p to save LiveKit traffic', function () {
+    expect(file_get_contents(public_path('js/live-room.js')))
+        ->toContain('VideoPresets.h720.resolution')
+        ->not->toContain('VideoPresets.h1080');
+});

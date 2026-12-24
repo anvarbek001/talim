@@ -41,6 +41,7 @@ class PricingController extends Controller
 
         return view('pricing.index', $data + [
             'freeGroupSlots' => User::FREE_GROUP_SLOTS,
+            'freeLiveMinutes' => (int) config('livekit.free_monthly_minutes'),
             'aiDailyLimit' => AiUsageLimiter::DAILY_LIMIT,
         ]);
     }

@@ -2,7 +2,7 @@
  * DarsQil — jonli dars xonasi (LiveKit orqali).
  *
  * - Video/audio: LiveKit JS SDK (CDN, global `LivekitClient`) — barcha
- *   ishtirokchilarning kamerasi bir xil yuqori tom (1080p) bilan yoqiladi,
+ *   ishtirokchilarning kamerasi bir xil yuqori tom (720p) bilan yoqiladi,
  *   simulcast yordamida esa har kimning haqiqiy internet tezligiga qarab
  *   sifat avtomatik pasayadi/ko'tariladi (hech kim sun'iy ravishda pastroq
  *   sifatga qulflab qo'yilmaydi).
@@ -166,7 +166,7 @@
             return;
         }
 
-        // Hammaga bir xil yuqori tom (1080p) — kimningdir sun'iy ravishda
+        // Hammaga bir xil yuqori tom (720p, LiveKit trafigini tejash uchun) — kimningdir sun'iy ravishda
         // pastroq sifatga qulflab qo'yilishiga hojat yo'q: simulcast yoqilgan
         // bo'lsa, LiveKit har bir kamerani bir nechta sifat qatlamida
         // (past/o'rta/yuqori) bir vaqtda uzatadi va har bir tomoshabinga
@@ -181,7 +181,7 @@
                 simulcast: true,
             },
             videoCaptureDefaults: {
-                resolution: LivekitClient.VideoPresets.h1080.resolution,
+                resolution: LivekitClient.VideoPresets.h720.resolution,
             },
         });
 
