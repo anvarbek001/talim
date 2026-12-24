@@ -4,10 +4,23 @@
 
 @php
     $asset = fn (string $path): string => asset($path).'?v='.@filemtime(public_path($path));
+    $module = $asset('js/interactive/labs/'.$topic->value.'.js');
+    $three = asset('vendor/three-0.180.0/three.module.min.js');
+    $realism = $asset('js/interactive/realism.js');
+    $kit = $topic->science()->usesModelKit() ? $asset('js/interactive/kit3d.js') : null;
+    $photos = collect($topic->photos())->mapWithKeys(fn (string $name): array => [$name => $asset('js/interactive/media/'.$name.'.webp')]);
+    $credit = $topic->photoCredit();
+    $preloads = array_filter([$module, ...($topic->is3d() ? [$three, asset('vendor/three-0.180.0/three.core.min.js'), $realism, $kit] : [])]);
 @endphp
 
 @section('content')
     <link rel="stylesheet" href="{{ $asset('css/pages/interactive-lab.css') }}">
+    @foreach ($preloads as $preload)
+        <link rel="modulepreload" href="{{ $preload }}">
+    @endforeach
+    @foreach ($photos as $photo)
+        <link rel="preload" as="image" type="image/webp" href="{{ $photo }}">
+    @endforeach
 
     <div class="page">
         <div class="page-head">
@@ -20,7 +33,7 @@
 
         <div class="lab">
             <div class="lab-main">
-                <div class="lab-stage" id="labStage">
+                <div class="lab-stage is-loading" id="labStage">
                     <canvas id="labCanvas" role="img" aria-label="{{ $topic->label() }}"></canvas>
                     <p class="lab-message" id="labMessage" hidden></p>
                     <div class="lab-tools">
@@ -56,6 +69,14 @@
                 </ol>
             </section>
         </div>
+
+        @if ($credit)
+            <p class="lab-credit">
+                {{ __('Sirt suratlari') }}: <a href="{{ $credit['url'] }}" target="_blank" rel="noopener">{{ $credit['name'] }}</a>,
+                <a href="{{ $credit['licenseUrl'] }}" target="_blank" rel="noopener license">{{ $credit['license'] }}</a>.
+                {{ __("Suratlar siqilgan va sahnaga moslangan.") }}
+            </p>
+        @endif
     </div>
 @endsection
 
@@ -65,10 +86,11 @@
         'readouts' => $lab['readouts'],
         'labels' => $lab['labels'],
         'is3d' => $topic->is3d(),
-        'module' => $asset('js/interactive/labs/'.$topic->value.'.js'),
-        'three' => asset('vendor/three-0.180.0/three.module.min.js'),
-        'realism' => $asset('js/interactive/realism.js'),
-        'kit' => $topic->science()->usesModelKit() ? $asset('js/interactive/kit3d.js') : null,
+        'module' => $module,
+        'three' => $three,
+        'realism' => $realism,
+        'kit' => $kit,
+        'photos' => (object) $photos->all(),
         'failed' => __("Animatsiya ochilmadi. Internetni tekshirib, sahifani yangilang."),
         'noWebgl' => __("Qurilmangiz 3D ko'rinishni qo'llamaydi. Boshqa brauzer yoki qurilmada ochib ko'ring."),
     ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>

@@ -1,5 +1,5 @@
 /** Quyosh sistemasi: aylanish davrlari haqiqiy, o'lcham va masofalar qisqartirilgan. */
-export default function solarSystem({ THREE, scene, view, stars, sun: makeSun, planetMaterial, earth, atmosphere, saturnRing, params, labels, readout, format, sprite, set, optionLabel }) {
+export default function solarSystem({ THREE, scene, view, stars, sun: makeSun, planetMaterial, earth, atmosphere, saturnRing, photo, params, labels, readout, format, sprite, set, optionLabel }) {
     /** Diametr (km), masofa (mln km), yil (kun), o'z o'qi atrofida aylanish (soat, manfiy — teskari), harorat (°C). */
     const PLANETS = {
         mercury: { color: 0xb0a295, diameter: 4879, distance: 57.9, year: 88, spin: 1407.6, temperature: 167, radius: 0.24 },
@@ -62,6 +62,12 @@ export default function solarSystem({ THREE, scene, view, stars, sun: makeSun, p
         return { id, data, orbit, group, mesh, path, name, size: name.scale.clone(), start: index * 2.4 };
     });
 
+    /* Oy: masofasi qisqartirilgan, davri haqiqiy. Doim bir tomoni bilan Yerga qaraydi. */
+    const moon = new THREE.Mesh(sphere, new THREE.MeshStandardMaterial({ color: photo('moon') ? 0xffffff : 0x9a958e, map: photo('moon'), roughness: 1 }));
+    moon.scale.setScalar(0.109);
+    moon.userData.pick = 'earth';
+    bodies.find((body) => body.id === 'earth').group.add(moon);
+
     let days = 0;
     let followed = null;
     function place() {
@@ -69,6 +75,9 @@ export default function solarSystem({ THREE, scene, view, stars, sun: makeSun, p
             const angle = body.start + (days / body.data.year) * Math.PI * 2;
             body.group.position.set(Math.cos(angle) * body.orbit, 0, -Math.sin(angle) * body.orbit);
         });
+        const phase = 0.6 + (days / 27.32) * Math.PI * 2;
+        moon.position.set(Math.cos(phase) * 0.72, Math.sin(phase) * 0.06, -Math.sin(phase) * 0.72);
+        moon.rotation.y = phase + Math.PI;
         const chosen = bodies.find((body) => body.id === params.planet);
         view.target.copy(chosen ? chosen.group.position : origin);
         /* Kamera sayyora bilan birga aylanadi, shunda uning yoritilgan tomoni ko'rinib turadi. */

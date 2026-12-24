@@ -1,6 +1,7 @@
 /**
  * 3D sahnalar uchun realistik yorug'lik, material va sirtlar: studiya yoritilishi, soya,
- * sayyoralar, Quyosh, atmosfera, yulduzlar. Hamma tekstura videokartada hisoblanadi, fayl yuklanmaydi.
+ * sayyoralar, Quyosh, atmosfera, yulduzlar. Mavzuda haqiqiy surat (photos) bo'lsa o'sha ishlatiladi,
+ * bo'lmasa yoki yuklanmay qolsa, tekstura videokartada hisoblanadi.
  */
 const NOISE = /* glsl */ `
     uniform highp sampler3D volume;
@@ -57,7 +58,23 @@ const SURFACES = {
     sand: `float n = fbm(p * 20.0); return vec4(vec3(n), n);`,
 };
 
-export function createRealism(THREE, renderer, scene, map) {
+export function createRealism(THREE, renderer, scene, map, photos = {}) {
+    /** Yuklangan surat teksturasi yoki null. color: false — rang emas, o'lchov xaritasi (relyef, g'adir-budirlik). */
+    function photo(name, { color = true, repeat = null } = {}) {
+        if (!photos[name]) return null;
+        const texture = new THREE.Texture(photos[name]);
+        Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping, anisotropy: 8, colorSpace: color ? THREE.SRGBColorSpace : THREE.NoColorSpace, needsUpdate: true });
+        if (repeat) texture.repeat.set(...repeat);
+        return texture;
+    }
+    /** Suratga olingan sirt (g'isht, tuproq): rang, relyef va g'adir-budirlik. Suratlar bo'lmasa null. */
+    function surfacePhoto(name, repeat = [1, 1], relief = 1, color = 0xffffff) {
+        const [map, normalMap, arm] = [photo(name, { repeat }), photo(`${name}-normal`, { repeat, color: false }), photo(`${name}-arm`, { repeat, color: false })];
+        if (!map) return null;
+        const material = new THREE.MeshStandardMaterial({ color, map, normalMap, roughnessMap: arm, aoMap: arm });
+        material.normalScale.setScalar(relief);
+        return material;
+    }
     const animated = [];
     /* Tasodifiy sonlar hajmi: shovqin formulasi o'rniga bitta tekstura o'qiladi, zaif qurilmada ham tez. */
     const numbers = new Uint8Array(64 ** 3 * 4);
@@ -200,6 +217,14 @@ export function createRealism(THREE, renderer, scene, map) {
         sky.frustumCulled = false;
         scene.background = new THREE.Color(0x03040b);
         scene.add(sky);
+        const galaxy = photo('milky-way');
+        if (galaxy) {
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), new THREE.MeshBasicMaterial({ map: galaxy, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
+            dome.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pole);
+            dome.renderOrder = -1;
+            dome.raycast = () => {};
+            scene.add(dome);
+        }
         return sky;
     }
 
@@ -220,15 +245,17 @@ export function createRealism(THREE, renderer, scene, map) {
 
     /** Quyosh: qaynayotgan granulalar, dog'lar, chetga qarab qorayish va toj. */
     function sun(radius) {
-        const uniforms = { volume, time: { value: 0 } };
+        const picture = photo('sun');
+        const uniforms = { volume, time: { value: 0 }, picture: { value: picture } };
         const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), new THREE.ShaderMaterial({
             uniforms,
-            vertexShader: 'varying vec3 p; varying vec3 n; varying vec3 v; void main() { p = normalize(position); n = normalize(normalMatrix * normal); vec4 m = modelViewMatrix * vec4(position, 1.0); v = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
-            fragmentShader: `varying vec3 p; varying vec3 n; varying vec3 v; uniform float time; ${NOISE}
+            vertexShader: 'varying vec2 vUv; varying vec3 p; varying vec3 n; varying vec3 v; void main() { vUv = uv; p = normalize(position); n = normalize(normalMatrix * normal); vec4 m = modelViewMatrix * vec4(position, 1.0); v = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
+            fragmentShader: `varying vec2 vUv; varying vec3 p; varying vec3 n; varying vec3 v; uniform float time; uniform sampler2D picture; ${NOISE}
                 void main() {
                     float grain = fbm(p * 14.0 + vec3(0.0, time * 0.25, time * 0.1)); float flow = fbm(p * 4.0 + grain * 0.8 - time * 0.06);
                     float spots = smoothstep(0.31, 0.24, fbm(p * 3.2 + 5.0)); float edge = clamp(dot(normalize(n), normalize(v)), 0.0, 1.0);
                     vec3 col = mix(vec3(1.0, 0.27, 0.02), vec3(1.0, 0.82, 0.36), smoothstep(0.25, 0.7, flow * 0.6 + grain * 0.45)); col = mix(col, vec3(0.35, 0.07, 0.01), spots * 0.8);
+                    ${picture ? 'col = pow(texture2D(picture, vUv + (vec2(flow, grain) - 0.48) * 0.02).rgb, vec3(0.55)) * (0.72 + grain * 0.55);' : ''}
                     gl_FragColor = vec4(pow(col, vec3(1.7)) * (0.55 + 0.9 * pow(edge, 0.5)), 1.0);
                     #include <colorspace_fragment>
                 }`,
@@ -260,6 +287,11 @@ export function createRealism(THREE, renderer, scene, map) {
 
     /** Sayyora sirti materiali (rang va relyef). */
     function planetMaterial(name, bump = 0) {
+        const picture = photo(name);
+        if (picture) {
+            const gloss = photo(`${name}-gloss`, { color: false });
+            return new THREE.MeshStandardMaterial({ map: picture, bumpMap: bump ? picture : null, bumpScale: bump * 0.5, roughnessMap: gloss, roughness: gloss ? 1 : 0.95 });
+        }
         const material = new THREE.MeshStandardMaterial({ map: bake(name), roughness: 0.95 });
         if (bump) { material.bumpMap = bake(name, 1); material.bumpScale = bump; }
         if (name === 'earth') { material.roughnessMap = bake(name, 2); material.roughness = 1; }
@@ -272,7 +304,7 @@ export function createRealism(THREE, renderer, scene, map) {
         const globe = new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), planetMaterial('earth', 2.5));
         group.add(globe);
         if (clouds) {
-            const cover = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.008, 96, 64), new THREE.MeshStandardMaterial({ alphaMap: bake('clouds', 1), transparent: true, depthWrite: false, roughness: 1, opacity: 0.9 }));
+            const cover = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.008, 96, 64), new THREE.MeshStandardMaterial({ alphaMap: photo('clouds', { color: false }) ?? bake('clouds', 1), transparent: true, depthWrite: false, roughness: 1, opacity: 0.9 }));
             cover.raycast = () => {};
             group.add(cover);
             animated.push((dt) => { cover.rotation.y += dt * 0.012; });
@@ -282,16 +314,19 @@ export function createRealism(THREE, renderer, scene, map) {
 
     /** Saturn halqalari: C, B, A halqalar, Kassini va Enke oraliqlari; sayyora soyasi halqaga tushadi. */
     function saturnRing(radius) {
+        const picture = photo('saturn-ring');
         const mesh = new THREE.Mesh(new THREE.RingGeometry(radius * 1.24, radius * 2.27, 160, 1), new THREE.ShaderMaterial({
-            uniforms: { volume, size: { value: radius } }, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+            uniforms: { volume, size: { value: radius }, picture: { value: picture } }, side: THREE.DoubleSide, transparent: true, depthWrite: false,
             vertexShader: 'varying float r; varying vec3 w; varying vec3 c; void main() { r = length(position.xy); w = (modelMatrix * vec4(position, 1.0)).xyz; c = modelMatrix[3].xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }',
-            fragmentShader: `varying float r; varying vec3 w; varying vec3 c; uniform float size; ${NOISE}
+            fragmentShader: `varying float r; varying vec3 w; varying vec3 c; uniform float size; uniform sampler2D picture; ${NOISE}
                 float band(float x, float a, float b) { return smoothstep(a - 0.006, a + 0.006, x) * (1.0 - smoothstep(b - 0.006, b + 0.006, x)); }
                 void main() {
                     float x = r / size; float fine = 0.6 * noise(vec3(x * 70.0, 1.0, 2.0)) + 0.4 * noise(vec3(x * 210.0, 3.0, 4.0)); fine = mix(fine, 0.5, clamp(fwidth(x) * 60.0, 0.0, 1.0));
                     float a = band(x, 1.24, 1.525) * 0.28 + band(x, 1.525, 1.95) * 0.95 + band(x, 2.025, 2.27) * 0.72; a *= 0.65 + fine * 0.45; a *= 1.0 - band(x, 2.21, 2.222) * 0.9;
                     vec3 toSun = normalize(-w); vec3 o = w - c; float along = dot(o, toSun); float shade = along < 0.0 && length(o - toSun * along) < size ? 0.12 : 1.0;
-                    gl_FragColor = vec4(pow(mix(vec3(0.5, 0.41, 0.3), vec3(0.88, 0.79, 0.64), fine), vec3(2.2)) * shade, a);
+                    vec3 col = pow(mix(vec3(0.5, 0.41, 0.3), vec3(0.88, 0.79, 0.64), fine), vec3(2.2));
+                    ${picture ? '/* Suratda C halqa 1.239, A halqa cheti 2.269 radiusda. */ vec4 real = texture2D(picture, vec2((x - 1.174) / 1.163, 0.5)); col = real.rgb * vec3(2.1, 1.9, 1.6); a = real.a;' : ''}
+                    gl_FragColor = vec4(col * shade, a);
                     #include <colorspace_fragment>
                 }`,
         }));
@@ -299,5 +334,5 @@ export function createRealism(THREE, renderer, scene, map) {
         return mesh;
     }
 
-    return { NOISE, volume, studio, solid, glossy, bake, stars, halo, sun, atmosphere, planetMaterial, earth, saturnRing, animate: (dt) => animated.forEach((step) => step(dt)), onFrame: (step) => animated.push(step) };
+    return { NOISE, volume, photo, surfacePhoto, studio, solid, glossy, bake, stars, halo, sun, atmosphere, planetMaterial, earth, saturnRing, animate: (dt) => animated.forEach((step) => step(dt)), onFrame: (step) => animated.push(step) };
 }

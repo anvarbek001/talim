@@ -233,6 +233,25 @@ test('labs of the language and history sciences are three dimensional and load t
     ->filter(fn (InteractiveTopic $topic): bool => $topic->science()->usesModelKit())
     ->mapWithKeys(fn (InteractiveTopic $topic): array => [$topic->value => [$topic]])->all());
 
+test('lab scripts are preloaded together so the scene opens without waiting in turn', function () {
+    $this->actingAs(User::factory()->student()->create());
+    $preloads = function (InteractiveTopic $topic): array {
+        preg_match_all('/<link rel="modulepreload" href="[^"]*\/([\w.-]+\.js)/', $this->get(route('interactive.show', $topic))->assertOk()->getContent(), $found);
+
+        return $found[1];
+    };
+
+    expect($preloads(InteractiveTopic::Microscope))->toBe(['mikroskop.js'])
+        ->and($preloads(InteractiveTopic::Heart))->toBe(['yurak.js', 'three.module.min.js', 'three.core.min.js', 'realism.js'])
+        ->and($preloads(InteractiveTopic::from('registon')))->toBe(['registon.js', 'three.module.min.js', 'three.core.min.js', 'realism.js', 'kit3d.js']);
+});
+
+test('no lab blurs its shapes one by one', function () {
+    foreach (glob(public_path('js/interactive/labs/*.js')) as $file) {
+        expect(preg_match('/ctx\.filter\s*=[^;]*\$\{/', file_get_contents($file)))->toBe(0, basename($file));
+    }
+});
+
 test('three dimensional labs load the realistic rendering layer', function (InteractiveTopic $topic) {
     $this->actingAs(User::factory()->student()->create())
         ->get(route('interactive.show', $topic))
@@ -244,3 +263,45 @@ test('three dimensional labs load the realistic rendering layer', function (Inte
     'yer-tuzilishi' => InteractiveTopic::EarthInside,
     'quyosh-sistemasi' => InteractiveTopic::SolarSystem,
 ]);
+
+test('topics with real photos preload only their own files and credit the author', function (InteractiveTopic $topic, string $author, string $license) {
+    $page = $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.show', $topic))
+        ->assertOk()
+        ->assertSee($author)
+        ->assertSee($license)
+        ->assertSee($topic->photoCredit()['licenseUrl'], false);
+
+    preg_match_all('/<link rel="preload" as="image"[^>]*href="[^"]*\/media\/([\w-]+)\.webp/', $page->getContent(), $found);
+
+    expect($found[1])->toBe($topic->photos());
+})->with([
+    'quyosh-sistemasi' => [InteractiveTopic::SolarSystem, 'Solar System Scope', 'CC BY 4.0'],
+    'yer-tuzilishi' => [InteractiveTopic::EarthInside, 'Solar System Scope', 'CC BY 4.0'],
+    'registon' => [InteractiveTopic::Registan, 'Poly Haven', 'CC0'],
+]);
+
+test('topics without photos load none and show no credit', function () {
+    $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.show', InteractiveTopic::Heart))
+        ->assertOk()
+        ->assertSee('"photos":{}', false)
+        ->assertDontSee('as="image" type="image/webp"', false)
+        ->assertDontSee('lab-credit', false);
+});
+
+test('photo files exist, stay light and always have a credit', function () {
+    $used = [];
+    foreach (InteractiveTopic::cases() as $topic) {
+        $files = array_map(fn (string $name): string => public_path("js/interactive/media/{$name}.webp"), $topic->photos());
+        foreach ($files as $file) {
+            expect($file)->toBeFile();
+        }
+
+        expect(array_sum(array_map('filesize', $files)))->toBeLessThan(1_500_000, $topic->value)
+            ->and($topic->photoCredit() !== null)->toBe($files !== [], $topic->value);
+        $used = [...$used, ...$files];
+    }
+
+    expect(array_diff(array_map('basename', glob(public_path('js/interactive/media/*'))), array_map('basename', $used)))->toBe([]);
+});

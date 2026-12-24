@@ -98,6 +98,30 @@ const INLAND_SEAS = [
 const UZBEKISTAN = [[55.97,41.31],[55.93,45],[58.5,45.59],[58.69,45.5],[60.24,44.78],[61.06,44.41],[62.01,43.5],[63.19,43.65],[64.9,43.73],[66.1,43],[66.02,41.99],[66.51,41.99],[66.71,41.17],[67.99,41.14],[68.26,40.66],[68.63,40.67],[69.07,41.38],[70.39,42.08],[70.96,42.27],[71.26,42.17],[70.42,41.52],[71.16,41.14],[71.87,41.39],[73.06,40.87],[71.77,40.15],[71.01,40.24],[70.6,40.22],[70.46,40.5],[70.67,40.96],[69.33,40.73],[69.01,40.09],[68.54,39.53],[67.7,39.58],[67.44,39.14],[68.18,38.9],[68.39,38.16],[67.83,37.14],[67.08,37.36],[66.52,37.36],[66.55,37.97],[65.22,38.4],[64.17,38.89],[63.52,39.36],[62.37,40.05],[61.88,41.08],[61.55,41.27],[60.47,41.22],[60.08,41.43],[59.98,42.22],[58.63,42.75],[57.79,42.17],[56.93,41.83],[57.1,41.32]];
 
 const kit = {
+    /**
+     * Alohida qatlam: rasm chetdagi kichik canvas'da bir marta chiziladi va tayyor holda ko'chiriladi. key o'zgarmasa,
+     * qayta chizilmaydi (null — har kadrda yangilanadi). blur butun rasmga bir marta qo'llanadi, shakllarga emas.
+     */
+    layer() {
+        const boards = [0, 1].map(() => document.createElement('canvas').getContext('2d'));
+        let drawn = null;
+        return (ctx, x, y, width, height, { key = null, blur = 0 }, paint) => {
+            const scale = ctx.getTransform().a / (1 + blur * 0.35);
+            const mark = `${key}|${width}|${height}|${scale}|${blur}`;
+            if (key === null || mark !== drawn) {
+                drawn = mark;
+                const [sharp, soft] = boards;
+                boards.forEach(({ canvas: board }) => { board.width = Math.ceil(width * scale); board.height = Math.ceil(height * scale); });
+                sharp.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+                paint(sharp);
+                if (blur) {
+                    soft.filter = `blur(${blur * scale}px)`;
+                    soft.drawImage(sharp.canvas, 0, 0);
+                }
+            }
+            ctx.drawImage(boards[blur ? 1 : 0].canvas, x, y, width, height);
+        };
+    },
     /** Dunyo xaritasi (teng oraliqli proyeksiya). (uzunlik, kenglik) → ekran nuqtasi funksiyasini qaytaradi. */
     world(ctx, [left, top, right, bottom], { land = '#3F6B57', sea = '#17305A', south = -58, north = 80 } = {}) {
         const at = (lon, lat) => [left + ((lon + 180) / 360) * (right - left), top + ((north - lat) / (north - south)) * (bottom - top)];
@@ -244,7 +268,14 @@ function refreshVisibility() {
     });
 }
 
+/* Sahna faqat kerak bo'lganda chiziladi: harakat bor payt yoki o'zgarishdan keyingi bir necha kadrda. */
+let awake = 0;
+let hurry = () => {};
+const wake = () => { awake = 30; };
+
 function changed(id) {
+    wake();
+    hurry();
     refreshVisibility();
     instance?.change?.(id);
 }
@@ -292,7 +323,7 @@ const builders = {
     },
     button(control) {
         const button = element('button', { type: 'button', className: 'btn-primary', textContent: control.label });
-        button.addEventListener('click', () => { setPlaying(true); instance?.action?.(control.id); });
+        button.addEventListener('click', () => { setPlaying(true); wake(); hurry(); instance?.action?.(control.id); });
         return element('div', {}, button);
     },
 };
@@ -313,6 +344,7 @@ refreshVisibility();
 /* ----- Sahna tugmalari ----- */
 function setPlaying(value) {
     playing = value;
+    wake();
     $('labPlay').firstElementChild.className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
 }
 setPlaying(playing);
@@ -321,6 +353,7 @@ $('labFull').hidden = !document.fullscreenEnabled;
 $('labFull').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()));
 
 function fail(message, error) {
+    stage.classList.remove('is-loading');
     console.error(error);
     $('labMessage').textContent = message;
     $('labMessage').hidden = false;
@@ -334,7 +367,7 @@ const lab = {
     ...draw2d,
     ...kit,
     /** Boshqaruv qiymatini koddan o'zgartiradi (masalan, sahnada surilganda). */
-    set(id, value) { setters[id](value); refreshVisibility(); },
+    set(id, value) { setters[id](value); refreshVisibility(); wake(); },
     readout(id, value) {
         const shown = localize(value);
         if (readoutCells[id].textContent !== shown) readoutCells[id].textContent = shown;
@@ -346,16 +379,64 @@ const lab = {
     optionLabel: (id, value = params[id]) => config.controls.find((control) => control.id === id).options.find((option) => option.value === value).label,
 };
 
-function loop(render) {
+/**
+ * Aniqlikni qurilma tezligiga moslaydi: kadrlar ulgurmasa, bosqichma-bosqich pasaytiradi. Tanlangan daraja eslab qolinadi,
+ * keyingi mavzu qotmasdan ochiladi. Pasaytirish foyda bermasa (masalan, ekran o'zi 30 kadrli), avvalgi aniqlik qaytadi.
+ */
+function createQuality(most) {
+    const KEY = 'labSharpness';
+    const least = Math.min(most, 0.7);
+    let sharpness = most;
+    try { sharpness = Math.min(most, Math.max(least, Number(localStorage.getItem(KEY)) * 1.15 || most)); } catch { /* saqlanmasa ham ishlaydi */ }
+    let [total, frames, before, settled] = [0, -20, null, false];
+    return {
+        get sharpness() { return sharpness; },
+        get slow() { return sharpness < most * 0.85; },
+        track(delta) {
+            if (settled || delta > 0.25 || ++frames <= 0) return;
+            total += delta;
+            if (frames < 40) return;
+            const pace = total / frames;
+            [total, frames] = [0, -10];
+            if (before && pace > before.pace * 0.94) {
+                [sharpness, settled] = [before.sharpness, true];
+            } else if (pace > 1 / 48 && sharpness > least) {
+                before = { pace, sharpness };
+                sharpness = Math.max(least, sharpness * (pace > 1 / 28 ? 0.65 : 0.82));
+            } else {
+                before = null;
+            }
+            try { localStorage.setItem(KEY, sharpness); } catch { /* saqlanmasa ham ishlaydi */ }
+        },
+    };
+}
+
+function loop(render, quality, isMoving = () => false) {
     let last = performance.now();
+    let size = '';
+    let inView = true;
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(stage);
+    document.fonts?.ready.then(wake);
     const tick = (now) => {
-        const delta = Math.min(Math.max(now - last, 0) / 1000, 0.05);
+        requestAnimationFrame(tick);
+        const passed = now - last;
+        /* 120–144 Hz ekranlarda har ikkinchi kadr yetarli. */
+        if (passed < 9.5) return;
         last = now;
         const width = stage.clientWidth;
         const height = stage.clientHeight;
-        if (playing) instance.step?.(delta);
-        if (width && height) render(width, height, delta);
-        requestAnimationFrame(tick);
+        if (size !== `${width}x${height}`) {
+            size = `${width}x${height}`;
+            wake();
+        }
+        if (!inView || !width || !height || !(playing || awake > 0 || isMoving())) return;
+        awake--;
+        const delta = Math.min(Math.max(passed, 0) / 1000, 0.05);
+        if (playing) {
+            instance.step?.(delta);
+            quality.track(passed / 1000);
+        }
+        render(width, height, delta);
     };
     requestAnimationFrame(tick);
 }
@@ -367,16 +448,19 @@ function start2d(create) {
         let active = false;
         const move = (event) => {
             const box = canvas.getBoundingClientRect();
+            wake();
             instance.drag(event.clientX - box.left, event.clientY - box.top, box.width, box.height);
         };
         canvas.style.cursor = 'grab';
         canvas.style.touchAction = instance.freeDrag ? 'none' : 'pan-y';
         canvas.addEventListener('pointerdown', (event) => { active = true; canvas.setPointerCapture(event.pointerId); move(event); });
         canvas.addEventListener('pointermove', (event) => { if (active || instance.hover) move(event); });
-        ['pointerup', 'pointercancel'].forEach((name) => canvas.addEventListener(name, () => { active = false; instance.drop?.(); }));
+        ['pointerup', 'pointercancel'].forEach((name) => canvas.addEventListener(name, () => { active = false; wake(); instance.drop?.(); }));
     }
+    stage.classList.remove('is-loading');
+    const quality = createQuality(Math.min(devicePixelRatio || 1, 2));
     loop((width, height) => {
-        const ratio = Math.min(devicePixelRatio || 1, 2);
+        const ratio = quality.sharpness;
         const pixelWidth = Math.round(width * ratio);
         const pixelHeight = Math.round(height * ratio);
         if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -386,22 +470,43 @@ function start2d(create) {
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.clearRect(0, 0, width, height);
         instance.draw(ctx, width, height);
-    });
+    }, quality);
+}
+
+/** Haqiqiy suratlar. Yuklanmagani yoki 6 soniyada kelmagani tashlab ketiladi: sahna o'rniga chizilgan sirtni qo'yadi. */
+async function loadPhotos(files) {
+    const photos = {};
+    let late = false;
+    const all = Promise.all(Object.entries(files).map(async ([name, url]) => {
+        const image = new Image();
+        image.src = url;
+        try {
+            await image.decode();
+            if (!late) photos[name] = image;
+        } catch {
+            console.warn('Surat yuklanmadi:', name);
+        }
+    }));
+    await Promise.race([all, new Promise((resolve) => { setTimeout(resolve, 6000); })]);
+    late = true;
+    return photos;
 }
 
 async function start3d(create) {
-    const [THREE, { createRealism }] = await Promise.all([import(config.three), import(config.realism)]);
+    const [THREE, { createRealism }, photos] = await Promise.all([import(config.three), import(config.realism), loadPhotos(config.photos)]);
     let renderer;
     try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (error) {
         fail(config.noWebgl, error);
         return;
     }
-    let sharpness = Math.min(devicePixelRatio || 1, 2);
+    const quality = createQuality(Math.min(devicePixelRatio || 1, 1.75));
+    let sharpness = quality.sharpness;
     renderer.setPixelRatio(sharpness);
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     renderer.localClippingEnabled = true;
     stage.classList.add('is-3d');
     const scene = new THREE.Scene();
@@ -434,20 +539,31 @@ async function start3d(create) {
         sprite.renderOrder = 10;
         return sprite;
     };
+    /* Eski materiallar darhol emas, bir necha kadrdan keyin o'chiriladi: shunda yangi shakl tayyor sheyderdan foydalanadi va sahna qotmaydi. */
+    const discarded = [];
+    lab.discard = (material) => discarded.push({ material, left: 4 });
+    const sweep = () => {
+        while (discarded.length && --discarded[0].left < 0) {
+            const { material } = discarded.shift();
+            material.map?.dispose();
+            material.dispose();
+        }
+        discarded.forEach((entry, i) => { if (i) entry.left--; });
+    };
     lab.dispose = (root) => {
         root.traverse((object) => {
             object.geometry?.dispose();
-            [object.material].flat().filter(Boolean).forEach((material) => { material.map?.dispose(); material.dispose(); });
+            [object.material].flat().filter(Boolean).forEach(lab.discard);
         });
         root.removeFromParent();
     };
-    const realism = createRealism(THREE, renderer, scene, { land: LAND, seas: INLAND_SEAS });
+    const realism = createRealism(THREE, renderer, scene, { land: LAND, seas: INLAND_SEAS }, photos);
     const tools = { ...lab, ...realism, THREE, scene, camera, view };
     if (config.kit) Object.assign(tools, (await import(config.kit)).default(tools));
     instance = create(tools);
     if (instance.overlay) stage.insertBefore(overlay, stage.children[1]);
 
-    const zoom = (factor) => { view.distance = Math.min(view.max, Math.max(view.min, view.distance * factor)); };
+    const zoom = (factor) => { wake(); view.distance = Math.min(view.max, Math.max(view.min, view.distance * factor)); };
     [['labZoomIn', 0.8], ['labZoomOut', 1.25]].forEach(([id, factor]) => {
         $(id).hidden = false;
         $(id).addEventListener('click', () => zoom(factor));
@@ -482,22 +598,30 @@ async function start3d(create) {
         const box = canvas.getBoundingClientRect();
         raycaster.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
         const hit = raycaster.intersectObjects(scene.children, true).find(({ object }) => object.visible && object.userData.pick);
-        if (hit) instance.pick(hit.object.userData.pick);
+        if (hit) { wake(); instance.pick(hit.object.userData.pick); }
     });
 
-    /* Sheyderlar fonda tayyorlanadi. Shu payt boshqaruv o'zgarsa, tayyorlash uzilib qolishi mumkin — ko'pi bilan 2 soniya kutiladi. */
-    await Promise.race([renderer.compileAsync(scene, camera), new Promise((resolve) => { setTimeout(resolve, 2000); })]);
+    /* Sheyderlar fonda tayyorlanadi. Shu payt boshqaruv o'zgarsa, tayyorlash uzilib qolishi mumkin — unda kutilmaydi. */
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((resolve) => { hurry = resolve; setTimeout(resolve, 6000); })]);
+    /* Teksturalar videokartaga bo'lib-bo'lib yuklanadi: birinchi kadr sahifani qotirmaydi. */
+    const textures = new Set();
+    scene.traverse(({ material }) => [material].flat().filter(Boolean).forEach((entry) => Object.values(entry).forEach((value) => { if (value?.isTexture && value.image && !value.isRenderTargetTexture) textures.add(value); })));
+    let started = performance.now();
+    for (const texture of textures) {
+        renderer.initTexture(texture);
+        if (performance.now() - started > 10) {
+            await new Promise((resolve) => { setTimeout(resolve); });
+            started = performance.now();
+        }
+    }
 
     let size = '';
-    /* Qurilma ulgurmasa (sekundiga 30 kadrdan kam), aniqlik bosqichma-bosqich pasayadi. */
-    let pace = 1 / 60;
     let frames = 0;
     loop((width, height, delta) => {
-        pace += (delta - pace) * 0.05;
-        if (++frames > 90 && pace > 1 / 30 && sharpness > 0.75) {
-            sharpness = Math.max(0.75, sharpness * 0.8);
+        if (sharpness !== quality.sharpness) {
+            sharpness = quality.sharpness;
             renderer.setPixelRatio(sharpness);
-            [size, frames] = ['', 0];
+            size = '';
         }
         if (size !== `${width}x${height}`) {
             size = `${width}x${height}`;
@@ -505,6 +629,8 @@ async function start3d(create) {
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
         }
+        /* Soya har kadrda emas, oralatib yangilanadi — ko'zga bilinmaydi, sahna esa ancha yengillashadi. */
+        renderer.shadowMap.needsUpdate = frames++ % (quality.slow ? 4 : 2) === 0;
         if (playing) realism.animate(delta);
         spin.theta *= 0.92;
         spin.phi *= 0.92;
@@ -513,6 +639,7 @@ async function start3d(create) {
         camera.position.setFromSphericalCoords(distance, view.phi, view.theta).add(view.target);
         camera.lookAt(view.target);
         renderer.render(scene, camera);
+        sweep();
         if (instance.overlay) {
             const ratio = Math.min(devicePixelRatio || 1, 2);
             overlay.width = Math.round(width * ratio);
@@ -521,7 +648,8 @@ async function start3d(create) {
             ctx.scale(ratio, ratio);
             instance.overlay(ctx, width, height);
         }
-    });
+        stage.classList.remove('is-loading');
+    }, quality, () => Boolean(pointer) || Math.abs(spin.theta) + Math.abs(spin.phi) > 0.0004);
 }
 
 try {

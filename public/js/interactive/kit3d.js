@@ -286,7 +286,7 @@ export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame
         const alive = new Map();
         const group = new THREE.Group();
         scene.add(group);
-        const remove = (entry) => { entry.tile.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); entry.tile.removeFromParent(); };
+        const remove = (entry) => { dispose(entry.tile); };
         function show(items) {
             const next = new Set(items.map((item) => item.id));
             [...alive].forEach(([id, entry]) => { if (!next.has(id)) { remove(entry); alive.delete(id); } });
@@ -400,10 +400,11 @@ export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame
         onFrame((dt) => {
             clock += dt;
             const k = 1 - Math.exp(-dt * 6);
+            const still = Math.abs((goal.nasal ? 0 : 1) - state.velum) + goal.tongue.flat().reduce((sum, value, i) => sum + Math.abs(value - state.tongue[i >> 1][i % 2]), 0) + goal.lips.reduce((sum, value, i) => sum + Math.abs(value - state.lips[i]), 0) < 0.004;
             goal.tongue.forEach((p, i) => p.forEach((value, axis) => { state.tongue[i][axis] += (value - state.tongue[i][axis]) * k; }));
             goal.lips.forEach((value, i) => { state.lips[i] += (value - state.lips[i]) * k; });
             state.velum += ((goal.nasal ? 0 : 1) - state.velum) * k;
-            rebuild();
+            if (!still) rebuild();
             cords.forEach((cord, i) => { cord.position.x = 0.38 + (i ? 1 : -1) * (goal.voiced ? 0.125 + Math.sin(clock * 60) * 0.022 : 0.19); });
             /* Havo: o'pkadan tomoqqa, so'ng og'iz yoki burun orqali tashqariga. */
             const up = [V(0.4, -4, 0), V(0.42, -2.6, 0), V(0.55, -1.2, 0)];

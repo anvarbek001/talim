@@ -1,5 +1,5 @@
 /** Yerning ichki tuzilishi: choragi kesib olingan 3D Yer, oqayotgan mantiya va cho'g'langan yadro. */
-export default function earthInside({ THREE, scene, view, planetMaterial, atmosphere, stars, halo, onFrame, NOISE, volume, params, labels, readout, format, info, sprite }) {
+export default function earthInside({ THREE, scene, view, planetMaterial, atmosphere, stars, halo, photo, onFrame, NOISE, volume, params, labels, readout, format, info, sprite }) {
     const RADIUS = 3;
     /** Qobiqlar chegarasi, km. Yer po'sti haqiqiy masshtabda juda yupqa, shuning uchun qalinroq ko'rsatiladi. */
     const LAYERS = [[0, 35], [35, 2890], [2890, 5150], [5150, 6371]];
@@ -29,6 +29,14 @@ export default function earthInside({ THREE, scene, view, planetMaterial, atmosp
     const uv = open.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.75 + (from + length - Math.PI * 2) / (Math.PI * 2));
     scene.add(new THREE.Mesh(open, planetMaterial('earth', 2.5)), atmosphere(RADIUS, 0x5fa8ff, null, 0.7));
+    /* Bulutlar kesikka kirib ketmasligi uchun shar emas, surat siljiydi. */
+    const sky = photo('clouds', { color: false });
+    if (sky) {
+        const cover = new THREE.Mesh(open, new THREE.MeshStandardMaterial({ alphaMap: sky, transparent: true, depthWrite: false, roughness: 1, opacity: 0.85 }));
+        cover.scale.setScalar(1.006);
+        scene.add(cover);
+        onFrame((dt) => { sky.offset.x -= dt * 0.0012; });
+    }
 
     const uniforms = { volume, time: { value: 0 }, chosenLayer: { value: 0 } };
     const face = new THREE.ShaderMaterial({

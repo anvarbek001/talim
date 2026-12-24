@@ -1,5 +1,5 @@
 /** Sifatlar tartibi: tanlangan sifatlar ot oldida qat'iy tartibda joylashadi, quti ham shunga qarab o'zgaradi. */
-export default function adjectives({ THREE, scene, wordStage, sentence, spell, solid, lathe, box, wood, metal, glossy, texture, params, labels, readout, info, onFrame, narrow }) {
+export default function adjectives({ THREE, scene, wordStage, sentence, spell, solid, lathe, box, wood, metal, glossy, texture, params, labels, readout, info, onFrame, narrow, dispose }) {
     const WORDS = [['opinion', 'lovely', 0xc9455e], ['size', 'small', 0xd9822b], ['age', 'old', 0xb58a2a], ['shape', 'round', 0x2f9e6b], ['colour', 'blue', 0x3f63d8], ['origin', 'Uzbek', 0x3aa3c4], ['material', 'wooden', 0x8a5a30]];
     wordStage({ floor: -3.3, target: -0.5 });
     const row = sentence({ rise: true, y: 0, size: 0.52, limit: narrow ? 7 : 12, closest: narrow ? 9.5 : 12 });
@@ -8,7 +8,7 @@ export default function adjectives({ THREE, scene, wordStage, sentence, spell, s
     scene.add(stage);
     let chest = null;
     const build = () => {
-        if (chest) { chest.traverse((o) => { o.geometry?.dispose(); }); chest.removeFromParent(); }
+        if (chest) dispose(chest);
         chest = new THREE.Group();
         const timber = wood('#8f5e34', [2, 1]);
         const surface = params.colour ? glossy(0x2458c4) : params.material ? timber : new THREE.MeshStandardMaterial({ color: 0xc3c7d0, roughness: 0.6 });

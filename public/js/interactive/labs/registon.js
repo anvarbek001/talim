@@ -1,10 +1,11 @@
 /** Registon ansambli: uch madrasa, haqiqiy joylashuvi bilan. Masshtab: 1 birlik = 10 m. */
-export default function registan({ THREE, scene, view, studio, solid, outdoors, brick, glaze, dome, box, arch, person, lathe, stone, V, params, labels, readout, info, set, onFrame, optionLabel }) {
+export default function registan({ THREE, scene, view, studio, solid, surfacePhoto, outdoors, brick, glaze, dome, box, arch, person, lathe, stone, V, params, labels, readout, info, set, onFrame, optionLabel }) {
     const sunlight = studio({ light: 3, environment: 0.4, reach: 13 });
     sunlight.shadow.mapSize.set(2048, 2048);
-    outdoors({ ground: 0x7f7050 });
+    const field = outdoors({ ground: 0x7f7050 });
+    field.material = surfacePhoto('ground', [90, 90], 1, 0xa9adb4) ?? field.material;
     Object.assign(view, { distance: 21, theta: 0.32, phi: 1.27, min: 6, max: 48, fit: 1.4 });
-    const wall = brick('#bd9259', [3, 3]);
+    const wall = surfacePhoto('wall', [3, 3], 1.4, 0xdcdcdc) ?? brick('#bd9259', [3, 3]);
     wall.userData.tile = 1 / 0.35;
     const dark = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 1 });
     const turquoise = dome();
@@ -73,7 +74,7 @@ export default function registan({ THREE, scene, view, studio, solid, outdoors, 
     /* Sherdor peshtoqidagi mashhur "sher va quyosh" ramzi: ikki zarhal quyosh. */
     const gold = new THREE.MeshStandardMaterial({ color: 0xf0b93a, emissive: 0xc98a1a, emissiveIntensity: 0.35, metalness: 0.7, roughness: 0.35 });
     [-1, 1].forEach((side) => { const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 32).rotateZ(Math.PI / 2), gold); disc.position.set(5.73, 3.02, side * 1.08); scene.add(disc); });
-    const paving = brick('#a98d63', [16, 16]);
+    const paving = surfacePhoto('paving', [7, 7], 1, 0xc4c8d0) ?? brick('#a98d63', [16, 16]);
     const square = box(11, 0.06, 11, paving, [0, 0.03, 0.3]);
     square.receiveShadow = true;
     scene.add(square);

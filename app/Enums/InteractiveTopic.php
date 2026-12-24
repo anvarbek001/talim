@@ -963,6 +963,35 @@ enum InteractiveTopic: string
         return $this->science()->usesModelKit() || in_array($this, [self::PeriodicTable, self::Solids, self::Cell, self::Dna, self::SolarSystem, self::Seasons, self::CrystalLattice, self::OrganicMolecules, self::SpacePlanes, self::Revolution, self::SpaceCoordinates, self::Nets, self::DayNight, self::Coordinates, self::Heart, self::EarthInside], true);
     }
 
+    /**
+     * 3D sahnaga yuklanadigan haqiqiy suratlar: public/js/interactive/media ichidagi WebP fayllar nomi.
+     *
+     * @return list<string>
+     */
+    public function photos(): array
+    {
+        return match ($this) {
+            self::SolarSystem => ['sun', 'mercury', 'venus', 'earth', 'earth-gloss', 'clouds', 'moon', 'mars', 'jupiter', 'saturn', 'saturn-ring', 'uranus', 'neptune', 'milky-way'],
+            self::EarthInside => ['earth', 'earth-gloss', 'clouds', 'milky-way'],
+            self::Registan => ['wall', 'wall-normal', 'wall-arm', 'paving', 'paving-normal', 'paving-arm', 'ground', 'ground-normal', 'ground-arm'],
+            default => [],
+        };
+    }
+
+    /**
+     * Suratlar muallifi va litsenziyasi: CC BY litsenziyasi ularni sahifada ko'rsatishni talab qiladi.
+     *
+     * @return array{name: string, url: string, license: string, licenseUrl: string}|null
+     */
+    public function photoCredit(): ?array
+    {
+        return match ($this) {
+            self::SolarSystem, self::EarthInside => ['name' => 'Solar System Scope', 'url' => 'https://www.solarsystemscope.com/textures/', 'license' => 'CC BY 4.0', 'licenseUrl' => 'https://creativecommons.org/licenses/by/4.0/'],
+            self::Registan => ['name' => 'Poly Haven', 'url' => 'https://polyhaven.com/textures', 'license' => 'CC0', 'licenseUrl' => 'https://creativecommons.org/publicdomain/zero/1.0/'],
+            default => null,
+        };
+    }
+
     public function view(): string
     {
         return match ($this) {
