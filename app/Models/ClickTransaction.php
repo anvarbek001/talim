@@ -18,6 +18,7 @@ class ClickTransaction extends Model
         'purchasable_type',
         'purchasable_id',
         'amount',
+        'months',
         'description',
         'return_url',
         'click_trans_id',
@@ -35,6 +36,7 @@ class ClickTransaction extends Model
     protected function casts(): array
     {
         return [
+            'months' => 'integer',
             'callback_delivered_at' => 'datetime',
         ];
     }

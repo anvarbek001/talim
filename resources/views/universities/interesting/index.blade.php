@@ -539,13 +539,11 @@
                     <div class="sub-buy">
                         <div class="sub-price">{{ number_format($plan->price, 0, '.', ' ') }} <span>so'm / oy</span></div>
                         <div class="sub-buttons">
-                            <form action="{{ route('student-purchases.store', ['game_plan', $plan->id]) }}" method="POST">
+                            <form action="{{ route('student-purchases.store', ['game_plan', $plan->id]) }}" method="POST" class="buy-form">
                                 @csrf
+                                @include('partials.months-field', ['price' => $plan->price])
                                 <button type="submit" class="sub-btn sub-btn-outline"><i class="bi bi-wallet2"></i> Balansdan</button>
-                            </form>
-                            <form action="{{ route('click.pay', ['game_plan', $plan->id]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="sub-btn"><i class="bi bi-bag-check"></i> Click orqali</button>
+                                <button type="submit" formaction="{{ route('click.pay', ['game_plan', $plan->id]) }}" class="sub-btn"><i class="bi bi-bag-check"></i> Click orqali</button>
                             </form>
                         </div>
                     </div>

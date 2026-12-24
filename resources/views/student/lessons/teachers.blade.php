@@ -52,6 +52,7 @@
                         @elseif ($teacher->subscription_price > 0)
                             <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST" class="teacher-sub-form">
                                 @csrf
+                                @include('partials.months-field', ['price' => $teacher->subscription_price])
                                 <button type="submit" class="teacher-sub-btn">
                                     <i class="bi bi-stars"></i>
                                     Obuna — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}

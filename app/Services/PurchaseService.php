@@ -22,18 +22,20 @@ class PurchaseService
      * the item is free (nothing to buy) or the balance can't cover the price.
      *
      * Subscribable items (Section, Book, a teacher's own subscription) grant
-     * 1 oy (one month) of access — an existing but expired purchase gets
-     * re-charged at the *current* price and its expiry pushed a month out.
+     * $months months of access for $months × the monthly price — an existing
+     * but expired purchase gets re-charged at the *current* price.
      * A still-active purchase is returned as-is (idempotent, no double charge).
      */
-    public function purchase(User $user, Purchasable $purchasable): Purchase
+    public function purchase(User $user, Purchasable $purchasable, int $months = 1): Purchase
     {
-        $existing = Purchase::where('user_id', $user->id)
+        $findExisting = fn (): ?Purchase => Purchase::where('user_id', $user->id)
             ->where('purchasable_type', $purchasable::class)
             ->where('purchasable_id', $purchasable->id)
             ->first();
 
-        if ($existing && $existing->isActive()) {
+        $existing = $findExisting();
+
+        if ($existing?->isActive()) {
             return $existing;
         }
 
@@ -41,20 +43,32 @@ class PurchaseService
             throw new Exception('Bu material bepul — xarid qilish shart emas', 422);
         }
 
-        return DB::transaction(function () use ($user, $purchasable, $existing) {
+        $isSubscribable = $purchasable instanceof Subscribable;
+        $months = $isSubscribable ? max(1, min(Purchase::MAX_MONTHS, $months)) : 1;
+        $total = (int) $purchasable->price * $months;
+
+        return DB::transaction(function () use ($user, $purchasable, $findExisting, $isSubscribable, $months, $total) {
             // Balansni tekshirish va yechish paytida poyga holatiga (race
             // condition) yo'l qo'ymaslik uchun qatorni qulflab olamiz.
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
 
-            if ($lockedUser->balance < $purchasable->price) {
+            // Tugma ikki marta bosilgan bo'lsa, birinchi so'rov shu orada xaridni
+            // yozib ulgurgan — pul qayta yechilmaydi.
+            $existing = $findExisting();
+
+            if ($existing?->isActive()) {
+                return $existing;
+            }
+
+            if ($lockedUser->balance < $total) {
                 throw new Exception("Balansingizda mablag' yetarli emas. Avval hisobingizni to'ldiring.", 422);
             }
 
-            $lockedUser->decrement('balance', $purchasable->price);
+            $lockedUser->decrement('balance', $total);
 
             $attributes = [
-                'price' => $purchasable->price,
-                'expires_at' => $purchasable instanceof Subscribable ? now()->addMonth() : null,
+                'price' => $total,
+                'expires_at' => $isSubscribable ? Purchase::expiryAfter($existing, $months) : null,
             ];
 
             if ($existing) {
@@ -70,7 +84,7 @@ class PurchaseService
             }
 
             // Sotuv qayd etiladi; o'qituvchi resursi bo'lsa — ulushi avtomatik hisobiga tushadi.
-            $this->saleServ->record($purchase, $purchasable, (int) $purchasable->price, TeacherEarning::SOURCE_BALANCE);
+            $this->saleServ->record($purchase, $purchasable, $total, TeacherEarning::SOURCE_BALANCE);
 
             return $purchase;
         });

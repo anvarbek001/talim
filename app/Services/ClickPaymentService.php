@@ -53,9 +53,10 @@ class ClickPaymentService
 
     /**
      * Creates a pending transaction and returns the Click checkout URL to
-     * redirect the student to — buys a specific item directly.
+     * redirect the student to — buys a specific item directly. Subscribable
+     * items can be paid for several months at once.
      */
-    public function initiate(User $user, string $type, int $id): string
+    public function initiate(User $user, string $type, int $id, int $months = 1): string
     {
         $class = self::TYPE_MAP[$type] ?? null;
 
@@ -70,12 +71,15 @@ class ClickPaymentService
         abort_if($purchasable->isFree(), 422, __("Bu material bepul — to'lov qilish shart emas"));
         abort_if($purchasable->isPurchasedBy($user), 422, __('Bu material allaqachon sotib olingan'));
 
+        $months = $purchasable instanceof Subscribable ? max(1, min(Purchase::MAX_MONTHS, $months)) : 1;
+
         $transaction = ClickTransaction::create([
             'user_id' => $user->id,
             'type' => 'purchase',
             'purchasable_type' => $class,
             'purchasable_id' => $purchasable->id,
-            'amount' => (int) $purchasable->price,
+            'amount' => (int) $purchasable->price * $months,
+            'months' => $months,
             'status' => 'pending',
         ]);
 
@@ -331,16 +335,18 @@ class ClickPaymentService
                 'click_paydoc_id' => $params['click_paydoc_id'] ?? null,
             ]);
 
-            // Subscribable turlar (bo'lim/kitob/o'qituvchi obunasi) uchun 1 oylik
-            // muddat o'rnatiladi — mavjud (muddati o'tgan) xarid bo'lsa, yangilanadi.
-            $expiresAt = is_a($transaction->purchasable_type, Subscribable::class, true)
-                ? now()->addMonth()
-                : null;
+            // Bir foydalanuvchining parallel to'lovlari muddatni ustma-ust yozib yubormasligi uchun.
+            User::whereKey($transaction->user_id)->lockForUpdate()->first();
 
             $existing = Purchase::where('user_id', $transaction->user_id)
                 ->where('purchasable_type', $transaction->purchasable_type)
                 ->where('purchasable_id', $transaction->purchasable_id)
                 ->first();
+
+            // Subscribable turlarga to'langan oylar beriladi; obuna hali faol bo'lsa, ustiga qo'shiladi.
+            $expiresAt = is_a($transaction->purchasable_type, Subscribable::class, true)
+                ? Purchase::expiryAfter($existing, max(1, (int) $transaction->months))
+                : null;
 
             if ($existing) {
                 $existing->update(['price' => $transaction->amount, 'expires_at' => $expiresAt]);

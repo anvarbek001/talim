@@ -7,7 +7,7 @@
         <div class="page-head fade-up">
             <div>
                 <h1>{{ __("O'qituvchilar") }}</h1>
-                <p class="page-sub">{{ __("O'qituvchiga oylik obuna bo'lsangiz, uning barcha pullik bo'lim va kitoblari 1 oy davomida siz uchun ochiladi.") }}</p>
+                <p class="page-sub">{{ __("O'qituvchiga obuna bo'lsangiz, uning barcha pullik bo'lim va kitoblari tanlagan muddatingiz davomida siz uchun ochiladi.") }}</p>
             </div>
         </div>
 
@@ -69,6 +69,7 @@
                             @elseif ($teacher->subscription_price > 0)
                                 <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST">
                                     @csrf
+                                    @include('partials.months-field', ['price' => $teacher->subscription_price])
                                     <button type="submit" class="tch-btn">
                                         <i class="bi bi-star-fill"></i>
                                         {{ $subscription ? 'Obunani yangilash' : "Obuna bo'lish" }} —

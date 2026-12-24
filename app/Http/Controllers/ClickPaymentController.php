@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Purchase;
 use App\Services\ClickPaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -21,9 +22,11 @@ class ClickPaymentController extends Controller implements HasMiddleware
     /**
      * Student clicks "Click orqali to'lash" — redirect to Click's checkout page.
      */
-    public function pay(string $type, int $id)
+    public function pay(Request $request, string $type, int $id)
     {
-        $url = $this->clickServ->initiate(Auth::user(), $type, $id);
+        $request->validate(['months' => Purchase::monthsRules()]);
+
+        $url = $this->clickServ->initiate(Auth::user(), $type, $id, $request->integer('months', 1));
 
         return redirect()->away($url);
     }

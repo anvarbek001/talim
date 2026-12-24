@@ -37,15 +37,13 @@
                 <div class="locked-price">{{ number_format($purchasable->price, 0, '.', ' ') }} <span>{{ __("so'm") }}</span></div>
 
                 <div class="locked-buy-row">
-                    <form action="{{ route('student-purchases.store', [$type, $id]) }}" method="POST">
+                    <form action="{{ route('student-purchases.store', [$type, $id]) }}" method="POST" class="buy-form">
                         @csrf
+                        @include('partials.months-field', ['price' => $purchasable->price, 'subscribable' => $purchasable instanceof \App\Contracts\Subscribable])
                         <button type="submit" class="locked-buy-btn locked-buy-btn-outline">
                             <i class="bi bi-wallet2"></i> {{ __('Sotib olish (balans)') }}
                         </button>
-                    </form>
-                    <form action="{{ route('click.pay', [$type, $id]) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="locked-buy-btn">
+                        <button type="submit" formaction="{{ route('click.pay', [$type, $id]) }}" class="locked-buy-btn">
                             <i class="bi bi-bag-check"></i> {{ __('Sotib olish (Click)') }}
                         </button>
                     </form>
@@ -55,10 +53,11 @@
                     <div class="locked-sub-alt">
                         <div class="locked-sub-alt-divider"><span>{{ __('yoki') }}</span></div>
                         <p class="locked-sub-alt-desc">
-                            <strong>{{ $subTeacher->name }}</strong>{{ __("ga obuna bo'lib, uning barcha bo'lim va kitoblaridan 1 oy davomida to'liq foydalaning.") }}
+                            <strong>{{ $subTeacher->name }}</strong>{{ __("ga obuna bo'lib, uning barcha bo'lim va kitoblaridan tanlagan muddatingiz davomida to'liq foydalaning.") }}
                         </p>
                         <form action="{{ route('student-purchases.store', ['teacher', $subTeacher->id]) }}" method="POST">
                             @csrf
+                            @include('partials.months-field', ['price' => $subTeacher->subscription_price])
                             <button type="submit" class="locked-buy-btn locked-buy-btn-alt">
                                 <i class="bi bi-stars"></i>
                                 Obuna bo'lish — {{ __(":amount so'm/oy", ['amount' => number_format($subTeacher->subscription_price, 0, '.', ' ')]) }}

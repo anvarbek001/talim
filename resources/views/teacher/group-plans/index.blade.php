@@ -71,15 +71,13 @@
                     </div>
 
                     <div class="plan-buy-row">
-                        <form action="{{ route('student-purchases.store', ['group_plan', $plan->id]) }}" method="POST">
+                        <form action="{{ route('student-purchases.store', ['group_plan', $plan->id]) }}" method="POST" class="buy-form">
                             @csrf
+                            @include('partials.months-field', ['price' => $plan->price])
                             <button type="submit" class="plan-buy-btn plan-buy-btn-outline">
                                 <i class="bi bi-wallet2"></i> {{ __('Balansdan') }}
                             </button>
-                        </form>
-                        <form action="{{ route('click.pay', ['group_plan', $plan->id]) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="plan-buy-btn">
+                            <button type="submit" formaction="{{ route('click.pay', ['group_plan', $plan->id]) }}" class="plan-buy-btn">
                                 <i class="bi bi-bag-check"></i> {{ __('Click orqali') }}
                             </button>
                         </form>

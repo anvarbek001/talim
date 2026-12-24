@@ -8,11 +8,13 @@ use App\Models\DtmTest;
 use App\Models\GamePlan;
 use App\Models\GroupPlan;
 use App\Models\LanguageExamTest;
+use App\Models\Purchase;
 use App\Models\Section;
 use App\Models\SertifikatTest;
 use App\Models\User;
 use App\Services\PurchaseService;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
 
@@ -43,8 +45,11 @@ class StudentPurchaseController extends Controller implements HasMiddleware
         return ['auth'];
     }
 
-    public function store(string $type, int $id)
+    public function store(Request $request, string $type, int $id)
     {
+        $request->validate(['months' => Purchase::monthsRules()]);
+        $months = $request->integer('months', 1);
+
         $class = self::TYPE_MAP[$type] ?? null;
 
         abort_if($class === null, 404);
@@ -56,15 +61,15 @@ class StudentPurchaseController extends Controller implements HasMiddleware
         }
 
         try {
-            $this->purchaseServ->purchase(Auth::user(), $purchasable);
+            $this->purchaseServ->purchase(Auth::user(), $purchasable, $months);
         } catch (Exception $e) {
             return back()->with('error', $e->getMessage());
         }
 
         return back()->with('success', match ($type) {
-            'teacher' => "O'qituvchiga obuna muvaffaqiyatli amalga oshirildi",
-            'game_plan' => "Obuna faollashtirildi — barcha o'yinlar 1 oyga ochildi",
-            'all_access' => 'Premium paket faollashtirildi — barcha pullik xizmatlar 1 oyga ochildi',
+            'teacher' => "O'qituvchiga obuna {$months} oyga muvaffaqiyatli amalga oshirildi",
+            'game_plan' => "Obuna faollashtirildi — barcha o'yinlar {$months} oyga ochildi",
+            'all_access' => "Premium paket faollashtirildi — barcha pullik xizmatlar {$months} oyga ochildi",
             default => 'Xarid muvaffaqiyatli amalga oshirildi',
         });
     }

@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Purchase extends Model
 {
+    /** Obunani bir martada eng ko'pi bilan shuncha oyga olish mumkin. */
+    public const MAX_MONTHS = 36;
+
     protected $fillable = [
         'user_id',
         'purchasable_type',
@@ -21,6 +25,30 @@ class Purchase extends Model
         return [
             'expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Sotib olish formasidagi "necha oyga" maydoni; yuborilmasa 1 oy.
+     *
+     * @return list<string>
+     */
+    public static function monthsRules(): array
+    {
+        return ['sometimes', 'required', 'integer', 'min:1', 'max:'.self::MAX_MONTHS];
+    }
+
+    /**
+     * Yangi muddat: faol obunaning qolgan kunlari kuyib ketmaydi, oylar ustiga qo'shiladi.
+     */
+    public static function expiryAfter(?self $existing, int $months): ?CarbonInterface
+    {
+        if ($existing !== null && $existing->expires_at === null) {
+            return null;
+        }
+
+        $start = $existing?->isActive() ? $existing->expires_at->copy() : now();
+
+        return $start->addMonths($months);
     }
 
     public function user(): BelongsTo

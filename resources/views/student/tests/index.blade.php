@@ -135,15 +135,13 @@
                                             <div class="access-note">{{ $item['teacher']?->name }} obunasiga bu test turi kirmaydi — alohida sotib olinadi.</div>
                                         @endif
                                         <div class="buy-btn-row">
-                                            <form action="{{ route('student-purchases.store', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
+                                            <form action="{{ route('student-purchases.store', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST" class="buy-form">
                                                 @csrf
+                                                @include('partials.months-field', ['price' => $item['price'], 'subscribable' => $item['purchase_type'] === 'section'])
                                                 <button type="submit" class="btn-outline test-card-btn">
                                                     <i class="bi bi-wallet2"></i> {{ __('Sotib olish') }}
                                                 </button>
-                                            </form>
-                                            <form action="{{ route('click.pay', [$item['purchase_type'], $item['purchase_id']]) }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="btn-primary test-card-btn">
+                                                <button type="submit" formaction="{{ route('click.pay', [$item['purchase_type'], $item['purchase_id']]) }}" class="btn-primary test-card-btn">
                                                     <i class="bi bi-bag-check"></i> Click
                                                 </button>
                                             </form>

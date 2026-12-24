@@ -23,6 +23,7 @@
         @elseif ($teacher && $teacher->subscription_price > 0)
             <form action="{{ route('student-purchases.store', ['teacher', $teacher->id]) }}" method="POST">
                 @csrf
+                @include('partials.months-field', ['price' => $teacher->subscription_price])
                 <button type="submit" class="sub-pill is-offer">
                     <i class="bi bi-star-fill"></i>
                     {{ __("Obuna bo'lish") }} — {{ __(":amount so'm/oy", ['amount' => number_format($teacher->subscription_price, 0, '.', ' ')]) }}

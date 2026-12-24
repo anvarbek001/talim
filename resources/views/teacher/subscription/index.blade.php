@@ -57,7 +57,7 @@
                 <ol class="sub-steps">
                     <li>{{ __('Siz shu yerda oylik narxni belgilaysiz.') }}</li>
                     <li>{{ __("O'quvchi") }} <strong>{{ __('"O\'qituvchilar"') }}</strong> {{ __("bo'limida sizni topib, balansidan to'laydi. Pullik bo'lim yoki kitobingizni ochmoqchi bo'lganda ham obuna taklif qilinadi.") }}</li>
-                    <li>{{ __('Obuna') }} <strong>{{ __('1 oy') }}</strong> {{ __("amal qiladi. Shu vaqt ichida o'quvchi sizning") }}
+                    <li>{{ __('Obuna') }} <strong>{{ __("o'quvchi tanlagan muddatga (1 oydan :max oygacha)", ['max' => \App\Models\Purchase::MAX_MONTHS]) }}</strong> {{ __("amal qiladi. Shu vaqt ichida o'quvchi sizning") }}
                         <strong>{{ trans_choice(":v1 ta pullik bo'lim", $sectionsCount, ['v1' => $sectionsCount]) }}</strong> {{ __('va') }} <strong>{{ trans_choice(':v1 ta pullik kitobingizni', $booksCount, ['v1' => $booksCount]) }}</strong> {{ __("alohida to'lamasdan ochadi. Bepul materiallar obunasiz ham ochiq.") }}</li>
                     <li>{{ __("Muddat tugagach, o'quvchi obunani qayta sotib oladi.") }}</li>
                 </ol>
