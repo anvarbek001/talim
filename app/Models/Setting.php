@@ -22,6 +22,11 @@ class Setting extends Model
      */
     public const AI_ENABLED = 'ai_enabled';
 
+    /**
+     * Obunasiz o'qituvchiga guruh soni va jonli dars daqiqalari cheklovi (admin boshqaradi).
+     */
+    public const GROUP_LIMITS_ENABLED = 'group_limits_enabled';
+
     protected const CACHE_KEY = 'settings:all';
 
     protected $fillable = [
@@ -55,5 +60,19 @@ class Setting extends Model
     public static function setAiEnabled(bool $enabled): void
     {
         static::set(self::AI_ENABLED, $enabled ? '1' : '0');
+    }
+
+    /**
+     * Guruh va jonli dars cheklovi yoqilganmi. Admin hali tanlamagan bo'lsa,
+     * config/features.php dagi group_limits_enabled qiymati ishlatiladi.
+     */
+    public static function groupLimitsEnabled(): bool
+    {
+        return (bool) static::get(self::GROUP_LIMITS_ENABLED, config('features.group_limits_enabled'));
+    }
+
+    public static function setGroupLimitsEnabled(bool $enabled): void
+    {
+        static::set(self::GROUP_LIMITS_ENABLED, $enabled ? '1' : '0');
     }
 }

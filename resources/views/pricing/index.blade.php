@@ -79,7 +79,7 @@
                     <ul class="pricing-list">
                         <li>{{ __("Bo'lim, mavzu, video dars va testlar joylash") }}</li>
                         <li>{{ __("O'z narxingizni belgilab sotish") }}</li>
-                        <li>{{ trans_choice(':count ta guruh (jonli darslar)', $freeGroupSlots) }}</li>
+                        <li>{{ $groupLimitsEnabled ? trans_choice(':count ta guruh (jonli darslar)', $freeGroupSlots) : __('Cheklanmagan guruh va jonli darslar') }}</li>
                         @if ($freeLiveMinutes > 0)
                             <li>{{ __('Oyiga :minutes ishtirokchi-daqiqa jonli dars', ['minutes' => number_format($freeLiveMinutes, 0, '.', ' ')]) }}</li>
                         @endif
@@ -101,7 +101,7 @@
                         @endif
                         <div class="fs-3 fw-bold">{{ $money((int) $premium->price) }} <span class="fs-6 fw-normal text-muted">/ {{ __('oy') }}</span></div>
                         <ul class="pricing-list">
-                            <li>{{ trans_choice(':count tagacha guruh', $premium->max_groups) }}</li>
+                            <li>{{ $groupLimitsEnabled ? trans_choice(':count tagacha guruh', $premium->max_groups) : __('Cheklanmagan guruh va jonli darslar') }}</li>
                             <li>{{ __("Barcha pullik o'yinlar") }}</li>
                             <li>{{ __("Bonus: sun'iy intellekt yordamchisi (test generatsiyasi va boshqalar)") }}</li>
                             <li>{{ __("Bonus: Claude'ni (claude.ai) ulash — suhbat orqali bo'lim, mavzu va test tuzish") }}</li>

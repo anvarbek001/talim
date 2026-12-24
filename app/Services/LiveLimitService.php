@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\LiveSession;
 use App\Models\LiveSessionParticipant;
 use App\Models\LiveUsage;
+use App\Models\Setting;
 use App\Models\User;
 
 /**
@@ -29,7 +30,7 @@ class LiveLimitService
     {
         $limit = (int) config('livekit.free_monthly_minutes');
 
-        if ($limit <= 0 || $teacher->hasAllAccess() || $teacher->activeGroupPlan() !== null) {
+        if (! Setting::groupLimitsEnabled() || $limit <= 0 || $teacher->hasAllAccess() || $teacher->activeGroupPlan() !== null) {
             return null;
         }
 

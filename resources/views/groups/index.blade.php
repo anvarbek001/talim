@@ -9,15 +9,17 @@
             <div>
                 <h1>{{ __('Guruhlarim') }}</h1>
                 <p class="page-sub">{{ __("O'quvchilaringizni guruhlarga birlashtiring va jonli video darslar o'tkazing.") }}</p>
-                <p class="plan-slots-info">
-                    <i class="bi bi-diagram-3-fill"></i> {{ __(':v1 / :v2 guruh ishlatilgan', ['v1' => $slotsUsed, 'v2' => $slotLimit]) }}
-                    @unless ($hasActivePlan)
-                        <span class="free-tier-badge">{{ __('bepul') }}</span>
-                    @endunless
-                    — <a href="{{ route('group-plans.index') }}">{{ __("tariflarni ko'rish") }}</a>
-                </p>
+                @if ($slotLimit !== null)
+                    <p class="plan-slots-info">
+                        <i class="bi bi-diagram-3-fill"></i> {{ __(':v1 / :v2 guruh ishlatilgan', ['v1' => $slotsUsed, 'v2' => $slotLimit]) }}
+                        @unless ($hasActivePlan)
+                            <span class="free-tier-badge">{{ __('bepul') }}</span>
+                        @endunless
+                        — <a href="{{ route('group-plans.index') }}">{{ __("tariflarni ko'rish") }}</a>
+                    </p>
+                @endif
             </div>
-            @if ($slotsUsed < $slotLimit)
+            @if ($slotLimit === null || $slotsUsed < $slotLimit)
                 <a href="{{ route('groups.create') }}" class="btn-primary mine-add-btn">
                     <i class="bi bi-plus-lg"></i> {{ __('Yangi guruh') }}
                 </a>
@@ -39,7 +41,7 @@
                 <div class="mine-empty-icon"><i class="bi bi-people"></i></div>
                 <div class="mine-empty-title">{{ __('Hali guruh yaratilmagan') }}</div>
                 <div class="mine-empty-sub">{{ __("Birinchi guruhingizni yarating, o'quvchilarni taklif qiling va jonli darslarni boshlang.") }}</div>
-                @if ($slotsUsed < $slotLimit)
+                @if ($slotLimit === null || $slotsUsed < $slotLimit)
                     <a href="{{ route('groups.create') }}" class="btn-primary">
                         <i class="bi bi-plus-lg"></i> {{ __('Guruh yaratish') }}
                     </a>

@@ -6,6 +6,7 @@ use App\Models\AllAccessPlan;
 use App\Models\GamePlan;
 use App\Models\GroupPlan;
 use App\Models\Section;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Ai\AiUsageLimiter;
 use App\Services\PublicCatalogService;
@@ -39,9 +40,16 @@ class PricingController extends Controller
             ];
         });
 
+        $groupLimitsEnabled = Setting::groupLimitsEnabled();
+
+        if (! $groupLimitsEnabled) {
+            $data['groupPlans'] = collect();
+        }
+
         return view('pricing.index', $data + [
+            'groupLimitsEnabled' => $groupLimitsEnabled,
             'freeGroupSlots' => User::FREE_GROUP_SLOTS,
-            'freeLiveMinutes' => (int) config('livekit.free_monthly_minutes'),
+            'freeLiveMinutes' => $groupLimitsEnabled ? (int) config('livekit.free_monthly_minutes') : 0,
             'aiDailyLimit' => AiUsageLimiter::DAILY_LIMIT,
         ]);
     }

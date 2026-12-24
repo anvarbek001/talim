@@ -135,7 +135,7 @@ class GroupController extends Controller
      */
     protected function authorizeSlotAvailable(): void
     {
-        if (Auth::user()->groupSlotsRemaining() > 0) {
+        if (Auth::user()->hasFreeGroupSlot()) {
             return;
         }
 

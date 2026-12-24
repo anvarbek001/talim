@@ -27,7 +27,11 @@
                 <h2 class="tp-bundle-name">{{ $bundle->name }}</h2>
                 <ul class="tp-bundle-list">
                     @if ($liveEnabled)
-                        <li><i class="bi bi-check-circle-fill"></i> <strong>{{ $bundle->max_groups }} tagacha</strong> {{ __('guruh va jonli darslar') }}</li>
+                        @if ($groupLimitsEnabled)
+                            <li><i class="bi bi-check-circle-fill"></i> <strong>{{ $bundle->max_groups }} tagacha</strong> {{ __('guruh va jonli darslar') }}</li>
+                        @else
+                            <li><i class="bi bi-check-circle-fill"></i> {{ __('Cheklanmagan guruh va jonli darslar') }}</li>
+                        @endif
                     @endif
                     <li><i class="bi bi-check-circle-fill"></i> {{ __('Barcha') }} <strong>{{ $premiumGamesCount }} ta</strong> {{ __("pullik o'yin (qiziqarli darslar)") }}</li>
                     <li><i class="bi bi-check-circle-fill"></i> {{ __("Bitta to'lov, bitta muddat — alohida-alohida yangilash shart emas") }}</li>

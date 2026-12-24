@@ -442,10 +442,14 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
      * olinmagan bo'lsa ham FREE_GROUP_SLOTS (2 ta) guruh bepul beriladi —
      * tarif sotib olingach, bepul son o'rniga tarifning o'zi qo'llanadi
      * (ustma-ust qo'shilmaydi, chunki tariflarning o'zi shuni hisobga olib
-     * belgilangan).
+     * belgilangan). null — cheklov o'chirilgan (Setting::groupLimitsEnabled).
      */
-    public function groupSlotLimit(): int
+    public function groupSlotLimit(): ?int
     {
+        if (! Setting::groupLimitsEnabled()) {
+            return null;
+        }
+
         $planLimit = $this->activeGroupPlan()?->max_groups ?? self::FREE_GROUP_SLOTS;
         $bundleLimit = $this->activeAllAccessPurchase()?->purchasable?->max_groups ?? 0;
 
@@ -485,9 +489,11 @@ class User extends Authenticatable implements OAuthenticatable, Purchasable, Sub
             ->all();
     }
 
-    public function groupSlotsRemaining(): int
+    public function hasFreeGroupSlot(): bool
     {
-        return max(0, $this->groupSlotLimit() - $this->groupSlotsUsed());
+        $limit = $this->groupSlotLimit();
+
+        return $limit === null || $this->groupSlotsUsed() < $limit;
     }
 
     /**

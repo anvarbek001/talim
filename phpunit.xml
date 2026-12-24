@@ -34,6 +34,7 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="FEATURE_AI_ENABLED" value="false"/>
         <env name="FEATURE_GAMES_FREE_FOR_TESTING" value="false"/>
+        <env name="FEATURE_GROUP_LIMITS_ENABLED" value="true"/>
         <env name="FEATURE_CLAUDE_CONNECT_ENABLED" value="false"/>
         <env name="GEMINI_API_KEY" value=""/>
     </php>

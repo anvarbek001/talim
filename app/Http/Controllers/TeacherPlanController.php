@@ -6,6 +6,7 @@ use App\Enums\GameType;
 use App\Models\AllAccessPlan;
 use App\Models\GamePlan;
 use App\Models\GroupPlan;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,7 +25,8 @@ class TeacherPlanController extends Controller
         $bundle = AllAccessPlan::current();
         $gamePlan = GamePlan::current();
         $liveEnabled = (bool) config('features.live_lessons_enabled');
-        $groupPlans = $liveEnabled ? GroupPlan::orderBy('max_groups')->get() : collect();
+        $groupLimitsEnabled = Setting::groupLimitsEnabled();
+        $groupPlans = $liveEnabled && $groupLimitsEnabled ? GroupPlan::orderBy('max_groups')->get() : collect();
 
         // Paket ichidagi xizmatlarni alohida sotib olganda qancha bo'lardi.
         $matchingGroupPlan = $groupPlans->firstWhere('max_groups', '>=', $bundle->max_groups) ?? $groupPlans->last();
@@ -39,6 +41,7 @@ class TeacherPlanController extends Controller
             'groupPlans' => $groupPlans,
             'activeGroupPlan' => $liveEnabled ? $teacher->activeGroupPlan() : null,
             'liveEnabled' => $liveEnabled,
+            'groupLimitsEnabled' => $groupLimitsEnabled,
             'separateTotal' => $separateTotal,
             'savings' => max(0, $separateTotal - (int) $bundle->price),
             'balance' => (int) $teacher->balance,

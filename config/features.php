@@ -28,6 +28,14 @@ return [
     'live_lessons_enabled' => env('FEATURE_LIVE_LESSONS_ENABLED', true),
 
     /*
+    | Obunasiz o'qituvchiga guruh soni va oylik jonli dars daqiqalari cheklovi.
+    | Foydalanuvchilar kam bo'lgani uchun hozircha o'chiq: hammaga cheklovsiz,
+    | guruh tariflari sotuvda ko'rinmaydi. true qilinsa avvalgi tartib qaytadi.
+    | Bu faqat boshlang'ich qiymat: admin panelda tanlangani ustun turadi.
+    */
+    'group_limits_enabled' => env('FEATURE_GROUP_LIMITS_ENABLED', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Sun'iy intellekt (SI) — sinov rejimi
     |--------------------------------------------------------------------------

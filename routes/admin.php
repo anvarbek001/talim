@@ -8,6 +8,7 @@
 use App\Http\Controllers\Admin\AiSettingController as AdminAiSettingController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Http\Controllers\Admin\GroupLimitSettingController as AdminGroupLimitSettingController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\PlatformProfitController as AdminPlatformProfitController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
@@ -26,6 +27,7 @@ Route::get('/foyda', AdminPlatformProfitController::class)->name('profit');
 
 // Sun'iy intellektni hamma uchun yoqish/o'chirish.
 Route::put('/ai', [AdminAiSettingController::class, 'update'])->name('ai.update');
+Route::put('/group-limits', [AdminGroupLimitSettingController::class, 'update'])->name('group-limits.update');
 
 Route::controller(AdminUserController::class)->prefix('users')->name('users.')->group(function () {
     Route::get('/', 'index')->name('index');

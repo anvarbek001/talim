@@ -51,6 +51,37 @@
             </form>
         </div>
 
+        @php
+            $groupLimitsEnabled = \App\Models\Setting::groupLimitsEnabled();
+            $freeLiveMinutes = (int) config('livekit.free_monthly_minutes');
+        @endphp
+        <div class="ai-switch fade-up {{ $groupLimitsEnabled ? 'is-on' : '' }}">
+            <div class="ai-switch-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="ai-switch-body">
+                <div class="ai-switch-title">
+                    Guruh va jonli dars cheklovi
+                    <span class="ai-switch-badge">{{ $groupLimitsEnabled ? 'Yoqilgan' : "O'chirilgan" }}</span>
+                </div>
+                <div class="ai-switch-text">
+                    @if ($groupLimitsEnabled)
+                        Obunasiz o'qituvchi {{ \App\Models\User::FREE_GROUP_SLOTS }} tagacha guruh ochadi{{ $freeLiveMinutes > 0 ? ' va oyiga '.number_format($freeLiveMinutes, 0, '.', ' ')." ishtirokchi-daqiqa jonli dars o'tadi" : '' }}. Guruh tariflari sotuvda.
+                    @else
+                        Hamma o'qituvchi istagancha guruh ochadi va jonli dars o'tadi. Guruh tariflari sotuvda ko'rinmaydi.
+                    @endif
+                </div>
+            </div>
+            <form method="POST" action="{{ route('admin.group-limits.update') }}"
+                onsubmit="return confirm('{{ $groupLimitsEnabled ? "Cheklov olib tashlansinmi?" : "Cheklov yoqilsinmi? Obunasiz o‘qituvchilarning ortiqcha guruhlari vaqtincha yopiladi." }}')">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="enabled" value="{{ $groupLimitsEnabled ? 0 : 1 }}">
+                <button type="submit" class="ai-switch-btn">
+                    <i class="bi {{ $groupLimitsEnabled ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                    {{ $groupLimitsEnabled ? "Cheklovni o'chirish" : 'Cheklovni yoqish' }}
+                </button>
+            </form>
+        </div>
+
         <div class="stats-grid fade-up" style="animation-delay:.05s;">
             <div class="stat-card">
                 <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><i class="bi bi-person-workspace"></i></div>
