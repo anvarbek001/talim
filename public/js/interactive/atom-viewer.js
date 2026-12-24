@@ -135,10 +135,10 @@ function create3d(THREE) {
     light.position.set(4, 6, 8);
     scene.add(light);
 
-    const sphere = new THREE.SphereGeometry(1, 20, 14);
+    const sphere = new THREE.SphereGeometry(1, 28, 20);
     const materials = {
-        proton: new THREE.MeshStandardMaterial({ color: 0xff5a5f, roughness: 0.45 }),
-        neutron: new THREE.MeshStandardMaterial({ color: 0x9fb0d0, roughness: 0.45 }),
+        proton: new THREE.MeshPhysicalMaterial({ color: 0xe8323a, roughness: 0.3, clearcoat: 1 }),
+        neutron: new THREE.MeshPhysicalMaterial({ color: 0x8c9ab8, roughness: 0.3, clearcoat: 1 }),
         electron: new THREE.MeshStandardMaterial({ color: 0x7fe3ff, emissive: 0x2a9fd0, emissiveIntensity: 0.9 }),
         ring: new THREE.MeshBasicMaterial({ color: 0x8ea2ff, transparent: true, opacity: 0.38 }),
     };

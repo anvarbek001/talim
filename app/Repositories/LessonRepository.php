@@ -23,7 +23,7 @@ class LessonRepository implements LessonRepositoryInterface
     {
         return $this->model
             ->with(['user', 'science', 'grade', 'section', 'topic'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search, byRelevance: true))
             ->when($filters['teacher_id'] ?? null, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
             ->when($filters['science_id'] ?? null, fn ($query, $scienceId) => $query->where('science_id', $scienceId))
             ->latest()
@@ -53,7 +53,7 @@ class LessonRepository implements LessonRepositoryInterface
             ->model
             ->where('lessons.user_id', $userId)
             ->with(['science', 'grade', 'section.topics:id,section_id', 'topic', 'lessonfiles'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('lessons.title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search))
             ->when(array_key_exists('section_id', $filters), fn ($query) => $filters['section_id'] === 0
                 ? $query->whereNull('lessons.section_id')
                 : $query->where('lessons.section_id', $filters['section_id']))

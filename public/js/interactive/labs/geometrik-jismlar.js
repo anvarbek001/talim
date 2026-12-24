@@ -1,11 +1,8 @@
 /** Geometrik jismlar: 3D ko'rinish, hajm va to'la sirt. O'lchamlar santimetrda. */
-export default function solids({ THREE, scene, view, params, readout, format, sprite, dispose, colors }) {
+export default function solids({ THREE, scene, view, studio, solid, glossy, params, readout, format, sprite, dispose, colors }) {
     view.distance = 13;
     view.phi = 1.2;
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-    const light = new THREE.DirectionalLight(0xffffff, 2.4);
-    light.position.set(5, 9, 7);
-    scene.add(light);
+    studio({ light: 2.2, reach: 7 });
     let group = null;
 
     const PI = Math.PI;
@@ -30,9 +27,9 @@ export default function solids({ THREE, scene, view, params, readout, format, sp
         const shape = shapes[params.shape](params);
         group = new THREE.Group();
         group.rotation.y = angle;
-        group.add(new THREE.Mesh(shape.geometry, new THREE.MeshStandardMaterial({
-            color: 0x6f7dff, roughness: 0.4, side: THREE.DoubleSide, flatShading: params.shape === 'pyramid',
-            transparent: params.transparent, opacity: params.transparent ? 0.42 : 1, depthWrite: !params.transparent,
+        group.add(new THREE.Mesh(shape.geometry, glossy(0x4c63f5, {
+            roughness: params.transparent ? 0.08 : 0.28, side: THREE.DoubleSide, flatShading: params.shape === 'pyramid',
+            transparent: params.transparent, opacity: params.transparent ? 0.36 : 1, depthWrite: !params.transparent,
         })));
         group.add(new THREE.LineSegments(new THREE.EdgesGeometry(shape.geometry, 25), new THREE.LineBasicMaterial({ color: 0xe8ecff })));
         const y = shape.centered ? 0 : -shape.height / 2;
@@ -49,7 +46,7 @@ export default function solids({ THREE, scene, view, params, readout, format, sp
             label.position.y += 0.3;
             group.add(label);
         });
-        scene.add(group);
+        scene.add(solid(group));
         readout('volumeFormula', shape.formulas[0]);
         readout('volume', `${format(shape.volume)} cm³`);
         readout('areaFormula', shape.formulas[1]);

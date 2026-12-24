@@ -58,7 +58,7 @@ class StudentLessonService
         return Lesson::with(['science', 'user', 'grade', 'section', 'lessonfiles'])
             ->where('science_id', $science->id)
             ->where('user_id', $teacher->id)
-            ->when($search !== '', fn ($query) => $query->where('lessons.title', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->matching($search))
             ->join('grades', 'grades.id', '=', 'lessons.grade_id')
             ->orderBy('grades.id')
             ->orderBy('lessons.section_id')

@@ -11,6 +11,7 @@ use App\Models\TopicTest;
 use App\Services\ContentProtection;
 use App\Services\GroupAssignmentService;
 use App\Services\PurchaseService;
+use App\Services\SearchService;
 use App\Services\StudentTestService;
 use App\Support\GroupPage;
 use Exception;
@@ -33,6 +34,7 @@ class StudentTestController extends Controller implements HasMiddleware
         protected PurchaseService $purchaseServ,
         protected ContentProtection $protection,
         protected GroupAssignmentService $assignmentServ,
+        protected SearchService $searchServ,
     ) {}
 
     public static function middleware(): array
@@ -47,24 +49,24 @@ class StudentTestController extends Controller implements HasMiddleware
         $sciences = $catalog->pluck('science')->filter()->unique('id')->sortBy('title')->values();
         $teachers = $catalog->pluck('teacher')->filter()->unique('id')->sortBy('name')->values();
 
-        $search = mb_strtolower(trim((string) $request->query('q', '')));
+        $search = trim((string) $request->query('q', ''));
         $scienceId = (int) $request->query('science');
         $teacherId = (int) $request->query('teacher');
         $type = $request->query('type');
         $groupBy = $request->query('group') === 'teacher' ? 'teacher' : 'science';
 
-        $matchesSearch = fn (array $item) => collect([
+        $searchableText = fn (array $item): string => implode(' ', array_filter([
             $item['title'],
             $item['extra'],
             $item['teacher']?->name,
             $item['science']?->title,
-        ])->contains(fn ($text) => $text && str_contains(mb_strtolower($text), $search));
+        ]));
 
         $scienceTitle = fn (array $item) => mb_strtolower($item['science']?->title ?? "\u{FFFF}");
         $teacherName = fn (array $item) => mb_strtolower($item['teacher']?->name ?? "\u{FFFF}");
 
         $filtered = $catalog
-            ->when($search !== '', fn ($items) => $items->filter($matchesSearch))
+            ->when($search !== '', fn ($items) => $this->searchServ->filter($items, $search, $searchableText))
             ->when($scienceId, fn ($items) => $items->filter(fn ($item) => $item['science']?->id === $scienceId))
             ->when($teacherId, fn ($items) => $items->filter(fn ($item) => $item['teacher']?->id === $teacherId))
             ->when($type, fn ($items) => $items->filter(fn ($item) => $item['type'] === $type))

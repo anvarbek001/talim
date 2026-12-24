@@ -5,8 +5,11 @@ namespace App\Support;
 use App\Enums\InteractiveTopic;
 use App\Support\Labs\BiologyLabs;
 use App\Support\Labs\ChemistryLabs;
+use App\Support\Labs\EnglishLabs;
 use App\Support\Labs\GeographyLabs;
+use App\Support\Labs\HistoryLabs;
 use App\Support\Labs\MathematicsLabs;
+use App\Support\Labs\NativeLanguageLabs;
 use App\Support\Labs\PhysicsLabs;
 
 /**
@@ -20,7 +23,7 @@ use App\Support\Labs\PhysicsLabs;
  */
 class InteractiveLabs
 {
-    use BiologyLabs, ChemistryLabs, GeographyLabs, MathematicsLabs, PhysicsLabs;
+    use BiologyLabs, ChemistryLabs, EnglishLabs, GeographyLabs, HistoryLabs, MathematicsLabs, NativeLanguageLabs, PhysicsLabs;
 
     /**
      * Sozlamalar mavzu nomi bilan bir xil metodda: masalan, GasLaws => gasLaws().

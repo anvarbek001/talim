@@ -21,7 +21,7 @@ class DtmTestRepository implements DtmTestRepositoryInterface
     {
         return $this->model
             ->with(['user', 'block1Science', 'block2Science', 'grade'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search, byRelevance: true))
             ->when($filters['teacher_id'] ?? null, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
             ->latest()
             ->paginate($filters['per_page'] ?? 10, ['*'], $filters['page_name'] ?? 'page')

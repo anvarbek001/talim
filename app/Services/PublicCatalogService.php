@@ -24,6 +24,8 @@ class PublicCatalogService
 {
     public const CACHE_MINUTES = 15;
 
+    public function __construct(protected SearchService $search) {}
+
     public function lessonsEnabled(): bool
     {
         return (bool) config('features.lessons_enabled');
@@ -142,15 +144,13 @@ class PublicCatalogService
      */
     public function search(string $term): array
     {
-        $matches = fn (?string $value): bool => mb_stripos((string) $value, $term) !== false;
-
         return [
-            'sciences' => $this->sciences()['active']->filter(fn (Science $science): bool => $matches($science->title))->values(),
-            'teachers' => $this->publicTeachers()->filter(fn (User $teacher): bool => $matches($teacher->name))->take(12)->values(),
+            'sciences' => $this->search->filter($this->sciences()['active'], $term, fn (Science $science): string => $science->title)->values(),
+            'teachers' => $this->search->filter($this->publicTeachers(), $term, fn (User $teacher): string => $teacher->name)->take(12)->values(),
             'lessons' => $this->lessonsEnabled()
                 ? Lesson::query()
                     ->whereHas('science')
-                    ->where('title', 'like', '%'.addcslashes($term, '%_\\').'%')
+                    ->matching($term, byRelevance: true)
                     ->with('science:id,title')
                     ->latest('id')
                     ->limit(24)

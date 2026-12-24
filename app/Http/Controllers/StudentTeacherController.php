@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Purchase;
 use App\Models\User;
+use App\Services\SearchService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,13 +13,17 @@ use Illuminate\View\View;
  */
 class StudentTeacherController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SearchService $searchServ): View
     {
         $search = trim((string) $request->query('q', ''));
 
         $teachers = User::role('teacher')
             ->whereNull('university_id')
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereIn('id', $searchServ->filter(
+                User::role('teacher')->whereNull('university_id')->pluck('name', 'id'),
+                $search,
+                fn (string $name): string => $name,
+            )->keys()))
             ->withCount(['sections', 'books', 'topicTests'])
             ->orderByDesc('subscription_price')
             ->orderBy('name')

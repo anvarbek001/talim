@@ -7,6 +7,7 @@ use App\Models\Science;
 use App\Models\User;
 use App\Services\ContentProtection;
 use App\Services\PurchaseService;
+use App\Services\SearchService;
 use App\Services\StudentLessonService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -18,6 +19,7 @@ class StudentLessonController extends Controller implements HasMiddleware
         protected StudentLessonService $lessonServ,
         protected PurchaseService $purchaseServ,
         protected ContentProtection $protection,
+        protected SearchService $searchServ,
     ) {}
 
     public static function middleware(): array
@@ -40,9 +42,7 @@ class StudentLessonController extends Controller implements HasMiddleware
         $q = trim((string) $request->query('q', ''));
 
         $sciences = $this->lessonServ->sciencesWithLessons()
-            ->when($q !== '', fn ($items) => $items->filter(
-                fn (Science $science) => str_contains(mb_strtolower($science->title), mb_strtolower($q))
-            ))
+            ->when($q !== '', fn ($items) => $this->searchServ->filter($items, $q, fn (Science $science): string => $science->title))
             ->values();
 
         return view('student.lessons.index', compact('sciences'));

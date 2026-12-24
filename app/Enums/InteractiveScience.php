@@ -12,6 +12,9 @@ enum InteractiveScience: string
     case Mathematics = 'matematika';
     case Biology = 'biologiya';
     case Geography = 'geografiya';
+    case History = 'tarix';
+    case NativeLanguage = 'ona-tili';
+    case English = 'ingliz-tili';
 
     public function label(): string
     {
@@ -21,6 +24,9 @@ enum InteractiveScience: string
             self::Mathematics => __('Matematika'),
             self::Biology => __('Biologiya'),
             self::Geography => __('Geografiya'),
+            self::History => __('Tarix'),
+            self::NativeLanguage => __('Ona tili va adabiyot'),
+            self::English => __('Ingliz tili'),
         };
     }
 
@@ -32,7 +38,18 @@ enum InteractiveScience: string
             self::Mathematics => 'bi-calculator',
             self::Biology => 'bi-flower1',
             self::Geography => 'bi-globe-americas',
+            self::History => 'bi-bank',
+            self::NativeLanguage => 'bi-book',
+            self::English => 'bi-translate',
         };
+    }
+
+    /**
+     * Fanning hamma mavzulari 3D bo'lib, tayyor qismlar to'plamidan (kit3d.js) yig'iladimi.
+     */
+    public function usesModelKit(): bool
+    {
+        return in_array($this, [self::History, self::NativeLanguage, self::English], true);
     }
 
     /**

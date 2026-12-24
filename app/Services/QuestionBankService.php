@@ -29,7 +29,7 @@ class QuestionBankService
             ->where('user_id', '!=', $viewer->id)
             ->when($filters['science_id'] ?? null, fn ($query, $scienceId) => $query->where('science_id', $scienceId))
             ->when($filters['grade_id'] ?? null, fn ($query, $gradeId) => $query->where('grade_id', $gradeId))
-            ->when(trim((string) ($filters['q'] ?? '')), fn ($query, $search) => $query->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->when(trim((string) ($filters['q'] ?? '')), fn ($query, $search) => $query->matching($search, byRelevance: true))
             ->with(['user:id,name', 'science:id,title', 'grade:id,title', 'topic:id,title'])
             ->withCount('questions')
             ->whereHas('questions')

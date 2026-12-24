@@ -1,13 +1,10 @@
 /** Organik molekulalarning 3D modellari. Uzunliklar angstremga yaqin. */
-export default function organicMolecules({ THREE, scene, view, params, labels, readout, dispose }) {
+export default function organicMolecules({ THREE, scene, view, studio, solid, glossy, params, labels, readout, dispose }) {
     view.distance = 7.5;
     view.min = 4;
     view.max = 20;
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-    const light = new THREE.DirectionalLight(0xffffff, 2.5);
-    light.position.set(5, 8, 7);
-    scene.add(light);
-    const COLOR = { C: 0x6b7490, H: 0xf4f6ff, O: 0xff5f6b };
+    studio({ light: 2.4, reach: 5 });
+    const COLOR = { C: 0x3b404d, H: 0xf2f3f7, O: 0xe5162b };
     const BALL = { C: 0.36, H: 0.24, O: 0.35 };
     const FULL = { C: 1.05, H: 0.72, O: 0.95 };
     let group = null;
@@ -85,7 +82,7 @@ export default function organicMolecules({ THREE, scene, view, params, labels, r
         const { atoms, bonds } = molecule(params.molecule);
         const center = new THREE.Box3().setFromPoints(atoms.map((atom) => atom.position)).getCenter(V());
         atoms.forEach(({ kind, position }) => {
-            const mesh = new THREE.Mesh(new THREE.SphereGeometry((params.dense ? FULL : BALL)[kind], 32, 22), new THREE.MeshStandardMaterial({ color: COLOR[kind], roughness: 0.35 }));
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry((params.dense ? FULL : BALL)[kind], 48, 32), glossy(COLOR[kind]));
             mesh.position.copy(position).sub(center);
             group.add(mesh);
         });
@@ -98,14 +95,14 @@ export default function organicMolecules({ THREE, scene, view, params, labels, r
                 const lines = { 1: [0], 1.5: [-1, 1], 2: [-1, 1], 3: [-1.6, 0, 1.6] }[order];
                 lines.forEach((shift, k) => {
                     const thin = order === 1.5 && k === 1;
-                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(order === 1 ? 0.09 : 0.06, order === 1 ? 0.09 : 0.06, direction.length() * (thin ? 0.7 : 1), 12), new THREE.MeshStandardMaterial({ color: thin ? 0x7fe3ff : 0xc3cdf5, roughness: 0.5 }));
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(order === 1 ? 0.09 : 0.06, order === 1 ? 0.09 : 0.06, direction.length() * (thin ? 0.7 : 1), 20), new THREE.MeshStandardMaterial({ color: thin ? 0x7fe3ff : 0xb9bfcc, roughness: 0.3, metalness: 0.55 }));
                     rod.position.copy(from).add(to).multiplyScalar(0.5).add(side.clone().multiplyScalar(shift * 0.1));
                     rod.quaternion.setFromUnitVectors(V(0, 1, 0), direction.clone().normalize());
                     group.add(rod);
                 });
             });
         }
-        scene.add(group);
+        scene.add(solid(group));
         ['formula', 'group', 'bond', 'angle', 'use'].forEach((id, i) => readout(id, labels[params.molecule][i]));
     }
     build();

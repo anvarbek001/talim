@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Contracts\Searchable;
+use App\Models\Concerns\IsSearchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Lesson extends Model
+class Lesson extends Model implements Searchable
 {
+    use IsSearchable;
+
     /**
      * How many of the earliest lessons per science stay watchable without
      * being purchased.

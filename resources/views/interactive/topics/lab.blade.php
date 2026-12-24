@@ -67,6 +67,8 @@
         'is3d' => $topic->is3d(),
         'module' => $asset('js/interactive/labs/'.$topic->value.'.js'),
         'three' => asset('vendor/three-0.180.0/three.module.min.js'),
+        'realism' => $asset('js/interactive/realism.js'),
+        'kit' => $topic->science()->usesModelKit() ? $asset('js/interactive/kit3d.js') : null,
         'failed' => __("Animatsiya ochilmadi. Internetni tekshirib, sahifani yangilang."),
         'noWebgl' => __("Qurilmangiz 3D ko'rinishni qo'llamaydi. Boshqa brauzer yoki qurilmada ochib ko'ring."),
     ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>

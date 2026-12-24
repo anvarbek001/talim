@@ -86,6 +86,7 @@ trait BiologyLabs
             'controls' => [
                 self::range('rate', __('Yurak urishi'), 40, 180, 5, 70, __('marta/daq')),
                 self::range('slow', __('Ko\'rsatish tezligi'), 10, 100, 10, 40, '%'),
+                self::toggle('cut', __("Kesib ko'rsatish"), true),
                 self::toggle('names', __('Nomlarini ko\'rsatish'), true),
             ],
             'readouts' => [

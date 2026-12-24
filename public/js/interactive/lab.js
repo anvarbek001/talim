@@ -4,6 +4,7 @@
  * Har bir modul default funksiya eksport qiladi: (lab) => ({ step?, draw?, change?, action?, drag?, pick? }).
  *  - step(dt) — vaqt o'tishi (to'xtatilganda chaqirilmaydi); draw(ctx, w, h) — faqat 2D;
  *  - change(id) — boshqaruv o'zgardi; action(id) — tugma bosildi;
+ *  - overlay(ctx, w, h) — 3D sahna ustidagi tekis chizma;
  *  - drag(x, y, w, h) — 2D maydonda surish; pick(id) — 3D qism bosildi (mesh.userData.pick).
  */
 const config = JSON.parse(document.getElementById('labData').textContent);
@@ -353,7 +354,7 @@ function loop(render) {
         const width = stage.clientWidth;
         const height = stage.clientHeight;
         if (playing) instance.step?.(delta);
-        if (width && height) render(width, height);
+        if (width && height) render(width, height, delta);
         requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -389,7 +390,7 @@ function start2d(create) {
 }
 
 async function start3d(create) {
-    const THREE = await import(config.three);
+    const [THREE, { createRealism }] = await Promise.all([import(config.three), import(config.realism)]);
     let renderer;
     try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -397,11 +398,20 @@ async function start3d(create) {
         fail(config.noWebgl, error);
         return;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    let sharpness = Math.min(devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(sharpness);
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.localClippingEnabled = true;
+    stage.classList.add('is-3d');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 400);
     /** Kamera nuqta atrofida aylanadi: theta — gorizontal, phi — vertikal burchak; ekran `fit` nisbatidan tor bo'lsa, kamera uzoqlashadi. */
     const view = { target: new THREE.Vector3(), distance: 12, theta: 0.5, phi: 1.15, min: 2, max: 80, fit: 1.15 };
+
+    /** 3D ustidagi tekis chizmalar (masalan, EKG) uchun qatlam. */
+    const overlay = document.createElement('canvas');
+    overlay.className = 'lab-overlay';
 
     lab.sprite = (text, { color = COLORS.text, size = 0.5 } = {}) => {
         const board = document.createElement('canvas');
@@ -419,34 +429,10 @@ async function start3d(create) {
         context.fillText(text, 10, 32);
         const texture = new THREE.CanvasTexture(board);
         texture.colorSpace = THREE.SRGBColorSpace;
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false, transparent: true }));
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false, transparent: true, toneMapped: false }));
         sprite.scale.set((size * board.width) / board.height, size, 1);
         sprite.renderOrder = 10;
         return sprite;
-    };
-    /** Yer sharining sxematik xaritasi: 0° meridian +x tomonda, sharq −z tomonga. */
-    lab.earthTexture = () => {
-        const board = document.createElement('canvas');
-        board.width = 1024;
-        board.height = 512;
-        const context = board.getContext('2d');
-        const at = (lon, lat) => [((lon + 180) / 360) * 1024, ((90 - lat) / 180) * 512];
-        context.fillStyle = '#2A6FC9';
-        context.fillRect(0, 0, 1024, 512);
-        context.fillStyle = '#4FA35A';
-        LAND.forEach((shape) => {
-            context.beginPath();
-            shape.forEach(([lon, lat]) => context.lineTo(...at(lon, lat)));
-            context.fill();
-        });
-        context.fillStyle = '#F0F5FF';
-        context.fillRect(0, at(0, -71)[1], 1024, 120);
-        context.fillRect(0, 0, 1024, at(0, 82)[1]);
-        context.fillStyle = 'rgba(255, 255, 255, .55)';
-        context.fillRect(0, 254, 1024, 3);
-        const texture = new THREE.CanvasTexture(board);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        return texture;
     };
     lab.dispose = (root) => {
         root.traverse((object) => {
@@ -455,7 +441,11 @@ async function start3d(create) {
         });
         root.removeFromParent();
     };
-    instance = create({ ...lab, THREE, scene, camera, view });
+    const realism = createRealism(THREE, renderer, scene, { land: LAND, seas: INLAND_SEAS });
+    const tools = { ...lab, ...realism, THREE, scene, camera, view };
+    if (config.kit) Object.assign(tools, (await import(config.kit)).default(tools));
+    instance = create(tools);
+    if (instance.overlay) stage.insertBefore(overlay, stage.children[1]);
 
     const zoom = (factor) => { view.distance = Math.min(view.max, Math.max(view.min, view.distance * factor)); };
     [['labZoomIn', 0.8], ['labZoomOut', 1.25]].forEach(([id, factor]) => {
@@ -463,6 +453,12 @@ async function start3d(create) {
         $(id).addEventListener('click', () => zoom(factor));
     });
 
+    /* Qo'yib yuborilgandan keyin ham model inersiya bilan biroz aylanadi. */
+    const spin = { theta: 0, phi: 0 };
+    const turn = () => {
+        view.theta += spin.theta;
+        view.phi = Math.min(2.9, Math.max(0.15, view.phi + spin.phi));
+    };
     const raycaster = new THREE.Raycaster();
     let pointer = null;
     canvas.style.cursor = 'grab';
@@ -474,8 +470,8 @@ async function start3d(create) {
         if (!pointer) return;
         const dx = event.clientX - pointer.x;
         const dy = event.clientY - pointer.y;
-        view.theta -= dx * 0.008;
-        view.phi = Math.min(2.9, Math.max(0.15, view.phi - dy * 0.008));
+        Object.assign(spin, { theta: -dx * 0.008, phi: -dy * 0.008 });
+        turn();
         pointer = { x: event.clientX, y: event.clientY, moved: pointer.moved + Math.abs(dx) + Math.abs(dy) };
     });
     canvas.addEventListener('pointercancel', () => { pointer = null; });
@@ -489,18 +485,42 @@ async function start3d(create) {
         if (hit) instance.pick(hit.object.userData.pick);
     });
 
+    /* Sheyderlar fonda tayyorlanadi. Shu payt boshqaruv o'zgarsa, tayyorlash uzilib qolishi mumkin — ko'pi bilan 2 soniya kutiladi. */
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((resolve) => { setTimeout(resolve, 2000); })]);
+
     let size = '';
-    loop((width, height) => {
+    /* Qurilma ulgurmasa (sekundiga 30 kadrdan kam), aniqlik bosqichma-bosqich pasayadi. */
+    let pace = 1 / 60;
+    let frames = 0;
+    loop((width, height, delta) => {
+        pace += (delta - pace) * 0.05;
+        if (++frames > 90 && pace > 1 / 30 && sharpness > 0.75) {
+            sharpness = Math.max(0.75, sharpness * 0.8);
+            renderer.setPixelRatio(sharpness);
+            [size, frames] = ['', 0];
+        }
         if (size !== `${width}x${height}`) {
             size = `${width}x${height}`;
             renderer.setSize(width, height, false);
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
         }
+        if (playing) realism.animate(delta);
+        spin.theta *= 0.92;
+        spin.phi *= 0.92;
+        if (!pointer) turn();
         const distance = view.distance * Math.max(1, view.fit / camera.aspect);
         camera.position.setFromSphericalCoords(distance, view.phi, view.theta).add(view.target);
         camera.lookAt(view.target);
         renderer.render(scene, camera);
+        if (instance.overlay) {
+            const ratio = Math.min(devicePixelRatio || 1, 2);
+            overlay.width = Math.round(width * ratio);
+            overlay.height = Math.round(height * ratio);
+            const ctx = overlay.getContext('2d');
+            ctx.scale(ratio, ratio);
+            instance.overlay(ctx, width, height);
+        }
     });
 }
 

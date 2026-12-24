@@ -1,7 +1,7 @@
 /** Yil fasllari: Yer o'qining qiyaligi, Quyosh nurlari va Toshkentdagi kun uzunligi. */
 const RAD = Math.PI / 180;
 
-export default function seasons({ THREE, scene, view, params, labels, readout, format, set, sprite, colors, earthTexture }) {
+export default function seasons({ THREE, scene, view, earth: makeEarth, atmosphere, stars, sun: makeSun, params, labels, readout, format, set, sprite, colors }) {
     const TASHKENT = { lat: 41.3, lon: 69.3 };
     const ORBIT = 6.5;
     const RADIUS = 1.05;
@@ -11,16 +11,15 @@ export default function seasons({ THREE, scene, view, params, labels, readout, f
     view.min = 3;
     view.max = 34;
     view.fit = 2;
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    scene.add(new THREE.AmbientLight(0x9fb4ff, 0.4));
     scene.add(new THREE.PointLight(0xfff4de, 3.4, 0, 0));
 
-    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.15, 36, 24), new THREE.MeshBasicMaterial({ color: 0xffc93c }));
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.45, 36, 24), new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: 0.2, depthWrite: false }));
-    scene.add(sun, glow);
+    stars();
+    scene.add(makeSun(1.15));
 
     const earth = new THREE.Group();
     const spinning = new THREE.Group();
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 48, 32), new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.9 }));
+    const globe = makeEarth(RADIUS);
     const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, RADIUS * 3.1, 8), new THREE.MeshBasicMaterial({ color: 0xff6b6b }));
     const city = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe14d }));
     const [phi, lambda] = [TASHKENT.lat * RAD, TASHKENT.lon * RAD];
@@ -28,7 +27,9 @@ export default function seasons({ THREE, scene, view, params, labels, readout, f
     const cityName = sprite(labels.tashkent, { size: 0.3, color: colors.yellow });
     cityName.position.copy(city.position).multiplyScalar(1.3);
     spinning.add(globe, city, cityName);
-    earth.add(spinning, axis);
+    const equator = new THREE.Mesh(new THREE.TorusGeometry(RADIUS * 1.004, 0.007, 6, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+    equator.rotation.x = Math.PI / 2;
+    earth.add(spinning, axis, equator, atmosphere(RADIUS, 0x5fa8ff, new THREE.Vector3()));
     scene.add(earth);
 
     scene.add(new THREE.Line(
@@ -47,13 +48,21 @@ export default function seasons({ THREE, scene, view, params, labels, readout, f
     });
 
     let day = params.day;
+    /* Yerga yaqindan qaralganda kamera u bilan birga aylanadi va yoritilgan tomonda qoladi. */
+    const sunward = () => { const { x, z } = position(day); return Math.atan2(-x, -z); };
+    let facing = sunward();
 
     function update() {
         const current = Math.min(365, Math.max(1, Math.round(day)));
         earth.position.copy(position(day));
         earth.rotation.z = -params.tilt * RAD;
-        if (params.view === 'earth') view.target.copy(earth.position);
-        else view.target.set(0, 0, 0);
+        if (params.view === 'earth') {
+            view.target.copy(earth.position);
+            view.theta += sunward() - facing;
+        } else {
+            view.target.set(0, 0, 0);
+        }
+        facing = sunward();
 
         const declination = Math.asin(Math.sin(params.tilt * RAD) * Math.cos(longitude(day)));
         const cosine = -Math.tan(phi) * Math.tan(declination);
@@ -75,11 +84,12 @@ export default function seasons({ THREE, scene, view, params, labels, readout, f
         if (id === 'view') {
             view.distance = params.view === 'earth' ? 5.5 : 19;
             view.phi = params.view === 'earth' ? 1.35 : 1.05;
+            view.theta = params.view === 'earth' ? sunward() + 0.8 : 0.25;
             marks.forEach((mark) => { mark.visible = params.view !== 'earth'; });
         }
         update();
     }
-    update();
+    change('view');
 
     return {
         change,

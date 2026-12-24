@@ -33,6 +33,10 @@ foreach ($queueConnections as $queueConnection) {
 // Eski tashrif yozuvlari (Visit::KEEP_DAYS) bazada to'planib qolmasin.
 Schedule::command('model:prune', ['--model' => [Visit::class]])->daily();
 
+// Qidiruv indeksi model saqlanganda yangilanadi; kechasi to'liq qayta qurish
+// ommaviy (hodisasiz) o'zgarishlarni ham qamrab oladi.
+Schedule::command('search:reindex')->dailyAt('03:30')->withoutOverlapping();
+
 // O'quvchilarga Telegram eslatmalari: vazifa muddati (har soatda tekshiriladi)
 // va kechki takrorlash/streak eslatmasi.
 Schedule::command('reminders:assignments')->hourly()->withoutOverlapping();

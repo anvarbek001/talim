@@ -197,6 +197,39 @@ enum InteractiveTopic: string
     case Greenhouse = 'issiqxona-effekti';
     case Countries = 'mamlakatlar';
     case TradeRoutes = 'transport-yollari';
+    case UlughBegObservatory = 'ulugbek-rasadxonasi';
+    case Registan = 'registon';
+    case Minarets = 'minoralar';
+    case SilkRoad = 'ipak-yoli';
+    case TimurState = 'amir-temur-davlati';
+    case MongolInvasion = 'mogul-istilosi';
+    case TurkestanConquest = 'turkiston-istilosi';
+    case SecondWorldWar = 'ikkinchi-jahon-urushi';
+    case AgeOfDiscovery = 'geografik-kashfiyotlar';
+    case BiruniRadius = 'beruniy-yer-radiusi';
+    case Archaeology = 'arxeologik-qazishma';
+    case StatesTimeline = 'davlatlar-tasmasi';
+    case SpeechOrgans = 'nutq-azolari';
+    case WordParts = 'soz-tarkibi';
+    case SentenceParts = 'gap-bolaklari';
+    case NounCases = 'kelishiklar';
+    case SoundChanges = 'tovush-ozgarishlari';
+    case VerbTenses = 'fel-zamonlari';
+    case CompoundSentences = 'qoshma-gaplar';
+    case PoeticMeter = 'aruz-vazni';
+    case LiteratureShelf = 'adabiyot-javoni';
+    case SevenPalaces = 'sabai-sayyor';
+    case EnglishTenses = 'ingliz-zamonlari';
+    case EnglishSounds = 'ingliz-tovushlari';
+    case PlacePrepositions = 'joy-predloglari';
+    case MovementPrepositions = 'harakat-predloglari';
+    case EnglishQuestions = 'soroq-gaplar';
+    case PassiveVoice = 'majhul-nisbat';
+    case ReportedSpeech = 'ozlashtirma-gap';
+    case Conditionals = 'shart-gaplar';
+    case ComparisonDegrees = 'sifat-darajalari';
+    case TellingTime = 'soat-necha';
+    case AdjectiveOrder = 'sifatlar-tartibi';
 
     public function label(): string
     {
@@ -389,6 +422,39 @@ enum InteractiveTopic: string
             self::Greenhouse => __("Issiqxona effekti va iqlim o'zgarishi"),
             self::Countries => __('Mamlakatlarni solishtirish'),
             self::TradeRoutes => __("Jahon transporti va savdo yo'llari"),
+            self::UlughBegObservatory => __("Ulug'bek rasadxonasi"),
+            self::Registan => __('Registon ansambli'),
+            self::Minarets => __("O'zbekistonning mashhur minoralari"),
+            self::SilkRoad => __("Buyuk Ipak yo'li"),
+            self::TimurState => __('Amir Temur yurishlari'),
+            self::MongolInvasion => __("Mo'g'ul istilosi va Jaloliddin Manguberdi"),
+            self::TurkestanConquest => __('Rossiya imperiyasining Turkistonni bosib olishi'),
+            self::SecondWorldWar => __('Ikkinchi jahon urushi: burilish nuqtalari'),
+            self::AgeOfDiscovery => __('Buyuk geografik kashfiyotlar'),
+            self::BiruniRadius => __("Beruniy Yer radiusini qanday o'lchagan?"),
+            self::Archaeology => __('Arxeologik qazishma'),
+            self::StatesTimeline => __("Davlatlar va sulolalar vaqt o'qida"),
+            self::SpeechOrgans => __("Nutq a'zolari va tovushlar"),
+            self::WordParts => __("So'z tarkibi"),
+            self::SentenceParts => __("Gap bo'laklari"),
+            self::NounCases => __('Kelishiklar'),
+            self::SoundChanges => __("Tovush o'zgarishlari"),
+            self::VerbTenses => __("Fe'l zamonlari"),
+            self::CompoundSentences => __("Qo'shma gap turlari"),
+            self::PoeticMeter => __('Aruz va barmoq vazni'),
+            self::LiteratureShelf => __('Adabiyot javoni'),
+            self::SevenPalaces => __('Navoiy “Xamsa”si: yetti qasr'),
+            self::EnglishTenses => __('Ingliz tilida 12 zamon'),
+            self::EnglishSounds => __('Ingliz tili tovushlari'),
+            self::PlacePrepositions => __('Joy predloglari: in, on, under…'),
+            self::MovementPrepositions => __('Harakat predloglari: into, through, across…'),
+            self::EnglishQuestions => __("So'roq gap tuzish"),
+            self::PassiveVoice => __('Majhul nisbat (Passive Voice)'),
+            self::ReportedSpeech => __("O'zlashtirma gap (Reported Speech)"),
+            self::Conditionals => __('Shart gaplar (Conditionals)'),
+            self::ComparisonDegrees => __('Sifat darajalari'),
+            self::TellingTime => __('Soat necha? What time is it?'),
+            self::AdjectiveOrder => __('Sifatlar tartibi'),
         };
     }
 
@@ -583,6 +649,39 @@ enum InteractiveTopic: string
             self::Greenhouse => __("CO₂ ko'paysa, Yer nega isiydi?"),
             self::Countries => __('Ikki davlatni tanlab, maydoni, aholisi va iqtisodiyotini solishtiring.'),
             self::TradeRoutes => __("Suvaysh va Panama kanallari yo'lni qancha qisqartiradi?"),
+            self::UlughBegObservatory => __("Radiusi 40 metrli yoyda tushdagi Quyosh balandligi qanday o'lchangan?"),
+            self::Registan => __('Samarqand markazidagi uch madrasa: kim, qachon qurgan va nimasi bilan mashhur?'),
+            self::Minarets => __('Besh minorani bir xil masshtabda solishtiring: balandligi, yoshi va bezagi.'),
+            self::SilkRoad => __("Karvon bilan Xitoydan O'rta yer dengizigacha: yo'l qaysi shaharlardan o'tgan?"),
+            self::TimurState => __('1370–1405-yillar: davlat qanday tashkil topdi va kengaydi?'),
+            self::MongolInvasion => __("1219–1221-yillar: Xorazmshohlar davlati qanday quladi va kim qarshilik ko'rsatdi?"),
+            self::TurkestanConquest => __("1853–1884-yillar: xonliklar qanday qilib mustaqilligini yo'qotdi?"),
+            self::SecondWorldWar => __("1939–1945-yillar Yevropa xaritasida: hujumdan g'alabagacha."),
+            self::AgeOfDiscovery => __("Kolumb, Vasko da Gama va Magellan kemalari bilan globus bo'ylab suzing."),
+            self::BiruniRadius => __("Bitta tog' va burchak o'lchagich bilan butun sayyorani o'lchash usuli."),
+            self::Archaeology => __("Chuqurlashgan sari qadimiyroq: madaniy qatlamlarni o'zingiz oching."),
+            self::StatesTimeline => __('Somoniylardan xonliklargacha: qaysi davlatlar bir vaqtda yashagan?'),
+            self::SpeechOrgans => __("Bosh kesimida ko'ring: har bir tovushda til, lab va tanglay qanday turadi?"),
+            self::WordParts => __("O'zakka qo'shimchalarni birma-bir ulang va so'z qanday o'zgarishini ko'ring."),
+            self::SentenceParts => __("Ega, kesim, to'ldiruvchi, aniqlovchi va holni so'roq berib toping."),
+            self::NounCases => __("Uyga kirdim, uyda o'tirdim, uydan chiqdim: olti kelishik 3D sahnada."),
+            self::SoundChanges => __("Qo'shimcha qo'shilganda tovush almashadi, tushadi yoki orttiriladi."),
+            self::VerbTenses => __("O'zak, inkor, zamon va shaxs qo'shimchalaridan fe'l yig'ing, ma'nosini vaqt o'qida ko'ring."),
+            self::CompoundSentences => __("Ikki sodda gap qanday bog'lanadi: teng, ergash yoki bog'lovchisiz?"),
+            self::PoeticMeter => __("Cho'ziq va qisqa hijolar ustunchalarga aylanadi: misra ohangini ko'ring."),
+            self::LiteratureShelf => __('Navoiydan bugungacha: kitobni tanlang, muallif davri va asarlarini bilib oling.'),
+            self::SevenPalaces => __("“Sab'ai sayyor” dostonidagi yetti kun, yetti rang va yetti hikoyat."),
+            self::EnglishTenses => __("Gapni bloklardan yig'ing va har bir zamonning ma'nosini vaqt o'qida ko'ring."),
+            self::EnglishSounds => __("“Think”, “this”, “world”: til va lab qanday turishini kesimda ko'ring."),
+            self::PlacePrepositions => __("Mushuk xonada joyini o'zgartiradi — predlogni ko'rib yodlang."),
+            self::MovementPrepositions => __("Mushuk har bir predlogga mos yo'ldan yuradi va iz qoldiradi."),
+            self::EnglishQuestions => __("Qaysi so'zni so'rayapsiz? Bloklar joyini o'zi almashtiradi."),
+            self::PassiveVoice => __("Ega bilan to'ldiruvchi joy almashadi: bloklar harakatini kuzating."),
+            self::ReportedSpeech => __("Birovning gapini yetkazganda olmosh, zamon va vaqt so'zlari siljiydi."),
+            self::Conditionals => __('“If” bilan besh xil gap: domino natijagacha yetib boradimi?'),
+            self::ComparisonDegrees => __("Uch minorani balandligi, eni, yorug'ligi va narxi bo'yicha solishtiring."),
+            self::TellingTime => __("Soat millarini suring va vaqtni inglizcha aytishni o'rganing."),
+            self::AdjectiveOrder => __("Ot oldida bir nechta sifat bo'lsa, qaysi biri birinchi keladi?"),
         };
     }
 
@@ -594,6 +693,9 @@ enum InteractiveTopic: string
             self::FunctionGraph, self::Solids, self::UnitCircle, self::Pythagoras, self::Vectors, self::Derivative, self::Probability, self::Triangles, self::Integral, self::ShortMultiplication, self::Angles, self::LinearEquation, self::Powers, self::Congruence, self::Constructions, self::QuadraticEquation, self::EquationSystem, self::Inequalities, self::Quadrilaterals, self::Areas, self::Similarity, self::SquareRoot, self::Progressions, self::CircleMeasure, self::CircleAngles, self::RegularPolygons, self::Statistics, self::Sets, self::InverseFunction, self::TrigEquation, self::SpacePlanes, self::Combinatorics, self::Extremum, self::Revolution, self::SpaceCoordinates, self::Nets => InteractiveScience::Mathematics,
             self::Cell, self::Dna, self::Heart, self::Photosynthesis, self::CellDivision, self::Mendel, self::Digestion, self::Silkworm, self::Ecosystem, self::Microscope, self::Microorganisms, self::Flower, self::Germination, self::Stomata, self::Protozoa, self::VertebrateHearts, self::Metamorphosis, self::Muscles, self::Blood, self::Breathing, self::Kidney, self::Skin, self::Reflex, self::Eye, self::Ear, self::Immunity, self::Insulin, self::ProteinSynthesis, self::Enzymes, self::Osmosis, self::CellRespiration, self::CellTypes, self::Tissues, self::NaturalSelection, self::SexLinked, self::Population, self::CarbonCycle, self::GeneTech => InteractiveScience::Biology,
             self::SolarSystem, self::Seasons, self::Volcano, self::AralSea, self::Climate, self::Atmosphere, self::Plates, self::Coordinates, self::WaterCycle, self::DayNight, self::EarthInside, self::Earthquake, self::MapScale, self::Winds, self::Precipitation, self::OceanCurrents, self::NaturalZones, self::River, self::RockCycle, self::Groundwater, self::TimeZones, self::UzbekistanMap, self::AltitudeZones, self::SoilSalinity, self::PopulationGrowth, self::PopulationPyramid, self::Urbanization, self::WorldResources, self::Greenhouse, self::Countries, self::TradeRoutes => InteractiveScience::Geography,
+            self::UlughBegObservatory, self::Registan, self::Minarets, self::SilkRoad, self::TimurState, self::MongolInvasion, self::TurkestanConquest, self::SecondWorldWar, self::AgeOfDiscovery, self::BiruniRadius, self::Archaeology, self::StatesTimeline => InteractiveScience::History,
+            self::SpeechOrgans, self::WordParts, self::SentenceParts, self::NounCases, self::SoundChanges, self::VerbTenses, self::CompoundSentences, self::PoeticMeter, self::LiteratureShelf, self::SevenPalaces => InteractiveScience::NativeLanguage,
+            self::EnglishTenses, self::EnglishSounds, self::PlacePrepositions, self::MovementPrepositions, self::EnglishQuestions, self::PassiveVoice, self::ReportedSpeech, self::Conditionals, self::ComparisonDegrees, self::TellingTime, self::AdjectiveOrder => InteractiveScience::English,
         };
     }
 
@@ -605,23 +707,27 @@ enum InteractiveTopic: string
     public function grades(): array
     {
         return match ($this) {
-            self::Seasons, self::Volcano, self::Atmosphere, self::Plates, self::MassConservation, self::Buoyancy, self::Triangles, self::Coordinates, self::WaterCycle, self::Separation, self::Changes, self::Formulas, self::Valence, self::OxygenLab, self::WaterMaking, self::Solutions, self::Air, self::Equipment, self::Diffusion, self::Density, self::Pressure, self::PascalLaw, self::Lever, self::Pulleys, self::ShortMultiplication, self::Angles, self::LinearEquation, self::Powers, self::Congruence, self::Microscope, self::Microorganisms, self::Flower, self::Germination, self::Stomata, self::DayNight, self::EarthInside, self::Earthquake, self::MapScale, self::Winds, self::Precipitation, self::OceanCurrents, self::NaturalZones, self::RockCycle => [7],
+            self::Seasons, self::Volcano, self::Atmosphere, self::Plates, self::MassConservation, self::Buoyancy, self::Triangles, self::Coordinates, self::WaterCycle, self::Separation, self::Changes, self::Formulas, self::Valence, self::OxygenLab, self::WaterMaking, self::Solutions, self::Air, self::Equipment, self::Diffusion, self::Density, self::Pressure, self::PascalLaw, self::Lever, self::Pulleys, self::ShortMultiplication, self::Angles, self::LinearEquation, self::Powers, self::Congruence, self::Microscope, self::Microorganisms, self::Flower, self::Germination, self::Stomata, self::DayNight, self::EarthInside, self::Earthquake, self::MapScale, self::Winds, self::Precipitation, self::OceanCurrents, self::NaturalZones, self::RockCycle, self::UlughBegObservatory, self::SilkRoad, self::TimurState, self::MongolInvasion, self::PlacePrepositions, self::TellingTime => [7],
             self::FunctionGraph => [7, 8, 9, 10],
-            self::Cell, self::InclinedPlane, self::Photosynthesis, self::Motion, self::Hooke, self::Friction, self::EnergyConservation => [7, 10],
+            self::Cell, self::InclinedPlane, self::Photosynthesis, self::Motion, self::Hooke, self::Friction, self::EnergyConservation, self::SpeechOrgans, self::WordParts, self::NounCases, self::SoundChanges, self::VerbTenses => [7, 10],
             self::SolarSystem => [7, 11],
             self::PeriodicTable, self::ChemicalBond, self::CrystalLattice, self::Pythagoras, self::AralSea, self::Climate, self::Silkworm, self::IonExchange, self::JouleHeat, self::HeatTransfer, self::Calorimetry, self::Quadrilaterals, self::Similarity, self::SquareRoot, self::VertebrateHearts, self::Metamorphosis, self::AltitudeZones => [8],
             self::ReactionRate, self::Electrolysis, self::Neutralization, self::Dissociation, self::Corrosion, self::MetalActivity, self::Indicators, self::BlastFurnace, self::AlkaliMetals, self::FlameTest => [8, 10],
             self::Circuit, self::Induction, self::ElectricField, self::MagneticField, self::UzbekistanMap, self::SoilSalinity => [8, 11],
             self::Pendulum, self::Lens, self::Heart, self::Waves, self::Digestion, self::SpringPendulum, self::Sound, self::Mirrors, self::PowerPlants, self::Progressions, self::CircleMeasure, self::CircleAngles, self::RegularPolygons, self::Muscles, self::Blood, self::Breathing, self::Kidney, self::Skin, self::Reflex, self::Eye, self::Ear, self::Immunity, self::Insulin => [9],
-            self::UnitCircle, self::CombustionEngine, self::PopulationGrowth, self::Urbanization, self::WorldResources => [9, 10],
-            self::Vectors, self::Probability, self::OrganicMolecules, self::Refraction, self::OilRefining, self::Hydrocarbons, self::Polymers, self::Soap, self::OrganicClasses, self::RadioactiveDecay, self::ChainReaction, self::BohrAtom, self::Statistics, self::Countries => [9, 11],
-            self::Projectile, self::Dna, self::GasLaws, self::CellDivision, self::Equilibrium, self::GalvanicCell, self::Halogens, self::FreeFall, self::CircularMotion, self::NewtonLaws, self::Gravitation, self::Momentum, self::Sets, self::InverseFunction, self::TrigEquation, self::SpacePlanes, self::ProteinSynthesis, self::Enzymes, self::Osmosis, self::CellRespiration, self::CellTypes => [10],
-            self::Solids, self::Nets, self::SexLinked, self::PopulationPyramid, self::Greenhouse => [10, 11],
+            self::UnitCircle, self::CombustionEngine, self::PopulationGrowth, self::Urbanization, self::WorldResources, self::SevenPalaces => [9, 10],
+            self::Vectors, self::Probability, self::OrganicMolecules, self::Refraction, self::OilRefining, self::Hydrocarbons, self::Polymers, self::Soap, self::OrganicClasses, self::RadioactiveDecay, self::ChainReaction, self::BohrAtom, self::Statistics, self::Countries, self::CompoundSentences => [9, 11],
+            self::Projectile, self::Dna, self::GasLaws, self::CellDivision, self::Equilibrium, self::GalvanicCell, self::Halogens, self::FreeFall, self::CircularMotion, self::NewtonLaws, self::Gravitation, self::Momentum, self::Sets, self::InverseFunction, self::TrigEquation, self::SpacePlanes, self::ProteinSynthesis, self::Enzymes, self::Osmosis, self::CellRespiration, self::CellTypes, self::SecondWorldWar => [10],
+            self::Solids, self::Nets, self::SexLinked, self::PopulationPyramid, self::Greenhouse, self::ReportedSpeech, self::AdjectiveOrder => [10, 11],
             self::Derivative, self::Mendel, self::Integral, self::Ecosystem, self::Capacitor, self::Semiconductor, self::LorentzForce, self::AlternatingCurrent, self::Transformer, self::OscillatingCircuit, self::EmSpectrum, self::Interference, self::Photoeffect, self::Combinatorics, self::Extremum, self::Revolution, self::SpaceCoordinates, self::NaturalSelection, self::Population, self::CarbonCycle, self::GeneTech => [11],
-            self::Burning, self::MatterStates, self::Constructions, self::Protozoa, self::River, self::Groundwater, self::TimeZones => [7, 8],
-            self::AtomModel, self::Tissues => [7, 8, 9],
-            self::QuadraticEquation, self::EquationSystem, self::Inequalities, self::Areas => [8, 9],
-            self::TradeRoutes => [9, 10, 11],
+            self::Burning, self::MatterStates, self::Constructions, self::Protozoa, self::River, self::Groundwater, self::TimeZones, self::Registan, self::AgeOfDiscovery, self::Archaeology, self::MovementPrepositions, self::EnglishQuestions, self::ComparisonDegrees => [7, 8],
+            self::AtomModel, self::Tissues, self::Minarets, self::EnglishSounds => [7, 8, 9],
+            self::QuadraticEquation, self::EquationSystem, self::Inequalities, self::Areas, self::TurkestanConquest, self::SentenceParts => [8, 9],
+            self::TradeRoutes, self::PassiveVoice, self::Conditionals => [9, 10, 11],
+            self::BiruniRadius => [7, 9],
+            self::StatesTimeline => [7, 8, 9, 11],
+            self::PoeticMeter => [8, 9, 10],
+            self::LiteratureShelf, self::EnglishTenses => [7, 8, 9, 10, 11],
         };
     }
 
@@ -816,12 +922,45 @@ enum InteractiveTopic: string
             self::Greenhouse => 'bi-thermometer-sun',
             self::Countries => 'bi-flag',
             self::TradeRoutes => 'bi-truck',
+            self::UlughBegObservatory => 'bi-moon-stars',
+            self::Registan => 'bi-building',
+            self::Minarets => 'bi-bricks',
+            self::SilkRoad => 'bi-signpost-split',
+            self::TimurState => 'bi-shield',
+            self::MongolInvasion => 'bi-shield-exclamation',
+            self::TurkestanConquest => 'bi-flag-fill',
+            self::SecondWorldWar => 'bi-crosshair',
+            self::AgeOfDiscovery => 'bi-compass',
+            self::BiruniRadius => 'bi-rulers',
+            self::Archaeology => 'bi-layers-half',
+            self::StatesTimeline => 'bi-hourglass-split',
+            self::SpeechOrgans => 'bi-mic',
+            self::WordParts => 'bi-puzzle',
+            self::SentenceParts => 'bi-text-paragraph',
+            self::NounCases => 'bi-house-door',
+            self::SoundChanges => 'bi-shuffle',
+            self::VerbTenses => 'bi-clock-history',
+            self::CompoundSentences => 'bi-link-45deg',
+            self::PoeticMeter => 'bi-music-note-beamed',
+            self::LiteratureShelf => 'bi-bookshelf',
+            self::SevenPalaces => 'bi-stars',
+            self::EnglishTenses => 'bi-clock-history',
+            self::EnglishSounds => 'bi-soundwave',
+            self::PlacePrepositions => 'bi-box-seam',
+            self::MovementPrepositions => 'bi-signpost-2',
+            self::EnglishQuestions => 'bi-question-circle',
+            self::PassiveVoice => 'bi-arrow-left-right',
+            self::ReportedSpeech => 'bi-chat-quote',
+            self::Conditionals => 'bi-diagram-2',
+            self::ComparisonDegrees => 'bi-bar-chart-steps',
+            self::TellingTime => 'bi-clock',
+            self::AdjectiveOrder => 'bi-sort-down',
         };
     }
 
     public function is3d(): bool
     {
-        return in_array($this, [self::PeriodicTable, self::Solids, self::Cell, self::Dna, self::SolarSystem, self::Seasons, self::CrystalLattice, self::OrganicMolecules, self::SpacePlanes, self::Revolution, self::SpaceCoordinates, self::Nets, self::DayNight, self::Coordinates], true);
+        return $this->science()->usesModelKit() || in_array($this, [self::PeriodicTable, self::Solids, self::Cell, self::Dna, self::SolarSystem, self::Seasons, self::CrystalLattice, self::OrganicMolecules, self::SpacePlanes, self::Revolution, self::SpaceCoordinates, self::Nets, self::DayNight, self::Coordinates, self::Heart, self::EarthInside], true);
     }
 
     public function view(): string

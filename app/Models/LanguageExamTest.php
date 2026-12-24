@@ -3,15 +3,17 @@
 namespace App\Models;
 
 use App\Contracts\Purchasable;
+use App\Contracts\Searchable;
 use App\Models\Concerns\IsPurchasable;
+use App\Models\Concerns\IsSearchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-class LanguageExamTest extends Model implements Purchasable
+class LanguageExamTest extends Model implements Purchasable, Searchable
 {
-    use IsPurchasable;
+    use IsPurchasable, IsSearchable;
 
     /**
      * O'zbekistonda talab qilinadigan asosiy xalqaro va milliy til

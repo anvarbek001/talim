@@ -119,7 +119,7 @@ class MyTestsService
     {
         return $model::query()
             ->where('user_id', $userId)
-            ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->matching($search))
             ->when($filters['section_id'] ?? null, fn (Builder $query, int $sectionId) => $query->where('section_id', $sectionId))
             ->when($filters['science_id'] ?? null, fn (Builder $query, int $scienceId) => $kind === 'dtm'
                 ? $query->where(fn (Builder $query) => $query->where('block1_science_id', $scienceId)->orWhere('block2_science_id', $scienceId))

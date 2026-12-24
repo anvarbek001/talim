@@ -59,7 +59,7 @@ class ListMyTestsTool extends Tool
 
         $tests = TopicTest::query()
             ->where('user_id', $teacher->id)
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->matching($search, byRelevance: true))
             ->with(['science:id,title', 'grade:id,title', 'topic:id,title'])
             ->withCount('questions')
             ->latest()

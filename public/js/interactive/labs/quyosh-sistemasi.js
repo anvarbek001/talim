@@ -1,5 +1,5 @@
 /** Quyosh sistemasi: aylanish davrlari haqiqiy, o'lcham va masofalar qisqartirilgan. */
-export default function solarSystem({ THREE, scene, view, params, labels, readout, format, sprite, set, optionLabel }) {
+export default function solarSystem({ THREE, scene, view, stars, sun: makeSun, planetMaterial, earth, atmosphere, saturnRing, params, labels, readout, format, sprite, set, optionLabel }) {
     /** Diametr (km), masofa (mln km), yil (kun), o'z o'qi atrofida aylanish (soat, manfiy — teskari), harorat (°C). */
     const PLANETS = {
         mercury: { color: 0xb0a295, diameter: 4879, distance: 57.9, year: 88, spin: 1407.6, temperature: 167, radius: 0.24 },
@@ -16,63 +16,39 @@ export default function solarSystem({ THREE, scene, view, params, labels, readou
     view.min = 2.5;
     view.max = 60;
     view.fit = 1.6;
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    scene.add(new THREE.PointLight(0xfff1d6, 3.2, 0, 0));
-    const sphere = new THREE.SphereGeometry(1, 40, 28);
+    scene.add(new THREE.AmbientLight(0xb8c4ff, 0.4));
+    scene.add(new THREE.PointLight(0xfff1d6, 4, 0, 0));
+    const sphere = new THREE.SphereGeometry(1, 72, 48);
 
-    const sun = new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: 0xffc93c }));
-    sun.scale.setScalar(1.5);
-    sun.userData.pick = 'none';
+    const sun = makeSun(1.5);
+    sun.children[0].userData.pick = 'none';
     scene.add(sun);
-    [1.75, 2.1].forEach((size, i) => {
-        const glow = new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: 0.2 - i * 0.1, depthWrite: false }));
-        glow.scale.setScalar(size);
-        scene.add(glow);
-    });
+    stars();
     const sunName = sprite(labels.sun, { size: 0.9 });
     sunName.position.y = 2.6;
     scene.add(sunName);
 
-    const stars = new Float32Array(1500);
-    for (let i = 0; i < stars.length; i += 3) {
-        const direction = new THREE.Vector3().randomDirection().multiplyScalar(150);
-        stars.set([direction.x, direction.y, direction.z], i);
-    }
-    const sky = new THREE.BufferGeometry();
-    sky.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-    scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: 0xaab6e8, size: 0.5 })));
+    /** O'z o'qining og'ishi (gradus), havo rangi va relyef kuchi. */
+    const LOOK = { mercury: [0, null, 3], venus: [177, 0xffe0a0, 0], earth: [23.4, 0x5fa8ff, 0], mars: [25, 0xe8a27a, 3], jupiter: [3, 0xe8c8a0, 0], saturn: [26.7, 0xf0dca8, 0], uranus: [97.8, 0xa8f0f5, 0], neptune: [28, 0x6a90ff, 0] };
 
-    /** Gaz gigantlari uchun yo'l-yo'l sirt. */
-    function stripes(color, strength) {
-        const board = document.createElement('canvas');
-        board.width = 8;
-        board.height = 128;
-        const context = board.getContext('2d');
-        for (let y = 0; y < 128; y++) {
-            const shade = Math.sin(y * 0.33) * 0.6 + Math.sin(y * 0.12 + 1) * 0.4;
-            context.fillStyle = `#${new THREE.Color(color).offsetHSL(0, 0, shade * strength).getHexString()}`;
-            context.fillRect(0, y, 8, 1);
-        }
-        const texture = new THREE.CanvasTexture(board);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        return texture;
-    }
-
+    const origin = new THREE.Vector3();
     const orbitLines = [];
     const bodies = Object.entries(PLANETS).map(([id, data], index) => {
         const orbit = 2.7 + index * 1.75 + (index > 3 ? 0.9 + (index - 4) * 0.55 : 0);
-        const giant = index > 3;
-        const material = new THREE.MeshStandardMaterial(giant ? { map: stripes(data.color, index < 6 ? 0.08 : 0.02), roughness: 0.8 } : { color: data.color, roughness: 0.85 });
+        const [lean, air, relief] = LOOK[id];
         const group = new THREE.Group();
-        const mesh = new THREE.Mesh(sphere, material);
+        const tilt = new THREE.Group();
+        tilt.rotation.z = -lean * Math.PI / 180;
+        const mesh = id === 'earth' ? earth(1) : new THREE.Mesh(sphere, planetMaterial(id, relief));
         mesh.scale.setScalar(data.radius);
-        mesh.userData.pick = id;
-        group.add(mesh);
+        mesh.traverse((part) => { part.userData.pick = id; });
+        tilt.add(mesh);
+        group.add(tilt);
+        if (air) group.add(atmosphere(data.radius, air, origin, id === 'earth' ? 1 : 0.55));
         if (id === 'saturn') {
-            const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.95, 72), new THREE.MeshBasicMaterial({ color: 0xcdb987, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
-            ring.rotation.set(Math.PI / 2 - 0.45, 0, 0);
+            const ring = saturnRing(data.radius);
             ring.userData.pick = id;
-            group.add(ring);
+            tilt.add(ring);
         }
         const name = sprite(optionLabel('planet', id), { size: 0.75 });
         name.position.y = data.radius + 0.65;
@@ -83,19 +59,27 @@ export default function solarSystem({ THREE, scene, view, params, labels, readou
         const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: 0x5b689c }));
         orbitLines.push(path);
         scene.add(path);
-        return { id, data, orbit, group, mesh, path, start: index * 2.4 };
+        return { id, data, orbit, group, mesh, path, name, size: name.scale.clone(), start: index * 2.4 };
     });
 
     let days = 0;
-    const origin = new THREE.Vector3();
-
+    let followed = null;
     function place() {
         bodies.forEach((body) => {
             const angle = body.start + (days / body.data.year) * Math.PI * 2;
             body.group.position.set(Math.cos(angle) * body.orbit, 0, -Math.sin(angle) * body.orbit);
         });
         const chosen = bodies.find((body) => body.id === params.planet);
-        view.target.lerp(chosen ? chosen.group.position : origin, 1);
+        view.target.copy(chosen ? chosen.group.position : origin);
+        /* Kamera sayyora bilan birga aylanadi, shunda uning yoritilgan tomoni ko'rinib turadi. */
+        const angle = chosen ? (days / chosen.data.year) * Math.PI * 2 : 0;
+        if (chosen && followed?.id === chosen.id) view.theta += angle - followed.angle;
+        followed = chosen ? { id: chosen.id, angle } : null;
+        bodies.forEach((body) => {
+            const near = chosen ? Math.min(1, view.distance / 14) : 1;
+            body.name.scale.copy(body.size).multiplyScalar(near);
+            body.name.position.y = body.data.radius * (chosen ? 1.15 : 1) + 0.65 * near;
+        });
         readout('elapsed', days < 730 ? `${format(days, 0)} ${labels.days}` : `${format(days / 365.25, 1)} ${labels.years}`);
     }
 
@@ -114,19 +98,23 @@ export default function solarSystem({ THREE, scene, view, params, labels, readou
     function change(id) {
         orbitLines.forEach((path) => { path.visible = params.orbits; });
         if (id === 'planet') {
-            view.distance = params.planet === 'none' ? 34 : PLANETS[params.planet].radius * 7 + 4;
+            view.distance = params.planet === 'none' ? 34 : PLANETS[params.planet].radius * 5.5 + 2;
+            place();
+            /* Kamera sayyoraning yoritilgan tomoniga o'tadi. */
+            const chosen = bodies.find((body) => body.id === params.planet)?.group.position;
+            if (chosen) view.theta = Math.atan2(-chosen.x, -chosen.z) + 0.7;
         }
         describe();
         place();
     }
-    change();
+    change('planet');
 
     return {
         change,
         pick(id) { set('planet', id); change('planet'); },
         step(dt) {
             days += dt * params.speed;
-            bodies.forEach((body) => { body.mesh.rotation.y += dt * Math.sign(body.data.spin) * (Math.abs(body.data.spin) < 100 ? 0.8 : 0.08); });
+            bodies.forEach((body) => { body.mesh.rotation.y += dt *  (Math.abs(body.data.spin) < 100 ? 0.8 : 0.08); });
             place();
         },
     };

@@ -1,13 +1,10 @@
 /** Kristall panjaralar: osh tuzi, olmos, grafit, quruq muz, temir. */
-export default function crystalLattice({ THREE, scene, view, params, labels, readout, dispose }) {
+export default function crystalLattice({ THREE, scene, view, studio, solid, glossy, params, labels, readout, dispose }) {
     view.distance = 13;
     view.phi = 1.2;
     view.min = 5;
     view.max = 24;
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-    const light = new THREE.DirectionalLight(0xffffff, 2.4);
-    light.position.set(5, 8, 7);
-    scene.add(light);
+    studio({ light: 2.4, reach: 7 });
     let group = null;
 
     /* Har biri: atoms — [x, y, z, tur], bond — bog' uzunligi, sizes — oddiy va zich radiuslar. */
@@ -66,7 +63,7 @@ export default function crystalLattice({ THREE, scene, view, params, labels, rea
             return { atoms, bond: Math.sqrt(3), sizes: { Fe: [0.32, Math.sqrt(3) / 2] } };
         },
     };
-    const COLOR = { Na: 0xc79bff, Cl: 0x5fd38d, C: 0x8b95b5, O: 0xff5f6b, Fe: 0xe08a4a };
+    const COLOR = { Na: 0x9a5cf0, Cl: 0x2fc04a, C: 0x4a5060, O: 0xe5162b, Fe: 0xc4c7cc };
 
     function build() {
         const angle = group?.rotation.y ?? 0.4;
@@ -81,14 +78,14 @@ export default function crystalLattice({ THREE, scene, view, params, labels, rea
         const matrix = new THREE.Matrix4();
         Object.entries(sizes).forEach(([kind, radii]) => {
             const chosen = points.filter((_, i) => atoms[i][3] === kind);
-            const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(radii[params.dense ? 1 : 0], 24, 16), new THREE.MeshStandardMaterial({ color: COLOR[kind], roughness: 0.4 }), chosen.length);
+            const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(radii[params.dense ? 1 : 0], 32, 22), glossy(COLOR[kind], kind === 'Fe' ? { metalness: 0.85, roughness: 0.3, clearcoat: 0.3 } : {}), chosen.length);
             chosen.forEach((point, i) => mesh.setMatrixAt(i, matrix.makeTranslation(point.x, point.y, point.z)));
             group.add(mesh);
         });
         if (!params.dense) {
             const pairs = [];
             points.forEach((a, i) => { for (let j = i + 1; j < points.length; j++) if (Math.abs(a.distanceTo(points[j]) - bond) < 0.05) pairs.push([a, points[j]]); });
-            const rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.055, bond, 8), new THREE.MeshStandardMaterial({ color: 0xc3cdf5, roughness: 0.6 }), pairs.length);
+            const rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.055, bond, 14), new THREE.MeshStandardMaterial({ color: 0xb9bfcc, roughness: 0.3, metalness: 0.55 }), pairs.length);
             const up = new THREE.Vector3(0, 1, 0);
             pairs.forEach(([a, b], i) => {
                 const turn = new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize());
@@ -96,7 +93,7 @@ export default function crystalLattice({ THREE, scene, view, params, labels, rea
             });
             group.add(rods);
         }
-        scene.add(group);
+        scene.add(solid(group));
         ['lattice', 'nodes', 'melting', 'hardness', 'current'].forEach((id, i) => readout(id, labels[params.substance][i]));
     }
     build();

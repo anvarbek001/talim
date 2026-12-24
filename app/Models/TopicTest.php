@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Contracts\Searchable;
+use App\Models\Concerns\IsSearchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-class TopicTest extends Model
+class TopicTest extends Model implements Searchable
 {
+    use IsSearchable;
+
     protected $fillable = [
         'user_id',
         'science_id',

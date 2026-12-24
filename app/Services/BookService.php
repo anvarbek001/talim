@@ -15,6 +15,7 @@ class BookService
     public function __construct(
         protected BookRepositoryInterface $bookRepo,
         protected PurchaseService $purchaseServ,
+        protected SearchService $searchServ,
     ) {}
 
     /**
@@ -118,10 +119,11 @@ class BookService
 
         return Book::with(['user', 'purchases' => fn ($query) => $query->where('user_id', $userId)])
             ->withCount('files')
-            ->when($search, fn ($query, $search) => $query->where(
-                fn ($sub) => $sub->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($query, $search) => $this->searchServ->apply(
+                $query,
+                $search,
+                byRelevance: true,
+                owners: User::whereIn('id', Book::select('user_id'))->pluck('name', 'id'),
             ))
             ->when($teacherId, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
             ->orderBy(User::select('name')->whereColumn('users.id', 'books.user_id'))

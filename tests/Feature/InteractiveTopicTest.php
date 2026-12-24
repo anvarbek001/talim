@@ -158,7 +158,10 @@ test('labs are fully translated into russian', function (InteractiveTopic $topic
     $lab = InteractiveLabs::for($topic);
     $texts = [$topic->label(), $topic->description(), $topic->science()->label(), $lab['theory'], ...$lab['tasks'], ...array_values($lab['readouts']), ...array_column($lab['controls'], 'label'), ...array_column($lab['controls'], 'unit')];
 
-    foreach ($lab['controls'] as $control) {
+    /* Til fanlarida so'z va gap namunalari ikkala tilda bir xil: ular “…” ichida yoki tanlov tugmasida turadi. */
+    $teachesLanguage = in_array($topic->science(), [InteractiveScience::NativeLanguage, InteractiveScience::English], true);
+    unset($lab['labels']['verses']);
+    foreach ($teachesLanguage ? [] : $lab['controls'] as $control) {
         array_push($texts, ...array_column($control['options'] ?? [], 'label'));
     }
     array_walk_recursive($lab['labels'], function (string $text) use (&$texts) {
@@ -166,7 +169,10 @@ test('labs are fully translated into russian', function (InteractiveTopic $topic
     });
 
     foreach ($texts as $text) {
-        expect(looksUzbek($text))->toBeFalse($text);
+        $text = $teachesLanguage ? preg_replace('/“[^”]*”/u', '', $text) : $text;
+        /* Ingliz tilida qoida formulalari (“will + V1”, “am → was”) va atamalar ruscha matnda ham inglizcha qoladi. */
+        $isEnglishRule = $topic->science() === InteractiveScience::English && preg_match('/\p{Cyrillic}|[+→]/u', $text) === 1;
+        expect(looksUzbek($text) && ! $isEnglishRule)->toBeFalse($text);
     }
 })->with(labTopics(...));
 
@@ -215,3 +221,26 @@ function labTopics(): array
 {
     return array_values(array_filter(InteractiveTopic::cases(), fn (InteractiveTopic $topic) => $topic !== InteractiveTopic::PeriodicTable));
 }
+
+test('labs of the language and history sciences are three dimensional and load the model kit', function (InteractiveTopic $topic) {
+    expect($topic->is3d())->toBeTrue();
+
+    $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.show', $topic))
+        ->assertOk()
+        ->assertSee('kit3d.js?v=', false);
+})->with(fn (): array => collect(InteractiveTopic::cases())
+    ->filter(fn (InteractiveTopic $topic): bool => $topic->science()->usesModelKit())
+    ->mapWithKeys(fn (InteractiveTopic $topic): array => [$topic->value => [$topic]])->all());
+
+test('three dimensional labs load the realistic rendering layer', function (InteractiveTopic $topic) {
+    $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.show', $topic))
+        ->assertOk()
+        ->assertSee('"is3d":true', false)
+        ->assertSee('realism.js?v=', false);
+})->with([
+    'yurak' => InteractiveTopic::Heart,
+    'yer-tuzilishi' => InteractiveTopic::EarthInside,
+    'quyosh-sistemasi' => InteractiveTopic::SolarSystem,
+]);

@@ -21,7 +21,7 @@ class SertifikatTestRepository implements SertifikatTestRepositoryInterface
     {
         return $this->model
             ->with(['user', 'science'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search, byRelevance: true))
             ->when($filters['teacher_id'] ?? null, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
             ->latest()
             ->paginate($filters['per_page'] ?? 10, ['*'], $filters['page_name'] ?? 'page')

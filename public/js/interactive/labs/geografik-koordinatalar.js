@@ -1,18 +1,19 @@
 /** Globusda kenglik va uzunlik, quyosh vaqti. 0° meridian +x tomonda, sharq −z tomonga. */
-export default function coordinates({ THREE, scene, view, params, labels, readout, format, set, sprite, colors, earthTexture }) {
+export default function coordinates({ THREE, scene, view, earth, atmosphere, stars, params, labels, readout, format, set, sprite, colors }) {
     const RAD = Math.PI / 180;
     const RADIUS = 2;
     const PLACES = { tashkent: [41.3, 69.3], nukus: [42.5, 59.6], termez: [37.2, 67.3], london: [51.5, -0.1], cairo: [30, 31.2], tokyo: [35.7, 139.7], newyork: [40.7, -74], rio: [-22.9, -43.2], sydney: [-33.9, 151.2] };
     view.distance = 7;
     view.min = 3.2;
     view.max = 14;
-    scene.add(new THREE.AmbientLight(0xffffff, 2.6));
+    scene.add(new THREE.AmbientLight(0xffffff, 2.9));
+    stars();
     const at = (latitude, longitude, radius = RADIUS) => new THREE.Vector3(Math.cos(latitude * RAD) * Math.cos(longitude * RAD), Math.sin(latitude * RAD), -Math.cos(latitude * RAD) * Math.sin(longitude * RAD)).multiplyScalar(radius);
     const path = (points, color, opacity = 1) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
     const parallel = (latitude, radius) => Array.from({ length: 121 }, (_, i) => at(latitude, i * 3, radius));
     const meridian = (longitude, radius) => Array.from({ length: 61 }, (_, i) => at(-90 + i * 3, longitude, radius));
 
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 64, 48), new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 1 })));
+    scene.add(earth(RADIUS, { clouds: false }), atmosphere(RADIUS, 0x5fa8ff));
     const grid = new THREE.Group();
     for (let latitude = -75; latitude <= 75; latitude += 15) if (latitude) grid.add(path(parallel(latitude, RADIUS * 1.003), 0xffffff, 0.28));
     for (let longitude = -180; longitude < 180; longitude += 15) if (longitude) grid.add(path(meridian(longitude, RADIUS * 1.003), 0xffffff, 0.28));

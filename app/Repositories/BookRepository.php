@@ -21,7 +21,7 @@ class BookRepository implements BookRepositoryInterface
     {
         return $this->model
             ->with(['user', 'files'])
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search, byRelevance: true))
             ->when($filters['teacher_id'] ?? null, fn ($query, $teacherId) => $query->where('user_id', $teacherId))
             ->latest()
             ->paginate($filters['per_page'] ?? 20)
@@ -50,7 +50,7 @@ class BookRepository implements BookRepositoryInterface
             ->model
             ->where('user_id', $userId)
             ->with('files')
-            ->when($filters['q'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['q'] ?? null, fn ($query, $search) => $query->matching($search))
             ->latest()
             ->paginate($filters['per_page'] ?? 12)
             ->withQueryString();
