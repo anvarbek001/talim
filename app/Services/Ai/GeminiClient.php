@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\Log;
  */
 class GeminiClient implements AiClient
 {
+    /** Ketma-ket shuncha urinishda aloqa bo'lmasa, qolgan kalit/modellar sinalmaydi. */
+    private const MAX_CONNECTION_FAILURES = 3;
+
+    /** Qolgan vaqt shundan kam bo'lsa, yangi urinish boshlanmaydi. */
+    private const MIN_ATTEMPT_SECONDS = 5;
+
     public function isConfigured(): bool
     {
         return $this->apiKeys() !== [];
@@ -58,7 +64,8 @@ class GeminiClient implements AiClient
      * Har bir kalit uchun avval asosiy, keyin zaxira modellar sinab ko'riladi. Limiti
      * tugagan (429) yoki ishlamaydigan (401/403) kalit-model juftligi bir muddat
      * "dam oladi" va keyingi so'rovlarda chetlab o'tiladi — keyingi kalitga o'tiladi.
-     * Hammasi dam olayotgan bo'lsa ham, baribir hammasi sinab ko'riladi.
+     * Hammasi dam olayotgan bo'lsa ham, baribir hammasi sinab ko'riladi. Vaqtida javob
+     * bermagan model ham shunday chetlab o'tiladi; umumiy vaqt total_timeout'dan oshmaydi.
      *
      * @param  array<string, mixed>  $schema
      *
@@ -79,12 +86,34 @@ class GeminiClient implements AiClient
             ...array_values(array_filter($attempts, $resting)),
         ];
 
+        $deadline = microtime(true) + (int) config('services.gemini.total_timeout', 100);
+        $response = null;
+        $connectionError = null;
+        $connectionFailures = 0;
+
         foreach ($ordered as $position => [$keyIndex, $apiKey, $model]) {
-            $response = $this->send($apiKey, $model, $systemInstruction, $prompt, $schema);
+            $secondsLeft = (int) floor($deadline - microtime(true));
+            if ($position > 0 && $secondsLeft < self::MIN_ATTEMPT_SECONDS) {
+                break;
+            }
+
+            try {
+                $response = $this->send($apiKey, $model, $systemInstruction, $prompt, $schema, max(self::MIN_ATTEMPT_SECONDS, $secondsLeft));
+            } catch (ConnectionException $e) {
+                $connectionError = $e;
+                Log::warning("Gemini: javob kelmadi yoki ulanib bo'lmadi", ['key' => $keyIndex + 1, 'model' => $model, 'error' => $e->getMessage()]);
+                $this->rest($apiKey, $model);
+
+                if (++$connectionFailures >= self::MAX_CONNECTION_FAILURES) {
+                    break;
+                }
+
+                continue;
+            }
 
             $keyUnusable = in_array($response->status(), [401, 403, 429], true);
             if ($keyUnusable) {
-                Cache::put($this->cooldownKey($apiKey, $model), true, now()->addMinutes(max(1, (int) config('services.gemini.key_cooldown_minutes', 10))));
+                $this->rest($apiKey, $model);
             }
 
             $isLast = $position === count($ordered) - 1;
@@ -97,7 +126,23 @@ class GeminiClient implements AiClient
             return $response;
         }
 
-        return $response;
+        if ($response !== null) {
+            return $response;
+        }
+
+        $timedOut = str_contains((string) $connectionError?->getMessage(), 'cURL error 28');
+
+        throw new AiException($timedOut
+            ? "SI vaqtida javob bermadi (Google serverlari band bo'lishi mumkin). Bir-ikki daqiqadan so'ng qayta urinib ko'ring."
+            : "SI xizmati bilan bog'lanib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring.", 0, $connectionError);
+    }
+
+    /**
+     * Kalit-model juftligini bir muddat navbat oxiriga o'tkazadi.
+     */
+    protected function rest(string $apiKey, string $model): void
+    {
+        Cache::put($this->cooldownKey($apiKey, $model), true, now()->addMinutes(max(1, (int) config('services.gemini.key_cooldown_minutes', 10))));
     }
 
     /**
@@ -137,30 +182,27 @@ class GeminiClient implements AiClient
     /**
      * @param  array<string, mixed>  $schema
      *
-     * @throws AiException
+     * @throws ConnectionException
      */
-    protected function send(string $apiKey, string $model, string $systemInstruction, string $prompt, array $schema): Response
+    protected function send(string $apiKey, string $model, string $systemInstruction, string $prompt, array $schema, int $secondsLeft): Response
     {
-        try {
-            return Http::withHeaders([
-                'x-goog-api-key' => $apiKey,
-                'Api-Revision' => config('services.gemini.api_revision'),
-            ])
-                ->acceptJson()
-                ->timeout((int) config('services.gemini.timeout', 90))
-                ->post(rtrim((string) config('services.gemini.base_url'), '/').'/interactions', [
-                    'model' => $model,
-                    'system_instruction' => $systemInstruction,
-                    'input' => $prompt,
-                    'response_format' => [
-                        'type' => 'text',
-                        'mime_type' => 'application/json',
-                        'schema' => $schema,
-                    ],
-                ]);
-        } catch (ConnectionException $e) {
-            throw new AiException("SI xizmati bilan bog'lanib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring.", 0, $e);
-        }
+        return Http::withHeaders([
+            'x-goog-api-key' => $apiKey,
+            'Api-Revision' => config('services.gemini.api_revision'),
+        ])
+            ->acceptJson()
+            ->connectTimeout(10)
+            ->timeout(min($secondsLeft, (int) config('services.gemini.timeout', 50)))
+            ->post(rtrim((string) config('services.gemini.base_url'), '/').'/interactions', [
+                'model' => $model,
+                'system_instruction' => $systemInstruction,
+                'input' => $prompt,
+                'response_format' => [
+                    'type' => 'text',
+                    'mime_type' => 'application/json',
+                    'schema' => $schema,
+                ],
+            ]);
     }
 
     /**

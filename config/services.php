@@ -86,7 +86,10 @@ return [
         'fallback_models' => array_filter(explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.8-flash'))),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'api_revision' => env('GEMINI_API_REVISION', '2026-05-20'),
-        'timeout' => (int) env('GEMINI_TIMEOUT', 90),
+        // Bitta urinish va barcha urinishlar uchun jami vaqt (soniya). Jami vaqt PHP'ning
+        // max_execution_time (120) qiymatidan kichik bo'lishi kerak.
+        'timeout' => (int) env('GEMINI_TIMEOUT', 50),
+        'total_timeout' => (int) env('GEMINI_TOTAL_TIMEOUT', 100),
     ],
 
     // Anthropic Claude — foydalanuvchilar o'z API kalitini profilida ulaydi (platform.claude.com).
