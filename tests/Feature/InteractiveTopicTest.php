@@ -51,6 +51,26 @@ test('leaving a topic returns to its own card in the list', function (Interactiv
         ->assertSee('id="'.$topic->value.'"', false);
 })->with([InteractiveTopic::PeriodicTable, InteractiveTopic::Earthquake]);
 
+test('the periodic table opens the chemistry page above every other topic and only once', function () {
+    $page = $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.science', InteractiveScience::Chemistry))
+        ->assertSuccessful()
+        ->assertSeeInOrder(['class="im-featured" id="davriy-jadval"', 'class="im-filter"', 'class="card im-card"'], false)
+        ->getContent();
+
+    expect(substr_count($page, '"'.route('interactive.show', InteractiveTopic::PeriodicTable).'"'))->toBe(1);
+
+    $this->get(route('interactive.science', InteractiveScience::Physics))
+        ->assertSuccessful()
+        ->assertDontSee('class="im-featured"', false);
+});
+
+test('older science topics do not load the model kit they never use', function () {
+    expect(InteractiveTopic::Heart->usesModelKit())->toBeFalse()
+        ->and(InteractiveTopic::Pendulum->usesModelKit())->toBeFalse()
+        ->and(InteractiveTopic::Skeleton->usesModelKit())->toBeTrue();
+});
+
 test('the navbar links to the interactive topics in both cabinets', function () {
     $this->actingAs(User::factory()->student()->create())->get(route('student_dashboard'))
         ->assertSuccessful()
@@ -222,7 +242,7 @@ function labTopics(): array
     return array_values(array_filter(InteractiveTopic::cases(), fn (InteractiveTopic $topic) => $topic !== InteractiveTopic::PeriodicTable));
 }
 
-test('labs of the language and history sciences are three dimensional and load the model kit', function (InteractiveTopic $topic) {
+test('labs built from the model kit are three dimensional and load the model kit', function (InteractiveTopic $topic) {
     expect($topic->is3d())->toBeTrue();
 
     $this->actingAs(User::factory()->student()->create())
@@ -230,7 +250,7 @@ test('labs of the language and history sciences are three dimensional and load t
         ->assertOk()
         ->assertSee('kit3d.js?v=', false);
 })->with(fn (): array => collect(InteractiveTopic::cases())
-    ->filter(fn (InteractiveTopic $topic): bool => $topic->science()->usesModelKit())
+    ->filter(fn (InteractiveTopic $topic): bool => $topic->usesModelKit())
     ->mapWithKeys(fn (InteractiveTopic $topic): array => [$topic->value => [$topic]])->all());
 
 test('lab scripts are preloaded together so the scene opens without waiting in turn', function () {

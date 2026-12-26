@@ -570,4 +570,1032 @@ trait EnglishLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function articles(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Qoida holati'), [
+                    'first' => __('Birinchi marta'),
+                    'again' => __('Yana aytilganda'),
+                    'vowel' => __('a yoki an'),
+                    'unique' => __('Yagona narsa'),
+                    'job' => __('Kasb'),
+                    'general' => __('Umumiy fikr'),
+                    'place' => __('Joy nomlari'),
+                ], 'first'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['a' => 'a / an', 'the' => 'the', 'zero' => __('artiklsiz'), 'noun' => __('ot')],
+                'notes' => [
+                    'first' => __("Tinglovchi itni hali bilmaydi: “a dog”. Qaysi bog' ekani aniq: “the park”."),
+                    'again' => __("It haqida oldin aytilgan, endi u ma'lum: “the dog”."),
+                    'vowel' => __('Harfga emas, tovushga qaraladi: “an honest” (h aytilmaydi), “a useful” (y tovushi).'),
+                    'unique' => __('Quyosh bitta: “the sun”.'),
+                    'job' => __("Kasb oldidan “a / an” qo'yiladi."),
+                    'general' => __("Umuman mushuklar haqida gap ketsa, ko'plik oldida artikl yo'q."),
+                    'place' => __("Shahar va ko'p mamlakat nomlari artiklsiz: “Tashkent”, “Uzbekistan”."),
+                ],
+            ],
+            'theory' => __("Birlikdagi sanaladigan ot deyarli hech qachon artiklsiz kelmaydi. Savol bering: tinglovchi qaysi biri ekanini biladimi? Ha — “the”, yo'q — “a / an”. O'zbek tilida artikl yo'q, shu sababli uni tushirib qoldirish eng ko'p uchraydigan xato."),
+            'formula' => 'a / an → the',
+            'tasks' => [
+                __("“I have ... umbrella. ... umbrella is red.” gaplarini to'ldiring."),
+                __('“an hour”, lekin “a house” — nega?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function modalVerbs(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __("Ma'no"), [
+                    'ability' => __('can — qobiliyat'),
+                    'permission' => __('may — ruxsat'),
+                    'duty' => __('must — majburiyat'),
+                    'ban' => __("mustn't — taqiq"),
+                    'need' => __("don't have to — shart emas"),
+                    'advice' => __('should — maslahat'),
+                    'guess' => __('might — taxmin'),
+                    'sure' => __("can't be — ishonch"),
+                ], 'ability'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['modal' => __("modal fe'l"), 'verb' => __("asosiy fe'l V1")],
+                'notes' => [
+                    'ability' => __("“He can swim”: uchinchi shaxsda ham “-s” qo'shilmaydi."),
+                    'permission' => __("“May I…?” — xushmuomala so'rash, “Can I…?” — kundalik nutqda."),
+                    'duty' => __("Qoida yoki kuchli zarurat. O'tgan zamonda — “had to”."),
+                    'ban' => __("“Mustn't” — qat'iy mumkin emas."),
+                    'need' => __("“Don't have to” — shart emas, lekin mumkin. “Mustn't” bilan adashtirmang!"),
+                    'advice' => __("Do'stona maslahat."),
+                    'guess' => __('Ishonch 50% dan kam.'),
+                    'sure' => __("Mantiqiy xulosa: bu bo'lishi mumkin emas."),
+                ],
+            ],
+            'theory' => __("Modal fe'ldan keyin “to” ishlatilmaydi (faqat “have to” va “ought to” dan tashqari). So'roqda modal oldinga chiqadi, inkorda “not” to'g'ridan-to'g'ri unga qo'shiladi: “do / does” kerak emas."),
+            'formula' => 'modal + V1',
+            'tasks' => [
+                __("“You mustn't come” va “You don't have to come” farqini tushuntiring."),
+                __('Maktab uchun uchta “must” va uchta “should” gap yozing.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function countableNouns(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['many' => 'many', 'much' => 'much', 'some' => 'some', 'any' => 'any', 'few' => 'a few', 'little' => 'a little', 'unit' => 'a bottle of', 'lot' => 'a lot of'], 'many'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['amount' => __('miqdor'), 'count' => __('sanaladigan'), 'mass' => __('sanalmaydigan')],
+                'notes' => [
+                    'many' => __("“Many” + ko'plikdagi ot: olmalarni bittalab sanash mumkin."),
+                    'much' => __("“Much” + sanalmaydigan ot: suvni donalab sanab bo'lmaydi."),
+                    'some' => __('“Some” darak gapda ikkala turdagi ot bilan.'),
+                    'any' => __("“Any” inkor va so'roqda."),
+                    'few' => __('“A few” — bir nechta (yetarli); “few” — juda kam.'),
+                    'little' => __('“A little” — ozgina, sanalmaydigan ot bilan.'),
+                    'unit' => __("Idish yoki bo'lak orqali sanaladi: “two bottles of milk”."),
+                    'lot' => __("“A lot of” ikkala tur bilan ham to'g'ri."),
+                ],
+            ],
+            'theory' => __("Sanaladigan otlarning ko'pligi bor: “apple — apples”. Sanalmaydigan otlar (suyuqlik, modda, mavhum tushuncha) ko'plikda ishlatilmaydi va birlik fe'l oladi: “Water is…”. Diqqat: “advice”, “homework”, “information” ham sanalmaydi."),
+            'formula' => 'many + -s / much + ∅',
+            'tasks' => [
+                __("“How ... money do you have?” — qaysi so'z kerak?"),
+                __('Oshxonangizdagi 10 narsani ikki guruhga ajrating.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function gerundInfinitive(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Qoida holati'), [
+                    'enjoy' => 'enjoy + V-ing',
+                    'want' => 'want + to V1',
+                    'prep' => __('Predlogdan keyin'),
+                    'let' => 'let + V1',
+                    'purpose' => __('Maqsad'),
+                    'subject' => __('Ega'),
+                    'stopped1' => 'stop + V-ing',
+                    'stopped2' => 'stop + to V1',
+                ], 'enjoy'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['main' => __("boshqaruvchi so'z"), 'gerund' => __('gerund (V-ing)'), 'infinitive' => 'to + V1', 'bare' => 'V1'],
+                'notes' => [
+                    'enjoy' => __('“Enjoy, finish, avoid, mind, suggest” dan keyin V-ing.'),
+                    'want' => __('“Want, hope, decide, plan, promise” dan keyin “to” + V1.'),
+                    'prep' => __("Predlogdan keyin fe'l doim V-ing shaklida."),
+                    'let' => __("“Let” va “make” dan keyin “to” yo'q."),
+                    'purpose' => __('Nima uchun? savoliga “to” + V1 javob beradi.'),
+                    'subject' => __("Gerund gapda ega bo'la oladi."),
+                    'stopped1' => __('Chekishni tashladi.'),
+                    'stopped2' => __("Chekish uchun to'xtadi. Shakl o'zgarsa, ma'no ham o'zgaradi!"),
+                ],
+            ],
+            'theory' => __("Gerund ko'pincha tajriba va jarayonni, infinitive esa maqsad va kelajakni bildiradi. “Like, love, start” bilan ikkalasi ham mumkin. “Stop, remember, forget, try” bilan ma'no farq qiladi."),
+            'formula' => 'V + V-ing / V + to V1',
+            'tasks' => [
+                __('“I remember locking the door” va “Remember to lock the door” farqini ayting.'),
+                __("Yoqtirgan uchta mashg'ulotingizni gerund bilan yozing."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function irregularVerbs(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Guruh'), ['abc' => '-o- / -en', 'iau' => 'i – a – u', 'abb' => '-ought / -aught', 'dt' => 'd → t', 'aaa' => 'A – A – A', 'aba' => 'A – B – A', 'unique' => 'go, be'], 'abc'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['v1' => 'V1', 'v2' => 'V2 (Past)', 'v3' => __('V3 (sifatdosh)')],
+                'notes' => [
+                    'abc' => __('Uch shakl ham har xil: V2 da “o”, V3 da “-en”.'),
+                    'iau' => __('Unli almashadi: i → a → u. Yana: “drink”, “begin”, “ring”.'),
+                    'abb' => __('V2 va V3 bir xil. Yana: “bring — brought”, “catch — caught”.'),
+                    'dt' => __('Oxirgi “d” harfi “t” ga aylanadi. Yana: “spend — spent”.'),
+                    'aaa' => __("Hech narsa o'zgarmaydi. Yana: “hit”, “let”, “shut”."),
+                    'aba' => __('V3 yana V1 ga qaytadi. Yana: “become”.'),
+                    'unique' => __('Bular hech qaysi naqshga tushmaydi: yodlash kerak.'),
+                ],
+            ],
+            'theory' => __("V2 — Past Simple uchun, V3 — Perfect zamonlar va Passive Voice uchun kerak. To'g'ri fe'llarda ikkalasi ham “-ed” bilan yasaladi. Eng ko'p ishlatiladigan fe'llarning aksariyati noto'g'ri, shuning uchun kuniga beshtadan yodlash foydali."),
+            'formula' => 'V1 – V2 – V3',
+            'tasks' => [
+                __('Javobni yashirib, uch shaklni ovoz chiqarib ayting.'),
+                __('“Think”, “drive”, “shut” qaysi guruhga kiradi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function pluralNouns(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Qoida'), ['s' => '+ s', 'es' => '+ es', 'ies' => 'y → ies', 'ys' => 'y + s', 'ves' => 'f → ves', 'irregular' => __("Noto'g'ri ko'plik"), 'same' => __("O'zgarmaydi")], 's'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['stem' => __("so'z asosi"), 'ending' => __("ko'plik")],
+                'notes' => [
+                    's' => __("Ko'p otlarga “-s” qo'shiladi."),
+                    'es' => __('“-s, -x, -ch, -sh” dan keyin “-es”: “boxes”, “watches”.'),
+                    'ies' => __('Undosh + “y”: “city — cities”, “baby — babies”.'),
+                    'ys' => __("Unli + “y” o'zgarmaydi: “boys”, “keys”."),
+                    'ves' => __('“Leaf — leaves”, “knife — knives”. Istisno: “roof — roofs”.'),
+                    'irregular' => __('“Man — men”, “child — children”, “foot — feet”, “mouse — mice”.'),
+                    'same' => __("“Sheep”, “fish”, “deer” — birlik va ko'plikda bir xil."),
+                ],
+            ],
+            'theory' => __("“-s” jarangsiz tovushdan keyin [s], jaranglidan keyin [z], “-es” esa [iz] o'qiladi: “books”, “dogs”, “boxes”. O'zbek tilidan farqli ravishda sondan keyin ham ot ko'plikda turadi: “five books”."),
+            'formula' => 'N + -s / -es',
+            'tasks' => [
+                __("“Party”, “toy”, “wolf”, “tooth” ko'pligini yozing."),
+                __("“Beshta kitob” inglizcha qanday bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function englishPronouns(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Vazifa'), [
+                    'subject' => __('Ega'),
+                    'object' => __("To'ldiruvchi"),
+                    'adjective' => __('my, her + ot'),
+                    'possessive' => 'mine, hers',
+                    'reflexive' => '-self',
+                    'its' => 'its',
+                    'mix' => 'they, us, their',
+                ], 'subject'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => [
+                    'subject' => __('ega (kim?)'),
+                    'object' => __("to'ldiruvchi (kimni?)"),
+                    'adjective' => __('egalik + ot'),
+                    'possessive' => __('otsiz egalik'),
+                    'reflexive' => __("o'zlik"),
+                ],
+                'notes' => [
+                    'subject' => __("“I, you, he, she, it, we, they” — fe'ldan oldin."),
+                    'object' => __("“Me, you, him, her, it, us, them” — fe'l yoki predlogdan keyin."),
+                    'adjective' => __('“My, your, his, her, its, our, their” dan keyin albatta ot keladi.'),
+                    'possessive' => __("“Mine, yours, his, hers, ours, theirs” ot o'rnini bosadi."),
+                    'reflexive' => __("Ishni o'zi bajardi: “myself, himself, themselves”."),
+                    'its' => __("“Its” — uning, “it's” — “it is”. Adashtirmang!"),
+                    'mix' => __('Bitta gapda uch xil vazifa.'),
+                ],
+            ],
+            'theory' => __("O'zbek tilida bitta “u” olmoshi bor, ingliz tilida esa “he” (erkak), “she” (ayol) va “it” (narsa, hayvon) farqlanadi. O'zbekchadagi kelishik qo'shimchalari o'rnida olmosh shakli o'zgaradi: “men — meni” = “I — me”."),
+            'formula' => 'I – me – my – mine – myself',
+            'tasks' => [
+                __('“Bu mening qalamim. U meniki.” gaplarini tarjima qiling.'),
+                __('“They” uchun beshta shaklni ayting.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function questionTags(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), [
+                    'be' => "is → isn't",
+                    'present' => "like → don't",
+                    'past' => "called → didn't",
+                    'negative' => "can't → can",
+                    'perfect' => "have → haven't",
+                    'iam' => "I am → aren't I",
+                    'lets' => "let's → shall we",
+                ], 'be'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['verb' => __("asosiy gap fe'li"), 'tag' => __('tag')],
+                'notes' => [
+                    'be' => __("“Is” musbat — tag manfiy: “isn't it”."),
+                    'present' => __("Present Simple da yordamchi fe'l “do / does”."),
+                    'past' => __("Past Simple da yordamchi fe'l “did”."),
+                    'negative' => __("Gap manfiy bo'lsa, tag musbat."),
+                    'perfect' => __("“Have” yordamchi fe'l: “haven't they”."),
+                    'iam' => __("Istisno: “I am” ga “aren't I” mos keladi."),
+                    'lets' => __("Taklif: “Let's…, shall we?”"),
+                ],
+            ],
+            'theory' => __("Tag yordamchi fe'l va olmoshdan tuziladi. Ohang pasaysa — tasdiq kutiladi, ko'tarilsa — haqiqiy savol. Javobda haqiqatga qaraladi: sovuq bo'lsa, “Yes, it is”."),
+            'formula' => '+ , − ? / − , + ?',
+            'tasks' => [
+                __("“She lives here, ...?” va “You won't tell, ...?” ni davom ettiring."),
+                __("Do'stingizga uchta tag savol bering."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function relativeClauses(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __("Bog'lovchi"), ['who' => 'who', 'which' => 'which', 'where' => 'where', 'whose' => 'whose', 'when' => 'when', 'omit' => __('Tushirilganda'), 'extra' => __('Vergul bilan')], 'who'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['noun' => __('bosh ot'), 'link' => __("nisbiy so'z"), 'clause' => __('aniqlovchi gap')],
+                'notes' => [
+                    'who' => __('Odam uchun “who” (yoki “that”).'),
+                    'which' => __('Narsa va hayvon uchun “which” (yoki “that”).'),
+                    'where' => __('Joy uchun “where”.'),
+                    'whose' => __('Egalik uchun “whose”: bolaning velosipedi.'),
+                    'when' => __('Vaqt uchun “when”.'),
+                    'omit' => __("Nisbiy so'z to'ldiruvchi bo'lsa, tushirib qoldirish mumkin."),
+                    'extra' => __("Qo'shimcha ma'lumot vergul bilan ajratiladi, bu yerda “that” ishlatilmaydi."),
+                ],
+            ],
+            'theory' => __("O'zbek tilida aniqlovchi otdan oldin keladi: “men sotib olgan kitob”. Ingliz tilida esa keyin: “the book which I bought”. Vergulsiz gap qaysi odam yoki narsa ekanini aniqlaydi, vergulli gap faqat qo'shimcha ma'lumot beradi."),
+            'formula' => 'N + who / which / where + …',
+            'tasks' => [
+                __('“I know a man. He speaks five languages.” gaplarini birlashtiring.'),
+                __("Qaysi misolda nisbiy so'zni tushirib bo'lmaydi va nega?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function phrasalVerbs(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __("Fe'l"), [
+                    'up' => 'wake up',
+                    'give' => 'give up',
+                    'look' => 'look for',
+                    'after' => 'look after',
+                    'turn' => 'turn off',
+                    'it' => 'turn it off',
+                    'put' => 'put off',
+                    'run' => 'run out of',
+                ], 'up'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol'), 'meaning' => __("Ma'nosi")],
+            'labels' => [
+                'kinds' => ['verb' => __("fe'l"), 'particle' => __('zarracha'), 'object' => __('olmosh')],
+                'facts' => [
+                    'up' => ['meaning' => __("Uyg'otmoq")],
+                    'give' => ['meaning' => __("Taslim bo'lmoq")],
+                    'look' => ['meaning' => __('Qidirmoq')],
+                    'after' => ['meaning' => __('Qaramoq')],
+                    'turn' => ['meaning' => __("O'chirmoq")],
+                    'it' => ['meaning' => __("Uni o'chirmoq")],
+                    'put' => ['meaning' => __('Kechiktirmoq')],
+                    'run' => ['meaning' => __('Tugab qolmoq')],
+                ],
+                'notes' => [
+                    'up' => __("Ajraladigan fe'l: olmosh o'rtaga tushadi."),
+                    'give' => __("“Give” — bermoq, “give up” — taslim bo'lmoq."),
+                    'look' => __('“Look at” — qaramoq, “look for” — qidirmoq.'),
+                    'after' => __('Ajralmaydi: “look her after” deyish xato.'),
+                    'turn' => __("Ot o'rtada ham, oxirida ham kelishi mumkin: “turn off the light”."),
+                    'it' => __("Olmosh faqat o'rtada: “turn off it” — xato."),
+                    'put' => __("Maqol: “Don't put off till tomorrow what you can do today”."),
+                    'run' => __("Uch qismli fe'l hech qachon ajralmaydi."),
+                ],
+            ],
+            'theory' => __("Phrasal verb so'zma-so'z tarjima qilinmaydi, uni yangi so'z kabi yodlash kerak. Ajraladigan fe'llarda olmosh doim fe'l va zarracha orasida turadi. So'zlashuv nutqida ular rasmiy fe'llardan ko'ra ko'p ishlatiladi."),
+            'formula' => 'V + particle = ✦',
+            'tasks' => [
+                __("“Turn on”, “turn up”, “turn down” ma'nosini toping."),
+                __('“Look” bilan yana ikkita phrasal verb toping.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function thereIsAre(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Birlik'), 'b' => __("Ko'plik"), 'c' => __('Inkor'), 'd' => __('Savol'), 'e' => __("O'tgan zamon")], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['key' => __('Qoida markazi'), 'obj' => __('Narsa'), 'pla' => __('Joy'), 'neg' => __('Inkor')],
+                'notes' => [
+                    'a' => __('Bitta narsa: “there is”.'),
+                    'b' => __("Ikki va undan ko'p: “there are”."),
+                    'c' => __('Inkor va savolda “any” ishlatiladi.'),
+                    'd' => __("Fe'l oldinga chiqadi. Javob: “Yes, there is.”"),
+                    'e' => __("“was” — birlik, “were” — ko'plik."),
+                ],
+            ],
+            'theory' => __("“There is / there are” biror joyda nimadir borligini bildiradi. Ro'yxatda fe'l birinchi narsaga moslashadi: “There is a pen and two books”."),
+            'formula' => null,
+            'tasks' => [
+                __('Sinfingiz haqida uchta gap tuzing.'),
+                __('“It is a park” va “There is a park” farqi nimada?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function timePrepositions(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => 'in', 'b' => 'on', 'c' => 'at', 'd' => __('Predlogsiz'), 'e' => __('Hammasi birga')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['in' => __('in: uzun davr'), 'on' => __('on: kun va sana'), 'at' => __('at: aniq vaqt'), 'no' => __('Predlogsiz')],
+                'notes' => [
+                    'a' => __('Yil, oy, fasl, asr: “in May”, “in summer”; kun qismi: “in the morning”.'),
+                    'b' => __('Hafta kuni va sana: “on 1 September”, “on my birthday”.'),
+                    'c' => __('Soat, “at night”, “at the weekend” (Britaniya).'),
+                    'd' => __("“last”, “next”, “this”, “every” oldidan predlog qo'yilmaydi."),
+                    'e' => __('Aniqdan umumiyga: at → on → in.'),
+                ],
+            ],
+            'theory' => __('Uch halqani tasavvur qiling: “in” — eng katta davr, “on” — kun, “at” — aniq lahza.'),
+            'formula' => null,
+            'tasks' => [
+                __("Tug'ilgan kuningizni yil, sana va soat bilan ayting."),
+                __("“in night” to'g'rimi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function frequencyAdverbs(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('always 100 %'), 'b' => __('usually 80 %'), 'c' => __('often 60 %'), 'd' => __('sometimes 40 %'), 'e' => __('rarely 10 %'), 'f' => __('never 0 %')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'verb' => __("Asosiy fe'l"), 'aux' => __("Yordamchi fe'l"), 'adv' => __('Takroriylik ravishi')],
+                'notes' => [
+                    'a' => __("Asosiy fe'ldan oldin turadi."),
+                    'b' => __('Odatda.'),
+                    'c' => __('“to be” dan esa keyin turadi.'),
+                    'd' => __('“sometimes” gap boshida ham kela oladi.'),
+                    'e' => __('“rarely”, “hardly ever” — kamdan-kam.'),
+                    'f' => __("Inkor ma'noli, shuning uchun “not” qo'shilmaydi."),
+                ],
+            ],
+            'theory' => __("Ravish asosiy fe'ldan oldin, “to be” va yordamchi fe'ldan keyin turadi."),
+            'formula' => null,
+            'tasks' => [
+                __('Kun tartibingiz haqida olti ravish bilan yozing.'),
+                __("“She never doesn't eat” nega xato?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function futureForms(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Tezkor qaror'), 'b' => __('Reja'), 'c' => __('Kelishuv'), 'd' => __('Belgi bor bashorat'), 'e' => __('Fikr'), 'f' => __('Jadval')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'verb' => __("Asosiy fe'l"), 'time' => __('Vaqt belgisi'), 'key' => __('Kelasi zamon shakli')],
+                'notes' => [
+                    'a' => __('Hozir, gapirayotganda qaror qilindi: “will”.'),
+                    'b' => __("Oldindan o'ylangan niyat: “be going to”."),
+                    'c' => __('Vaqti va joyi kelishilgan: “Present Continuous”.'),
+                    'd' => __("Bulutni ko'rib turibmiz."),
+                    'e' => __("“I think”, “probably” bilan ko'pincha “will”."),
+                    'f' => __('Jadval uchun “Present Simple”.'),
+                ],
+            ],
+            'theory' => __("Ingliz tilida bitta kelasi zamon yo'q: shakl so'zlovchining nuqtai nazariga bog'liq."),
+            'formula' => null,
+            'tasks' => [
+                __('Ertangi rejangizni ikki xil shaklda ayting.'),
+                __("Telefon jiringladi. “I'll get it” yoki “I'm going to get it”?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function usedTo(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Odat'), 'b' => __('Holat'), 'c' => __('Inkor'), 'd' => __('Savol'), 'e' => __('would'), 'f' => __('be used to')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'verb' => __("Asosiy fe'l"), 'neg' => __('Inkor'), 'key' => __("O'tmish odati")],
+                'notes' => [
+                    'a' => __("Avval qilardim, hozir yo'q."),
+                    'b' => __("Holat fe'llarida faqat “used to”, “would” emas."),
+                    'c' => __('“did” bor joyda “use” — “-d” siz.'),
+                    'd' => __('Savolda ham “use to”.'),
+                    'e' => __('Takroriy harakat haqidagi xotira: “would” ham mumkin.'),
+                    'f' => __("Diqqat: bu “ko'nikkanman” degani, keyin “-ing”."),
+                ],
+            ],
+            'theory' => __("“used to + V1” o'tmishda muntazam bo'lib, hozir to'xtagan ishni bildiradi. “be used to + -ing” esa butunlay boshqa ma'no: ko'nikish."),
+            'formula' => null,
+            'tasks' => [
+                __('Besh yoshingizdagi uchta odatingizni yozing.'),
+                __('“I am used to wake up” gapidagi xatoni toping.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function tooEnough(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('too + sifat'), 'b' => __('sifat + enough'), 'c' => __('enough + ot'), 'd' => __('too many'), 'e' => __('too much')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['key' => __('Qoida markazi'), 'adj' => __('Sifat yoki ravish'), 'noun' => __('Ot'), 'res' => __('Natija')],
+                'notes' => [
+                    'a' => __('Kerakidan ortiq — muammo bor.'),
+                    'b' => __('“enough” sifatdan keyin turadi.'),
+                    'c' => __('Otdan esa oldin.'),
+                    'd' => __("Sanaladigan ko'plik: “too many”."),
+                    'e' => __('Sanalmaydigan: “too much”.'),
+                ],
+            ],
+            'theory' => __("“very hot” — juda issiq, “too hot” — haddan ortiq issiq, ya'ni ichib bo'lmaydi."),
+            'formula' => null,
+            'tasks' => [
+                __("“Bu ko'ylak menga katta” gapini ingliz tilida ayting."),
+                __("“enough old” nega noto'g'ri?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function soSuch(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('so + sifat'), 'b' => __('such a + ot'), 'c' => __("such + ko'plik"), 'd' => __('so ... that'), 'e' => __('so many, so much')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['key' => __('Qoida markazi'), 'adj' => __('Sifat yoki ravish'), 'noun' => __('Ot birikmasi'), 'res' => __('Natija')],
+                'notes' => [
+                    'a' => __("Yolg'iz sifat yoki ravish bilan."),
+                    'b' => __("Ot bor bo'lsa, “such”."),
+                    'c' => __("Ko'plikda artikl yo'q."),
+                    'd' => __("Natijani “that” qo'shadi."),
+                    'e' => __('“many / much” bilan har doim “so”.'),
+                ],
+            ],
+            'theory' => __("Tez tekshiruv: oxirida ot bormi? Bo'lsa — “such”, bo'lmasa — “so”."),
+            'formula' => null,
+            'tasks' => [
+                __('“It was so ... day” xatosini tuzating.'),
+                __("So'nggi sayohatingiz haqida “so ... that” bilan yozing."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function linkingWords(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('because'), 'b' => __('because of'), 'c' => __('although'), 'd' => __('however'), 'e' => 'so', 'f' => __('in order to')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['cau' => __('Sabab'), 'con' => __('Zidlik'), 'res' => __('Natija'), 'aim' => __('Maqsad')],
+                'notes' => [
+                    'a' => __('Keyin ega va kesim keladi.'),
+                    'b' => __('Keyin faqat ot.'),
+                    'c' => __("To'siq bo'lsa ham harakat bajarildi, “but” qo'shilmaydi."),
+                    'd' => __('Yangi gap boshida, vergul bilan.'),
+                    'e' => __('Natija.'),
+                    'f' => __('Maqsad: “to” yoki “in order to” + V1.'),
+                ],
+            ],
+            'theory' => __("Bog'lovchilar insho va suhbatni ravon qiladi. Avval munosabatni aniqlang — sabab, zidlik, natija yoki maqsad — keyin so'zni tanlang."),
+            'formula' => null,
+            'tasks' => [
+                __('“Although ... but” nega xato?'),
+                __("Bitta fikrni to'rt xil bog'lovchi bilan ayting."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function wishClauses(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Hozir haqida'), 'b' => __('were'), 'c' => __("O'tmish haqida"), 'd' => __('Shikoyat'), 'e' => __('If only')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['key' => __('Istak'), 'sub' => __('Ega'), 'verb' => __("Surilgan fe'l")],
+                'notes' => [
+                    'a' => __("Aslida akam yo'q. Hozirgi zamon → “Past Simple”."),
+                    'b' => __('Rasmiy nutqda hamma shaxsda “were”.'),
+                    'c' => __("O'qimaganman, afsus. O'tgan zamon → “Past Perfect”."),
+                    'd' => __("Boshqaning yoki vaziyatning o'zgarishini istash: “would”."),
+                    'e' => __('“I wish” dan kuchliroq.'),
+                ],
+            ],
+            'theory' => __("“I wish” dan keyin fe'l bir zamon orqaga suriladi, chunki vaziyat haqiqiy emas. “I hope” esa bo'lishi mumkin bo'lgan narsa haqida."),
+            'formula' => null,
+            'tasks' => [
+                __("Uchta afsusingizni yozing: hozir, o'tmish, shikoyat."),
+                __('“I hope” va “I wish” farqi nimada?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function causativeHave(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __("O'zi qildi"), 'b' => __('Usta qildi'), 'c' => __('Hozir'), 'd' => 'get', 'e' => __('Kimga qildirdi')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'obj' => __("To'ldiruvchi"), 'aux' => __("have / get fe'li"), 'v3' => __('V3: bajarilgan ish'), 'v1' => __('V1: bajaradigan ish')],
+                'notes' => [
+                    'a' => __("Sochimni o'zim oldim."),
+                    'b' => __('Sartarosh oldi: have + narsa + V3.'),
+                    'c' => __("Zamonni “have” ko'rsatadi."),
+                    'd' => __("“get” — so'zlashuv varianti."),
+                    'e' => __("Shaxs bo'lsa: have + shaxs + V1 (bu yerda fe'l V1 da)."),
+                ],
+            ],
+            'theory' => __('“have + narsa + V3” — xizmatdan foydalanish: soch oldirish, mashina tuzattirish, rasmga tushish.'),
+            'formula' => null,
+            'tasks' => [
+                __('Bir oyda qanday xizmatlardan foydalandingiz?'),
+                __('“I had cut my hair” nimani bildiradi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function edIngAdjectives(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('bored'), 'b' => __('boring'), 'c' => __('excited / exciting'), 'd' => __('tired / tiring'), 'e' => __('Predloglar')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'ed' => __("His-tuyg'u: -ed"), 'ing' => __('Sabab: -ing')],
+                'notes' => [
+                    'a' => __('Men zerikdim — his.'),
+                    'b' => __('Dars zerikarli — sabab.'),
+                    'c' => __('Bitta gapda ikkalasi.'),
+                    'd' => __('Kun charchatdi — men charchadim.'),
+                    'e' => __('interested in, bored with, afraid of, surprised at.'),
+                ],
+            ],
+            'theory' => __("“-ed” kimningdir hissini, “-ing” shu hisni uyg'otgan narsani bildiradi. “I am boring” desangiz, o'zingizni zerikarli odam degan bo'lasiz."),
+            'formula' => null,
+            'tasks' => [
+                __("So'nggi ko'rgan filmingizni ikki xil sifat bilan ta'riflang."),
+                __('“interested” qaysi predlog bilan keladi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function prefixesSuffixes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => 'un-', 'b' => 're-', 'c' => __('-ness, -ment'), 'd' => __('-ful, -less'), 'e' => '-ly', 'f' => __('Zanjir')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['pre' => __("Old qo'shimcha"), 'root' => __("O'zak"), 'noun' => __('Ot yasaydi'), 'adj' => __('Sifat yasaydi'), 'adv' => __('Ravish yasaydi')],
+                'notes' => [
+                    'a' => __("“un-” teskari ma'no: happy → unhappy."),
+                    'b' => __('“re-” qaytadan: qayta yozmoq.'),
+                    'c' => __("Sifat + ness, fe'l + ment → ot."),
+                    'd' => __("“-ful” — bor, “-less” — yo'q: ehtiyotkor va beparvo."),
+                    'e' => __('Sifat + ly → ravish. Istisno: friendly — sifat.'),
+                    'f' => __("Bitta o'zakdan to'rt bo'lakli so'z."),
+                ],
+            ],
+            'theory' => __("Notanish so'zni bo'laklarga ajrating: o'zakni topsangiz, ma'nosini taxmin qila olasiz."),
+            'formula' => null,
+            'tasks' => [
+                __("“help” dan beshta so'z yasang."),
+                __('“im-”, “ir-”, “dis-” nimani bildiradi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function collocations(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('make'), 'b' => 'do', 'c' => 'get', 'd' => __('take'), 'e' => __('have')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['verb' => __("Fe'l"), 'noun' => __('Doimiy sherigi')],
+                'notes' => [
+                    'a' => __('“make” — yangi narsa yuzaga keladi: xato, qaror, tushlik.'),
+                    'b' => __("“do” — ish, vazifa, mashg'ulot."),
+                    'c' => __("“get” — bo'lmoq yoki olmoq."),
+                    'd' => __('“take” — suratga olmoq, imtihon topshirmoq, avtobusga chiqmoq.'),
+                    'e' => __('“have” — ovqat, dam, suhbat, dush.'),
+                ],
+            ],
+            'theory' => __("Birikmani so'zma-so'z tarjima qilib bo'lmaydi: “do a mistake” emas, “make a mistake”. Ularni juftligi bilan yodlang."),
+            'formula' => null,
+            'tasks' => [
+                __("Har fe'lga yana ikkitadan birikma toping."),
+                __('“Imtihon topshirmoq” — “take” yoki “pass”?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function reflexivePronouns(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('myself'), 'b' => __("Ta'kid"), 'c' => __('mine, yours'), 'd' => __('each other'), 'e' => __('by myself')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'ref' => __("O'zlik"), 'pos' => __('Egalik shakli'), 'rec' => __('Birgalik')],
+                'notes' => [
+                    'a' => __("Harakat o'ziga qaytadi."),
+                    'b' => __("“O'zi” — yordamisiz."),
+                    'c' => __("Ot o'rnida: “my pen” → “mine”."),
+                    'd' => __("Bir-biriga. “themselves” — har kim o'ziga."),
+                    'e' => __("“by + -self” — yolg'iz."),
+                ],
+            ],
+            'theory' => __("Birlikda “-self”, ko'plikda “-selves”. “wash”, “dress”, “relax” dan keyin odatda o'zlik olmoshi qo'yilmaydi."),
+            'formula' => null,
+            'tasks' => [
+                __('“They looked at themselves” va “They looked at each other” farqini chizing.'),
+                __('“Bu kitob meniki” ni ayting.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function perfectVsPast(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Tajriba'), 'b' => __('Aniq vaqt'), 'c' => __('Natija'), 'd' => __('already, yet, just'), 'e' => __('for, since'), 'f' => __('Suhbat')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['sub' => __('Ega'), 'per' => __('Present Perfect: natija'), 'pas' => __('Past Simple: vaqt'), 'time' => __('Vaqt belgisi')],
+                'notes' => [
+                    'a' => __('Qachonligi aytilmagan — tajriba.'),
+                    'b' => __('Aniq vaqt bor — “Past Simple”.'),
+                    'c' => __("Hozir kaliti yo'q."),
+                    'd' => __('just, already, yet, ever, never — “Perfect” belgisi.'),
+                    'e' => __('since — boshlangan nuqta, for — davomiylik.'),
+                    'f' => __('Savol tajriba haqida, tafsilot — “Past Simple”.'),
+                ],
+            ],
+            'theory' => __("“yesterday”, “ago”, “in 2020” bo'lsa — “Past Simple”. O'tmish hozirga ta'sir qilsa yoki vaqt aytilmasa — “Present Perfect”."),
+            'formula' => null,
+            'tasks' => [
+                __('“I have seen him yesterday” gapini tuzating.'),
+                __('Hayotingizdagi uchta tajribani yozing.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function imperatives(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Buyruq'), 'b' => __("Ta'qiq"), 'c' => __('Taklif'), 'd' => __('Maslahat berish'), 'e' => __('Iltimos'), 'f' => __('Mind')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['key' => __('Qoida markazi'), 'verb' => __("Asosiy fe'l"), 'pol' => __('Muloyimlik')],
+                'notes' => [
+                    'a' => __("Ega yo'q, V1 bilan boshlanadi."),
+                    'b' => __("“Don't + V1”."),
+                    'c' => __("Birga qilamiz: “Let's + V1”."),
+                    'd' => __('“should + V1”, “to” siz.'),
+                    'e' => __('Eng muloyim shakl — savol.'),
+                    'f' => __("“mind” dan keyin “-ing”. Rozi bo'lsangiz: “Not at all”."),
+                ],
+            ],
+            'theory' => __('Ingliz tilida muloyimlik shakl bilan beriladi: buyruq → “please” → “Could you” → “Would you mind”.'),
+            'formula' => null,
+            'tasks' => [
+                __('“Telefoningni ber” ni uch darajada ayting.'),
+                __("Do'stingizga imtihon oldidan uchta maslahat bering."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function shoppingTalk(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Yordam'), 'b' => __('Narx'), 'c' => __("O'lcham"), 'd' => __("Kiyib ko'rish"), 'e' => __('Qaror')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['ask' => __('Savol yoki iltimos'), 'ans' => __('Javob'), 'key' => __('Tayyor ibora')],
+                'notes' => [
+                    'a' => __('Sotuvchi: “Yordam kerakmi?”'),
+                    'b' => __("Ko'plikda: “How much are these jeans?”"),
+                    'c' => __('in a smaller size, in blue — xuddi shu qolip.'),
+                    'd' => __("“try on” — kiyib ko'rmoq."),
+                    'e' => __("“fit” — o'lchami, “suit” — yarashishi."),
+                ],
+            ],
+            'theory' => __("Do'kondagi suhbat tayyor iboralardan iborat: ularni yaxlit yodlasangiz, gap tuzishga vaqt ketmaydi."),
+            'formula' => null,
+            'tasks' => [
+                __("Do'stingiz bilan sotuvchi va xaridor rolini o'ynang."),
+                __('“fit” va “suit” bilan bittadan gap tuzing.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function restaurantTalk(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __("Stol so'rash"), 'b' => __('Buyurtma'), 'c' => __('Tarkib'), 'd' => __('Muammo'), 'e' => __('Hisob-kitob')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['ask' => __('Savol yoki iltimos'), 'ans' => __('Javob'), 'key' => __('Tayyor ibora')],
+                'notes' => [
+                    'a' => __('“for two” — ikki kishiga.'),
+                    'b' => __("“I'd like” “I want” dan muloyimroq."),
+                    'c' => __("Garnir nima ekanini so'rash."),
+                    'd' => __('Avval “Excuse me”, keyin muammo.'),
+                    'e' => __('Amerikada: “the check”.'),
+                ],
+            ],
+            'theory' => __("Muloyim buyurtma uch qismdan iborat: “I'd like” yoki “Can I have” + taom + “please”."),
+            'formula' => null,
+            'tasks' => [
+                __('Uch taomli buyurtma tuzing.'),
+                __("Hisobni ikki xil so'rang."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function directionsTalk(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __("Yo'l so'rash"), 'b' => __("To'g'riga"), 'c' => __('Burilish'), 'd' => __("Yonidan o'tish"), 'e' => __('Transport')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['ask' => __('Savol yoki iltimos'), 'ans' => __('Javob'), 'key' => __('Tayyor ibora')],
+                'notes' => [
+                    'a' => __('“How do I get to…?” — eng qulay qolip.'),
+                    'b' => __('Amerikada: “go straight ahead”.'),
+                    'c' => __('“at” — burilish nuqtasi.'),
+                    'd' => __("“past” — yonidan o'tib."),
+                    'e' => __('get on / get off — avtobus, poyezd; get in / get out — taksi.'),
+                ],
+            ],
+            'theory' => __("Yo'l ko'rsatishda buyruq shakli ishlatiladi: bu qo'pol emas, aniq."),
+            'formula' => null,
+            'tasks' => [
+                __("Maktabingizdan uyingizgacha yo'lni ayting."),
+                __('“next to”, “opposite”, “between” bilan bino joyini ayting.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function opinionTalk(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sample', __('Misol'), ['a' => __('Fikr'), 'b' => __('Rozilik'), 'c' => __("Muloyim e'tiroz"), 'd' => __('Dalil'), 'e' => __('Xulosa')], 'a'),
+                self::toggle('names', __("Javobni ko'rsatish"), true),
+                self::button('next', __('Keyingi misol')),
+            ],
+            'readouts' => ['sentence' => __('Misol')],
+            'labels' => [
+                'kinds' => ['ask' => __('Savol yoki iltimos'), 'ans' => __('Javob'), 'key' => __('Tayyor ibora')],
+                'notes' => [
+                    'a' => __('If you ask me, I believe that — sinonimlar.'),
+                    'b' => __('“I am agree” xato: “I agree”.'),
+                    'c' => __('Avval tushunganingizni ayting, keyin “but”.'),
+                    'd' => __('for example, for instance, such as.'),
+                    'e' => __('To sum up, in conclusion — insho oxirida.'),
+                ],
+            ],
+            'theory' => __('Yaxshi bahs: fikr → dalil → misol → xulosa. Odamni emas, fikrni tanqid qiling.'),
+            'formula' => null,
+            'tasks' => [
+                __('“Uy vazifasi kerakmi?” mavzusida besh gap yozing.'),
+                __('“I disagree” ni yumshoqroq ayting.'),
+            ],
+        ];
+    }
 }

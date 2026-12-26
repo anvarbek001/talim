@@ -1608,4 +1608,760 @@ trait PhysicsLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function electricMotor(): array
+    {
+        return [
+            'controls' => [
+                self::range('current', __('Tok kuchi'), -5, 5, 0.5, 2, 'A'),
+                self::range('field', __('Magnit induksiyasi'), 0, 0.5, 0.05, 0.2, 'T'),
+                self::toggle('commutator', __('Kollektor bor'), true),
+            ],
+            'readouts' => ['force' => __("Bir tomonga ta'sir qiluvchi kuch"), 'torque' => __('Aylantiruvchi moment'), 'speed' => __('Aylanish tezligi (shartli)')],
+            'labels' => [
+                'title' => __('Motor'),
+                'notes' => [
+                    'on' => __("Ramka tomonlariga qarama-qarshi kuchlar ta'sir qiladi. Har yarim aylanishda kollektor tok yo'nalishini almashtiradi va aylanish to'xtamaydi."),
+                    'none' => __("Kollektorsiz ramka muvozanat holatida tebranib to'xtaydi: kuchlar endi uni aylantirmaydi."),
+                    'off' => __("Tok yo'q — Amper kuchi ham yo'q."),
+                ],
+            ],
+            'theory' => __("Magnit maydonidagi tokli o'tkazgichga Amper kuchi ta'sir qiladi; yo'nalishi chap qo'l qoidasi bilan topiladi. Motor elektr energiyasini mexanik energiyaga aylantiradi. Tok yoki maydon yo'nalishi o'zgarsa, aylanish teskari bo'ladi."),
+            'formula' => 'F = B · I · l · N',
+            'tasks' => [
+                __("Tokni manfiy qiling: aylanish yo'nalishi nega o'zgardi?"),
+                __("Kollektorni o'chiring va nima bo'lishini tushuntiring."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function rocketMotion(): array
+    {
+        return [
+            'controls' => [
+                self::range('fuel', __("Yoqilg'i massasi"), 10, 90, 5, 50, __('t')),
+                self::range('exhaust', __('Gaz chiqish tezligi'), 1500, 4500, 100, 3000, 'm/s'),
+                self::button('launch', __('Uchirish')),
+            ],
+            'readouts' => ['speed' => __('Tezlik'), 'height' => __('Balandlik'), 'mass' => __('Raketa massasi'), 'ideal' => __("Eng katta tezlik (og'irliksiz)")],
+            'labels' => [
+                'title' => __("Quruq massasi 10 t bo'lgan raketa"),
+                'notes' => [
+                    'ready' => __("“Uchirish” tugmasini bosing. Yoqilg'i 60 soniyada yonadi, vaqt 6 marta tezlashtirilgan."),
+                    'flight' => __("Gaz pastga otiladi, raketa yuqoriga itariladi. Yoqilg'i kamaygan sari tezlanish ortadi."),
+                    'empty' => __("Yoqilg'i tugadi: endi raketa inersiya bilan uchmoqda."),
+                    'fell' => __('Raketa Yerga qaytib tushdi: orbitaga chiqish uchun 7,9 km/s kerak.'),
+                ],
+            ],
+            'theory' => __("Impuls saqlanish qonuniga ko'ra, gaz bir tomonga otilsa, raketa teskari tomonga harakat qiladi. Raketaga havo kerak emas, u kosmosda ham tezlashadi. Katta tezlikka erishish uchun ko'p bosqichli raketalar ishlatiladi: bo'shagan bosqich tashlab yuboriladi. Modelda havo qarshiligi hisobga olinmagan."),
+            'formula' => 'v = u · ln(m₀ / m)',
+            'tasks' => [
+                __("Yoqilg'ini ikki marta oshiring: tezlik ham ikki marta oshadimi?"),
+                __('Qaysi sozlamada 7,9 km/s ga yaqinlashish mumkin?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function kineticTheory(): array
+    {
+        return [
+            'controls' => [
+                self::choice('gas', __('Gaz'), ['he' => __('Geliy'), 'n2' => __('Azot'), 'co2' => 'CO₂'], 'n2'),
+                self::range('temperature', __('Harorat'), 100, 1000, 10, 300, 'K'),
+                self::range('volume', __('Hajm (1 mol)'), 15, 50, 1, 40, 'l'),
+                self::toggle('dust', __('Broun zarrachasi'), false),
+            ],
+            'readouts' => ['speed' => __("O'rtacha kvadratik tezlik"), 'energy' => __("Molekulaning o'rtacha energiyasi"), 'pressure' => __('Bosim')],
+            'labels' => [
+                'title' => __('Gaz molekulalari'),
+                'notes' => [
+                    'gas' => __("Ko'k molekulalar sekin, qizillari tez. Bosim — molekulalarning devorga urilishi natijasi."),
+                    'dust' => __('Sariq zarrachani molekulalar har tomondan tartibsiz turtadi: uning izi siniq chiziqlardan iborat.'),
+                ],
+            ],
+            'theory' => __("Modda to'xtovsiz tartibsiz harakatlanuvchi zarrachalardan iborat. Harorat — molekulalar o'rtacha kinetik energiyasining o'lchovi. Bir xil haroratda yengil molekulalar tezroq harakatlanadi. Broun harakati molekulalar mavjudligining birinchi isbotlaridan bo'lgan."),
+            'formula' => 'v = √(3RT / M),  p = nRT / V',
+            'tasks' => [
+                __('300 K da geliy va CO₂ tezligini solishtiring.'),
+                __("Hajmni ikki marta kamaytiring: bosim qanday o'zgaradi va nega?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function nuclearReactor(): array
+    {
+        return [
+            'controls' => [
+                self::range('depth', __('Sterjenlar tushirilishi'), 0, 100, 1, 50, '%'),
+                self::toggle('guard', __('Avariya himoyasi'), true),
+                self::button('stop', __("Reaktorni to'xtatish")),
+            ],
+            'readouts' => ['factor' => __("Neytronlar ko'payish koeffitsiyenti"), 'power' => __('Quvvat'), 'state' => __('Reaktor holati')],
+            'labels' => [
+                'states' => ['steady' => __('Barqaror'), 'growing' => __('Quvvat ortmoqda'), 'fading' => __('Quvvat kamaymoqda'), 'danger' => __('Xavfli daraja')],
+                'notes' => [
+                    'steady' => __("k = 1: har bir bo'linishdan o'rtacha bitta neytron keyingi bo'linishni keltirib chiqaradi."),
+                    'growing' => __("Sterjenlar ko'tarilgan: kam neytron yutilmoqda, k > 1. Kerakli quvvatda ularni 50% ga qaytaring."),
+                    'fading' => __("Sterjenlar neytronlarni yutmoqda, k < 1: reaksiya so'nadi."),
+                    'danger' => __("Quvvat me'yordan oshdi. Himoya yoqilgan bo'lsa, sterjenlar o'zi tushadi."),
+                ],
+            ],
+            'theory' => __("Uran-235 yadrosi neytron yutib bo'linadi va 2–3 ta yangi neytron chiqaradi. Bor yoki kadmiyli sterjenlar ortiqcha neytronlarni yutadi. Suv neytronlarni sekinlashtiradi va issiqlikni olib ketadi; bug' turbinani aylantiradi. Model o'quv maqsadida soddalashtirilgan."),
+            'formula' => '²³⁵U + n → ¹⁴¹Ba + ⁹²Kr + 3n',
+            'tasks' => [
+                __('Quvvatni 80% da ushlab turing.'),
+                __("Himoyani yoqib, sterjenlarni butunlay ko'taring va kuzating."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function starEvolution(): array
+    {
+        return [
+            'controls' => [
+                self::choice('mass', __('Yulduz massasi'), ['small' => __('Quyoshdek'), 'medium' => __('15 Quyosh'), 'large' => __('40 Quyosh')], 'small'),
+                self::range('stage', __('Umr bosqichi'), 1, 6, 1, 3),
+                self::button('next', __('Keyingi bosqich')),
+            ],
+            'readouts' => ['stage' => __('Bosqich nomi'), 'time' => __('Davomiyligi'), 'heat' => __('Sirt harorati')],
+            'labels' => [
+                'stages' => [
+                    'small' => [
+                        [__('Gaz va chang buluti'), __('Millionlab yil'), '10–50 K', __("Tumanlik o'z tortishish kuchi ta'sirida siqila boshlaydi.")],
+                        [__('Protoyulduz'), __('50 mln yil'), '3000–4000 K', __("Markaz qiziydi, atrofida disk aylanadi: undan sayyoralar paydo bo'lishi mumkin.")],
+                        [__('Bosh ketma-ketlik'), __('10 mlrd yil'), '5800 K', __("Vodorod geliyga aylanadi. Quyosh umrining taxminan yarmini shu bosqichda o'tkazdi.")],
+                        [__('Qizil gigant'), __('1 mlrd yil'), '3000–4000 K', __("Yadroda vodorod tugaydi, tashqi qatlamlar o'nlab-yuzlab marta kengayadi.")],
+                        [__('Sayyoraviy tumanlik'), __('20 ming yil'), '100 000 K', __("Tashqi qatlamlar kosmosga tarqaladi, o'rtada qaynoq yadro qoladi.")],
+                        [__('Oq mitti'), __('Milliardlab yil'), '10 000 K', __("O'lchami Yerdek, massasi Quyoshga yaqin. Yangi energiya yo'q, u asta soviydi.")],
+                    ],
+                    'medium' => [
+                        [__('Gaz va chang buluti'), __('Yuz minglab yil'), '10–50 K', __('Katta bulut tezroq siqiladi.')],
+                        [__('Protoyulduz'), __('100 ming yil'), '10 000 K', __("Massa katta bo'lgani uchun yulduz tez tug'iladi.")],
+                        [__("Ko'k yulduz"), __('12 mln yil'), '30 000 K', __("Yoqilg'isi ko'p, lekin uni minglab marta tez sarflaydi.")],
+                        [__("Qizil o'tagigant"), __('1 mln yil'), '3500 K', __("Yadroda temirgacha bo'lgan elementlar hosil bo'ladi.")],
+                        [
+                            __("O'tayangi yulduz"),
+                            __('Bir necha hafta'),
+                            __('10 000 K dan ortiq'),
+                            __("Yadro bir soniyada qulaydi, qobiq portlab sochiladi. Og'ir elementlar kosmosga tarqaladi."),
+                        ],
+                        [
+                            __('Neytron yulduz'),
+                            __('Milliardlab yil'),
+                            '600 000 K',
+                            __("Diametri taxminan 20 km, bir choy qoshig'i milliard tonnaga yaqin. Tez aylansa, pulsar bo'lib ko'rinadi."),
+                        ],
+                    ],
+                    'large' => [
+                        [__('Gaz va chang buluti'), __('100 ming yil'), '10–50 K', __('Juda katta bulut siqiladi.')],
+                        [__('Protoyulduz'), __('50 ming yil'), '20 000 K', __('Bunday yulduzlar kam uchraydi.')],
+                        [__("Ko'k gigant"), __('5 mln yil'), '40 000 K', __('Quyoshdan yuz minglab marta yorqin.')],
+                        [__("O'tagigant"), __('Yuz minglab yil'), '4000–20 000 K', __('Kuchli yulduz shamoli massaning bir qismini olib ketadi.')],
+                        [__("O'tayangi yulduz"), __('Bir necha hafta'), __('10 000 K dan ortiq'), __('Yulduz butun galaktikadek yorqin chaqnashi mumkin.')],
+                        [__("Qora o'ra"), __('Deyarli cheksiz'), '—', __("Tortishish shunchalik kuchliki, undan yorug'lik ham chiqa olmaydi. Atrofida qaynoq gaz diski aylanadi.")],
+                    ],
+                ],
+            ],
+            'theory' => __("Yulduz ichida ikki kuch kurashadi: tortishish siqadi, yadro sintezi energiyasi kengaytiradi. Yoqilg'i tugaganda tortishish g'olib keladi. Yakuniy taqdir massaga bog'liq: massa qancha katta bo'lsa, umr shuncha qisqa. O'lchamlar shartli ko'rsatilgan."),
+            'formula' => '4 ¹H → ⁴He + 26,7 MeV',
+            'tasks' => [
+                __('Uch xil yulduzning 3-bosqich davomiyligini solishtiring.'),
+                __("Tanamizdagi temir va kislorod qayerdan paydo bo'lgan?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function keplerLaws(): array
+    {
+        return [
+            'controls' => [
+                self::range('eccentricity', __('Ekssentrisitet'), 0, 0.8, 0.05, 0.5),
+                self::range('axis', __("Katta yarim o'q"), 0.5, 3, 0.1, 1.5, __('a.b.')),
+                self::toggle('areas', __("Teng yuzalarni ko'rsatish"), true),
+            ],
+            'readouts' => ['period' => __('Aylanish davri, yil'), 'ratio' => 'a³ / T²', 'distance' => __('Quyoshgacha masofa, a.b.'), 'speed' => __('Orbital tezlik')],
+            'labels' => [
+                'near' => __('Perigeliy'),
+                'far' => __('Afeliy'),
+                'title' => __('Teng vaqtlarda — teng yuzalar'),
+                'note' => __("Har bir bo'yalgan sektorni sayyora bir xil vaqtda bosib o'tadi. Quyoshga yaqinda u tezroq, uzoqda sekinroq harakatlanadi."),
+            ],
+            'theory' => __("1) Sayyoralar ellips bo'ylab aylanadi, Quyosh fokuslardan birida turadi. 2) Quyosh va sayyorani tutashtiruvchi kesma teng vaqtlarda teng yuzalar chizadi. 3) Davr kvadratlari nisbati katta yarim o'qlar kublari nisbatiga teng. Nyuton bu qonunlarni tortishish qonunidan keltirib chiqargan."),
+            'formula' => 'T² / a³ = const',
+            'tasks' => [
+                __("Ekssentrisitetni 0 qiling: tezlik o'zgaradimi?"),
+                __("Marsning yarim o'qi 1,52 a.b. Uning yili necha Yer yiliga teng?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function specialRelativity(): array
+    {
+        return [
+            'controls' => [
+                self::range('speed', __("Kema tezligi (yorug'lik tezligidan)"), 0, 99, 1, 60, '%'),
+                self::button('reset', __('Soatlarni nollash')),
+            ],
+            'readouts' => [
+                'gamma' => __('Lorens koeffitsiyenti γ'),
+                'home' => __('Yerdagi soat'),
+                'away' => __('Kemadagi soat'),
+                'time' => __("Yerda 10 yil o'tsa, kemada"),
+                'length' => __("100 m li kema Yerdan ko'rinishi"),
+            ],
+            'labels' => [
+                'home' => __('Yer'),
+                'ship' => __('Kema'),
+                'years' => __('yil'),
+                'title' => __("Yorug'lik soati"),
+                'notes' => [
+                    'slow' => __('Kichik tezlikda farq sezilmaydi: kundalik hayotda biz shuning uchun payqamaymiz.'),
+                    'middle' => __("Kemadagi nur zigzag yo'l bosadi. Yorug'lik tezligi hammaga bir xil, demak u ko'zguga kechroq yetadi."),
+                    'fast' => __("Yorug'lik tezligiga yaqinlashganda vaqt deyarli to'xtaydi."),
+                ],
+            ],
+            'theory' => __("Eynshteyn postulatlari: fizika qonunlari barcha inersial sistemalarda bir xil va yorug'likning vakuumdagi tezligi doimiy. Bundan vaqt sekinlashishi va uzunlik qisqarishi kelib chiqadi. GPS yo'ldoshlari soatlariga shu sababli tuzatish kiritiladi."),
+            'formula' => 'γ = 1 / √(1 − v²/c²)',
+            'tasks' => [
+                __('Qaysi tezlikda vaqt ikki marta sekinlashadi?'),
+                __('Egizaklar paradoksini shu model yordamida tushuntiring.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function lightPolarization(): array
+    {
+        return [
+            'controls' => [
+                self::range('first', __('Polyarizator burchagi'), 0, 180, 5, 0, '°'),
+                self::range('second', __('Analizator burchagi'), 0, 180, 5, 40, '°'),
+            ],
+            'readouts' => ['angle' => __("O'qlar orasidagi burchak"), 'after' => __("Polyarizatordan o'tgan"), 'result' => __('Ekranga yetgan')],
+            'labels' => [
+                'first' => __('Polyarizator'),
+                'second' => __('Analizator'),
+                'title' => __('Malyus qonuni'),
+                'notes' => [
+                    'open' => __("O'qlar parallel: qutblangan yorug'lik to'liq o'tadi."),
+                    'part' => __("Analizator to'lqinning faqat o'z o'qi bo'ylab proyeksiyasini o'tkazadi."),
+                    'closed' => __("O'qlar perpendikulyar: yorug'lik o'tmaydi."),
+                ],
+            ],
+            'theory' => __("Tabiiy yorug'likda tebranishlar hamma yo'nalishda bo'ladi. Polyarizator bitta yo'nalishni qoldiradi. Faqat ko'ndalang to'lqin qutblanishi mumkin — demak, yorug'lik ko'ndalang to'lqin. Suyuq kristalli ekran va quyosh ko'zoynaklari shunga asoslangan."),
+            'formula' => 'I = I₀ · cos²α',
+            'tasks' => [
+                __('Ekran butunlay qorayadigan burchakni toping.'),
+                __("60° da yorug'likning qancha qismi yetib boradi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function physicsHistory(): array
+    {
+        return [
+            'controls' => [
+                self::range('stage', __('Voqea raqami'), 1, 9, 1, 1),
+                self::button('next', __('Keyingi voqea')),
+            ],
+            'readouts' => ['year' => __('Yil'), 'event' => __('Voqea')],
+            'labels' => [
+                'events' => [
+                    ['1030', __('Beruniy va Ibn Sino'), __("Beruniy moddalar zichligini aniq o'lchadi, Ibn Sino harakat haqida yozdi.")],
+                    ['1609', __('Galiley teleskopi'), __("Oy tog'lari va Yupiter yo'ldoshlari ko'rindi.")],
+                    ['1687', __('Nyuton “Asoslar”i'), __('Uch qonun va butun olam tortishishi.')],
+                    ['1831', __('Faradey'), __('Elektromagnit induksiya: generator asosi.')],
+                    ['1905', __('Eynshteyn'), __('Fotoeffekt va maxsus nisbiylik nazariyasi.')],
+                    ['1928', __('Televideniye Toshkentda'), __('Boris Grabovskiy elektron televizorni sinadi.')],
+                    ['1961', __('Kosmosda odam'), __('Yuriy Gagarin, 12-aprel, 108 daqiqa.')],
+                    ['1969', __('Oyda'), __('Nil Armstrong, “Apollon-11”, 20-iyul.')],
+                    ['2021', __('“Jeyms Uebb” teleskopi'), __("Infraqizil nurda eng uzoq galaktikalarni ko'radi.")],
+                ],
+            ],
+            'theory' => __("Fizika kuzatishdan tajribaga, tajribadan matematik qonunga qarab rivojlandi. Yangi nazariya eskisini bekor qilmaydi, uning chegarasini ko'rsatadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Nyuton qonunlari qachon yetarli bo'lmaydi?"),
+                __("Bitta ixtironi tanlab, hayotdagi o'rnini ayting."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function bernoulli(): array
+    {
+        return [
+            'controls' => [
+                self::range('speed', __('Keng qismdagi tezlik, m/s'), 0.5, 2, 0.1, 1.2),
+                self::range('narrow', __('Tor qism radiusi, keng qismdan %'), 50, 100, 5, 65, '%'),
+            ],
+            'readouts' => ['v2' => __('Tor qismdagi tezlik'), 'drop' => __('Bosim farqi'), 'flow' => __('Kesim yuzi necha marta kichik')],
+            'labels' => [
+                'title' => 'S₁v₁ = S₂v₂',
+                'notes' => ['main' => __("Bir xil vaqtda har kesimdan bir xil hajm o'tadi, shuning uchun tor joyda tezlik oshadi, bosim tushadi.")],
+                'parts' => [],
+            ],
+            'theory' => __("Samolyot qanoti ustida havo tezroq oqib, bosim kamayadi — ko'tarish kuchining bir qismi shundan. Purkagich, karbyurator va suv o'lchagich ham shu qonunga asoslangan."),
+            'formula' => 'p + ρv²/2 + ρgh = const',
+            'tasks' => [
+                __('Radius 2 marta kichraysa, tezlik necha marta oshadi?'),
+                __("Ikki varaq qog'oz orasiga puflang: nega yaqinlashadi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function coulombLaw(): array
+    {
+        return [
+            'controls' => [
+                self::range('q1', 'q₁, µC', -5, 5, 1, 3),
+                self::range('q2', 'q₂, µC', -5, 5, 1, -3),
+                self::range('r', __('Masofa r, m'), 0.5, 3, 0.1, 1.5),
+            ],
+            'readouts' => ['force' => __("Ta'sir kuchi"), 'kind' => __("Yo'nalishi")],
+            'labels' => [
+                'title' => __('Kuchlar teng va qarama-qarshi'),
+                'notes' => ['main' => __('Masofa 2 marta oshsa, kuch 4 marta kamayadi. Bir xil ishorali zaryadlar itariladi, har xili tortiladi.')],
+                'parts' => [],
+                'pull' => __('tortishish'),
+                'push' => __('itarishish'),
+                'none' => __("kuch yo'q"),
+            ],
+            'theory' => __("Kulon 1785-yilda buralma tarozida o'lchagan. Formula gravitatsiya qonuniga o'xshaydi, lekin elektr kuchi ancha kuchli va itarishi ham mumkin. k = 9·10⁹ N·m²/C²."),
+            'formula' => 'F = k·|q₁·q₂| / r²',
+            'tasks' => [
+                __('r = 1 va r = 2 da kuchlarni solishtiring.'),
+                __("q₁ katta bo'lsa, qaysi zaryadga kattaroq kuch ta'sir qiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function resonance(): array
+    {
+        return [
+            'controls' => [
+                self::range('drive', __('Yetaklovchi mayatnik uzunligi, m'), 0.5, 2.5, 0.1, 1.5),
+                self::range('loss', __('Ishqalanish'), 1, 10, 1, 2),
+            ],
+            'readouts' => ['freq' => __('Majburlovchi chastota'), 'match' => __('Eng katta amplituda')],
+            'labels' => [
+                'title' => __('Barton mayatniklari'),
+                'notes' => ['main' => __('Hamma mayatnik bitta ipga osilgan. Uzunligi yetaklovchiniki bilan teng mayatnik eng kuchli tebranadi — bu rezonans.')],
+                'parts' => [],
+                'len' => __('uzunligi'),
+            ],
+            'theory' => __("Rezonansda tashqi kuch chastotasi xususiy chastotaga teng bo'ladi va energiya eng yaxshi uzatiladi. Foydasi: radio, musiqa asboblari. Zarari: ko'prik va stanoklar tebranib sinishi mumkin."),
+            'formula' => 'ν = √(g/l) / 2π',
+            'tasks' => [
+                __('Yetaklovchini 1 m qiling: qaysi mayatnik javob beradi?'),
+                __("Ishqalanish oshsa, rezonans qanday o'zgaradi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function balanceTypes(): array
+    {
+        return [
+            'controls' => [
+                self::range('tilt', __("Og'ish burchagi"), 0, 40, 1, 8, '°'),
+                self::range('height', __("Og'irlik markazi balandligi"), 0.6, 3.4, 0.1, 2),
+                self::range('base', __('Asos eni'), 0.8, 3, 0.1, 1.8),
+            ],
+            'readouts' => ['limit' => __('Chegaraviy burchak'), 'state' => __('Muvozanat holati')],
+            'labels' => [
+                'title' => __('Qizil chiziq asosdan chiqmasin!'),
+                'notes' => ['main' => __("Og'irlik markazidan tushirilgan vertikal asos ichida bo'lsa, jism o'ziga qaytadi, tashqariga chiqsa — ag'dariladi.")],
+                'parts' => [],
+                'ok' => __('barqaror: qaytadi'),
+                'edge' => __('chegarada'),
+                'fall' => __("ag'dariladi"),
+            ],
+            'theory' => __("Uch xil muvozanat: turg'un (kosadagi sharcha), noturg'un (tepalikdagi) va farqsiz (tekislikdagi). Og'irlik markazi past va asosi keng jism barqaror: poyga mashinasi, neft minorasi."),
+            'formula' => 'tg α = b / 2h',
+            'tasks' => [
+                __("Bir xil og'ishda qaysi o'zgarish minorani saqlab qoladi?"),
+                __("Yuk mashinasiga og'ir yuk qayerga qo'yiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function diffractionGrating(): array
+    {
+        return [
+            'controls' => [
+                self::range('wave', __("To'lqin uzunligi, nm"), 400, 700, 10, 630),
+                self::range('lines', __('1 mm da chiziqlar'), 100, 600, 50, 300),
+                self::toggle('white', __("Oq yorug'lik"), false),
+            ],
+            'readouts' => ['period' => __('Panjara davri d'), 'first' => __('1-maksimum burchagi'), 'orders' => __('Eng katta tartib')],
+            'labels' => ['title' => 'd·sin φ = kλ', 'notes' => ['main' => __("Chiziqlar zichroq bo'lsa, maksimumlar kengroq tarqaladi. Qizil nur binafshadan ko'proq og'adi.")], 'parts' => []],
+            'theory' => __("Qo'shni tirqishlardan kelgan to'lqinlar yo'l farqi butun son to'lqin uzunligiga teng bo'lsa, ular bir-birini kuchaytiradi. Spektrometrlar yulduz va moddalar tarkibini shunday aniqlaydi. CD yuzasidagi kamalak ham shu hodisa."),
+            'formula' => 'd·sin φ = k·λ',
+            'tasks' => [
+                __('Qizil va binafsha nur uchun φ₁ ni solishtiring.'),
+                __("Oq yorug'likda markaziy maksimum nega oq?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function dispersion(): array
+    {
+        return [
+            'controls' => [
+                self::range('angle', __('Tushish burchagi'), 40, 70, 1, 52, '°'),
+                self::choice('glass', __('Shisha'), ['crown' => __('Kron'), 'flint' => __('Flint')], 'flint'),
+            ],
+            'readouts' => ['red' => __('Qizil nur n'), 'violet' => __('Binafsha nur n'), 'spread' => __('Spektr kengligi')],
+            'labels' => ['title' => __("Binafsha ko'proq sinadi"), 'notes' => ['main' => __("Sindirish ko'rsatkichi rangga bog'liq: qisqa to'lqin shishada sekinroq yuradi.")], 'parts' => []],
+            'theory' => __("Nyuton 1666-yilda oq nur murakkab ekanini ko'rsatdi: ikkinchi prizma ranglarni yana oqqa yig'adi. Kamalak — Quyosh nurining yomg'ir tomchilarida sinishi, dispersiyasi va qaytishi."),
+            'formula' => 'n = c / v,  n(λ)',
+            'tasks' => [
+                __('Flint va kron spektr kengligini solishtiring.'),
+                __("Kamalakni ko'rish uchun Quyosh qayerda bo'lishi kerak?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function planetsCloseup(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Sayyora'), [
+                    'mercury' => __('Merkuriy'),
+                    'venus' => __('Venera'),
+                    'earth' => __('Yer'),
+                    'mars' => __('Mars'),
+                    'jupiter' => __('Yupiter'),
+                    'saturn' => __('Saturn'),
+                    'uranus' => __('Uran'),
+                    'neptune' => __('Neptun'),
+                ], 'mercury'),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => ['radius' => __("O'rtacha radiusi"), 'day' => __('Quyosh kuni'), 'moons' => __("Yo'ldoshlari"), 'temp' => __("O'rtacha harorati")],
+            'labels' => [
+                'notes' => [
+                    'mercury' => __("Atmosferasi yo'q, kunduz va tun harorati 600 °C ga farq qiladi."),
+                    'venus' => __('CO₂ dan iborat zich atmosfera: eng issiq sayyora. Teskari aylanadi.'),
+                    'earth' => __('Suyuq suv va hayot bor.'),
+                    'mars' => __("Temir oksidi qizil rang beradi. Olimp tog'i — 21 km dan baland."),
+                    'jupiter' => __("Eng katta sayyora: Katta Qizil Dog' — asrlik bo'ron."),
+                    'saturn' => __('Halqalari muz va toshdan. Zichligi suvdan kichik.'),
+                    'uranus' => __("O'qi 98° og'gan — “yonboshlab” aylanadi."),
+                    'neptune' => __('Eng kuchli shamollar: 2000 km/h dan ortiq.'),
+                ],
+                'parts' => [],
+                'facts' => [
+                    'mercury' => ['radius' => '2440 km', 'day' => __('176 Yer kuni'), 'moons' => '0', 'temp' => '−180…+430 °C'],
+                    'venus' => ['radius' => '6052 km', 'day' => __('117 Yer kuni'), 'moons' => '0', 'temp' => '+465 °C'],
+                    'earth' => ['radius' => '6371 km', 'day' => __('24 soat'), 'moons' => '1', 'temp' => '+15 °C'],
+                    'mars' => ['radius' => '3390 km', 'day' => __('24,7 soat'), 'moons' => '2', 'temp' => '−63 °C'],
+                    'jupiter' => ['radius' => '69 911 km', 'day' => __('9,9 soat'), 'moons' => '90+', 'temp' => '−110 °C'],
+                    'saturn' => ['radius' => '58 232 km', 'day' => __('10,7 soat'), 'moons' => '140+', 'temp' => '−140 °C'],
+                    'uranus' => ['radius' => '25 362 km', 'day' => __('17,2 soat'), 'moons' => '27+', 'temp' => '−195 °C'],
+                    'neptune' => ['radius' => '24 622 km', 'day' => __('16,1 soat'), 'moons' => '14+', 'temp' => '−200 °C'],
+                ],
+            ],
+            'theory' => __("Yer guruhi sayyoralari kichik, zich, toshli. Gigantlar katta, gaz va muzdan iborat, tez aylanadi, yo'ldoshi va halqalari ko'p. Yo'ldoshlar soni yangi kashfiyotlar bilan o'zgarib turadi."),
+            'formula' => null,
+            'tasks' => [
+                __('Venera nega Merkuriydan issiqroq?'),
+                __('Yupiter qutblardan nega siqilgan?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function sunStructure(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modelni tanlang'), ['main' => __('Quyosh kesimi')], 'main'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'notes' => ['main' => __("Yadroda har soniyada 600 mln tonna vodorod geliyga aylanadi. Undagi energiya sirtga o'n minglab yillarda yetib chiqadi.")],
+                'parts' => [
+                    'yadro' => [__('Yadro'), __('15 mln °C: termoyadro reaksiyasi.')],
+                    'nur' => [__('Nurlanish zonasi'), __("Energiya foton shaklida sekin o'tadi.")],
+                    'konv' => [__('Konveksiya zonasi'), __("Issiq plazma ko'tarilib, sovug'i tushadi.")],
+                    'foto' => [__('Fotosfera'), __("Ko'rinadigan sirt, 5500 °C. Dog'lar 4000 °C atrofida, shuning uchun qora ko'rinadi.")],
+                    'xromo' => [__('Protuberanes'), __('Magnit maydon ushlab turgan plazma yoyi.')],
+                    'toj' => [__('Toj'), __("1–2 mln °C, to'liq tutilishda ko'rinadi.")],
+                ],
+            ],
+            'theory' => __("Quyosh aktivligi 11 yilda bir takrorlanadi. Chaqnashlar magnit bo'ronlari va qutb yog'dusini keltirib chiqaradi, aloqa va navigatsiyaga xalaqit beradi. Quyoshga himoyasiz qaramang!"),
+            'formula' => '4¹H → ⁴He + E,  E = Δm·c²',
+            'tasks' => [
+                __("Dog' nega qora ko'rinadi?"),
+                __('Quyosh yana qancha yil porlaydi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function galaxyTypes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Galaktika turi'), ['barred' => __("Somon Yo'li: to'siqli spiral"), 'spiral' => __('Andromeda: spiral'), 'elliptic' => __('Elliptik'), 'irregular' => __("Noto'g'ri")], 'barred'),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'notes' => [
+                    'barred' => __("Diametri 100 ming yorug'lik yili atrofida, 100–400 mlrd yulduz. Quyosh markazdan 26 ming yorug'lik yili uzoqda."),
+                    'spiral' => __("2,5 mln yorug'lik yili uzoqda, ko'z bilan ko'rsa bo'ladi."),
+                    'elliptic' => __("Keksa qizil yulduzlar, gaz kam, yangi yulduz deyarli tug'ilmaydi."),
+                    'irregular' => __("Magellan bulutlari kabi: ko'p gaz va yosh ko'k yulduzlar."),
+                ],
+                'parts' => [],
+            ],
+            'theory' => __("Spiral yenglarda gaz va chang ko'p — yulduzlar shu yerda tug'iladi. Galaktikalar to'da va o'ta to'dalarga birlashadi. Xabbl qonuniga ko'ra, uzoq galaktika tezroq uzoqlashadi: koinot kengaymoqda."),
+            'formula' => 'v = H·r',
+            'tasks' => [
+                __("Somon Yo'lini nega yon tomondan yo'l kabi ko'ramiz?"),
+                __("Ko'k va qizil yulduzlarning qaysi biri yoshroq?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function cometsMeteors(): array
+    {
+        return [
+            'controls' => [
+                self::range('shape', __("Orbita cho'ziqligi (ekssentrisitet)"), 0.3, 0.9, 0.05, 0.75),
+                self::range('pace', __('Tezlik'), 0.2, 3, 0.1, 1),
+            ],
+            'readouts' => ['away' => __('Quyoshgacha masofa'), 'speed' => __('Tezligi'), 'tail' => __('Dum uzunligi')],
+            'labels' => [
+                'title' => __("Quyoshga yaqinlashganda dum o'sadi"),
+                'notes' => ['main' => __("Muz bug'lanib, gaz va chang ajraladi. Quyosh shamoli va nur bosimi ularni teskari tomonga suradi.")],
+                'parts' => [],
+                'units' => __('shartli birlik'),
+            ],
+            'theory' => __('Galley kometasi 76 yilda bir qaytadi (oxirgi marta 1986, keyingisi 2061). Asteroidlar asosan Mars va Yupiter orasida. Atmosferada yonsa — meteor, yerga yetsa — meteorit.'),
+            'formula' => 'r = p / (1 + e·cos φ)',
+            'tasks' => [
+                __('Kometa qayerda eng tez harakatlanadi? Kepler qonuni bilan tushuntiring.'),
+                __("Meteor yomg'irlari nega har yili bir vaqtda bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function telescopes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Teleskop turi'), ['refractor' => __('Refraktor (Kepler)'), 'reflector' => __('Reflektor (Nyuton)'), 'radio' => __('Radioteleskop')], 'refractor'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'notes' => [
+                    'refractor' => __("Obyektiv — yig'uvchi linza. Kattalashtirish G = F/f."),
+                    'reflector' => __("Botiq ko'zgu nurni yig'adi, yassi ko'zgu yon tomonga chiqaradi. Rangli xatolik yo'q."),
+                    'radio' => __("Parabola antenna radioto'lqinni fokusdagi qabul qilgichga yig'adi: kunduzi ham, bulutda ham ishlaydi."),
+                ],
+                'parts' => [
+                    'obyektiv' => [__('Obyektiv'), __("Diametri katta bo'lsa, xiraroq yulduzlar ko'rinadi.")],
+                    'okulyar' => [__('Okulyar'), __('Fokusdagi tasvirni kattalashtiradi.')],
+                    'kozgu' => [__("Bosh ko'zgu"), __('Parabola shaklida.')],
+                    'yassi' => [__("Yassi ko'zgu"), __('Nurni 45° da buradi.')],
+                    'qabul' => [__('Qabul qilgich'), __('Fokusda joylashadi.')],
+                ],
+            ],
+            'theory' => __("Teleskopning asosiy vazifasi kattalashtirish emas, yorug'lik yig'ish va mayda detallarni ajratish. “Jeyms Uebb” teleskopi infraqizil nurda kosmosdan kuzatadi. O'zbekistonda Maydanak rasadxonasi ishlaydi."),
+            'formula' => 'G = F / f,  ψ = 1,22·λ / D',
+            'tasks' => [
+                __("F = 1000 mm, f = 25 mm bo'lsa, G nechaga teng?"),
+                __("Nega katta teleskoplar reflektor bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function celestialSphere(): array
+    {
+        return [
+            'controls' => [
+                self::range('lat', __('Geografik kenglik'), 0, 90, 1, 41, '°'),
+                self::range('decl', __("Yulduz og'ishi δ"), -60, 85, 1, 30, '°'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+            ],
+            'readouts' => ['pole' => __('Qutb yulduzi balandligi'), 'top' => __('Yuqori kulminatsiya'), 'kind' => __('Yulduz')],
+            'labels' => [
+                'title' => __('Qutb balandligi = joy kengligi'),
+                'notes' => ['main' => __("Qutb yulduzi balandligini o'lchab, kenglikni topish mumkin: Beruniy va Ulug'bek ham shunday usullardan foydalangan.")],
+                'parts' => [
+                    'qutb' => [__('Olam qutbi'), __('Hamma yulduz shu nuqta atrofida aylanadi.')],
+                    'zenit' => [__('Zenit'), __('Bosh ustidagi nuqta.')],
+                    'ekv' => [__('Osmon ekvatori'), __("Olam o'qiga perpendikulyar katta aylana.")],
+                    'ufq' => [__('Ufq tekisligi'), __('Kuzatuvchi turgan joy.')],
+                ],
+                'kinds' => [__('chiqadi va botadi'), __('botmaydi'), __('chiqmaydi')],
+            ],
+            'theory' => __("Osmon sferasi — yulduzlar go'yo joylashgan xayoliy shar. Yer g'arbdan sharqqa aylangani uchun yulduzlar sharqdan g'arbga harakat qilayotgandek ko'rinadi."),
+            'formula' => 'h = 90° − φ + δ',
+            'tasks' => [
+                __('Toshkentda (φ = 41°) qaysi yulduzlar botmaydi?'),
+                __("Ekvatorda va qutbda yulduz yo'lini solishtiring."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function cosmicVelocities(): array
+    {
+        return [
+            'controls' => [
+                self::range('v', __("Boshlang'ich tezlik, km/s"), 5, 13, 0.1, 7.9),
+                self::button('launch', __('Uchirish')),
+            ],
+            'readouts' => ['kind' => __('Orbita shakli'), 'far' => __('Eng uzoq nuqta'), 'period' => __('Aylanish davri')],
+            'labels' => [
+                'title' => __("Nyuton to'pi"),
+                'notes' => ['main' => __("Juda baland tog'dan gorizontal otilgan jism: atmosferasiz xayoliy tajriba.")],
+                'parts' => [],
+                'fall' => __('Yerga tushadi'),
+                'circle' => __('aylana'),
+                'ellipse' => __('ellips'),
+                'open' => __('qaytmaydi (parabola, giperbola)'),
+                'min' => __('min'),
+                'hour' => __('soat'),
+            ],
+            'theory' => __("Birinchi kosmik tezlik 7,9 km/s — aylana orbita, ikkinchi 11,2 km/s — Yerdan butunlay ketish, uchinchi 16,7 km/s — Quyosh sistemasidan chiqish. Yo'ldoshdagi vaznsizlik — doimiy erkin tushish."),
+            'formula' => 'v₁ = √(gR),  v₂ = v₁·√2',
+            'tasks' => [
+                __("8 dan 11 km/s gacha oshiring: orbita qanday cho'ziladi?"),
+                __("Geostatsionar yo'ldosh nega osmonda qimirlamaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function starDiagram(): array
+    {
+        return [
+            'controls' => [
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'title' => __("Chapda issiq, o'ngda sovuq"),
+                'notes' => ['main' => __("Diagonal bo'ylab bosh ketma-ketlik: yulduz umrining 90 % ini shu yerda o'tkazadi.")],
+                'parts' => [
+                    'quyosh' => [__('Quyosh (G2)'), __('5800 K, yorqinligi 1. Bosh ketma-ketlikda.')],
+                    'sirius' => [__('Sirius A (A1)'), __('9900 K, 25 marta yorqin. Tungi osmonning eng ravshan yulduzi.')],
+                    'rigel' => [__('Rigel (B8)'), __("12 000 K, yuz minglab marta yorqin ko'k o'ta gigant.")],
+                    'betel' => [__('Betelgeyze (M)'), __("3500 K, qizil o'ta gigant: Quyosh o'rnida bo'lsa, Yupiter orbitasiga yaqinlashardi.")],
+                    'aldeb' => [__('Aldebaran (K5)'), __('3900 K, qizil gigant.')],
+                    'proksima' => [__('Proksima (M5)'), __("3000 K, qizil mitti, eng yaqin yulduz: 4,2 yorug'lik yili.")],
+                    'mitti' => [__('Sirius B: oq mitti'), __('25 000 K, lekin Yerdek kichik.')],
+                ],
+                'hot' => '30 000 K',
+                'cold' => '3000 K',
+                'axis' => __('Yorqinlik ↑'),
+            ],
+            'theory' => __("Spektral sinflar: O, B, A, F, G, K, M — ko'kdan qizilgacha. Yorqinlik radius kvadrati va harorat to'rtinchi darajasiga proporsional, shuning uchun sovuq gigant juda yorqin bo'la oladi."),
+            'formula' => 'L = 4πR²·σT⁴',
+            'tasks' => [
+                __("Quyosh 5 mlrd yildan so'ng diagrammada qayerga siljiydi?"),
+                __('Oq mitti issiq, lekin nega xira?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function foucaultPendulum(): array
+    {
+        return [
+            'controls' => [
+                self::range('lat', __('Geografik kenglik'), 0, 90, 1, 41, '°'),
+                self::range('fast', __('Tezlashtirish'), 1, 10, 1, 4),
+            ],
+            'readouts' => ['hour' => __('Bir soatda buriladi'), 'full' => __("To'liq aylanish vaqti"), 'turned' => __('Hozirgi burilish')],
+            'labels' => [
+                'title' => __('Mayatnik emas, pol buriladi!'),
+                'notes' => ['main' => __('Mayatnik tekisligini saqlaydi, uning ostida Yer aylanadi. Kegllar birin-ketin yiqiladi.')],
+                'parts' => [],
+                'hours' => __('soat'),
+                'never' => __('burilmaydi'),
+            ],
+            'theory' => __("Leon Fuko 1851-yilda Parij Panteonida 67 m li simda 28 kg shar osdi. Qutbda tekislik 24 soatda to'liq aylanadi, ekvatorda umuman burilmaydi, Toshkentda taxminan 36 soat kerak."),
+            'formula' => 'ω = 15°·sin φ (1 h)',
+            'tasks' => [
+                __('Ekvatorda nega burilmaydi?'),
+                __('Yer aylanishining yana ikki dalilini ayting.'),
+            ],
+        ];
+    }
 }

@@ -1407,4 +1407,666 @@ trait ChemistryLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function electronOrbitals(): array
+    {
+        return [
+            'controls' => [
+                self::choice('orbital', __('Orbital'), ['1s' => '1s', '2s' => '2s', '2px' => '2pₓ', '2py' => '2pᵧ', '2pz' => '2p𝓏', '3dxy' => '3dₓᵧ', '3dz2' => '3d (z²)'], '2px'),
+                self::button('again', __("Bulutni qayta yig'ish")),
+            ],
+            'readouts' => [
+                'shell' => __("Energetik pog'ona"),
+                'shape' => __('Shakli'),
+                'count' => __("Pog'onachadagi orbitallar soni"),
+                'most' => __("Pog'onachaga sig'adigan elektronlar"),
+                'dots' => __('Qayd etilgan nuqtalar'),
+            ],
+            'labels' => [
+                'shapes' => ['s' => __('Shar'), 'p' => __('Gantel'), 'd' => __("To'rt yaproqli")],
+                'notes' => [
+                    's' => __("s-orbital shar shaklida, yo'nalishi yo'q. 2s da ichki va tashqi bulut orasida elektron deyarli bo'lmaydigan qatlam bor."),
+                    'p' => __("p-orbital ikki pallali gantelga o'xshaydi. Uchta p-orbital o'zaro perpendikulyar: x, y va z o'qlari bo'ylab."),
+                    'd' => __("d-orbitallar uchinchi pog'onadan boshlanadi, ular beshta. Ranglar to'lqin funksiyasining ishorasini bildiradi."),
+                ],
+            ],
+            'theory' => __("Elektronning aniq yo'li yo'q: uni faqat ma'lum joyda uchratish ehtimoli bor. Atomni minglab marta “suratga olsak”, nuqtalar bulut hosil qiladi. Elektron ko'p uchraydigan (taxminan 90%) soha orbital deyiladi. Bitta orbitalga spini qarama-qarshi ikkita elektron sig'adi."),
+            'formula' => 'N = 2n²',
+            'tasks' => [
+                __('2pₓ, 2pᵧ va 2p𝓏 ni solishtiring: ular nimasi bilan farq qiladi?'),
+                __("Uchinchi pog'onaga jami nechta elektron sig'adi?"),
+                __("Nega yadro yaqinida p-orbital nuqtalari yo'q?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function molecularGeometry(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Molekula'), ['becl2' => 'BeCl₂', 'co2' => 'CO₂', 'bf3' => 'BF₃', 'ch4' => 'CH₄', 'nh3' => 'NH₃', 'h2o' => 'H₂O', 'sf6' => 'SF₆'], 'ch4'),
+                self::toggle('names', __("Erkin elektron juftlarni ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['hybrid' => __('Gibridlanish'), 'angle' => __('Valent burchak'), 'shape' => __('Shakli'), 'polar' => __('Molekula qutbliligi')],
+            'labels' => [
+                'facts' => [
+                    'becl2' => ['hybrid' => 'sp', 'angle' => '180°', 'shape' => __('Chiziqli'), 'polar' => __('Qutbsiz')],
+                    'co2' => ['hybrid' => 'sp', 'angle' => '180°', 'shape' => __('Chiziqli'), 'polar' => __('Qutbsiz')],
+                    'bf3' => ['hybrid' => 'sp²', 'angle' => '120°', 'shape' => __('Yassi uchburchak'), 'polar' => __('Qutbsiz')],
+                    'ch4' => ['hybrid' => 'sp³', 'angle' => '109,5°', 'shape' => __('Tetraedr'), 'polar' => __('Qutbsiz')],
+                    'nh3' => ['hybrid' => 'sp³', 'angle' => '107°', 'shape' => __('Uchburchakli piramida'), 'polar' => __('Qutbli')],
+                    'h2o' => ['hybrid' => 'sp³', 'angle' => '104,5°', 'shape' => __('Burchakli'), 'polar' => __('Qutbli')],
+                    'sf6' => ['hybrid' => 'sp³d²', 'angle' => '90°', 'shape' => __('Oktaedr'), 'polar' => __('Qutbsiz')],
+                ],
+                'notes' => [
+                    'becl2' => __("Berilliyda ikkita bog' bor va erkin juft yo'q: ular bir-biridan eng uzoqqa, 180° ga ketadi."),
+                    'co2' => __("Ikkita qo'shbog' qarama-qarshi tomonda: qutbliliklari bir-birini yo'qotadi."),
+                    'bf3' => __("Uchta bog' bir tekislikda 120° dan joylashadi."),
+                    'ch4' => __("To'rtta teng bog' fazoda tetraedr uchlariga yo'naladi."),
+                    'nh3' => __("Bitta erkin juft bog'larni itarib, burchakni 109,5° dan 107° ga kichraytiradi."),
+                    'h2o' => __('Ikkita erkin juft kuchliroq itaradi: burchak 104,5°. Shu sababli suv qutbli va yaxshi erituvchi.'),
+                    'sf6' => __("Oltita bog' oktaedr uchlariga yo'naladi, qo'shni bog'lar orasi 90°."),
+                ],
+            ],
+            'theory' => __("Bog' hosil bo'lishida har xil orbitallar aralashib, bir xil gibrid orbitallarga aylanadi. Bog'lovchi va erkin elektron juftlar bir-birini itaradi va eng uzoq joylashishga intiladi — molekula shakli shundan kelib chiqadi. Erkin juftlar bog'lovchi juftlardan kuchliroq itaradi."),
+            'formula' => null,
+            'tasks' => [
+                __('CH₄, NH₃ va H₂O burchaklarini tartiblang va sababini ayting.'),
+                __("CO₂ da bog'lar qutbli, nega molekula qutbsiz?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function carbonAllotropes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __("Shakl o'zgarishi"), ['diamond' => __('Olmos'), 'graphite' => __('Grafit'), 'graphene' => __('Grafen'), 'fullerene' => __('Fulleren C₆₀'), 'nanotube' => __('Nanotrubka')], 'diamond'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['near' => __("Har bir atomning qo'shnilari"), 'hard' => __('Qattiqligi'), 'current' => __("Tok o'tkazishi"), 'use' => __("Qo'llanishi")],
+            'labels' => [
+                'facts' => [
+                    'diamond' => ['near' => '4', 'hard' => __("Moos bo'yicha 10"), 'current' => __("O'tkazmaydi"), 'use' => __('Kesish, zargarlik')],
+                    'graphite' => ['near' => '3', 'hard' => __("Moos bo'yicha 1–2"), 'current' => __("O'tkazadi"), 'use' => __('Qalam, elektrod')],
+                    'graphene' => ['near' => '3', 'hard' => __("Po'latdan mustahkam"), 'current' => __("Juda yaxshi o'tkazadi"), 'use' => __('Elektronika')],
+                    'fullerene' => ['near' => '3', 'hard' => __('Yumshoq kristall'), 'current' => __("Yarimo'tkazgich"), 'use' => __('Tibbiyot, quyosh elementlari')],
+                    'nanotube' => ['near' => '3', 'hard' => __('Juda mustahkam'), 'current' => __("Tuzilishiga bog'liq"), 'use' => __('Kompozit materiallar')],
+                ],
+                'notes' => [
+                    'diamond' => __("Har bir atom to'rtta qo'shnisi bilan mustahkam kovalent bog'langan: butun kristall bitta ulkan molekula."),
+                    'graphite' => __("Qatlam ichida bog'lar kuchli, qatlamlar orasida esa kuchsiz. Qalam yozganda qatlamlar ko'chib qoladi."),
+                    'graphene' => __("Grafitning bitta atom qalinligidagi qatlami. 2010-yilda uni o'rganganlarga Nobel mukofoti berilgan."),
+                    'fullerene' => __("60 atomdan iborat “futbol to'pi”: 12 ta beshburchak va 20 ta oltiburchak."),
+                    'nanotube' => __("Naychaga o'ralgan grafen qatlami, diametri bir necha nanometr."),
+                ],
+            ],
+            'theory' => __("Bitta elementning bir nechta oddiy modda hosil qilishi allotropiya deyiladi. Uglerod shakl o'zgarishlarida atomlar bir xil, farq faqat ularning bog'lanish tartibida. Hammasi yonganda bir xil modda — CO₂ hosil bo'ladi."),
+            'formula' => 'C + O₂ → CO₂',
+            'tasks' => [
+                __('Olmos nega qattiq, grafit nega yumshoq?'),
+                __("Grafit nega tokni o'tkazadi, olmos esa yo'q?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function isomerism(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Izomeriya turi'), ['chain' => __('Uglerod zanjiri'), 'position' => __("Guruh o'rni"), 'group' => __('Funksional guruh'), 'cistrans' => __('Sis-trans'), 'optical' => __('Optik')], 'chain'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formula'), 'boil' => __('Qaynash harorati')],
+            'labels' => [
+                'facts' => [
+                    'chain' => ['formula' => 'C₄H₁₀', 'boil' => '−0,5 °C / −11,7 °C'],
+                    'position' => ['formula' => 'C₃H₈O', 'boil' => '97 °C / 82 °C'],
+                    'group' => ['formula' => 'C₂H₆O', 'boil' => '78 °C / −24 °C'],
+                    'cistrans' => ['formula' => 'C₄H₈', 'boil' => '3,7 °C / 0,9 °C'],
+                    'optical' => ['formula' => 'C₃H₆O₃', 'boil' => __('Bir xil')],
+                ],
+                'names' => [
+                    'chain' => [__('Butan'), __('Izobutan')],
+                    'position' => [__('Propanol-1'), __('Propanol-2')],
+                    'group' => [__('Etanol'), __('Dimetil efir')],
+                    'cistrans' => [__('Sis-buten-2'), __('Trans-buten-2')],
+                    'optical' => [__('Sut kislota'), __("Ko'zgudagi aksi")],
+                ],
+                'notes' => [
+                    'chain' => __("Zanjir to'g'ri yoki tarmoqlangan. Tarmoqlangan molekulalar bir-biriga zich yopishmaydi, shuning uchun pastroq haroratda qaynaydi."),
+                    'position' => __('Zanjir bir xil, lekin OH guruhi boshqa uglerodda turadi.'),
+                    'group' => __('Bir xil atomlardan spirt ham, efir ham tuziladi: xossalari butunlay boshqa.'),
+                    'cistrans' => __("Qo'shbog' atrofida aylanish yo'q: metil guruhlari bir tomonda (sis) yoki qarama-qarshi tomonda (trans) qotib qoladi."),
+                    'optical' => __("To'rt xil guruhli uglerod ikki xil joylashadi: o'ng va chap qo'l kabi, ularni ustma-ust qo'yib bo'lmaydi."),
+                ],
+            ],
+            'theory' => __("Izomerlar — molekulyar formulasi bir xil, lekin tuzilishi va xossalari turlicha moddalar. Organik moddalar soni millionlab bo'lishining asosiy sabablaridan biri shu."),
+            'formula' => null,
+            'tasks' => [
+                __("C₅H₁₂ ning nechta izomeri bor? Tuzib ko'ring."),
+                __('Etanol suyuqlik, dimetil efir esa gaz. Sababi nimada?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function benzene(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), ['benzene' => __('Benzol'), 'toluene' => __('Toluol'), 'phenol' => __('Fenol'), 'aniline' => __('Anilin')], 'benzene'),
+                self::choice('view', __('Tasvir turi'), ['cloud' => __('Elektron buluti'), 'kekule' => __('Kekule formulasi')], 'cloud'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Formulasi'), 'bond' => __("C–C bog' uzunligi"), 'use' => __('Ishlatilishi')],
+            'labels' => [
+                'bonds' => ['cloud' => __('Hammasi 0,140 nm'), 'kekule' => __('0,134 / 0,154 nm (kutilgan)')],
+                'facts' => [
+                    'benzene' => ['formula' => 'C₆H₆', 'use' => __('Plastmassa, tola')],
+                    'toluene' => ['formula' => 'C₆H₅CH₃', 'use' => __("Erituvchi, bo'yoq")],
+                    'phenol' => ['formula' => 'C₆H₅OH', 'use' => __('Smola, dori')],
+                    'aniline' => ['formula' => 'C₆H₅NH₂', 'use' => __("Bo'yoq, dori")],
+                ],
+                'notes' => [
+                    'benzene' => __("Oltita p-elektron alohida qo'shbog'larda emas, halqaning ustida va ostida umumiy bulut hosil qiladi."),
+                    'toluene' => __("Bitta vodorod o'rnida metil guruhi: halqa reaksiyaga osonroq kirishadi."),
+                    'phenol' => __("OH guruhi halqaga bog'langan. Fenol kuchsiz kislota xossasiga ega va zaharli."),
+                    'aniline' => __('Aminoguruhli hosila, kuchsiz asos. Zinin uni nitrobenzoldan olgan.'),
+                ],
+            ],
+            'theory' => __("Benzolda bir va qo'shbog'lar navbatlashsa, bog' uzunliklari har xil bo'lar edi. Tajriba esa oltita bog' ham bir xil ekanini ko'rsatadi. Umumiy pi-bulut halqani barqaror qiladi, shuning uchun benzol ko'proq o'rin olish reaksiyasiga kirishadi."),
+            'formula' => 'C₆H₆ + Br₂ → C₆H₅Br + HBr',
+            'tasks' => [
+                __("Ikki ko'rinishni almashtirib, bog' uzunligini solishtiring."),
+                __('Benzol nega bromli suvni oddiy sharoitda rangsizlantirmaydi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function proteinStructure(): array
+    {
+        return [
+            'controls' => [
+                self::choice('level', __('Tuzilish darajasi'), [1 => __('Birlamchi'), 2 => __('Ikkilamchi'), 3 => __('Uchlamchi'), 4 => __("To'rtlamchi")], '1'),
+                self::choice('fold', __('Taxlanish turi'), ['helix' => __('α-spiral'), 'sheet' => __('β-qatlam')], 'helix'),
+                self::button('next', __('Keyingi daraja')),
+            ],
+            'readouts' => ['bond' => __("Ushlab turuvchi bog'lar"), 'example' => __('Misol')],
+            'labels' => [
+                'facts' => [
+                    1 => [__("Peptid bog'"), __('Insulin: 51 ta aminokislota')],
+                    2 => [__("Vodorod bog'lar"), __('Soch keratini, ipak')],
+                    3 => [__("Disulfid, ion va gidrofob bog'lar"), __('Mioglobin')],
+                    4 => [__("Zanjirlar orasidagi bog'lar"), __('Gemoglobin: 4 ta zanjir')],
+                ],
+                'notes' => [
+                    1 => __("Aminokislotalar peptid bog' bilan ketma-ket ulangan. Ularning tartibi DNK da yozilgan."),
+                    2 => __("Zanjir spiralga o'raladi yoki buklangan qatlam hosil qiladi. “Taxlanish turi”ni almashtirib ko'ring."),
+                    3 => __("Spirallar ixcham sharchaga taxlanadi. Oqsil shu shaklda o'z vazifasini bajaradi."),
+                    4 => __('Bir nechta zanjir birlashib, bitta ishchi molekula hosil qiladi.'),
+                ],
+            ],
+            'theory' => __("Oqsillar 20 xil aminokislotadan tuziladi. Qizdirish, kislota yoki og'ir metall tuzlari ta'sirida zanjir yoyilib ketadi — bu denaturatsiya. Birlamchi tuzilish saqlanib qoladi, lekin oqsil ishlamay qo'yadi: pishgan tuxum buning misoli."),
+            'formula' => 'H₂N–CHR–COOH',
+            'tasks' => [
+                __("Qaysi darajada zanjir uzunligi o'zgarmay, shakli o'zgaradi?"),
+                __("Denaturatsiyada qaysi bog'lar saqlanib qoladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function moleAvogadro(): array
+    {
+        return [
+            'controls' => [
+                self::choice('substance', __('Modda'), [
+                    'h2o' => __('Suv'),
+                    'fe' => __('Temir'),
+                    'al' => __('Alyuminiy'),
+                    'nacl' => __('Osh tuzi'),
+                    's' => __('Oltingugurt'),
+                    'sugar' => __('Shakar'),
+                    'o2' => __('Kislorod (gaz)'),
+                    'co2' => __('Karbonat angidrid'),
+                ], 'h2o'),
+                self::range('amount', __('Modda miqdori'), 0.5, 5, 0.5, 1, __('mol')),
+            ],
+            'readouts' => ['molar' => __('Molyar massa'), 'mass' => __('Massa'), 'volume' => __('Hajm'), 'count' => __('Molekulalar (formula birliklar)'), 'atoms' => __('Atomlar soni')],
+            'labels' => [
+                'litre' => __('1 litr (10 × 10 × 10 cm)'),
+                'solid' => __("Zarrachalar soni bir xil, lekin massasi va hajmi har xil: atomlarning og'irligi va o'lchami turlicha."),
+                'gas' => __('Normal sharoitda (0 °C, 101,3 kPa) istalgan gazning 1 moli 22,4 l joy egallaydi.'),
+            ],
+            'theory' => __("Mol — 6,02·10²³ ta zarracha bor modda miqdori. Bu son Avogadro soni deyiladi. Uni moddaning molyar massasi (g/mol) bog'laydi: molyar massa son jihatdan nisbiy molekulyar massaga teng."),
+            'formula' => 'n = m / M = N / Nₐ = V / 22,4',
+            'tasks' => [
+                __('1 mol suv bilan 1 mol shakar hajmini solishtiring.'),
+                __('Kislorod va CO₂ hajmi nega bir xil, massasi esa har xil?'),
+                __('90 g suvda necha mol bor?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function ammoniaSynthesis(): array
+    {
+        return [
+            'controls' => [
+                self::range('temperature', __('Harorat'), 250, 650, 10, 450, '°C'),
+                self::range('pressure', __('Bosim'), 1, 60, 1, 30, __('MPa')),
+                self::toggle('catalyst', __('Temir katalizator'), true),
+                self::button('restart', __('Qaytadan boshlash')),
+            ],
+            'readouts' => ['now' => __('Hozirgi NH₃ ulushi'), 'equilibrium' => __('Muvozanatdagi NH₃ ulushi'), 'speed' => __('Reaksiya tezligi')],
+            'labels' => [
+                'title' => 'N₂ + 3H₂ ⇌ 2NH₃ + Q',
+                'speeds' => ['low' => __('Juda sekin'), 'middle' => __("O'rtacha sur'at"), 'high' => __('Tez')],
+                'notes' => [
+                    'bare' => __("Katalizatorsiz reaksiya deyarli ketmaydi: azotning uch karra bog'i juda mustahkam. Muvozanat ulushi esa o'zgarmaydi."),
+                    'poor' => __('Tez, lekin unum past: reaksiya issiqlik chiqaradi, qizdirish muvozanatni chapga suradi.'),
+                    'slow' => __('Unum yuqori, ammo reaksiya sekin: zavod uchun foydasiz.'),
+                    'good' => __('Yaxshi murosa: 400–500 °C, 15–30 MPa va katalizator.'),
+                ],
+            ],
+            'theory' => __("4 hajm gazdan 2 hajm gaz hosil bo'ladi, shuning uchun yuqori bosim ammiak tomonga suradi (Le Shatelye tamoyili). Sanoatda reaksiyaga kirmagan gaz qaytadan reaktorga yuboriladi. Olingan ammiakdan o'g'it tayyorlanadi: Navoiy va Chirchiqdagi zavodlar shunday ishlaydi."),
+            'formula' => 'N₂ + 3H₂ ⇌ 2NH₃',
+            'tasks' => [
+                __("Haroratni 300 °C ga tushiring: unum va tezlik qanday o'zgaradi?"),
+                __("Katalizatorni o'chirib-yoqing: muvozanat ulushi o'zgaradimi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function alkanes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'methane' => __('Metan'),
+                    'ethane' => __('Etan'),
+                    'propane' => __('Propan'),
+                    'butane' => __('n-butan'),
+                    'iso' => __('Izobutan'),
+                    'hexane' => __('n-geksan'),
+                    'cycloprop' => __('Siklopropan'),
+                    'cyclohex' => __('Siklogeksan'),
+                ], 'methane'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'methane' => __('Tabiiy gazning asosi. Tetraedr, burchak 109,5°.'),
+                    'ethane' => __("C–C oddiy bog' atrofida erkin aylanadi."),
+                    'propane' => __('Butan bilan birga suyultirilgan gaz.'),
+                    'butane' => __("Zanjir zigzag bo'ladi, chunki burchak 109,5°."),
+                    'iso' => __('2-metilpropan: n-butan izomeri, formulasi bir xil.'),
+                    'hexane' => __('Benzin tarkibidagi suyuqlik, erituvchi.'),
+                    'cycloprop' => __('Burchak 60° ga siqilgan, shuning uchun halqa oson ochiladi.'),
+                    'cyclohex' => __('Halqa tekis emas, “kreslo” shaklida.'),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("Alkanlarda faqat oddiy bog'lar bor. Qo'shni a'zolar CH₂ guruhiga farq qiladi — gomologik qator. Asosiy reaksiyalari: yonish va radikal o'rin olish."),
+            'formula' => 'CₙH₂ₙ₊₂,  CₙH₂ₙ',
+            'tasks' => [
+                __('Pentanning nechta izomeri bor?'),
+                __('Alkan va sikloalkan formulasini solishtiring.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function alkenesAlkynes(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'ethene' => __('Etilen'),
+                    'propene' => __('Propen'),
+                    'butene' => __('Buten-2 (trans)'),
+                    'butadiene' => __('Butadiyen-1,3'),
+                    'isoprene' => __('Izopren'),
+                    'ethyne' => __('Atsetilen'),
+                    'propyne' => __('Propin'),
+                ], 'ethene'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'ethene' => __('Tekis molekula, 120°. Polietilen xomashyosi.'),
+                    'propene' => __('Polipropilen olinadi.'),
+                    'butene' => __("Qo'shbog' aylanmaydi, shuning uchun sis va trans izomer bor."),
+                    'butadiene' => __('Sintetik kauchuk monomeri.'),
+                    'isoprene' => __("Tabiiy kauchuk bo'lagi."),
+                    'ethyne' => __('Chiziqli, 180°. Alangasi 3000 °C dan issiq — payvandlash.'),
+                    'propyne' => __("Uchbog'li uglerod sp-gibridlangan."),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("π-bog' kuchsizroq bo'lgani uchun birikish reaksiyasi boradi: brom suvi va kaliy permanganat rangsizlanadi. Shu orqali to'yinmagan birikma aniqlanadi."),
+            'formula' => 'CₙH₂ₙ,  CₙH₂ₙ₋₂',
+            'tasks' => [
+                __('sp³, sp², sp uglerodga bittadan misol toping.'),
+                __("Markovnikov qoidasini propen va HBr da qo'llang."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function alcoholsPhenols(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'methanol' => __('Metanol'),
+                    'ethanol' => __('Etanol'),
+                    'propanol' => __('Propanol-2'),
+                    'glycol' => __('Etilenglikol'),
+                    'glycerol' => __('Glitserin'),
+                    'phenol' => __('Fenol'),
+                ], 'methanol'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'methanol' => __("Juda zaharli: ozginasi ko'r qiladi. Ichimlik emas!"),
+                    'ethanol' => __('Dezinfeksiya va erituvchi; organizmga zararli.'),
+                    'propanol' => __('Antiseptik salfetkalar tarkibida.'),
+                    'glycol' => __('Antifriz, zaharli.'),
+                    'glycerol' => __("Uch atomli spirt: kosmetika, dori. Cu(OH)₂ bilan ko'k eritma beradi."),
+                    'phenol' => __('−OH bevosita benzol halqasida, kuchsiz kislota. FeCl₃ bilan binafsha rang.'),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("−OH guruhlari orasida vodorod bog' hosil bo'ladi, shuning uchun spirtlar o'xshash massali alkandan ancha yuqori haroratda qaynaydi va suvda eriydi."),
+            'formula' => 'CₙH₂ₙ₊₁OH',
+            'tasks' => [
+                __('Etanol va dimetil efir izomermi?'),
+                __('Glitserinni etanoldan qanday ajratasiz?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function aldehydesKetones(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), ['methanal' => __('Formaldegid'), 'ethanal' => __('Atsetaldegid'), 'propanal' => __('Propanal'), 'acetone' => __('Atseton'), 'benzal' => __('Benzaldegid')], 'methanal'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'methanal' => __("40 % li eritmasi — formalin. O'tkir hidli, zaharli."),
+                    'ethanal' => __("Etanol oksidlanganda hosil bo'ladi."),
+                    'propanal' => __('Atseton bilan izomer.'),
+                    'acetone' => __('Eng oddiy keton, lak eritadi.'),
+                    'benzal' => __('Achchiq bodom hidi.'),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("Aldegidda C=O guruhi zanjir oxirida va H bilan bog'langan, ketonda ikki uglerod orasida. Aldegid oson oksidlanadi: kumush ko'zgu reaksiyasini beradi, keton esa bermaydi."),
+            'formula' => 'R–CHO,  R–CO–R′',
+            'tasks' => [
+                __("“Kumush ko'zgu” tajribasida nima oksidlanadi?"),
+                __('Propanal va atsetonni qanday farqlaysiz?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function carboxylicAcids(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'formic' => __('Chumoli kislota'),
+                    'acetic' => __('Sirka kislota'),
+                    'oxalic' => __('Shovul kislota'),
+                    'lactic' => __('Sut kislota'),
+                    'citric' => __('Limon kislota'),
+                    'benzoic' => __('Benzoy kislota'),
+                    'stearic' => __('Stearin kislota'),
+                ], 'formic'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'formic' => __("Chumoli va qichitqi o'tda bor."),
+                    'acetic' => __('6–9 % li eritmasi — sirka.'),
+                    'oxalic' => __('Ikki asosli, shovulda bor.'),
+                    'lactic' => __('Qatiqda va charchagan muskulda.'),
+                    'citric' => __('Uch asosli, sitrus mevalarda.'),
+                    'benzoic' => __('Konservant (tuzi E211).'),
+                    'stearic' => __("Yog' kislotasi: sovun va sham."),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("−COOH guruhida H kation bo'lib ajraladi, shuning uchun kislotalar metall, asos va tuz bilan ta'sirlashadi. Zanjir uzaygan sari eruvchanlik kamayadi."),
+            'formula' => 'R–COOH ⇄ R–COO⁻ + H⁺',
+            'tasks' => [
+                __('Sirka va soda reaksiyasida qaysi gaz chiqadi?'),
+                __('Shovul kislota nega ikki asosli?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function estersFats(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), ['ether' => __('Dietil efir'), 'ethylac' => __('Etilatsetat'), 'isoam' => __('Izoamilatsetat'), 'fat' => __("Yog' (tributirin)"), 'soap' => __('Natriy atsetat')], 'ether'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'ether' => __('Oddiy efir, birinchi narkoz vositasi.'),
+                    'ethylac' => __('Murakkab efir: kislota + spirt. Meva hidli erituvchi.'),
+                    'isoam' => __('Banan va nok hidi.'),
+                    'fat' => __("Glitserin va uch kislota qoldig'i. Sariyog'da oz miqdorda bor."),
+                    'soap' => __("Yog' ishqor bilan parchalansa, kislota tuzi — sovun hosil bo'ladi; bu eng oddiy misol."),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("Kislota va spirt sulfat kislota ishtirokida murakkab efir va suv beradi (eterifikatsiya); reaksiya qaytar. Qattiq yog'da to'yingan, moyda to'yinmagan kislota ko'p."),
+            'formula' => 'R–COOH + R′–OH ⇄ R–COO–R′ + H₂O',
+            'tasks' => [
+                __('Moyni margaringa qanday aylantiradilar?'),
+                __('Etilatsetat qaysi kislota va spirtdan olinadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function carbohydrates(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), ['chain' => __('Glukoza (ochiq zanjir)'), 'ring' => __('Glukoza (halqa)'), 'fruct' => __('Fruktoza'), 'ribose' => __('Riboza'), 'sucrose' => __('Saxaroza')], 'chain'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'chain' => __('Aldegidospirt: beshta −OH va bitta −CHO.'),
+                    'ring' => __("Eritmada asosan olti a'zoli halqa."),
+                    'fruct' => __('Glukoza izomeri, asal va mevada, eng shirin tabiiy shakar.'),
+                    'ribose' => __('RNK tarkibidagi pentoza.'),
+                    'sucrose' => __('Glukoza + fruktoza: oddiy shakar.'),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("Monosaxaridlar gidrolizlanmaydi, disaxarid ikkita, polisaxarid (kraxmal, sellyuloza) minglab monosaxaridga parchalanadi. Kraxmal yod bilan ko'karadi. Model atomlar bog'lanishini ko'rsatadi, stereoizomerlarni ajratmaydi."),
+            'formula' => 'C₆H₁₂O₆,  C₁₂H₂₂O₁₁',
+            'tasks' => [
+                __("Nega glukoza “kumush ko'zgu” beradi, saxaroza esa yo'q?"),
+                __("Nonni uzoq chaynasangiz nega shirin bo'ladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function aminesAminoAcids(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'methylamine' => __('Metilamin'),
+                    'aniline' => __('Anilin'),
+                    'nitro' => __('Nitrobenzol'),
+                    'glycine' => __('Glitsin'),
+                    'alanine' => __('Alanin'),
+                    'cysteine' => __('Sistein'),
+                    'dipeptide' => __('Glitsil-glitsin'),
+                ], 'methylamine'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'methylamine' => __('Ammiakdan kuchliroq asos, baliq hidi.'),
+                    'aniline' => __("Bo'yoqlar xomashyosi, zaharli."),
+                    'nitro' => __('Zinin reaksiyasida anilinga qaytariladi.'),
+                    'glycine' => __('Eng oddiy aminokislota.'),
+                    'alanine' => __('Yon guruhi −CH₃.'),
+                    'cysteine' => __('Oltingugurtli: soch va tirnoqda.'),
+                    'dipeptide' => __("Ikki aminokislota peptid bog' −CO–NH− bilan ulangan."),
+                ],
+                'formulas' => [],
+            ],
+            'theory' => __("Aminokislotada ham −NH₂ (asos), ham −COOH (kislota) bor: ular amfoter. Bir-biri bilan peptid bog' orqali ulanib, oqsil hosil qiladi."),
+            'formula' => 'H₂N–CHR–COOH',
+            'tasks' => [
+                __("Dipeptid hosil bo'lganda qaysi modda ajraladi?"),
+                __('Anilin nega ammiakdan kuchsiz asos?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function nitrogenCompounds(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    'n2' => __('Azot'),
+                    'nh3' => __('Ammiak (−3)'),
+                    'n2h4' => __('Gidrazin (−2)'),
+                    'hno2' => __('Nitrit kislota (+3)'),
+                    'hno3' => __('Nitrat kislota (+5)'),
+                    'n2o5' => __('Azot (V) oksid'),
+                ], 'n2'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    'n2' => __("Uchbog' juda mustahkam, shuning uchun inert. Havoning 78 % i."),
+                    'nh3' => __("Piramida, o'tkir hid, o'g'it xomashyosi."),
+                    'n2h4' => __("Raketa yoqilg'isi."),
+                    'hno2' => __('Faqat eritmada mavjud.'),
+                    'hno3' => __('Kuchli oksidlovchi. Mis bilan vodorod emas, azot oksidi chiqaradi.'),
+                    'n2o5' => __('Suv bilan nitrat kislota beradi.'),
+                ],
+                'formulas' => ['nh3' => 'NH₃', 'n2h4' => 'N₂H₄', 'hno2' => 'HNO₂', 'hno3' => 'HNO₃', 'n2o5' => 'N₂O₅'],
+            ],
+            'theory' => __("Azot aylanishi: chaqmoq va tugunak bakteriyalar havodagi azotni bog'laydi, o'simlik uni oqsilga aylantiradi. Sanoatda: N₂ → NH₃ → NO → NO₂ → HNO₃."),
+            'formula' => '4NO₂ + O₂ + 2H₂O → 4HNO₃',
+            'tasks' => [
+                __('Nitrat kislota suyultirilganda Cu bilan qanday gaz beradi?'),
+                __("Ortiqcha nitratli o'g'it nega xavfli?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function sulfurPhosphorus(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Modda'), [
+                    's8' => __('Oltingugurt S₈'),
+                    'h2s' => __('Vodorod sulfid'),
+                    'so2' => __('Oltingugurt (IV) oksid'),
+                    'so3' => __('Oltingugurt (VI) oksid'),
+                    'h2so4' => __('Sulfat kislota'),
+                    'p4' => __('Oq fosfor P₄'),
+                    'h3po4' => __('Fosfat kislota'),
+                ], 's8'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['formula' => __('Molekulyar formulasi'), 'mass' => __('Molyar massasi')],
+            'labels' => [
+                'notes' => [
+                    's8' => __('Sakkiz atomli “toj”.'),
+                    'h2s' => __("Palag'da tuxum hidi, zaharli gaz."),
+                    'so2' => __("Kislotali yomg'ir sababchisi."),
+                    'so3' => __('Suv bilan sulfat kislota beradi.'),
+                    'h2so4' => __('Kislotani suvga quying, aksincha emas!'),
+                    'p4' => __('Tetraedr, juda faol va zaharli. Qizil fosfor esa polimer.'),
+                    'h3po4' => __("Uch asosli; superfosfat o'g'iti va ichimliklarda."),
+                ],
+                'formulas' => ['so2' => 'SO₂', 'so3' => 'SO₃', 'h2so4' => 'H₂SO₄', 'h3po4' => 'H₃PO₄'],
+            ],
+            'theory' => __('Sulfat kislota sanoatda uch bosqichda olinadi: FeS₂ yoqiladi → SO₂ katalizator V₂O₅ da SO₃ ga oksidlanadi → SO₃ konsentrlangan kislotaga yuttiriladi.'),
+            'formula' => '2SO₂ + O₂ ⇄ 2SO₃,  SO₃ + H₂O → H₂SO₄',
+            'tasks' => [
+                __('SO₃ nega bevosita suvga yuttirilmaydi?'),
+                __('S va P ning yuqori oksidlanish darajasini toping.'),
+            ],
+        ];
+    }
 }

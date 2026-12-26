@@ -7,7 +7,7 @@
     $module = $asset('js/interactive/labs/'.$topic->value.'.js');
     $three = asset('vendor/three-0.180.0/three.module.min.js');
     $realism = $asset('js/interactive/realism.js');
-    $kit = $topic->science()->usesModelKit() ? $asset('js/interactive/kit3d.js') : null;
+    $kit = $topic->usesModelKit() ? $asset('js/interactive/kit3d.js') : null;
     $photos = collect($topic->photos())->mapWithKeys(fn (string $name): array => [$name => $asset('js/interactive/media/'.$name.'.webp')]);
     $credit = $topic->photoCredit();
     $preloads = array_filter([$module, ...($topic->is3d() ? [$three, asset('vendor/three-0.180.0/three.core.min.js'), $realism, $kit] : [])]);

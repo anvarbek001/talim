@@ -1641,4 +1641,821 @@ trait GeographyLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function moonPhases(): array
+    {
+        return [
+            'controls' => [
+                self::range('day', __('Oy kuni'), 0, 29.5, 0.1, 3),
+                self::toggle('auto', __("O'zi aylansin"), true),
+                self::button('next', __('Keyingi faza')),
+            ],
+            'readouts' => ['phase' => __('Faza'), 'lit' => __('Yoritilgan qismi'), 'age' => __('Yangi oydan beri, kun')],
+            'labels' => [
+                'seen' => __("Yerdan ko'rinishi"),
+                'phases' => [
+                    [__('Yangi oy'), __("Oy Yer bilan Quyosh orasida: bizga qorong'i tomoni qaragan.")],
+                    [__("O'sayotgan o'roq"), __("Kechqurun g'arbda ko'rinadi, o'ng tomoni yorug'.")],
+                    [__('Birinchi chorak'), __("Diskning o'ng yarmi yoritilgan.")],
+                    [__("To'lishayotgan oy"), __("Yarmidan ko'pi yoritilgan.")],
+                    [__("To'lin oy"), __("Yer Oy bilan Quyosh orasida: butun disk yorug', u tun bo'yi ko'rinadi.")],
+                    [__('Kamayayotgan oy'), __("O'ng tomoni qoraya boshlaydi.")],
+                    [__('Oxirgi chorak'), __("Chap yarmi yorug', tongga yaqin ko'rinadi.")],
+                    [__("Kamayayotgan o'roq"), __("Tong oldidan sharqda ingichka o'roq.")],
+                ],
+            ],
+            'theory' => __("Oy o'zi nur sochmaydi, Quyosh nurini qaytaradi. Uning yarmi doim yoritilgan, biz esa shu yarmining turli qismini ko'ramiz. Fazalar 29,5 kunda takrorlanadi — qamariy oy shunga asoslangan. Yer soyasining fazalarga aloqasi yo'q."),
+            'formula' => null,
+            'tasks' => [
+                __("To'lin oyda Quyosh, Yer va Oy qanday joylashadi?"),
+                __('Bugun osmondagi Oy qaysi fazada? Modelda toping.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function eclipses(): array
+    {
+        return [
+            'controls' => [
+                self::range('angle', __("Oyning orbitadagi o'rni"), 0, 359, 1, 0, '°'),
+                self::toggle('tilt', __("Orbita og'ishi (kattalashtirilgan)"), false),
+                self::toggle('auto', __("O'zi aylansin"), false),
+                self::button('jump', __('Quyosh / Oy tutilishi')),
+            ],
+            'readouts' => ['state' => __('Hodisa'), 'phase' => __('Oy fazasi'), 'angle' => __('Burchak')],
+            'labels' => [
+                'sizes' => __("O'lcham va masofalar shartli"),
+                'moons' => ['new' => __('Yangi oy'), 'first' => __('Birinchi chorak'), 'full' => __("To'lin oy"), 'last' => __('Oxirgi chorak')],
+                'states' => [
+                    'solar' => [__('Quyosh tutilishi'), __("Oy soyasi Yerga tushdi. To'liq tutilish faqat kichik dog' ichida ko'rinadi va 7,5 daqiqadan oshmaydi. Quyoshga maxsus filtrsiz qaramang!")],
+                    'partial' => [__('Qisman Quyosh tutilishi'), __("Yerga faqat yarim soya tushadi: Quyoshning bir qismi to'siladi.")],
+                    'new' => [__("Tutilish yo'q: yangi oy"), __("Oy soyasi Yerning yonidan o'tib ketdi.")],
+                    'lunar' => [__('Oy tutilishi'), __("Oy Yer soyasida. Atmosferada singan qizil nurlar uni qizg'ish qiladi. Uni butun tungi yarimshar ko'radi.")],
+                    'penumbra' => [__('Yarim soyali tutilish'), __('Oy biroz xiralashadi, xolos.')],
+                    'full' => [__("Tutilish yo'q: to'lin oy"), __("Oy Yer soyasining tepasidan yoki pastidan o'tdi.")],
+                    'none' => [__("Tutilish yo'q"), __('Quyosh, Yer va Oy bir chiziqda emas.')],
+                ],
+            ],
+            'theory' => __("Tutilish Quyosh, Yer va Oy bir chiziqqa tushganda bo'ladi. Oy orbitasi Yer orbitasiga taxminan 5° og'gan, shuning uchun ko'p oylarda soya yonidan o'tib ketadi. Oy Quyoshdan 400 marta kichik, lekin 400 marta yaqin — osmonda ular teng ko'rinadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Orbita og'ishini yoqib, 0° va 180° ni tekshiring."),
+                __("Quyosh tutilishini nega kam odam ko'radi, Oy tutilishini esa ko'p?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function landforms(): array
+    {
+        return [
+            'controls' => [
+                self::choice('form', __('Relyef shakli'), [
+                    'mountain' => __("Tog'lar"),
+                    'hill' => __('Qir-adir'),
+                    'plain' => __('Tekislik'),
+                    'plateau' => __('Plato'),
+                    'valley' => __('Vodiy'),
+                    'canyon' => __('Kanyon'),
+                    'basin' => __("Botiq (cho'kma)"),
+                ], 'mountain'),
+                self::toggle('contours', __("Gorizontallarni ko'rsatish"), true),
+                self::range('lines', __('Gorizontallar soni'), 4, 20, 1, 12),
+            ],
+            'readouts' => ['height' => __('Mutlaq balandlik'), 'relative' => __('Nisbiy balandlik'), 'step' => __('Gorizontallar orasi')],
+            'labels' => [
+                'notes' => [
+                    'mountain' => __("Yonbag'ri tik, cho'qqisi o'tkir. O'zbekistonda Hisor, Chatqol, Zarafshon tizmalari bor."),
+                    'hill' => __("Nisbiy balandligi 200 m dan kichik, yonbag'irlari yotiq."),
+                    'plain' => __("Gorizontallar siyrak: balandlik deyarli o'zgarmaydi. Mirzacho'l va Qarshi cho'li shunday."),
+                    'plateau' => __('Usti tekis, chetlari tik. Ustyurt platosi va uning chinklari — yorqin misol.'),
+                    'valley' => __("Daryo yuvgan cho'ziq pastlik. Chirchiq vodiysi shunday hosil bo'lgan."),
+                    'canyon' => __('Tik zinapoyasimon devorlar: qattiq va yumshoq qatlamlar har xil yemiriladi.'),
+                    'basin' => __("Tubi atrofidan past. Mingbuloq botig'i dengiz sathidan 12 m past."),
+                ],
+            ],
+            'theory' => __("Gorizontal — balandligi bir xil nuqtalarni tutashtiruvchi chiziq. Chiziqlar zich bo'lsa, qiyalik tik; siyrak bo'lsa, yotiq. Ichki kuchlar relyefni ko'taradi, suv, shamol va muz esa uni yemiradi."),
+            'formula' => null,
+            'tasks' => [
+                __("Sahnani tepadan ko'ring: tog' va botiq gorizontallari nimasi bilan farq qiladi?"),
+                __('Toqqa chiqish uchun qaysi tomon qulay? Chiziqlarga qarab ayting.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function mapProjections(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Proyeksiya'), ['mercator' => __('Merkator'), 'cylinder' => __('Teng oraliqli silindrik'), 'conic' => __('Konussimon'), 'azimuthal' => __('Azimutal (qutbiy)')], 'mercator'),
+                self::range('open', __('Yoyish'), 0, 100, 1, 0, '%'),
+                self::toggle('circles', __('Buzilish doiralari'), true),
+                self::button('toggle', __('Globus / xarita')),
+            ],
+            'readouts' => ['best' => __('Eng mos'), 'keeps' => __('Nimani saqlaydi'), 'area' => __('60° kenglikda yuza kattalashishi')],
+            'labels' => [
+                'best' => [
+                    'mercator' => __('Dengiz va onlayn xaritalar'),
+                    'cylinder' => __('Oddiy dunyo xaritalari'),
+                    'conic' => __("O'rta kengliklar: O'zbekiston"),
+                    'azimuthal' => __('Qutb hududlari'),
+                ],
+                'keeps' => [
+                    'mercator' => __('Burchak va shakl'),
+                    'cylinder' => __("Meridian bo'ylab masofa"),
+                    'conic' => __('Asosiy parallel yaqinida masofa'),
+                    'azimuthal' => __('Qutbdan masofa'),
+                ],
+                'notes' => [
+                    'mercator' => __("Grenlandiya Afrikadek ko'rinadi, aslida u 14 marta kichik. Doiralar qutbga tomon kattalashadi."),
+                    'cylinder' => __("Kenglik va uzunlik teng katakchalar hosil qiladi, qutb atrofida shakllar cho'ziladi."),
+                    'conic' => __("Sirt konusga tushirilib yoyiladi. Mamlakat xaritalari ko'pincha shunday tuziladi."),
+                    'azimuthal' => __("Tekislik qutbga tegib turadi. Janubiy qutb butun chet aylanaga cho'zilib ketadi."),
+                ],
+            ],
+            'theory' => __("Shar sirtini yirtmasdan yoki cho'zmasdan tekislikka yoyib bo'lmaydi, shuning uchun har qanday xaritada xato bor: burchak, yuza yoki masofa buziladi. Qizil doiralar globusda bir xil; xaritada ularning shakli buzilishni ko'rsatadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Qaysi proyeksiyada qizil doiralar doira bo'lib qoladi?"),
+                __('Toshkentdan Nyu-Yorkka samolyot nega xaritada egri uchadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function heatZones(): array
+    {
+        return [
+            'controls' => [
+                self::range('latitude', __('Kenglik'), -90, 90, 1, 41, '°'),
+                self::choice('season', __('Sana'), ['march' => __('21-mart'), 'june' => __('22-iyun'), 'september' => __('23-sentabr'), 'december' => __('22-dekabr')], 'june'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+            ],
+            'readouts' => ['zone' => __('Mintaqa'), 'height' => __('Tushdagi Quyosh balandligi'), 'power' => __('Issiqlik miqdori (nisbiy)'), 'day' => __('Kun uzunligi')],
+            'labels' => [
+                'hours' => __('soat'),
+                'zones' => ['hot' => __('Issiq mintaqa'), 'mild' => __("Mo'tadil mintaqa"), 'cold' => __('Sovuq mintaqa')],
+                'notes' => [
+                    'hot' => __('Tropiklar orasida Quyosh yiliga ikki marta (chegarada bir marta) tik tepaga keladi.'),
+                    'mild' => __("Quyosh hech qachon tik tepaga kelmaydi, to'rt fasl aniq ajraladi. O'zbekiston shu yerda: 37–45° shimoliy kenglik."),
+                    'cold' => __('Qutb doirasidan narida yozda Quyosh botmaydi, qishda esa chiqmaydi.'),
+                ],
+            ],
+            'theory' => __("Nur tik tushsa, issiqlik kichik yuzaga to'planadi; qiya tushsa, katta yuzaga yoyiladi. Yer o'qi 23,5° og'gani uchun tik nurlar yil davomida tropiklar orasida ko'chib yuradi. Mintaqa chegaralari tropiklar va qutb doiralaridir."),
+            'formula' => 'h = 90° − |φ − δ|',
+            'tasks' => [
+                __('Toshkent (41°) uchun yozgi va qishki balandlikni solishtiring.'),
+                __('22-dekabrda 70° kenglikda kun qancha davom etadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function oceanFloor(): array
+    {
+        return [
+            'controls' => [
+                self::range('place', __("Kema o'rni"), 9.5, 94, 0.5, 14, '%'),
+                self::toggle('auto', __("O'zi suzsin"), true),
+            ],
+            'readouts' => ['zone' => __('Tub qismi'), 'depth' => __('Chuqurlik'), 'echo' => __('Tovush qaytish vaqti'), 'pressure' => __('Bosim')],
+            'labels' => [
+                'zones' => [
+                    'land' => [__('Materik'), __("Quruqlik va qirg'oq.")],
+                    'shelf' => [__('Shelf'), __("Materikning suv ostidagi davomi, 200 m gacha. Baliq, neft va gaz ko'p.")],
+                    'slope' => [__("Materik yonbag'ri"), __('Tub keskin pastga tushadi.')],
+                    'bed' => [__('Okean tubi'), __("4–6 km chuqurlikdagi keng tekisliklar, qorong'i va sovuq.")],
+                    'volcano' => [__('Vulqon oroli'), __("Suv ostidan ko'tarilgan vulqon; Gavayi orollari shunday paydo bo'lgan.")],
+                    'ridge' => [__("O'rta okean tizmasi"), __("Plitalar ajraladigan joy: magma chiqib, yangi okean po'sti hosil bo'ladi.")],
+                    'trench' => [__("Cho'kma (jilg'a)"), __("Bir plita ikkinchisi ostiga kiradi. Eng chuquri — Mariana cho'kmasi, taxminan 11 km.")],
+                    'arc' => [__('Orollar yoyi'), __("Cho'kma yonidagi vulqonli orollar, masalan, Yaponiya.")],
+                ],
+            ],
+            'theory' => __("Okean tubini exolot bilan o'rganishadi: kema tovush yuboradi, u tubdan qaytadi. Suvda tovush sekundiga taxminan 1500 m bosib o'tadi. Har 10 m chuqurlikda bosim 1 atmosferaga ortadi. Vertikal masshtab kattalashtirilgan."),
+            'formula' => 'h = v · t / 2',
+            'tasks' => [
+                __('Exolot signali 4 sekundda qaytdi. Chuqurlik qancha?'),
+                __("Nega eng chuqur joylar okean o'rtasida emas, chetida?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function glaciers(): array
+    {
+        return [
+            'controls' => [
+                self::range('warming', __("Harorat o'zgarishi"), -2, 4, 0.5, 0, '°C'),
+                self::toggle('names', __("Nomlarini ko'rsatish"), true),
+                self::toggle('spin', __('Sekin aylantirish'), false),
+            ],
+            'readouts' => ['line' => __("Qor chizig'i"), 'length' => __('Muzlik uzunligi (hozirgiga nisbatan)'), 'state' => __('Muzlik holati')],
+            'labels' => [
+                'title' => __("Tog' muzligi"),
+                'states' => ['grow' => __("O'smoqda"), 'still' => __('Muvozanatda'), 'shrink' => __('Chekinmoqda')],
+                'notes' => [
+                    'grow' => __("Qor erishdan ko'proq to'planadi: muzlik pastga siljiydi."),
+                    'still' => __("To'planish va erish teng. Muz to'xtamay oqadi, lekin uchi joyida turadi."),
+                    'shrink' => __("Erish ustun: muzlik qisqaradi, daryo avval to'ladi, keyinchalik esa suvsiz qolishi mumkin."),
+                ],
+                'parts' => [
+                    'feed' => [__("To'yinish mintaqasi"), __('Qor yillar davomida zichlashib, firn va muzga aylanadi.')],
+                    'melt' => [__('Erish mintaqasi'), __("Muz bu yerda yetib kelgandan ko'ra tezroq eriydi, yoriqlar ko'p.")],
+                    'moraine' => [__('Morena'), __('Muz olib kelgan tosh va qum uyumlari.')],
+                    'river' => [__('Muzlik daryosi'), __("Amudaryo va Zarafshon yozda shunday suv bilan to'yinadi.")],
+                ],
+            ],
+            'theory' => __("Muzlik — o'z og'irligi ostida sekin oqadigan muz massasi: yiliga bir necha metrdan yuzlab metrgacha. U chuchuk suvning asosiy zaxirasi. Keyingi o'n yilliklarda Markaziy Osiyo muzliklari sezilarli qisqardi. Model chamalab ko'rsatadi."),
+            'formula' => null,
+            'tasks' => [
+                __("Haroratni +2 °C qiling: qor chizig'i necha metrga ko'tarildi?"),
+                __("Muzliklar kamaysa, O'zbekiston qishloq xo'jaligiga qanday ta'sir qiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function mineralDeposits(): array
+    {
+        return [
+            'controls' => [
+                self::choice('site', __('Kon turi'), ['oil' => __('Neft va gaz'), 'coal' => __("Ko'mir"), 'ore' => __('Oltin rudasi')], 'oil'),
+                self::range('depth', __("Burg'ilash chuqurligi"), 0, 3500, 10, 800, 'm'),
+            ],
+            'readouts' => ['site' => __('Kon'), 'depth' => __('Chuqurlik'), 'rock' => __("Burg'i turgan qatlam"), 'heat' => __('Harorat')],
+            'labels' => [
+                'layers' => [
+                    'sand' => [__('Qum va tuproq'), __('Yuqori yosh qatlam.')],
+                    'lime' => [__('Ohaktosh'), __("Dengiz jonivorlari chig'anoqlaridan hosil bo'lgan.")],
+                    'clay' => [__('Gil'), __("Suv, neft va gazni o'tkazmaydi: konni yopib turadi.")],
+                    'gas' => [__('Tabiiy gaz'), __("Eng yengil bo'lgani uchun tepada yig'iladi. O'zbekistonda Gazli, Sho'rtan konlari mashhur.")],
+                    'oil' => [__('Neft'), __("Ko'l bo'lib emas, tog' jinsi g'ovaklarida shimilib yotadi.")],
+                    'water' => [__('Suvli qatlam'), __("Sho'r suv neftni pastdan itaradi.")],
+                    'granite' => [__('Granit'), __('Magma chuqurlikda sekin qotgan.')],
+                    'coal' => [__("Ko'mir"), __("Botqoqlikdagi qadimgi o'simliklar qoldig'i. Angren va Sharg'un konlari shunday.")],
+                    'ore' => [__('Oltinli tomir'), __('Qaynoq eritmalar yoriqlarda qotgan. Muruntov — dunyodagi eng yirik oltin konlaridan biri.')],
+                ],
+            ],
+            'theory' => __("Foydali qazilma turi joyning geologik tarixiga bog'liq: neft, gaz va ko'mir cho'kindi jinslarda, rudalar ko'pincha magma bilan bog'liq joylarda uchraydi. Bukilgan qatlam (antiklinal) neft-gaz uchun tuzoq bo'ladi. Har 100 m da harorat taxminan 3 °C ga ortadi."),
+            'formula' => null,
+            'tasks' => [
+                __('Gaz, neft va suv nega aynan shu tartibda joylashgan?'),
+                __("Qaysi chuqurlikda birinchi ko'mir qatlami uchraydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function africaNature(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'kilim' => __('Kilimanjaro'),
+                    'sahara' => __('Sahroyi Kabir'),
+                    'nile' => __('Nil'),
+                    'congo' => __('Kongo havzasi'),
+                    'victoria' => __("Viktoriya ko'li"),
+                    'tangan' => __('Tanganika'),
+                    'falls' => __('Viktoriya sharsharasi'),
+                    'namib' => __('Namib'),
+                    'atlas' => __("Atlas tog'lari"),
+                ], 'kilim'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'kilim' => [__('Kilimanjaro'), __("Eng baland cho'qqi — 5895 m, so'ngan vulqon. Ekvator yaqinida bo'lsa ham tepasida muz bor.")],
+                    'sahara' => [__('Sahroyi Kabir'), __("Dunyodagi eng katta issiq cho'l: 9 mln km² dan ortiq.")],
+                    'nile' => [__('Nil'), __("Uzunligi 6650 km, O'rta yer dengiziga quyiladi.")],
+                    'congo' => [__('Kongo havzasi'), __("Nam ekvatorial o'rmon, Amazonkadan keyin ikkinchi suvli daryo.")],
+                    'victoria' => [__("Viktoriya ko'li"), __("Afrikaning eng katta ko'li.")],
+                    'tangan' => [__('Tanganika'), __("Yer yorig'ida joylashgan, chuqurligi 1470 m.")],
+                    'falls' => [__('Viktoriya sharsharasi'), __('Zambezi daryosida, balandligi 108 m gacha.')],
+                    'namib' => [__('Namib'), __("Sovuq Bengela oqimi sababli qirg'oq bo'yida cho'l.")],
+                    'atlas' => [__("Atlas tog'lari"), __("Shimoli-g'arbdagi yosh burmali tog'lar.")],
+                ],
+            ],
+            'theory' => __("Afrika — ikkinchi yirik materik (30,3 mln km²). Ekvator uni deyarli o'rtasidan kesib o'tadi, shuning uchun iqlim mintaqalari shimol va janubda takrorlanadi. Relyefi asosan yassi tog'lik."),
+            'formula' => null,
+            'tasks' => [
+                __('Nima uchun iqlim mintaqalari takrorlanadi?'),
+                __("Namib va Sahroyi Kabir paydo bo'lish sabablarini solishtiring."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function australiaOceania(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'uluru' => __('Uluru'),
+                    'kos' => __('Kostyushko'),
+                    'reef' => __("Katta to'siq rifi"),
+                    'eyre' => __("Eyr ko'li"),
+                    'victoria' => __("Viktoriya cho'li"),
+                    'canberra' => __('Kanberra'),
+                    'guinea' => __('Yangi Gvineya'),
+                    'zealand' => __('Yangi Zelandiya'),
+                    'fiji' => __('Fiji'),
+                ], 'uluru'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'uluru' => [__('Uluru'), __('348 m balandlikdagi ulkan qizil qumtosh qoya.')],
+                    'kos' => [__('Kostyushko'), __("Materikning eng baland cho'qqisi — 2228 m.")],
+                    'reef' => [__("Katta to'siq rifi"), __("2300 km ga cho'zilgan marjon rifi, suv isishidan zarar ko'rmoqda.")],
+                    'eyre' => [__("Eyr ko'li"), __("Sho'r ko'l, dengiz sathidan 15 m past — materikning eng past joyi.")],
+                    'victoria' => [__("Viktoriya cho'li"), __("Materikning katta qismi cho'l va chala cho'l.")],
+                    'canberra' => [__('Kanberra'), __('Avstraliya poytaxti; eng katta shaharlar — Sidney va Melburn.')],
+                    'guinea' => [__('Yangi Gvineya'), __('Dunyodagi ikkinchi yirik orol.')],
+                    'zealand' => [__('Yangi Zelandiya'), __("Tog', geyzer va muzliklar; Kuk cho'qqisi 3724 m.")],
+                    'fiji' => [__('Fiji'), __('Melaneziya orollari: vulqon va marjon orollari.')],
+                ],
+            ],
+            'theory' => __("Avstraliya boshqa materiklardan erta ajralgani uchun kenguru, koala, o'rdakburun kabi endemiklar saqlangan. Okeaniya uch qismga bo'linadi: Melaneziya, Mikroneziya, Polineziya."),
+            'formula' => null,
+            'tasks' => [
+                __('Materikning ichki qismi nega quruq?'),
+                __('Marjon orol vulqon oroldan qanday farq qiladi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function southAmericaNature(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'aconc' => __('Akonkagua'),
+                    'amazon' => __('Amazonka'),
+                    'atacama' => __('Atakama'),
+                    'titicaca' => __('Titikaka'),
+                    'angel' => __('Anxel sharsharasi'),
+                    'brazil' => __("Braziliya yassitog'ligi"),
+                    'pampa' => __('Pampa'),
+                    'patag' => __('Patagoniya'),
+                ], 'aconc'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'aconc' => [__('Akonkagua'), __("6961 m — Janubiy va G'arbiy yarimsharning eng baland nuqtasi.")],
+                    'amazon' => [__('Amazonka'), __('Eng sersuv daryo, uzunligi 6400 km dan ortiq.')],
+                    'atacama' => [__('Atakama'), __("Eng quruq cho'llardan biri: sovuq Peru oqimi yomg'irni to'sadi.")],
+                    'titicaca' => [__('Titikaka'), __("3812 m balandlikdagi eng katta tog' ko'li.")],
+                    'angel' => [__('Anxel sharsharasi'), __('979 m — dunyodagi eng baland sharshara.')],
+                    'brazil' => [__("Braziliya yassitog'ligi"), __('Temir va marganes rudalariga boy, savannalar bilan qoplangan.')],
+                    'pampa' => [__('Pampa'), __("Unumdor dasht: chorvachilik va g'alla.")],
+                    'patag' => [__('Patagoniya'), __("And soyasidagi quruq, shamolli yassitog'lik.")],
+                ],
+            ],
+            'theory' => __("And — quruqlikdagi eng uzun tog' tizmasi (7000 km dan ortiq): Naska plitasi materik ostiga cho'kadi. Ekvatordan sharqda Amazoniya o'rmonlari — yerdagi eng katta yomg'ir o'rmoni."),
+            'formula' => null,
+            'tasks' => [
+                __("And tog'larida nega vulqon va zilzila ko'p?"),
+                __("O'rmon kesilishi iqlimga qanday ta'sir qiladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function northAmericaNature(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'denali' => __('Denali'),
+                    'death' => __('Ajal vodiysi'),
+                    'canyon' => __('Katta Kanyon'),
+                    'lakes' => __("Buyuk ko'llar"),
+                    'miss' => __('Missisipi'),
+                    'niagara' => __('Niagara'),
+                    'yellow' => __('Yelloustoun'),
+                    'mexico' => __('Mexiko'),
+                ], 'denali'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'denali' => [__('Denali'), __("6190 m — materikning eng baland cho'qqisi.")],
+                    'death' => [__('Ajal vodiysi'), __('Dengiz sathidan 86 m past; 1913-yilda 56,7 °C qayd etilgan.')],
+                    'canyon' => [__('Katta Kanyon'), __("Kolorado daryosi 1800 m chuqurlikda o'ygan.")],
+                    'lakes' => [__("Buyuk ko'llar"), __("Beshta ko'l — dunyo chuchuk yer usti suvining taxminan 1/5 qismi.")],
+                    'miss' => [__('Missisipi'), __('Missuri bilan birga 6000 km ga yaqin.')],
+                    'niagara' => [__('Niagara'), __("Eri va Ontario ko'llari orasidagi sharshara.")],
+                    'yellow' => [__('Yelloustoun'), __("Dunyodagi birinchi milliy bog' (1872), geyzerlar.")],
+                    'mexico' => [__('Mexiko'), __("Vulqonlar bilan o'ralgan baland tog'lik shahri.")],
+                ],
+            ],
+            'theory' => __("G'arbda yosh Kordilyera, sharqda qadimgi Appalachi, o'rtada tekisliklar. To'siq yo'qligi uchun Arktika sovug'i va Meksika qo'ltig'i issig'i to'qnashib, tornado hosil qiladi."),
+            'formula' => null,
+            'tasks' => [
+                __("Tornado nega aynan markaziy tekisliklarda ko'p?"),
+                __("Buyuk ko'llar qanday paydo bo'lgan?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function eurasiaNature(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'everest' => __('Jomolungma (Everest)'),
+                    'dead' => __("O'lik dengiz"),
+                    'baikal' => __('Baykal'),
+                    'caspian' => __('Kaspiy'),
+                    'yangtze' => __('Yanszi'),
+                    'oymyakon' => __('Oymyakon'),
+                    'tibet' => __('Tibet'),
+                    'gobi' => __('Gobi'),
+                    'ural' => __('Ural'),
+                    'alps' => __("Alp tog'lari"),
+                ], 'everest'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'everest' => [__('Jomolungma (Everest)'), __("8849 m — Yerdagi eng baland cho'qqi.")],
+                    'dead' => [__("O'lik dengiz"), __("Qirg'og'i dengiz sathidan 430 m past — quruqlikdagi eng past joy.")],
+                    'baikal' => [__('Baykal'), __("1642 m — eng chuqur ko'l.")],
+                    'caspian' => [__('Kaspiy'), __("Maydoni bo'yicha eng katta ko'l.")],
+                    'yangtze' => [__('Yanszi'), __('6300 km — materikning eng uzun daryosi.')],
+                    'oymyakon' => [__('Oymyakon'), __('Shimoliy yarimshardagi sovuqlik qutbi: −67,7 °C.')],
+                    'tibet' => [__('Tibet'), __("Eng baland yassitog'lik, o'rtacha 4500 m.")],
+                    'gobi' => [__('Gobi'), __("Qishi sovuq qumli-toshloq cho'l.")],
+                    'ural' => [__('Ural'), __("Yevropa va Osiyo chegarasidagi qadimgi tog'lar.")],
+                    'alps' => [__("Alp tog'lari"), __('Monblan — 4800 m dan ortiq.')],
+                ],
+            ],
+            'theory' => __('Yevrosiyo quruqlikning uchdan birini egallaydi (taxminan 54 mln km²). Unda barcha iqlim mintaqalari va tabiat zonalari bor.'),
+            'formula' => null,
+            'tasks' => [
+                __("Himolay nega hozir ham ko'tarilmoqda?"),
+                __('Oymyakon nega Shimoliy qutbdan sovuqroq?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function antarcticaPole(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'pole' => __('Janubiy qutb'),
+                    'vostok' => __('Vostok stansiyasi'),
+                    'erebus' => __('Erebus'),
+                    'vinson' => __('Vinson'),
+                    'penins' => __('Antarktika yarimoroli'),
+                    'bell' => __('Lazarev va Bellinsgauzen'),
+                ], 'pole'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'pole' => [__('Janubiy qutb'), __('1911-yil 14-dekabrda Rual Amundsen birinchi yetib bordi; Robert Skott bir oydan keyin.')],
+                    'vostok' => [__('Vostok stansiyasi'), __("1983-yil 21-iyulda −89,2 °C o'lchangan. Muz ostida katta ko'l bor.")],
+                    'erebus' => [__('Erebus'), __('Dunyodagi eng janubiy faol vulqon, 3794 m.')],
+                    'vinson' => [__('Vinson'), __("Materikning eng baland cho'qqisi — 4892 m.")],
+                    'penins' => [__('Antarktika yarimoroli'), __("Eng iliq qismi: pingvin koloniyalari va ko'p stansiyalar.")],
+                    'bell' => [__('Lazarev va Bellinsgauzen'), __("1820-yil yanvarda rus ekspeditsiyasi materik qirg'og'iga yetdi.")],
+                ],
+            ],
+            'theory' => __("Antarktida — eng baland, eng sovuq va eng shamolli materik. Uni qoplagan muz o'rtacha 2 km qalinlikda va dunyo chuchuk suvining taxminan 70 % ini saqlaydi. 1959-yilgi shartnomaga ko'ra, bu yerda faqat tinch ilmiy ish olib boriladi."),
+            'formula' => null,
+            'tasks' => [
+                __("Hamma muz erisa, dengiz sathi nima bo'ladi?"),
+                __('Antarktida nega Arktikadan sovuqroq?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function worldOceans(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'pacific' => __('Tinch okean'),
+                    'mariana' => __("Mariana cho'kmasi"),
+                    'atlantic' => __('Atlantika okeani'),
+                    'indian' => __('Hind okeani'),
+                    'arctic' => __('Shimoliy Muz okeani'),
+                    'drake' => __("Dreyk bo'g'ozi"),
+                    'red' => __('Qizil dengiz'),
+                    'panama' => __('Panama kanali'),
+                ], 'pacific'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'pacific' => [__('Tinch okean'), __('Eng katta va eng chuqur; okean suvining yarmi shu yerda.')],
+                    'mariana' => [__("Mariana cho'kmasi"), __('Taxminan 10 990 m — eng chuqur nuqta.')],
+                    'atlantic' => [__('Atlantika okeani'), __("O'rtasida suv osti tizmasi, yiliga 2–3 cm kengayadi.")],
+                    'indian' => [__('Hind okeani'), __("Shimolida musson yo'nalishi yiliga ikki marta o'zgaradi.")],
+                    'arctic' => [__('Shimoliy Muz okeani'), __('Eng kichik va eng sayoz okean.')],
+                    'drake' => [__("Dreyk bo'g'ozi"), __("Eng keng bo'g'oz (taxminan 820–1100 km).")],
+                    'red' => [__('Qizil dengiz'), __("Eng sho'r dengizlardan: 41 ‰ gacha.")],
+                    'panama' => [__('Panama kanali'), __("1914-yildan Atlantika va Tinch okeanni bog'laydi.")],
+                ],
+            ],
+            'theory' => __("Dunyo okeani Yer yuzining 71 % ini qoplaydi. O'rtacha sho'rligi 35 ‰ — 1 kg suvda 35 g tuz. Janubiy okean ko'pincha beshinchi okean deb ajratiladi."),
+            'formula' => null,
+            'tasks' => [
+                __("Qizil dengiz nega sho'r, Boltiq esa chuchukroq?"),
+                __('Okean boyliklarini uch guruhga ajrating.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function centralAsiaStates(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'uz' => __("Toshkent — O'zbekiston"),
+                    'kz' => __("Ostona — Qozog'iston"),
+                    'kg' => __("Bishkek — Qirg'iziston"),
+                    'tj' => __('Dushanbe — Tojikiston'),
+                    'tm' => __('Ashxobod — Turkmaniston'),
+                    'issyk' => __("Issiqko'l"),
+                    'somoni' => __("Ismoil Somoniy cho'qqisi"),
+                ], 'uz'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'uz' => [__("Toshkent — O'zbekiston"), __("Mintaqadagi eng ko'p aholi: 37 mln dan ortiq. Paxta, oltin, gaz, avtomobilsozlik.")],
+                    'kz' => [__("Ostona — Qozog'iston"), __("Maydoni bo'yicha dunyoda 9-o'rin; neft, uran, bug'doy.")],
+                    'kg' => [__("Bishkek — Qirg'iziston"), __("Hududining 90 % dan ortig'i 1500 m dan baland; oltin, gidroenergiya, chorvachilik.")],
+                    'tj' => [__('Dushanbe — Tojikiston'), __("93 % tog'; alyuminiy va gidroenergetika (Norak, Rog'un).")],
+                    'tm' => [__('Ashxobod — Turkmaniston'), __("Gaz zaxirasi bo'yicha dunyoda 4-o'rinda; Qoraqum cho'li.")],
+                    'issyk' => [__("Issiqko'l"), __("Qishda muzlamaydigan tog' ko'li, chuqurligi 668 m.")],
+                    'somoni' => [__("Ismoil Somoniy cho'qqisi"), __("7495 m — mintaqaning eng baland cho'qqilaridan.")],
+                ],
+            ],
+            'theory' => __("Besh davlat dengizga chiqish yo'liga ega emas, asosiy masala — transport yo'laklari va umumiy suv: Amudaryo va Sirdaryo tog'lardan boshlanib, tekislik davlatlarini sug'oradi."),
+            'formula' => null,
+            'tasks' => [
+                __('Yuqori va quyi oqim davlatlarining manfaati nimada farq qiladi?'),
+                __('Har davlat uchun bitta eksport tovarini ayting.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function uzbekEconomicRegions(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'tosh' => __('Toshkent rayoni'),
+                    'mirza' => __("Mirzacho'l rayoni"),
+                    'farg' => __("Farg'ona rayoni"),
+                    'zar' => __('Zarafshon rayoni'),
+                    'jan' => __('Janubiy rayon'),
+                    'quyi' => __('Quyi Amudaryo rayoni'),
+                ], 'tosh'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'tosh' => [__('Toshkent rayoni'), __('Toshkent shahri va viloyati: mashinasozlik, metallurgiya (Olmaliq, Bekobod), energetika.')],
+                    'mirza' => [__("Mirzacho'l rayoni"), __("Sirdaryo va Jizzax: paxta, g'alla, poliz; Sirdaryo IES.")],
+                    'farg' => [__("Farg'ona rayoni"), __("Andijon, Farg'ona, Namangan: eng zich aholi, avtomobil, kimyo, to'qimachilik, ipak.")],
+                    'zar' => [__('Zarafshon rayoni'), __('Samarqand, Buxoro, Navoiy: oltin, gaz, kimyo, turizm.')],
+                    'jan' => [__('Janubiy rayon'), __("Qashqadaryo va Surxondaryo: gaz (Muborak, Sho'rtan), paxta, subtropik mevalar.")],
+                    'quyi' => [__('Quyi Amudaryo rayoni'), __("Xorazm va Qoraqalpog'iston: sholi, paxta, soda (Qo'ng'irot), Ustyurt gazi.")],
+                ],
+            ],
+            'theory' => __("Iqtisodiy rayon — tabiiy sharoit, aholi va ixtisoslashuvi bilan ajralib turadigan hudud. Ixtisoslashuv tarmog'i mahsulotini boshqa rayonlarga ham beradi."),
+            'formula' => null,
+            'tasks' => [
+                __("O'z viloyatingiz qaysi rayonda va nimaga ixtisoslashgan?"),
+                __("Farg'ona vodiysida nega aholi zich?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function europeStates(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'de' => __('Berlin — Germaniya'),
+                    'fr' => __('Parij — Fransiya'),
+                    'gb' => __('London — Buyuk Britaniya'),
+                    'it' => __('Rim — Italiya'),
+                    'es' => __('Madrid — Ispaniya'),
+                    'pl' => __('Varshava — Polsha'),
+                    'no' => __('Oslo — Norvegiya'),
+                    'ru' => __('Moskva — Rossiya'),
+                    'be' => __('Bryussel'),
+                ], 'de'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'de' => [__('Berlin — Germaniya'), __('Yevropaning eng katta iqtisodiyoti: avtomobil, mashina, kimyo.')],
+                    'fr' => [__('Parij — Fransiya'), __('Elektrning katta qismi AES dan; aviatsiya, vino, turizm.')],
+                    'gb' => [__('London — Buyuk Britaniya'), __('Jahon moliya markazi; 2020-yilda Yevropa Ittifoqidan chiqdi.')],
+                    'it' => [__('Rim — Italiya'), __('Shimoli sanoatli, janubi agrar; moda va turizm.')],
+                    'es' => [__('Madrid — Ispaniya'), __('Zaytun, sitrus mevalar va turizm.')],
+                    'pl' => [__('Varshava — Polsha'), __("Sharqiy Yevropada tez o'sayotgan sanoat.")],
+                    'no' => [__('Oslo — Norvegiya'), __('Shimoliy dengiz nefti va GES.')],
+                    'ru' => [__('Moskva — Rossiya'), __("Maydoni bo'yicha dunyoda birinchi; neft, gaz, metall.")],
+                    'be' => [__('Bryussel'), __('Yevropa Ittifoqi va NATO shtab-kvartirasi.')],
+                ],
+            ],
+            'theory' => __("Yevropada 40 dan ortiq davlat bor, 27 tasi Yevropa Ittifoqiga kiradi. Aholi qarimoqda, shaharliklar ulushi yuqori, xizmat ko'rsatish yetakchi."),
+            'formula' => null,
+            'tasks' => [
+                __('Qaysi davlat monarxiya, qaysisi respublika?'),
+                __('Shengen hududi nima?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function asiaStates(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'cn' => __('Pekin — Xitoy'),
+                    'jp' => __('Tokio — Yaponiya'),
+                    'kr' => __('Seul — Koreya Respublikasi'),
+                    'in' => __('Dehli — Hindiston'),
+                    'tr' => __('Anqara — Turkiya'),
+                    'sa' => __('Ar-Riyod — Saudiya Arabistoni'),
+                    'ae' => __('Abu-Dabi — BAA'),
+                    'sg' => __('Singapur'),
+                    'ir' => __('Tehron — Eron'),
+                ], 'cn'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'cn' => [__('Pekin — Xitoy'), __('Jahon sanoatida birinchi; aholisi 1,4 mlrd.')],
+                    'jp' => [__('Tokio — Yaponiya'), __('Xomashyosi kam, texnologiyasi kuchli: avtomobil, robot.')],
+                    'kr' => [__('Seul — Koreya Respublikasi'), __('Elektronika, kemasozlik, avtomobil.')],
+                    'in' => [__('Dehli — Hindiston'), __("2023-yildan aholisi eng ko'p davlat; dasturlash va dori.")],
+                    'tr' => [__('Anqara — Turkiya'), __("Ikki qit'ada; to'qimachilik, qurilish, turizm.")],
+                    'sa' => [__('Ar-Riyod — Saudiya Arabistoni'), __("Neft eksporti bo'yicha yetakchi.")],
+                    'ae' => [__('Abu-Dabi — BAA'), __("Neftdan savdo, turizm va aviatsiyaga o'tmoqda.")],
+                    'sg' => [__('Singapur'), __('Dunyodagi eng yirik portlardan biri.')],
+                    'ir' => [__('Tehron — Eron'), __("Neft va gaz zaxirasiga boy, tog'li mamlakat.")],
+                ],
+            ],
+            'theory' => __("Osiyoda Yer aholisining taxminan 60 % i yashaydi. Rivojlanish turlicha: yuqori texnologiyali Yaponiya va Koreya, neftga tayangan Fors qo'ltig'i, tez o'sayotgan Xitoy va Hindiston."),
+            'formula' => null,
+            'tasks' => [
+                __('Yaponiya xomashyosiz qanday rivojlandi?'),
+                __("Xitoyda sanoat nega sharqiy qirg'oqda?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function americaAfricaStates(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'us' => __('Vashington — AQSh'),
+                    'ca' => __('Ottava — Kanada'),
+                    'mx' => __('Mexiko — Meksika'),
+                    'br' => __('Brazilia — Braziliya'),
+                    'ar' => __('Buenos-Ayres — Argentina'),
+                    'za' => __('Pretoriya — JAR'),
+                    'ng' => __('Abuja — Nigeriya'),
+                    'eg' => __('Qohira — Misr'),
+                ], 'us'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'us' => [__('Vashington — AQSh'), __("Eng katta nominal iqtisodiyot; 50 shtat; texnologiya, aviatsiya, qishloq xo'jaligi.")],
+                    'ca' => [__('Ottava — Kanada'), __("Maydoni bo'yicha ikkinchi; yog'och, bug'doy, neft.")],
+                    'mx' => [__('Mexiko — Meksika'), __("Avtomobil yig'ish, kumush, neft.")],
+                    'br' => [__('Brazilia — Braziliya'), __("Qahva, soya va temir rudasi bo'yicha yetakchi.")],
+                    'ar' => [__('Buenos-Ayres — Argentina'), __("Go'sht va g'alla eksporti.")],
+                    'za' => [__('Pretoriya — JAR'), __('Oltin, platina, olmos; uchta poytaxt.')],
+                    'ng' => [__('Abuja — Nigeriya'), __("Afrikaning eng ko'p aholili davlati, neft.")],
+                    'eg' => [__('Qohira — Misr'), __('Suvaysh kanali, Nil vodiysi, turizm.')],
+                ],
+            ],
+            'theory' => __("Shimoliy Amerika — yuqori rivojlangan, Lotin Amerikasi va Afrikaning ko'p davlatlari esa xomashyo eksportiga bog'liq. Mustamlaka davridan qolgan transport yo'llari kondan portga qaratilgan."),
+            'formula' => null,
+            'tasks' => [
+                __('AQSh sanoat kamarini xaritadan toping.'),
+                __('Xomashyoga qaramlik nega xavfli?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function unescoUzbekistan(): array
+    {
+        return [
+            'controls' => [
+                self::choice('place', __('Joy'), [
+                    'xiva' => __("Xiva: Ichan qal'a"),
+                    'buxoro' => __('Buxoro'),
+                    'shahri' => __('Shahrisabz'),
+                    'samar' => __('Samarqand'),
+                    'chotqol' => __("Chotqol qo'riqxonasi"),
+                    'zomin' => __('Zomin'),
+                    'savitskiy' => __('Nukus: Savitskiy muzeyi'),
+                    'moynoq' => __("Mo'ynoq"),
+                ], 'xiva'),
+                self::button('next', __('Keyingi joy')),
+            ],
+            'readouts' => [],
+            'labels' => [
+                'places' => [
+                    'xiva' => [__("Xiva: Ichan qal'a"), __("UNESCO ro'yxatiga birinchi kirgan (1990).")],
+                    'buxoro' => [__('Buxoro'), __('Tarixiy markaz — 1993-yildan.')],
+                    'shahri' => [__('Shahrisabz'), __("Oqsaroy: 2000-yildan ro'yxatda.")],
+                    'samar' => [__('Samarqand'), __('“Madaniyatlar chorrahasi” — 2001-yil.')],
+                    'chotqol' => [__("Chotqol qo'riqxonasi"), __("G'arbiy Tyanshan — tabiiy meros (2016): qor qoploni, yong'oqzorlar.")],
+                    'zomin' => [__('Zomin'), __("Archazorlar va toza havo: tog' turizmi.")],
+                    'savitskiy' => [__('Nukus: Savitskiy muzeyi'), __("“Cho'ldagi Luvr” — avangard san'at to'plami.")],
+                    'moynoq' => [__("Mo'ynoq"), __('Kemalar qabristoni: Orol fojiasi guvohi.')],
+                ],
+            ],
+            'theory' => __("Rekreatsiya resurslari uch xil: tarixiy-madaniy, tabiiy va sog'lomlashtirish. Turizm xizmat sohasida ish o'rni yaratadi, lekin yodgorlik va tabiatni asrashni talab qiladi."),
+            'formula' => null,
+            'tasks' => [
+                __("Uch kunlik sayohat yo'nalishini tuzing."),
+                __('Hududingizda qanday turizm turi rivojlanishi mumkin?'),
+            ],
+        ];
+    }
 }

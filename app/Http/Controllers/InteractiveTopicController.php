@@ -29,7 +29,8 @@ class InteractiveTopicController extends Controller
         return view('interactive.science', [
             'layout' => $this->layoutFor($request),
             'science' => $science,
-            'topics' => $topics,
+            'featured' => $science->featuredTopic(),
+            'topics' => array_filter($topics, fn (InteractiveTopic $topic): bool => $topic !== $science->featuredTopic()),
             'grades' => collect($topics)->flatMap(fn (InteractiveTopic $topic): array => $topic->grades())->unique()->sort()->values(),
         ]);
     }

@@ -1178,4 +1178,739 @@ trait MathematicsLabs
             ],
         ];
     }
+
+    /**
+     * @return Lab
+     */
+    private static function platonicSolids(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Muntazam jism'), ['tetrahedron' => __('Tetraedr'), 'cube' => __('Kub'), 'octahedron' => __('Oktaedr'), 'dodecahedron' => __('Dodekaedr'), 'icosahedron' => __('Ikosaedr')], 'cube'),
+                self::range('open', __('Yoqlarni ochish'), 0, 100, 1, 0, '%'),
+                self::toggle('spin', __('Sekin aylantirish'), true),
+            ],
+            'readouts' => ['vertices' => __('Uchlari'), 'edges' => __('Qirralari'), 'faces' => __('Yoqlari'), 'euler' => __('U − Q + Y')],
+            'labels' => [
+                'notes' => [
+                    'tetrahedron' => __('4 ta teng tomonli uchburchak. Har bir uchida 3 ta yoq uchrashadi.'),
+                    'cube' => __("6 ta kvadrat (geksaedr). Oktaedr unga ikkiyoqlama jism: yoqlari markazi oktaedr uchlari bo'ladi."),
+                    'octahedron' => __('8 ta uchburchak, har bir uchida 4 ta yoq.'),
+                    'dodecahedron' => __('12 ta muntazam beshburchak.'),
+                    'icosahedron' => __("20 ta uchburchak, har bir uchida 5 ta yoq. Ko'p viruslar qobig'i shu shaklda."),
+                ],
+            ],
+            'theory' => __("Muntazam ko'pyoqda hamma yoqlar bir xil muntazam ko'pburchak va har bir uchida bir xil sonda yoq uchrashadi. Bunday jismlar faqat beshta: bir uchdagi yassi burchaklar yig'indisi 360° dan kichik bo'lishi shart."),
+            'formula' => __('U − Q + Y = 2'),
+            'tasks' => [
+                __('Kub va oktaedr sonlarini solishtiring: nimani payqadingiz?'),
+                __("Nega oltiburchaklardan muntazam ko'pyoq yasab bo'lmaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function conicSections(): array
+    {
+        return [
+            'controls' => [
+                self::range('tilt', __('Tekislik qiyaligi'), 0, 85, 1, 25, '°'),
+                self::range('height', __('Tekislik balandligi'), -2, 2, 0.1, 1.2),
+            ],
+            'readouts' => ['kind' => __('Kesim turi'), 'eccentricity' => __('Ekssentrisitet'), 'equation' => __('Kanonik tenglama')],
+            'labels' => [
+                'kinds' => ['circle' => __('Aylana'), 'ellipse' => __('Ellips'), 'parabola' => __('Parabola'), 'hyperbola' => __('Giperbola'), 'point' => __("Uchidan o'tuvchi kesim")],
+                'notes' => [
+                    'circle' => __("Tekislik konus o'qiga perpendikulyar."),
+                    'ellipse' => __("Qiyalik yasovchi qiyaligidan (55°) kichik: egri chiziq yopiq. Sayyoralar shunday orbita bo'ylab aylanadi."),
+                    'parabola' => __('Tekislik yasovchiga aniq parallel (55°). Projektor va antenna shu egri chiziqdan foydalanadi.'),
+                    'hyperbola' => __('Tekislik konusning ikkala pallasini kesadi: ikkita tarmoq.'),
+                    'point' => __("Konus uchida kesim nuqta yoki to'g'ri chiziqlarga aylanadi."),
+                ],
+            ],
+            'theory' => __("Ikki pallali konusni tekislik bilan kesganda ikkinchi tartibli egri chiziqlar hosil bo'ladi. Ular tekislikning qiyaligi bilan farqlanadi: ekssentrisitet aylanada 0, ellipsda 1 dan kichik, parabolada 1, giperbolada 1 dan katta."),
+            'formula' => 'e = sin α / sin β',
+            'tasks' => [
+                __('Parabola aynan qaysi qiyalikda chiqadi?'),
+                __("Fonarni devorga har xil burchakda tutib, shu shakllarni ko'ring."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function polyhedronSections(): array
+    {
+        return [
+            'controls' => [
+                self::choice('solid', __('Jism'), ['cube' => __('Kub'), 'tetrahedron' => __('Tetraedr'), 'pyramid' => __('Piramida'), 'prism' => __('Olti burchakli prizma')], 'cube'),
+                self::range('tilt', __("Og'ish burchagi"), 0, 90, 1, 55, '°'),
+                self::range('turn', __('Burilish'), 0, 180, 1, 45, '°'),
+                self::range('shift', __('Markazdan siljish'), -2.5, 2.5, 0.1, 0),
+            ],
+            'readouts' => ['shape' => __('Kesim shakli'), 'sides' => __('Tomonlari soni'), 'area' => __('Kesim yuzi')],
+            'labels' => [
+                'shapes' => [
+                    0 => __('Kesishmaydi'),
+                    3 => __('Uchburchak'),
+                    4 => __("To'rtburchak"),
+                    5 => __('Beshburchak'),
+                    6 => __('Oltiburchak'),
+                    7 => __('Yettiburchak'),
+                    8 => __('Sakkizburchak'),
+                ],
+                'notes' => [
+                    'cube' => __("Kubning 6 ta yog'i bor, shuning uchun kesim ko'pi bilan oltiburchak bo'ladi."),
+                    'tetrahedron' => __("Tetraedr kesimi faqat uchburchak yoki to'rtburchak."),
+                    'pyramid' => __("Asosga parallel kesim asosga o'xshash bo'ladi."),
+                    'prism' => __("Prizmaning 8 ta yog'i bor: sakkizburchakli kesimni topib ko'ring."),
+                ],
+            ],
+            'theory' => __("Kesim uchlari tekislikning qirralar bilan kesishish nuqtalari, tomonlari esa yoqlar bilan kesishish kesmalaridir. Kesim tomonlari soni jism yoqlari sonidan oshmaydi. Parallel yoqlardagi kesim tomonlari ham parallel bo'ladi."),
+            'formula' => null,
+            'tasks' => [
+                __("Kubda muntazam oltiburchakli kesim hosil qiling (og'ish ≈ 55°)."),
+                __("Kubning beshburchakli kesimini toping. Nega u muntazam bo'la olmaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function threePerpendiculars(): array
+    {
+        return [
+            'controls' => [
+                self::range('height', __('Perpendikulyar AO'), 1, 4, 0.1, 3),
+                self::range('distance', __('Proyeksiya OB'), 1, 5, 0.1, 4),
+                self::range('turn', __('a chiziqni burish'), -60, 60, 5, 0, '°'),
+            ],
+            'readouts' => ['slant' => __("Og'ma AB"), 'projection' => __('Proyeksiya OB'), 'flat' => __('OB va a orasidagi burchak'), 'steep' => __('AB va a orasidagi burchak')],
+            'labels' => [
+                'title' => __("To'g'ri chiziq va og'ma"),
+                'notes' => [
+                    'right' => __('a ⊥ OB, demak a ⊥ AB ham bajariladi: ikkala burchak 90°.'),
+                    'other' => __("a chiziq proyeksiyaga perpendikulyar emas — og'maga ham perpendikulyar emas."),
+                ],
+            ],
+            'theory' => __("Tekislikda og'maning asosidan uning proyeksiyasiga perpendikulyar o'tkazilgan to'g'ri chiziq og'maning o'ziga ham perpendikulyar bo'ladi. Teskarisi ham to'g'ri. Teorema fazoda masofalarni topishda ishlatiladi."),
+            'formula' => 'AB² = AO² + OB²',
+            'tasks' => [
+                __('AO = 3, OB = 4 da AB ni hisoblang va tekshiring.'),
+                __('a chiziqni 30° ga buring: AB bilan burchak ham 60° ga tengmi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function dihedralAngle(): array
+    {
+        return [
+            'controls' => [
+                self::range('angle', __('Ikki yoqli burchak'), 5, 180, 5, 60, '°'),
+                self::range('place', __("P nuqtaning qirradagi o'rni"), -2.2, 2.2, 0.1, 0.5),
+            ],
+            'readouts' => ['linear' => __('Chiziqli burchak APB'), 'kind' => __('Burchak turi'), 'shadow' => __('10 birlik yuzaning proyeksiyasi')],
+            'labels' => [
+                'kinds' => ['sharp' => __("O'tkir"), 'right' => __("To'g'ri (tekisliklar perpendikulyar)"), 'blunt' => __("O'tmas"), 'flat' => __('Yoyiq')],
+                'title' => __('Chiziqli burchak'),
+                'note' => __("PA va PB qirraga perpendikulyar. P nuqtani qirra bo'ylab suring: burchak o'zgarmaydi."),
+            ],
+            'theory' => __("Umumiy qirradan chiqqan ikki yarim tekislik ikki yoqli burchak hosil qiladi. U chiziqli burchak bilan o'lchanadi: qirraning istalgan nuqtasidan ikkala yoqda unga perpendikulyar nurlar o'tkaziladi."),
+            'formula' => 'S′ = S · cos φ',
+            'tasks' => [
+                __("P nuqtani suring: qaysi kattalik o'zgarmaydi?"),
+                __('60° da 10 birlik yuzaning proyeksiyasi nega 5?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function pyramidVolume(): array
+    {
+        return [
+            'controls' => [
+                self::choice('model', __('Jism'), ['cube' => __('Kub'), 'prism' => __('Uchburchakli prizma')], 'cube'),
+                self::range('base', __('Asos tomoni a'), 1.5, 3.5, 0.1, 3),
+                self::range('height', __('Balandlik h'), 1.5, 4, 0.1, 3, '', ['model' => ['prism']]),
+                self::range('open', __("Bo'laklarga ajratish"), 0, 100, 1, 60, '%'),
+                self::button('toggle', __("Yig'ish / ajratish")),
+            ],
+            'readouts' => ['area' => __('Asos yuzi'), 'prism' => __('Prizma hajmi'), 'pyramid' => __('Bitta piramida hajmi')],
+            'labels' => [
+                'notes' => [
+                    'cube' => __("Kub umumiy uchi bitta burchakda bo'lgan uchta bir xil piramidaga ajraladi."),
+                    'prism' => __('Uchta tetraedr shakli har xil, lekin asos va balandliklari teng, shuning uchun hajmlari ham teng.'),
+                ],
+            ],
+            'theory' => __('Asosi va balandligi teng piramidalar hajmi teng (Kavalyeri prinsipi). Uchburchakli prizma aynan uchta shunday piramidadan iborat, demak piramida hajmi prizmaning uchdan biri. Konus va silindrda ham nisbat shunday.'),
+            'formula' => 'V = ⅓ · S · h',
+            'tasks' => [
+                __("Bo'laklarni yig'ing va orasida bo'shliq qolmasligini tekshiring."),
+                __('Xufu ehromi asosi 230 m, balandligi 147 m. Hajmini toping.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function binomialCube(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', 'a', 1, 5, 0.5, 3),
+                self::range('b', 'b', 1, 5, 0.5, 2),
+                self::range('open', __("Bo'laklarga ajratish"), 0, 100, 1, 50, '%'),
+                self::button('toggle', __("Yig'ish / ajratish")),
+            ],
+            'readouts' => ['cube' => 'a³', 'first' => '3a²b', 'second' => '3ab²', 'last' => 'b³', 'sum' => '(a + b)³'],
+            'labels' => ['note' => __("Ko'k bo'lak — a³, yashillari — uchta a²b, sariqlari — uchta ab², qizili — b³.")],
+            'theory' => __("Qirrasi a + b bo'lgan kub uch yo'nalishda bo'linadi. Har bir bo'lakning o'lchamlari a yoki b: 2 · 2 · 2 = 8 ta bo'lak chiqadi. Bir xil hajmlilarini jamlasak, qisqa ko'paytirish formulasi hosil bo'ladi."),
+            'formula' => '(a + b)³ = a³ + 3a²b + 3ab² + b³',
+            'tasks' => [
+                __("a = b qilib qo'ying: bo'laklar qanday bo'ladi?"),
+                __("Nega (a + b)³ ≠ a³ + b³? Qaysi bo'laklar yetishmaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function galtonBoard(): array
+    {
+        return [
+            'controls' => [
+                self::range('chance', __("O'ngga burilish ehtimoli"), 10, 90, 5, 50, '%'),
+                self::range('count', __('Sharchalar soni'), 50, 600, 50, 300),
+                self::button('restart', __('Yana tashlash')),
+            ],
+            'readouts' => ['fallen' => __('Tushgan sharchalar'), 'mean' => __("O'rtacha katak"), 'expected' => __("Nazariy o'rtacha n·p"), 'spread' => __("O'rtacha kvadratik chetlanish")],
+            'labels' => ['title' => __('Binomial taqsimot'), 'note' => __("Qizil chiziq — nazariy taqsimot. Har bir sharcha 10 marta chapga yoki o'ngga buriladi.")],
+            'theory' => __("Bitta sharchaning yo'lini oldindan aytib bo'lmaydi, lekin ko'p sharchaning taqsimotini aytish mumkin. O'rtadagi katakka olib boradigan yo'llar soni eng ko'p (Paskal uchburchagi). Qadamlar soni ortsa, taqsimot normal taqsimotga yaqinlashadi."),
+            'formula' => 'P(k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ',
+            'tasks' => [
+                __('50 ta va 600 ta sharcha bilan solishtiring: qaysi biri chiziqqa yaqinroq?'),
+                __("Ehtimolni 70% qiling: cho'qqi qaysi katakka suriladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function parabolaTransforms(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', 'a', -2, 2, 0.1, 1),
+                self::range('b', 'b', -5, 5, 0.5, -2),
+                self::range('c', 'c', -5, 5, 0.5, -3),
+            ],
+            'readouts' => ['disc' => __('Diskriminant'), 'top' => __('Uchi'), 'roots' => __('Ildizlar')],
+            'labels' => [
+                'top' => __('uchi'),
+                'none' => __("haqiqiy ildiz yo'q"),
+                'line' => __("a = 0: to'g'ri chiziq"),
+                'title' => __('Parabola'),
+                'up' => __('a > 0: tarmoqlari yuqoriga, uchida eng kichik qiymat.'),
+                'down' => __('a < 0: tarmoqlari pastga, uchida eng katta qiymat.'),
+            ],
+            'theory' => __("Parabola uchi x₀ = −b / 2a nuqtada, grafik shu vertikalga nisbatan simmetrik. Diskriminant D = b² − 4ac ildizlar sonini aytadi: D > 0 — ikkita, D = 0 — bitta, D < 0 — yo'q."),
+            'formula' => 'x₀ = −b / 2a,  D = b² − 4ac',
+            'tasks' => [
+                __("D = 0 bo'ladigan holatni toping."),
+                __("c nimani o'zgartiradi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function quadraticInequality(): array
+    {
+        return [
+            'controls' => [
+                self::choice('sign', __('Tengsizlik'), ['gt' => 'a(x − x₁)(x − x₂) > 0', 'lt' => 'a(x − x₁)(x − x₂) < 0'], 'gt'),
+                self::range('p', 'x₁', -5, 5, 0.5, -2),
+                self::range('q', 'x₂', -5, 5, 0.5, 3),
+                self::toggle('flip', __('a < 0 (parabola teskari)'), false),
+            ],
+            'readouts' => ['answer' => __('Yechim')],
+            'labels' => [
+                'none' => __("yechim yo'q"),
+                'title' => __('Intervallar usuli'),
+                'note' => __("Ildizlar o'qni oraliqlarga bo'ladi. Har oraliqda ishora o'zgarmaydi, yechim — kerakli ishorali oraliqlar."),
+            ],
+            'theory' => __("Avval ildizlarni toping, ularni o'qqa qo'ying va har oraliqda ishorani aniqlang. a > 0 bo'lsa, “> 0” yechimi ildizlardan tashqarida, “< 0” yechimi ular orasida."),
+            'formula' => 'x < x₁ ∪ x > x₂',
+            'tasks' => [
+                __("Ildizlarni tenglashtiring: yechim nima bo'ladi?"),
+                __("“≥” bo'lsa, javob qanday yoziladi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function exponentialFunction(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', __('Asos a'), 0.2, 4, 0.1, 2),
+                self::range('level', __("To'g'ri chiziq y = b"), 0.2, 8, 0.1, 4),
+            ],
+            'readouts' => ['kind' => __('Xossasi'), 'root' => __('aˣ = b ildizi')],
+            'labels' => [
+                'up' => __("o'suvchi"),
+                'down' => __('kamayuvchi'),
+                'flat' => __("o'zgarmas"),
+                'title' => 'y = aˣ',
+                'note' => __("Grafik doim (0; 1) nuqtadan o'tadi va x o'qini kesmaydi: aˣ > 0."),
+            ],
+            'theory' => __("a > 1 da funksiya o'sadi, 0 < a < 1 da kamayadi. Tengsizlikda a < 1 bo'lsa, ishora teskarisiga almashadi. Bakteriyalar, bank foizi va radioaktiv yemirilish shu qonun bilan o'zgaradi."),
+            'formula' => 'aˣ = b  ⇔  x = logₐ b',
+            'tasks' => [
+                __('2ˣ = 8 ni grafikdan yeching.'),
+                __("a = 1 da tenglama nega yechimga ega bo'lmasligi mumkin?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function logarithmFunction(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', __('Asos a'), 0.2, 5, 0.1, 2),
+                self::range('x', __('x qiymati'), 0.1, 8, 0.1, 4),
+                self::toggle('mirror', __("y = aˣ va y = x ni ko'rsatish"), true),
+            ],
+            'readouts' => ['value' => 'logₐ x', 'check' => __('Tekshiruv')],
+            'labels' => [
+                'title' => __("Logarifm — daraja ko'rsatkichi"),
+                'note' => __("logₐ x — a ni qaysi darajaga ko'tarsak x chiqishini aytadi. Faqat x > 0 da mavjud."),
+                'one' => __("Asos 1 bo'la olmaydi."),
+            ],
+            'theory' => __("Logarifm ko'paytirishni qo'shishga aylantiradi: logₐ(xy) = logₐ x + logₐ y. Zilzila kuchi, tovush va kislotalilik (pH) logarifmik shkalada o'lchanadi."),
+            'formula' => 'logₐ b = c  ⇔  aᶜ = b',
+            'tasks' => [
+                __('log₂ 8 va log₂ 1 ni toping.'),
+                __("a < 1 bo'lsa, grafik qanday o'zgaradi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function graphTransforms(): array
+    {
+        return [
+            'controls' => [
+                self::choice('base', __('Asosiy funksiya'), ['square' => 'x²', 'root' => '√x', 'modul' => '|x|', 'sine' => 'sin x', 'cube' => 'x³', 'back' => '1/x'], 'square'),
+                self::range('m', __("O'ngga surish m"), -4, 4, 0.5, 1),
+                self::range('n', __('Yuqoriga surish n'), -4, 4, 0.5, 1),
+                self::range('k', __("Cho'zish A"), -3, 3, 0.25, 1),
+            ],
+            'readouts' => ['rule' => __('Funksiya')],
+            'labels' => ['title' => __('Kulrang — asl grafik'), 'note' => __("m o'ngga-chapga, n yuqoriga-pastga suradi, |A| > 1 cho'zadi, A < 0 esa x o'qiga nisbatan ag'daradi.")],
+            'theory' => __("Qavs ichidagi o'zgarish grafikni gorizontal va teskari yo'nalishda suradi: f(x − 2) o'ngga. Tashqaridagi son vertikal ta'sir qiladi."),
+            'formula' => 'y = A·f(x − m) + n',
+            'tasks' => [
+                __("|x| dan uchi (−2; 3) da bo'lgan grafikni hosil qiling."),
+                __('sin x amplitudasini ikki baravar oshiring.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function modulusFunction(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', 'a', -4, 4, 0.5, 1),
+                self::range('b', 'b', -2, 5, 0.5, 3),
+                self::choice('sign', __('Masala'), ['eq' => '|x − a| = b', 'lt' => '|x − a| < b', 'gt' => '|x − a| > b'], 'lt'),
+            ],
+            'readouts' => ['answer' => __('Yechim')],
+            'labels' => [
+                'none' => __("yechim yo'q"),
+                'all' => __('barcha sonlar'),
+                'title' => __('|x − a| — masofa'),
+                'note' => __("|x − a| — son o'qida x dan a gacha masofa. Masofa manfiy bo'lmaydi."),
+            ],
+            'theory' => __("|x − a| < b tengsizlik a − b < x < a + b qo'sh tengsizlikka teng. “>” bo'lsa, yechim ikki tashqi nurdir. b < 0 da |x − a| = b tenglama yechimga ega emas."),
+            'formula' => '|x − a| < b  ⇔  a − b < x < a + b',
+            'tasks' => [
+                __('|x − 2| = 3 ni yeching.'),
+                __('b = −1 da uchala masalaning javobini solishtiring.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function hyperbola(): array
+    {
+        return [
+            'controls' => [
+                self::range('k', 'k', -8, 8, 1, 4),
+                self::range('x', 'x', 0.5, 6, 0.1, 2),
+            ],
+            'readouts' => ['value' => __('y qiymati'), 'area' => __("To'rtburchak yuzi")],
+            'labels' => ['title' => __('Giperbola'), 'note' => __("x ni o'zgartiring: to'rtburchak shakli o'zgaradi, yuzi |k| ga teng bo'lib qoladi."), 'zero' => __("k = 0 da giperbola yo'q.")],
+            'theory' => __("x necha marta oshsa, y shuncha marta kamayadi. k > 0 da tarmoqlar I va III chorakda, k < 0 da II va IV chorakda. x = 0 da funksiya aniqlanmagan: o'qlar — asimptotalar."),
+            'formula' => 'y = k / x,  x·y = k',
+            'tasks' => [
+                __("Tezlik 2 marta oshsa, vaqt qanday o'zgaradi?"),
+                __('k = 4 da butun koordinatali nuqtalarni toping.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function trigGraphs(): array
+    {
+        return [
+            'controls' => [
+                self::choice('fn', __('Funksiya'), ['sin' => 'sin', 'cos' => 'cos', 'tan' => 'tg', 'cot' => 'ctg', 'asin' => __('Arksinus'), 'atan' => __('Arktangens')], 'sin'),
+                self::range('k', 'A', 0.5, 3, 0.25, 1.5),
+                self::range('w', 'ω', 0.5, 3, 0.25, 1),
+                self::range('p', 'φ', -3, 3, 0.1, 0),
+            ],
+            'readouts' => ['period' => __('Davri'), 'range' => __('Qiymatlar sohasi'), 'even' => __('Juft-toqligi (φ = 0)')],
+            'labels' => [
+                'odd' => __('toq'),
+                'even' => __('juft'),
+                'no' => __('davriy emas'),
+                'title' => __('Davriy jarayon'),
+                'note' => __("ω oshsa, to'lqin siqiladi; A balandlikni, φ surilishni belgilaydi."),
+                'inv' => __('Teskari funksiya: qiymatdan burchakni topadi, davriy emas.'),
+            ],
+            'theory' => __("sin va cos davri 2π/ω, tg va ctg davri π/ω. Kosinus — chapga π/2 ga surilgan sinus. Tovush, o'zgaruvchan tok, yil davomidagi kun uzunligi shunday o'zgaradi."),
+            'formula' => 'y = A·sin(ωx + φ),  T = 2π / ω',
+            'tasks' => [
+                __('cos x ni sin x dan hosil qiling.'),
+                __('tg x qayerda aniqlanmagan?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function functionProperties(): array
+    {
+        return [
+            'controls' => [
+                self::choice('fn', __('Funksiya'), ['sq' => 'x² − 4', 'cu' => 'x³ − 3x', 'ro' => '√(x + 4)', 'fr' => '1/(x² − 4)', 'ev' => '|x| − 2', 'li' => 'x/2 + 1'], 'cu'),
+                self::range('x', 'x', -6, 6, 0.1, 2),
+                self::toggle('mirror', __('−x dagi nuqta'), true),
+            ],
+            'readouts' => ['value' => 'f(x)', 'back' => 'f(−x)', 'domain' => __('Aniqlanish sohasi'), 'even' => __('Juft-toqligi'), 'grow' => __("O'suvchi")],
+            'labels' => [
+                'names' => ['odd' => __('toq: f(−x) = −f(x)'), 'even' => __('juft: f(−x) = f(x)'), 'none' => __('juft ham, toq ham emas')],
+                'all' => __('barcha x lar'),
+                'out' => __('aniqlanmagan'),
+                'title' => __("Yashil — o'sish oralig'i"),
+                'note' => __("Juft funksiya grafigi y o'qiga, toq funksiyaniki koordinata boshiga nisbatan simmetrik."),
+            ],
+            'theory' => __("Maxraj nolga teng bo'lmasin, ildiz ostida manfiy son bo'lmasin — aniqlanish sohasi shundan topiladi."),
+            'formula' => null,
+            'tasks' => [
+                __('f(2) va f(−2) ni har funksiya uchun solishtiring.'),
+                __('x³ − 3x qayerda kamayadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function compoundInterest(): array
+    {
+        return [
+            'controls' => [
+                self::range('rate', __('Yillik foiz'), 1, 30, 1, 20, '%'),
+                self::range('years', __('Yil'), 0, 20, 1, 10),
+                self::toggle('fall', __('Kamayish (eskirish)'), false),
+            ],
+            'readouts' => ['compound' => __('Murakkab foiz'), 'simple' => __('Oddiy foiz'), 'double' => __("Ikki baravar bo'lish vaqti")],
+            'labels' => [
+                'title' => __('100 birlik puldan boshlaymiz'),
+                'note' => __("Sariq — murakkab, ko'k — oddiy foiz. Vaqt o'tgani sari farq kattalashadi."),
+                'yr' => __('yil'),
+                'half' => __("Kamayishda qiymat nolga yaqinlashadi, lekin nol bo'lmaydi."),
+            ],
+            'theory' => __("Murakkab foizda har yil yangi summadan foiz olinadi — bu geometrik progressiya. Taxminiy qoida: 70 ni foizga bo'lsangiz, ikki baravar bo'lish vaqti chiqadi."),
+            'formula' => 'S = P·(1 + r/100)ⁿ',
+            'tasks' => [
+                __("20 % da pul necha yilda 2 baravar bo'ladi?"),
+                __('Qarz oluvchiga qaysi foiz foydali?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function circleEquation(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', __('Markaz a'), -4, 4, 0.5, 1),
+                self::range('b', __('Markaz b'), -3, 3, 0.5, 1),
+                self::range('r', __('Radius r'), 0.5, 4, 0.5, 3),
+                self::range('k', __("To'g'ri chiziq y = k"), -5, 5, 0.5, 2),
+            ],
+            'readouts' => ['rule' => __('Tenglama'), 'common' => __('Umumiy nuqtalar')],
+            'labels' => [
+                'title' => __('Aylana'),
+                'two' => __('Kesuvchi: ikkita umumiy nuqta (d < r).'),
+                'one' => __('Urinma: bitta umumiy nuqta (d = r), radiusga perpendikulyar.'),
+                'none' => __("Umumiy nuqta yo'q (d > r)."),
+            ],
+            'theory' => __('Aylana — markazdan bir xil masofadagi nuqtalar. Ikki nuqta orasidagi masofa Pifagor teoremasidan chiqadi, aylana tenglamasi esa shu masofaning r ga tengligidir.'),
+            'formula' => '(x − a)² + (y − b)² = r²',
+            'tasks' => [
+                __("To'g'ri chiziqni urinmaga aylantiring."),
+                __('(0; 0) nuqta aylana ichidami? Hisoblang.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function irrationalEquation(): array
+    {
+        return [
+            'controls' => [
+                self::range('a', 'a', -3, 6, 1, 3),
+                self::range('b', 'b', -4, 4, 1, -3),
+                self::toggle('shadow', __('Kvadratga oshirilgan tenglama: −√(x + a)'), true),
+            ],
+            'readouts' => ['real' => __('Haqiqiy ildiz'), 'fake' => __('Chet ildiz')],
+            'labels' => [
+                'title' => __('Nega tekshirish shart?'),
+                'note' => __("Kvadratga oshirganda −√ shoxi ham qo'shiladi: qizg'ish chiziq bilan kesishish chet ildizdir."),
+                'none' => __("yo'q"),
+            ],
+            'theory' => __("Ildizdan qutulish uchun ikki tomon kvadratga oshiriladi, lekin bunda yangi ildizlar paydo bo'lishi mumkin. Shuning uchun topilgan har bir ildiz dastlabki tenglamaga qo'yib tekshiriladi."),
+            'formula' => '√f(x) = g(x)  ⇔  f(x) = g²(x),  g(x) ≥ 0',
+            'tasks' => [
+                __('√(x + 3) = x − 3 ni yeching.'),
+                __("Qaysi a, b da yechim yo'q?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function parallelLines(): array
+    {
+        return [
+            'controls' => [
+                self::range('angle', __('Kesuvchi burchagi'), 25, 155, 1, 60, '°'),
+                self::range('tilt', __("Ikkinchi chiziq og'ishi"), -20, 20, 1, 0, '°'),
+            ],
+            'readouts' => ['first' => __('1-burchak'), 'second' => __('Mos burchak'), 'sum' => __("Ichki bir tomonli burchaklar yig'indisi"), 'state' => __('Xulosa')],
+            'labels' => [
+                'title' => __('Bir xil rang — teng burchaklar'),
+                'notes' => ['main' => __("Og'ish 0° bo'lsa, mos burchaklar teng, bir tomonli burchaklar yig'indisi 180°. Og'dirsangiz, tenglik buziladi — chiziqlar parallel emas.")],
+                'parts' => [],
+                'yes' => __('parallel'),
+                'no' => __('parallel emas'),
+            ],
+            'theory' => __("Parallellik alomatlari: mos burchaklar teng, yoki ichki almashinuvchi burchaklar teng, yoki ichki bir tomonli burchaklar yig'indisi 180° bo'lsa, to'g'ri chiziqlar parallel."),
+            'formula' => '∠1 = ∠5,  ∠4 + ∠5 = 180°',
+            'tasks' => [
+                __("Ichki almashinuvchi burchaklarni ko'rsating."),
+                __("Bitta burchak 70° bo'lsa, qolgan yettitasini toping."),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function triangleCenters(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Chiziqlar'), ['median' => __('Medianalar'), 'bisector' => __('Bissektrisalar'), 'height' => __('Balandliklar'), 'middle' => __("O'rta perpendikulyarlar")], 'median'),
+                self::range('x', __("C uchi: chap-o'ng"), -4, 4, 0.1, 0.8),
+                self::range('y', __('C uchi: balandlik'), 1.5, 5, 0.1, 4),
+            ],
+            'readouts' => ['type' => __('Uchburchak turi'), 'where' => __('Nuqta joylashuvi')],
+            'labels' => [
+                'title' => __('Uchta chiziq — bitta nuqta'),
+                'notes' => ['main' => __("C uchini suring: kesishish nuqtasi doim bitta bo'lib qoladi.")],
+                'parts' => [],
+                'types' => [__("o'tkir burchakli"), __("to'g'ri burchakli"), __("o'tmas burchakli")],
+                'in' => __('ichkarida'),
+                'out' => __('tashqarisida'),
+                'on' => __('chegarasida'),
+            ],
+            'theory' => __("Medianalar nuqtasi — og'irlik markazi, medianani uchidan boshlab 2 : 1 nisbatda bo'ladi. Bissektrisalar nuqtasi — ichki aylana markazi, o'rta perpendikulyarlarniki — tashqi aylana markazi. Balandliklar kesishgan nuqta — ortomarkaz."),
+            'formula' => null,
+            'tasks' => [
+                __('Qaysi nuqtalar uchburchak tashqarisiga chiqa oladi?'),
+                __('Karton uchburchakni barmoqda muvozanatlang: qaysi nuqta?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function polygonAngles(): array
+    {
+        return [
+            'controls' => [
+                self::range('n', __('Tomonlar soni n'), 3, 12, 1, 6),
+                self::toggle('outer', __('Tashqi burchaklar'), true),
+            ],
+            'readouts' => [
+                'parts' => __('Uchburchaklar'),
+                'inner' => __("Ichki burchaklar yig'indisi"),
+                'one' => __('Bitta ichki burchak (muntazam)'),
+                'outerSum' => __("Tashqi burchaklar yig'indisi"),
+            ],
+            'labels' => [
+                'title' => __('n − 2 ta uchburchak'),
+                'notes' => ['main' => __("Bitta uchidan chiqqan diagonallar qavariq n-burchakni n − 2 ta uchburchakka bo'ladi, har birida 180°.")],
+                'parts' => [],
+            ],
+            'theory' => __("Tashqi burchaklar yig'indisi tomonlar soniga bog'liq emas — doim 360°: ko'pburchak bo'ylab aylanib chiqsangiz, bir marta to'liq burilasiz."),
+            'formula' => 'S = 180°·(n − 2)',
+            'tasks' => [
+                __("Ichki burchagi 150° bo'lgan muntazam ko'pburchakning nechta tomoni bor?"),
+                __("Nega polni muntazam beshburchak bilan qoplab bo'lmaydi?"),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function sphereParts(): array
+    {
+        return [
+            'controls' => [
+                self::choice('piece', __("Bo'lak"), ['segment' => __('Shar segmenti'), 'sector' => __('Shar sektori'), 'ball' => __('Butun shar')], 'segment'),
+                self::range('r', __('Radius R'), 1.5, 3, 0.1, 3),
+                self::range('part', __('Segment balandligi, R dan %'), 20, 180, 5, 70, '%'),
+            ],
+            'readouts' => ['volume' => __("Bo'lak hajmi"), 'whole' => __('Shar hajmi'), 'cut' => __('Kesim radiusi'), 'area' => __('Sfera yuzi')],
+            'labels' => ['title' => __('Sharning har qanday kesimi — doira'), 'notes' => ['main' => __("Markazdan o'tgan kesim (h = R) eng katta doira bo'ladi.")], 'parts' => []],
+            'theory' => __('Arximed sharning hajmi unga tashqi chizilgan silindr hajmining 2/3 qismi ekanini isbotlagan. Sfera yuzi katta doira yuzidan 4 marta katta.'),
+            'formula' => 'V = 4/3·πR³,  S = 4πR²,  Vₛ = πh²(R − h/3)',
+            'tasks' => [
+                __('h = R da segment hajmi sharning qancha qismi?'),
+                __('Radius 2 marta oshsa, hajm necha marta oshadi?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function truncatedPyramid(): array
+    {
+        return [
+            'controls' => [
+                self::range('n', __('Asos tomonlari (24 — konus)'), 3, 24, 1, 4),
+                self::range('low', __('Pastki radius R'), 1, 3, 0.1, 2.5),
+                self::range('top', __('Yuqori radius r'), 0, 3, 0.1, 1.2),
+                self::range('h', __('Balandlik h'), 1, 5, 0.1, 3),
+            ],
+            'readouts' => ['volume' => __('Hajm'), 'slant' => __('Apofema (yasovchi)'), 'side' => __('Yon sirt yuzi')],
+            'labels' => [
+                'title' => __('r = 0 — piramida, r = R — prizma'),
+                'notes' => ['main' => __('Shaffof qism — kesib tashlangan uch. Bitta formula uch jismni ham qamrab oladi.')],
+                'parts' => [],
+            ],
+            'theory' => __("Kesik piramida hajmi butun piramidadan kesilgan kichik piramida ayirmasiga teng. Asoslar o'xshash ko'pburchaklar, shuning uchun ularning yuzi nisbat kvadratiga proporsional."),
+            'formula' => 'V = h/3·(S₁ + √(S₁S₂) + S₂)',
+            'tasks' => [
+                __('r = 0 da formula nimaga aylanadi?'),
+                __('Chelak hajmini shu formula bilan hisoblang.'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function geometricTransforms(): array
+    {
+        return [
+            'controls' => [
+                self::choice('kind', __('Almashtirish turi'), ['shift' => __("Parallel ko'chirish"), 'turn' => __('Burish'), 'axis' => __("O'q simmetriyasi"), 'point' => __('Markaziy simmetriya'), 'scale' => __('Gomotetiya')], 'turn'),
+                self::range('amount', __('Miqdori'), 0, 100, 1, 60, '%'),
+            ],
+            'readouts' => ['rule' => __('Qoida'), 'same' => __('Masofa saqlanadimi'), 'facing' => __("Aylanish yo'nalishi")],
+            'labels' => [
+                'title' => __("Ko'k — asl, sariq — natija"),
+                'notes' => ['main' => __("Harakatda shakl teng shaklga o'tadi, gomotetiyada esa o'xshash shaklga.")],
+                'parts' => [],
+                'yes' => __('ha: harakat'),
+                'no' => __("yo'q: o'xshashlik"),
+                'keep' => __('saqlanadi'),
+                'flip' => __("ko'zgudagidek almashadi"),
+            ],
+            'theory' => __("Harakat masofani saqlaydi: ko'chirish, burish va simmetriyalar. Markaziy simmetriya — 180° ga burish. Gomotetiya burchaklarni saqlaydi, uzunliklarni k marta o'zgartiradi."),
+            'formula' => 'X′ = O + k·OX',
+            'tasks' => [
+                __("Ikki o'q simmetriyasini ketma-ket bajarsangiz nima chiqadi?"),
+                __('Registon naqshlarida qaysi simmetriyalar bor?'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Lab
+     */
+    private static function radianMeasure(): array
+    {
+        return [
+            'controls' => [
+                self::range('angle', __('Burchak'), 5, 360, 1, 57, '°'),
+                self::range('r', __('Radius'), 1, 3, 0.1, 2.4),
+            ],
+            'readouts' => ['rad' => __('Radianda'), 'pi' => __('π orqali'), 'arc' => __('Yoy uzunligi'), 'area' => __('Sektor yuzi')],
+            'labels' => [
+                'title' => __('1 radian — yoyi radiusga teng burchak'),
+                'notes' => ['main' => __("Har rangli bo'lak uzunligi bitta radius. To'liq aylanaga 2π ≈ 6,28 tasi sig'adi.")],
+                'parts' => [],
+            ],
+            'theory' => __("Radian radiusga bog'liq emas: r oshsa, yoy ham shuncha oshadi. Radianda yoy va sektor formulalari sodda bo'ladi."),
+            'formula' => 'l = r·α,  S = r²α / 2,  180° = π',
+            'tasks' => [
+                __('90°, 60°, 45° ni radianga aylantiring.'),
+                __('1 radian necha gradus?'),
+            ],
+        ];
+    }
 }

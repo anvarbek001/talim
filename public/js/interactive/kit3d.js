@@ -1,5 +1,5 @@
 /**
- * Tarix, til va huquq mavzulari uchun tayyor 3D qismlar: me'moriy materiallar, ochiq havo,
+ * 3D mavzular uchun tayyor qismlar: me'moriy materiallar, ochiq havo,
  * relyefli xarita, so'z bloklari, odam va nutq a'zolari kesimi.
  */
 const RIVERS = [
@@ -18,7 +18,7 @@ const RIVERS = [
 ];
 const ARAL = [[58.4, 44.2], [59.2, 43.7], [60.6, 43.9], [61.4, 44.9], [61.6, 45.9], [61, 46.6], [59.6, 46.4], [58.8, 45.7], [58.3, 45]];
 
-export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame, studio, stars, earth, dispose, params, labels, readout, format, info, set, optionLabel }) {
+export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame, studio, stars, earth, dispose, params, labels, readout, format, info, set, optionLabel, glossy, atoms }) {
     const narrow = document.getElementById('labStage').clientWidth < 560;
     const V = (...p) => new THREE.Vector3(...p);
     const cache = {};
@@ -500,6 +500,21 @@ export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame
         return solid(group);
     }
 
+    /** Yaqin shaharlar nomi ustma-ust tushmasligi uchun belgilarning ustuni uzaytiriladi. */
+    function untangle(list, phi = 0.72) {
+        const taken = [];
+        list.sort((a, b) => a.position.z - b.position.z).forEach((mark) => {
+            const [stem, ball, label] = mark.children;
+            const [w, h] = [label.scale.x / 2, label.scale.y];
+            let rise = 0.42;
+            const screen = () => (rise + 0.32) * Math.sin(phi) - mark.position.z * Math.cos(phi);
+            while (rise < 3 && taken.some((t) => Math.abs(t.x - mark.position.x) < (t.w + w) * 1.08 && Math.abs(t.y - screen()) < h * 1.45)) rise += 0.08;
+            taken.push({ x: mark.position.x, y: screen(), w });
+            stem.scale.y = rise / 0.42;
+            [stem.position.y, ball.position.y, label.position.y] = [rise / 2, rise, rise + 0.32];
+        });
+    }
+
     /**
      * Xarita yoki globus bo'ylab bosqichma-bosqich yurish. places: { id: [uzunlik, kenglik] }; tracks: { kalit: { stops } },
      * stops — joy id'si (bosqich) yoki [uzunlik, kenglik] (oraliq nuqta). Matnlar: labels.places, labels.stages[kalit] = [[sana, izoh]…].
@@ -578,20 +593,6 @@ export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame
             Object.entries(marks).forEach(([id, mark]) => { mark.visible = ids.includes(id); });
             if (!globe) untangle(ids.map((id) => marks[id]));
             [done, arrived] = [0, -1];
-        }
-        /** Yaqin shaharlar nomi ustma-ust tushmasligi uchun belgilarning ustuni uzaytiriladi. */
-        function untangle(list) {
-            const taken = [];
-            list.sort((a, b) => a.position.z - b.position.z).forEach((mark) => {
-                const [stem, ball, label] = mark.children;
-                const [w, h] = [label.scale.x / 2, label.scale.y];
-                let rise = 0.42;
-                const screen = () => (rise + 0.32) * 0.66 - mark.position.z * 0.75;
-                while (rise < 3 && taken.some((t) => Math.abs(t.x - mark.position.x) < t.w + w && Math.abs(t.y - screen()) < h * 1.3)) rise += 0.08;
-                taken.push({ x: mark.position.x, y: screen(), w });
-                stem.scale.y = rise / 0.42;
-                [stem.position.y, ball.position.y, label.position.y] = [rise / 2, rise, rise + 0.32];
-            });
         }
         function arrive(index) {
             arrived = index;
@@ -699,5 +700,442 @@ export default function kit3d({ THREE, scene, view, bake, solid, sprite, onFrame
         return { group, lamp };
     }
 
-    return { narrow, tree, V, texture, brick, glaze, dome, wood, stone, metal, outdoors, box, tube, lathe, arch, person, relief, route, pin, tile, sentence, speech, dice, wordStage, spell, timeline, beast, ship, banner, journey, soundLab, cat, room };
+    /** Strelka: kuch, maydon yoki yo'nalish. aim(qayerdan, qayerga) bilan joylanadi. */
+    function pointer(color, radius = 0.05) {
+        const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.4 });
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 14).translate(0, 0.5, 0), material);
+        const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.8, radius * 7, 18).translate(0, -radius * 3.5, 0), material);
+        const group = new THREE.Group();
+        group.add(shaft, head);
+        group.userData.aim = (from, to) => {
+            const way = to.clone().sub(from);
+            const length = way.length();
+            group.visible = length > radius * 2;
+            if (!group.visible) return group;
+            group.position.copy(from);
+            group.quaternion.setFromUnitVectors(V(0, 1, 0), way.normalize());
+            shaft.scale.y = Math.max(0.01, length - radius * 6);
+            head.position.y = length;
+            return group;
+        };
+        return group;
+    }
+
+    /** Bosiladigan qism: matni labels.parts[id] = [nomi, izohi]; at berilsa, nomi shu nuqtada chiziqcha bilan yoziladi. */
+    function part(group, id, mesh, at = null, from = null) {
+        mesh.traverse((object) => { object.userData.pick = id; });
+        group.add(mesh);
+        if (at) {
+            const start = V(...(from ?? mesh.position.toArray()));
+            const label = sprite(labels.parts[id][0], { size: narrow ? 0.44 : 0.34 });
+            label.position.set(...at);
+            const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, V(...at)]), new THREE.LineBasicMaterial({ color: 0xc9d4ff, transparent: true, opacity: 0.6 }));
+            line.raycast = () => {};
+            label.userData.name = line.userData.name = true;
+            label.userData.pick = id;
+            group.add(line, label);
+        }
+        return mesh;
+    }
+
+    /**
+     * Modellar ko'rgazmasi. models[params[key]]() — THREE.Group; userData.step(dt, vaqt) bo'lsa, har kadrda chaqiriladi.
+     * Matnlar: labels.notes[model] — izoh, labels.facts[model] — ko'rsatkichlar, labels.parts — bosiladigan qismlar.
+     * params.names — qism nomlarini ko'rsatish, params.spin — sekin aylantirish (ikkalasi ixtiyoriy).
+     */
+    function gallery(models, { key = 'model', floor = null, camera = {}, light = 2.4, only = false } = {}) {
+        studio({ floor, reach: 7, light });
+        Object.assign(view, { distance: 10, theta: 0.5, phi: 1.25, min: 2.5, max: 30 }, camera);
+        const pick = () => (only ? Object.keys(models)[0] : params[key]);
+        let current = null;
+        let clock = 0;
+        const names = () => current.traverse((object) => { if (object.userData.name) object.visible = params.names !== false; });
+        const build = () => {
+            if (current) dispose(current);
+            current = solid(models[pick()]());
+            scene.add(current);
+            names();
+            Object.entries(labels.facts?.[pick()] ?? {}).forEach(([id, value]) => readout(id, value));
+            if (labels.notes?.[pick()]) info(only ? labels.title ?? '' : optionLabel(key), labels.notes[pick()]);
+        };
+        build();
+        onFrame((dt) => {
+            clock += dt;
+            if (params.spin) current.rotation.y += dt * 0.25;
+            current.userData.step?.(dt, clock);
+        });
+        return {
+            change(id) { if (id === 'names') names(); else if (id !== 'spin') build(); },
+            pick(id) { if (labels.parts?.[id]) info(...labels.parts[id]); },
+        };
+    }
+
+    /** Molekula modeli: atoms — [belgi, x, y, z], bonds — [i, j, karra]. */
+    const TINTS = { ...atoms, B: ['#FFB5A8', 1.1], Be: ['#B9E37A', 1.1], F: ['#A6E86A', 0.95], Xe: ['#5FC6D8', 1.4] };
+    function compound(list, bonds, { ball = 0.3, stick = 0.085 } = {}) {
+        const group = new THREE.Group();
+        const paints = {};
+        const gray = glossy(0xaab4d4);
+        const spots = list.map(([, x, y, z]) => V(x, y, z));
+        list.forEach(([symbol], i) => {
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry(ball * (TINTS[symbol]?.[1] ?? 1), 32, 24), (paints[symbol] ??= glossy(TINTS[symbol]?.[0] ?? '#ffffff')));
+            mesh.position.copy(spots[i]);
+            group.add(mesh);
+        });
+        bonds.forEach(([i, j, order = 1]) => {
+            const way = spots[j].clone().sub(spots[i]).normalize();
+            const side = way.clone().cross(Math.abs(way.z) > 0.9 ? V(0, 1, 0) : V(0, 0, 1)).normalize().multiplyScalar(stick * 1.7);
+            for (let n = 0; n < order; n++) {
+                const shift = side.clone().multiplyScalar(n - (order - 1) / 2);
+                group.add(tube(spots[i].clone().add(shift), spots[j].clone().add(shift), order > 1 ? stick * 0.62 : stick, gray));
+            }
+        });
+        return group;
+    }
+
+    /** Idish ichida tartibsiz uchadigan narsalar: size — idishning [eni, bo'yi, chuqurligi], y — markazi. */
+    function flock(meshes, size, y = 0) {
+        const items = meshes.map((mesh) => {
+            mesh.position.set(...size.map((s) => (Math.random() - 0.5) * s));
+            mesh.position.y += y;
+            return { mesh, way: V().randomDirection(), turn: V().randomDirection(), pace: 0.6 + Math.random() * 0.8 };
+        });
+        return {
+            items,
+            step(dt, speed = 1, box = size) {
+                items.forEach(({ mesh, way, turn, pace }) => {
+                    mesh.position.addScaledVector(way, dt * speed * pace);
+                    mesh.rotateOnAxis(turn, dt * speed);
+                    ['x', 'y', 'z'].forEach((axis, i) => {
+                        const middle = i === 1 ? y : 0;
+                        const off = mesh.position[axis] - middle;
+                        if (Math.abs(off) > box[i] / 2) { way[axis] = -Math.sign(off) * Math.abs(way[axis]); mesh.position[axis] = middle + (Math.sign(off) * box[i]) / 2; }
+                    });
+                });
+            },
+        };
+    }
+
+    /**
+     * Gap tahlili: samples[kalit] = [[matn, turi, qo'shilib yoziladimi]…]. Tur nomlari — labels.kinds, izohlar — labels.notes.
+     * Boshqaruvlar: sample, names (turlarni ko'rsatish), next. extra(kalit) — qo'shimcha ko'rsatkichlar.
+     */
+    const KIND_COLORS = [0x3f63d8, 0xc9455e, 0x2f9e6b, 0xd9822b, 0x9a55c9, 0x1f8fa3, 0xa8742a, 0x7a8f2a];
+    function phrases(samples, { size = 0.56, key = 'sample' } = {}) {
+        wordStage();
+        const row = sentence({ size });
+        const order = Object.keys(labels.kinds);
+        const refresh = () => {
+            const seen = {};
+            const items = samples[params[key]].map(([text, kind = '', join = false]) => {
+                seen[text] = (seen[text] ?? 0) + 1;
+                return { id: `${text}#${seen[text]}`, text, join, color: kind ? KIND_COLORS[order.indexOf(kind) % KIND_COLORS.length] : 0x59607f, note: kind ? (params.names === false ? '?' : labels.kinds[kind]) : undefined };
+            });
+            row.show(items);
+            readout('sentence', spell(items));
+            Object.entries(labels.facts?.[params[key]] ?? {}).forEach(([id, value]) => readout(id, value));
+            info(optionLabel(key), labels.notes[params[key]]);
+        };
+        refresh();
+        return {
+            change: refresh,
+            action() { const keys = Object.keys(samples); set(key, keys[(keys.indexOf(params[key]) + 1) % keys.length]); refresh(); },
+        };
+    }
+
+    /** Yillar yo'li: labels.events = [[yil, nomi, izohi]…]; yo'lovchi stage boshqaruvidagi voqeagacha yuradi. */
+    function chronicle({ tint = 0xffd15c, robe = 0x2f4d8f } = {}) {
+        studio({ light: 2.4, reach: 12 });
+        outdoors({ ground: 0x3c5a2c });
+        const events = labels.events;
+        const spot = (i) => V(i * 3.4, 0, Math.sin(i * 1.1) * 1.8);
+        const road = route(Array.from({ length: events.length * 4 - 3 }, (_, i) => spot(i / 4).setY(0.03)), tint, 0.06, 300);
+        scene.add(road.mesh);
+        const titles = [];
+        const stones = events.map(([year, name], i) => {
+            const group = new THREE.Group();
+            const slab = tile(year, 0x59607f, { height: 1.1, size: 0.6 });
+            slab.position.y = 2.15;
+            const title = sprite(name, { size: 0.42, color: '#FFF3C4' });
+            title.position.y = 3.05;
+            titles.push(title);
+            group.add(slab, title, box(0.5, 1.6, 0.4, stone(0xd9d2c2), [0, 0.8, 0]), box(1.3, 0.16, 0.8, stone(0xbfb7a6), [0, 0.08, 0]));
+            group.position.copy(spot(i)).add(V(0, 0, -1.3));
+            group.traverse((object) => { object.userData.pick = i + 1; });
+            scene.add(solid(group));
+            return slab.userData.material;
+        });
+        for (let i = 0; i < events.length; i += 2) { const at = spot(i + 0.5); scene.add(solid(tree(at.x, at.z - 5 - (i % 3), 3 + (i % 3) * 0.6, i + 1))); }
+        const walker = person({ robe, height: 1.5 });
+        scene.add(solid(walker));
+        Object.assign(view, { distance: 8.5, theta: 0.2, phi: 1.3, min: 3, max: 40, fit: 1.3 });
+        view.target.set(0, 1, 0);
+        const stage = () => Math.min(events.length, Math.round(params.stage)) - 1;
+        let now = 0;
+        const arrive = () => {
+            const [year, name, note] = events[stage()];
+            stones.forEach((material, i) => material.color.set(i === stage() ? 0xc9455e : i < stage() ? 0x2f9e6b : 0x59607f));
+            titles.forEach((title, i) => { title.visible = i === stage(); });
+            readout('year', year);
+            readout('event', name);
+            info(`${year} — ${name}`, note);
+        };
+        arrive();
+        onFrame((dt) => {
+            const way = stage() - now;
+            now = Math.abs(way) < 0.004 ? stage() : now + Math.sign(way) * Math.min(Math.abs(way), dt * Math.max(0.5, Math.abs(way) * 1.4));
+            walker.position.copy(spot(now)).setY(way ? Math.abs(Math.sin(now * 14)) * 0.05 : 0);
+            walker.rotation.y += ((way ? Math.sign(way) * 1.4 : 0.3) - walker.rotation.y) * Math.min(1, dt * 5);
+            view.target.set(walker.position.x, 1.5, 0);
+            road.progress(now / (events.length - 1));
+        });
+        return {
+            change: arrive,
+            action() { set('stage', stage() + 1 >= events.length ? 1 : stage() + 2); arrive(); },
+            pick(id) { set('stage', id); arrive(); },
+        };
+    }
+
+    /** Silliq shar yoki cho'zilgan ellipsoid. */
+    const ball = (r, color, at = [0, 0, 0], scale = [1, 1, 1], options = {}) => { const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), glossy(color, options)); mesh.position.set(...at); mesh.scale.set(...scale); return mesh; };
+    /** Nuqtalar orqali o'tgan silliq naycha. */
+    const hose = (points, radius, color, options = {}) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => V(...p))), points.length * 14, radius, 14), glossy(color, options));
+
+    /**
+     * Relyefli xarita yoki globus (frame berilmasa) ustidagi joylar. places: { id: [uzunlik, kenglik] }, rivers — ko'k chiziqlar.
+     * Matnlar: labels.places[id] = [nomi, izohi], labels.facts[id]; boshqaruvlar: place, next.
+     */
+    function atlas({ frame = null, places, rivers = [], tint = 0xff7a4d }) {
+        const RADIUS = 3;
+        let at;
+        if (frame) {
+            studio({ light: 2.3, reach: 9.5 });
+            const [west, south, east, north] = frame;
+            /* Bo'yi cho'zilgan xarita (masalan, Janubiy Amerika) ham sahnaga sig'adi. */
+            at = relief(frame, Math.min(14, (10.5 * (east - west) * Math.cos((((north + south) / 2) * Math.PI) / 180)) / (north - south))).at;
+            Object.assign(view, { distance: 13, theta: 0, phi: 0.62, min: 4, max: 34, fit: 1.5 });
+        } else {
+            stars();
+            scene.add(earth(RADIUS), new THREE.AmbientLight(0xffffff, 1));
+            const lamp = new THREE.DirectionalLight(0xffffff, 2);
+            scene.add(lamp);
+            onFrame(() => lamp.position.setFromSphericalCoords(10, Math.max(0.1, view.phi - 0.4), view.theta + 0.4));
+            at = (lon, lat, up = 0) => { const [a, b] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180]; return V(Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)).multiplyScalar(RADIUS + up); };
+            Object.assign(view, { distance: 9.5, min: 4.5, max: 20 });
+        }
+        rivers.forEach((river) => scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(river.map(([lon, lat]) => at(lon, lat, frame ? 0.2 : 0.02))), 90, frame ? 0.045 : 0.015, 8), new THREE.MeshStandardMaterial({ color: 0x2f8fe0, emissive: 0x1c5fae, emissiveIntensity: 0.4, roughness: 0.2 }))));
+        const marks = {};
+        Object.entries(places).forEach(([id, [lon, lat]]) => {
+            const mark = pin(labels.places[id][0], at(lon, lat, frame ? 0.12 : 0), { size: frame ? (narrow ? 0.56 : 0.42) * (labels.places[id][0].length > 13 ? 0.76 : 1) : 0.24, up: frame ? 0.42 : 0.14, color: 0xb9c6f5 });
+            if (!frame) { mark.quaternion.setFromUnitVectors(V(0, 1, 0), at(lon, lat).normalize()); mark.traverse((o) => { if (o.isSprite) o.material.depthTest = true; if (o.isMesh) o.scale.multiplyScalar(0.6); }); }
+            mark.traverse((o) => { o.userData.pick = id; });
+            marks[id] = mark;
+        });
+        if (frame) untangle(Object.values(marks), view.phi);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(frame ? 0.3 : 0.14, frame ? 0.035 : 0.014, 12, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: tint, transparent: true }));
+        scene.add(ring);
+        let [moving, clock] = [false, 0];
+        const show = () => {
+            const id = params.place;
+            Object.entries(marks).forEach(([key, mark]) => { const paint = mark.children[1].material; paint.color.set(key === id ? tint : 0xb9c6f5); paint.emissive.copy(paint.color); paint.emissiveIntensity = key === id ? 1 : 0.35; });
+            ring.position.copy(marks[id].position).addScaledVector(frame ? V(0, 1, 0) : marks[id].position.clone().normalize(), frame ? 0.1 : 0.03);
+            ring.quaternion.copy(marks[id].quaternion);
+            Object.entries(labels.facts?.[id] ?? {}).forEach(([key, value]) => readout(key, value));
+            info(...labels.places[id]);
+            moving = true;
+        };
+        show();
+        onFrame((dt) => {
+            clock += dt;
+            const beat = (clock * 0.7) % 1;
+            ring.scale.setScalar(0.5 + beat * 1.3);
+            ring.material.opacity = 1 - beat;
+            if (!moving) return;
+            const k = Math.min(1, dt * 2.6);
+            const goal = marks[params.place].position;
+            if (frame) {
+                const aim = V(goal.x * 0.55, 0, goal.z * 0.55);
+                view.target.lerp(aim, k);
+                moving = view.target.distanceTo(aim) > 0.02;
+            } else {
+                const turn = Math.atan2(goal.x, goal.z) - view.theta;
+                const way = Math.atan2(Math.sin(turn), Math.cos(turn));
+                const rise = Math.min(2.75, Math.max(0.4, Math.acos(goal.y / goal.length()))) - view.phi;
+                view.theta += way * k;
+                view.phi += rise * k;
+                moving = Math.abs(way) + Math.abs(rise) > 0.01;
+            }
+        });
+        const go = (id) => { set('place', id); show(); };
+        return {
+            change: show,
+            action() { const keys = Object.keys(places); go(keys[(keys.indexOf(params.place) + 1) % keys.length]); },
+            pick(id) { if (marks[id]) go(id); },
+        };
+    }
+
+    /**
+     * Hajmli koordinata taxtasi. plan(params) — { curves: [{ f, color }], points: [[x, y, nomi]], zones: [[a, b]], lines: [[[x,y],[x,y]]], read, note }.
+     * zones — x o'qidagi oraliqlar (yechim), read — ko'rsatkichlar, note — [sarlavha, izoh]. Sharcha birinchi egri chiziq bo'ylab yuradi.
+     */
+    function graph(plan, { x: [left, right] = [-6, 6], y: [low, high] = [-4.5, 4.5], sx = 1, sy = 1, ticks = [1, 1], runner = true } = {}) {
+        studio({ light: 2.4, reach: 8 });
+        Object.assign(view, { distance: 13, theta: 0.32, phi: 1.32, min: 5, max: 34, fit: 1.35 });
+        const [w, h] = [(right - left) * sx, (high - low) * sy];
+        const spot = (x, y, z = 0) => V((x - (left + right) / 2) * sx, (y - (low + high) / 2) * sy, z);
+        const board = new THREE.Group();
+        board.add(box(w + 0.5, h + 0.5, 0.18, new THREE.MeshPhysicalMaterial({ color: 0x18213d, roughness: 0.45, clearcoat: 0.5 }), [0, 0, -0.32]));
+        const grid = [];
+        for (let x = Math.ceil(left / ticks[0]) * ticks[0]; x <= right + 1e-6; x += ticks[0]) grid.push(spot(x, low, -0.21), spot(x, high, -0.21));
+        for (let y = Math.ceil(low / ticks[1]) * ticks[1]; y <= high + 1e-6; y += ticks[1]) grid.push(spot(left, y, -0.21), spot(right, y, -0.21));
+        board.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: 0x50609a, transparent: true, opacity: 0.55 })));
+        const white = new THREE.MeshStandardMaterial({ color: 0xe6ebff, roughness: 0.4 });
+        const [ox, oy] = [Math.min(right, Math.max(left, 0)), Math.min(high, Math.max(low, 0))];
+        const axes = [pointer(0xe6ebff, 0.03), pointer(0xe6ebff, 0.03)];
+        axes[0].userData.aim(spot(left, oy), spot(right, oy).add(V(0.5, 0, 0)));
+        axes[1].userData.aim(spot(ox, low), spot(ox, high).add(V(0, 0.5, 0)));
+        const word = (text, position, size = 0.4, color = '#FFFFFF') => { const label = sprite(text, { size, color }); label.position.copy(position); return label; };
+        board.add(...axes, word('x', spot(right, oy).add(V(0.75, 0, 0))), word('y', spot(ox, high).add(V(0.3, 0.55, 0))), word(format(ticks[0], 2), spot(ox + ticks[0], oy).add(V(0, -0.3, 0)), 0.3, '#B9C6F5'), word(format(ticks[1], 2), spot(ox, oy + ticks[1]).add(V(-0.32, 0, 0)), 0.3, '#B9C6F5'));
+        scene.add(solid(board));
+        const runnerBall = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 24), glossy(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.25 }));
+        runnerBall.visible = false;
+        scene.add(runnerBall);
+        let drawn = null;
+        let path = null;
+        let clock = 0;
+        const draw = () => {
+            if (drawn) dispose(drawn);
+            drawn = new THREE.Group();
+            path = null;
+            const { curves = [], points = [], zones = [], lines = [], read = {}, note } = plan(params);
+            curves.forEach(({ f, color = 0xffd15c, from = left, to = right }) => {
+                const paint = glossy(color, { emissive: color, emissiveIntensity: 0.25 });
+                const veil = new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.35, side: THREE.DoubleSide, roughness: 0.4 });
+                const pieces = [[]];
+                const steps = 480;
+                for (let i = 0; i <= steps; i++) {
+                    const x = from + ((to - from) * i) / steps;
+                    const y = f(x);
+                    const last = pieces[pieces.length - 1];
+                    if (!Number.isFinite(y) || y < low || y > high) { if (last.length) pieces.push([]); } else last.push(spot(x, y, 0.1));
+                }
+                pieces.filter((piece) => piece.length > 2).forEach((piece) => {
+                    const curve = new THREE.CatmullRomCurve3(piece);
+                    path ??= curve;
+                    drawn.add(new THREE.Mesh(new THREE.TubeGeometry(curve, piece.length, 0.065, 10), paint));
+                    const strip = new THREE.PlaneGeometry(1, 1, piece.length - 1, 1);
+                    const place = strip.attributes.position;
+                    piece.forEach((p, i) => { place.setXYZ(i, p.x, p.y, 0.1); place.setXYZ(i + piece.length, p.x, p.y, -0.2); });
+                    strip.computeVertexNormals();
+                    drawn.add(new THREE.Mesh(strip, veil));
+                });
+            });
+            zones.forEach(([a, b]) => { const [p, q] = [Math.max(left, a), Math.min(right, b)]; if (q > p) { const bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, Math.max(0.01, (q - p) * sx - 0.2), 8, 16).rotateZ(Math.PI / 2), glossy(0x3fd08a, { emissive: 0x3fd08a, emissiveIntensity: 0.5 })); bar.position.copy(spot((p + q) / 2, oy, 0.05)); drawn.add(bar); } });
+            lines.forEach(([a, b]) => drawn.add(tube(spot(...a, 0.05), spot(...b, 0.05), 0.022, white, 8)));
+            points.forEach(([x, y, name]) => {
+                if (!(x >= left && x <= right && y >= low && y <= high)) return;
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 28, 20), glossy(0xff6b6b, { emissive: 0xff6b6b, emissiveIntensity: 0.4 }));
+                dot.position.copy(spot(x, y, 0.15));
+                drawn.add(dot);
+                if (name) drawn.add(word(name, spot(x, y, 0.5).add(V(0, 0.42, 0)), narrow ? 0.46 : 0.36));
+            });
+            scene.add(solid(drawn));
+            Object.entries(read).forEach(([id, value]) => readout(id, value));
+            if (note) info(...note);
+        };
+        draw();
+        onFrame((dt) => {
+            clock += dt;
+            runnerBall.visible = runner && Boolean(path);
+            if (runnerBall.visible) runnerBall.position.copy(path.getPointAt(0.5 - Math.cos(clock * 0.5) / 2)).add(V(0, 0, 0.1));
+        });
+        return { change: draw };
+    }
+
+    /** SMILES yozuvidan fazoviy molekula: vodorodlar valentlikka qarab qo'shiladi, burchaklar elektron juftlar soniga mos keladi. */
+    const VALENCE = { H: [1, 1], C: [4, 4], N: [3, 5], O: [2, 6], S: [2, 6], P: [3, 5], F: [1, 7], Cl: [1, 7], Br: [1, 7], I: [1, 7], Na: [1, 1], K: [1, 1], Ca: [2, 2] };
+    function layout(smiles) {
+        const list = [];
+        const bonds = [];
+        const [stack, open] = [[], {}];
+        let [previous, order] = [-1, 1];
+        for (const [token] of smiles.matchAll(/Cl|Br|Na|Ca|[A-Z]|[()=#\d]/g)) {
+            if (token === '(') stack.push(previous);
+            else if (token === ')') previous = stack.pop();
+            else if (token === '=' || token === '#') order = token === '=' ? 2 : 3;
+            else if (/\d/.test(token)) { if (token in open) { bonds.push([open[token], previous, order]); delete open[token]; order = 1; } else open[token] = previous; } else {
+                list.push(token);
+                if (previous >= 0) bonds.push([previous, list.length - 1, order]);
+                [previous, order] = [list.length - 1, 1];
+            }
+        }
+        const heavy = list.length;
+        const sum = (i) => bonds.reduce((total, [a, b, n]) => total + (a === i || b === i ? n : 0), 0);
+        for (let i = 0; i < heavy; i++) for (let left = (list[i] === 'H' ? 0 : VALENCE[list[i]][0]) - sum(i); left > 0; left--) { list.push('H'); bonds.push([i, list.length - 1, 1]); }
+        const count = list.length;
+        const near = list.map((_, i) => bonds.filter(([a, b]) => a === i || b === i).map(([a, b]) => (a === i ? b : a)));
+        const reach = ([a, b, n]) => (list[a] === 'H' || list[b] === 'H' ? 1.02 : n === 3 ? 1.25 : n === 2 ? 1.36 : 1.5) * (/Cl|Br|I|S|P|Na|K|Ca/.test(list[a] + list[b]) ? 1.12 : 1);
+        const goals = new Map();
+        const key = (a, b) => (a < b ? a * 1000 + b : b * 1000 + a);
+        const put = (a, b, value, force) => { if (!goals.has(key(a, b))) goals.set(key(a, b), [a, b, value, force]); };
+        bonds.forEach((bond) => put(bond[0], bond[1], reach(bond), 0.5));
+        const long = (a, b) => goals.get(key(a, b))[2];
+        near.forEach((around, i) => {
+            const pairs = Math.ceil(Math.max(0, VALENCE[list[i]][1] - sum(i)) / 2);
+            const steric = around.length + pairs;
+            const angle = steric <= 2 ? Math.PI : steric === 3 ? 2.094 : 1.911;
+            around.forEach((a, m) => around.slice(m + 1).forEach((b) => put(a, b, Math.sqrt(long(i, a) ** 2 + long(i, b) ** 2 - 2 * long(i, a) * long(i, b) * Math.cos(angle)), 0.22)));
+        });
+        /* Qo'shbog' atrofi tekis: bir halqadagi qo'shnilar bir tomonda, boshqalari qarama-qarshi tomonda. */
+        const linked = (a, b, skip) => { let front = [a]; const seen = new Set([a, ...skip]); for (let n = 0; n < 4; n++) { front = front.flatMap((x) => near[x]).filter((x) => !seen.has(x) && seen.add(x)); if (front.includes(b)) return true; } return false; };
+        bonds.filter(([, , n]) => n === 2).forEach(([i, j]) => {
+            const [one, two] = [near[i].filter((x) => x !== j), near[j].filter((x) => x !== i)];
+            if (!one.length || !two.length) return;
+            const ring = one.flatMap((a) => two.map((b) => [a, b])).find(([a, b]) => linked(a, b, [i, j]));
+            const [a, b] = ring ?? [one[0], two[two.length - 1]];
+            const same = (p, q) => Boolean(ring) === ((p === a) === (q === b));
+            one.forEach((p) => two.forEach((q) => { const [l, r, c] = [long(i, p), long(j, q), long(i, j)]; const flat = c + (l + r) / 2; put(p, q, same(p, q) ? Math.hypot(flat, (l - r) * 0.866) : Math.hypot(flat, (l + r) * 0.866), 0.15); }));
+        });
+        const random = dice(11);
+        const spots = list.map((_, i) => V((i < heavy ? i : near[i][0]) * 0.75 + random(), random() * 2, random() * 2));
+        const rules = [...goals.values()];
+        const way = V();
+        for (let round = 0; round < 900; round++) {
+            const calm = 1 - round / 900;
+            for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
+                if (goals.has(key(a, b))) continue;
+                way.copy(spots[a]).sub(spots[b]);
+                const d = Math.max(0.2, way.length());
+                if (d > 7) continue;
+                way.multiplyScalar(((0.05 + 0.1 * calm) * (a < heavy && b < heavy ? 1 : 0.45)) / (d * d * d));
+                spots[a].add(way);
+                spots[b].sub(way);
+            }
+            rules.forEach(([a, b, length, force]) => { way.copy(spots[a]).sub(spots[b]); const d = Math.max(0.01, way.length()); way.multiplyScalar(((length - d) / d) * force); spots[a].add(way); spots[b].sub(way); });
+        }
+        const middle = spots.reduce((total, p) => total.add(p), V()).divideScalar(count);
+        spots.forEach((p) => p.sub(middle));
+        return { list, bonds, spots, size: Math.max(...spots.map((p) => p.length())) };
+    }
+
+    const MASSES = { H: 1, C: 12, N: 14, O: 16, S: 32, P: 31, F: 19, Cl: 35.5, Br: 80, I: 127, Na: 23, K: 39, Ca: 40 };
+    const small = (n) => (n > 1 ? String(n).replace(/\d/g, (digit) => '₀₁₂₃₄₅₆₇₈₉'[digit]) : '');
+    /** Molekulalar ko'rgazmasi: items[model] — SMILES; formula va molyar massa atomlardan hisoblanadi (labels.formulas — odatdagi yozuv). */
+    function molecules(items) {
+        const models = Object.fromEntries(Object.entries(items).map(([id, smiles]) => [id, () => {
+            const { list, bonds, spots, size } = layout(smiles);
+            const amount = {};
+            list.forEach((symbol) => { amount[symbol] = (amount[symbol] ?? 0) + 1; });
+            readout('formula', labels.formulas?.[id] ?? ['C', 'H', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I', 'Na', 'K', 'Ca'].filter((symbol) => amount[symbol]).map((symbol) => symbol + small(amount[symbol])).join(''));
+            readout('mass', `${format(list.reduce((total, symbol) => total + MASSES[symbol], 0), 1)} g/mol`);
+            const inner = compound(list.map((symbol, i) => [symbol, ...spots[i].toArray()]), bonds);
+            inner.scale.setScalar(Math.min(1.25, 3.1 / size));
+            const group = new THREE.Group();
+            group.add(inner);
+            return group;
+        }]));
+        return gallery(models, { camera: { distance: 9.5, theta: 0.35, phi: 1.2 } });
+    }
+
+    return { narrow, tree, V, texture, brick, glaze, dome, wood, stone, metal, outdoors, box, tube, lathe, arch, person, relief, route, pin, tile, sentence, speech, dice, wordStage, spell, timeline, beast, ship, banner, journey, soundLab, cat, room, pointer, part, gallery, compound, flock, phrases, chronicle, ball, hose, atlas, graph, molecules, layout };
 }

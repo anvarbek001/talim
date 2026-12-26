@@ -53,6 +53,17 @@ enum InteractiveScience: string
     }
 
     /**
+     * Fan sahifasining eng tepasida, sinf filtridan qat'i nazar ko'rinadigan asosiy mavzu.
+     */
+    public function featuredTopic(): ?InteractiveTopic
+    {
+        return match ($this) {
+            self::Chemistry => InteractiveTopic::PeriodicTable,
+            default => null,
+        };
+    }
+
+    /**
      * Fan mavzulari, quyi sinfdan yuqori sinfga qarab.
      *
      * @return list<InteractiveTopic>

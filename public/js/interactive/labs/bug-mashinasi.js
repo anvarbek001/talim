@@ -1,0 +1,81 @@
+/** Jeyms Uatt bug' mashinasi: qozon, silindr, balansir, alohida kondensator va maxovik. */
+export default ({ THREE, V, gallery, part, glossy, metal, brick, wood, box, tube, halo, params, readout, format }) => {
+    let turn = 0;
+    const engine = () => {
+        const all = new THREE.Group();
+        const iron = metal(0x6f7a90);
+        const brass = metal(0xd9a441);
+        all.add(box(11, 0.25, 3.6, wood('#7a5230', [5, 2]), [0, -2.6, 0]));
+        const boiler = new THREE.Group();
+        const tank = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, 0.9, 16, 40).rotateZ(Math.PI / 2), metal(0xb8683a));
+        tank.position.set(-4.3, -0.75, 0);
+        boiler.add(box(2.6, 0.95, 2, brick('#a85a3a', [2, 1]), [-4.3, -2.02, 0]), tank);
+        part(all, 'boiler', boiler, [-4.9, 1.5, 0], [-4.4, 0, 0]);
+        const fire = Array.from({ length: 7 }, (_, i) => { const glow = halo(i % 2 ? 0xffb03a : 0xff5a1f, 0.9, 0.9); glow.position.set(-4.9 + i * 0.2, -1.95, 1.05); all.add(glow); return glow; });
+        /* Silindr qirqilgan: porshen ko'rinib turadi. */
+        const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.3, 48, 1, true, Math.PI * 0.36, Math.PI * 1.28), new THREE.MeshStandardMaterial({ color: 0x8a93a8, metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide }));
+        shell.position.set(-1.7, -1.1, 0);
+        const cylinder = new THREE.Group();
+        cylinder.add(shell, ...[-2.28, 0.08].map((y) => { const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.12, 48), brass); lid.position.set(-1.7, y, 0); return lid; }));
+        part(all, 'cylinder', cylinder, [-2.9, 1.9, 1], [-1.9, 0, 0.6]);
+        const piston = new THREE.Group();
+        const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.2, 40), glossy(0xe0435a));
+        const rod = tube(V(0, 0, 0), V(0, 2.55, 0), 0.06, iron);
+        piston.add(disk, rod);
+        part(all, 'piston', piston);
+        const steam = Array.from({ length: 34 }, (_, i) => { const puff = halo(0xdfeaff, 0.5, 0.35); puff.userData.seed = i * 1.7; all.add(puff); return puff; });
+        all.add(tube(V(-3.4, -0.4, 0), V(-2.4, -0.25, 0), 0.1, brass), tube(V(-3.4, -0.4, 0), V(-2.75, -2, 0), 0.08, brass), tube(V(-2.75, -2, 0), V(-2.3, -2, 0), 0.08, brass));
+        const cooler = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 32), glossy(0x3f8fd8, { transparent: true, opacity: 0.75 }));
+        cooler.position.set(-0.25, -1.95, 0.5);
+        all.add(tube(V(-1, -1.9, 0.2), V(-0.55, -1.9, 0.45), 0.08, brass));
+        part(all, 'condenser', cooler, [0.3, -0.3, 1.7], [-0.2, -1.6, 0.6]);
+        all.add(box(0.35, 3.9, 0.5, wood('#5a4128'), [0.55, -0.55, 0]));
+        const beam = new THREE.Group();
+        beam.add(box(4.6, 0.34, 0.3, iron, [0, 0, 0]), new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.6, 24).rotateX(Math.PI / 2), brass));
+        beam.position.set(0.55, 1.45, 0);
+        part(all, 'beam', beam, [0.7, 2.7, 0], [0.7, 1.6, 0]);
+        const wheel = new THREE.Group();
+        wheel.add(new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.13, 18, 80), iron), ...Array.from({ length: 6 }, (_, i) => tube(V(0, 0, 0), V(Math.cos((i * Math.PI) / 3) * 1.5, Math.sin((i * Math.PI) / 3) * 1.5, 0), 0.06, iron)), new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 24).rotateX(Math.PI / 2), brass));
+        const HUB = V(2.8, -0.85, -0.35);
+        wheel.position.copy(HUB);
+        part(all, 'wheel', wheel, [4.6, 1.2, 0], [3.9, 0, -0.3]);
+        const link = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 14), brass);
+        all.add(link, box(0.3, 1.6, 0.3, wood('#5a4128'), [2.8, -1.7, -0.8]));
+        part(all, 'crank', link);
+        const governor = new THREE.Group();
+        const balls = [-1, 1].map((side) => { const arm = new THREE.Group(); const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), brass); ball.position.y = -0.75; arm.add(tube(V(0, 0, 0), V(0, -0.75, 0), 0.025, iron), ball); arm.userData.side = side; governor.add(arm); return arm; });
+        governor.add(tube(V(0, 0.05, 0), V(0, -1.7, 0), 0.035, iron));
+        governor.position.set(4.9, -0.9, 0.7);
+        part(all, 'governor', governor, [5, 0.4, 0.7], [4.9, -0.8, 0.7]);
+        const LONG = 2.2;
+        all.userData.step = (dt, clock) => {
+            const speed = params.steam / 100;
+            turn += dt * speed * 5;
+            const pin = V(HUB.x + Math.cos(turn) * 0.72, HUB.y + Math.sin(turn) * 0.72, 0);
+            /* Balansir o'ng uchi krivoshipga shatun orqali bog'langan. */
+            const lift = Math.sin(turn) * 0.72;
+            const swing = Math.asin(lift / LONG);
+            beam.rotation.z = swing;
+            const end = V(0.55 + Math.cos(swing) * LONG, 1.45 + Math.sin(swing) * LONG, 0);
+            const way = end.clone().sub(pin);
+            link.scale.y = way.length();
+            link.position.copy(pin).addScaledVector(way, 0.5);
+            link.quaternion.setFromUnitVectors(V(0, 1, 0), way.normalize());
+            wheel.rotation.z = turn;
+            const top = 1.45 - Math.sin(swing) * LONG;
+            piston.position.set(-1.65, top - 2.55, 0);
+            const rising = Math.cos(turn) < 0;
+            steam.forEach((puff) => { const s = puff.userData.seed; const below = rising; const [from, to] = below ? [-2.15, piston.position.y - 0.15] : [piston.position.y + 0.15, 0]; const k = (s * 0.37 + clock * 0.5) % 1; puff.position.set(-1.7 + Math.sin(s * 5) * 0.45, from + (to - from) * k, Math.cos(s * 3) * 0.3); puff.visible = speed > 0; });
+            fire.forEach((glow, i) => { glow.scale.setScalar(0.4 + speed * (0.8 + Math.sin(clock * 12 + i * 2) * 0.2)); });
+            governor.rotation.y += dt * speed * 8;
+            balls.forEach((arm) => { arm.rotation.z = arm.userData.side * (0.25 + speed * 0.85); });
+            readout('speed', `${format(speed * 48, 0)}`);
+            /* Uattning birinchi aylanma harakatli mashinalari 10–20 ot kuchiga ega bo'lgan. */
+            readout('power', format(speed * 15, 1));
+            readout('stroke', format((turn * 2) / (2 * Math.PI), 0));
+        };
+        return all;
+    };
+    const lab = gallery({ engine }, { only: true, light: 2.6, camera: { distance: 13, theta: 0.3, phi: 1.3, fit: 1.6 } });
+    return { ...lab, change(id) { if (id !== 'steam') lab.change(id); } };
+};
