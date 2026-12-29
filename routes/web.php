@@ -208,6 +208,8 @@ Route::middleware(['auth'])->group(function () {
         Route::controller(InteractiveTopicController::class)->middleware('role:teacher,inspector,student')->prefix('interaktiv-mavzular')->name('interactive.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/fan/{science}', 'science')->name('science');
+            Route::get('/fan/{science}/{grade}', 'grade')->whereNumber('grade')->name('grade');
+            Route::get('/fan/{science}/{grade}/{number}', 'lesson')->whereNumber(['grade', 'number'])->name('lesson');
             Route::get('/{topic}', 'show')->name('show');
         });
 

@@ -1,0 +1,15 @@
+/** Rezerford tajribasi: alfa-zarralar atom yadrosidan sochiladi. */
+export default ({ params, labels, readout, info, optionLabel, format, text, line, circle, colors }) => {
+    let [clock, wait, rays, counts] = [0, 0, [], [0, 0, 0]]; const refresh = () => { [rays, counts] = [[], [0, 0, 0]]; readout('straight', '0'); readout('bent', '0'); readout('back', '0'); info(optionLabel('model'), labels.notes[params.model]); }; refresh();
+    return {
+        change: refresh, action: refresh,
+        step(dt) {
+            clock += dt; wait += dt * params.rate; while (wait > 1) { wait -= 1; const y = Math.random() * 2 - 1; rays.push({ x: -1.5, y: Math.sign(y) * Math.abs(y) ** 1.35 * 0.85, vx: Math.sqrt(params.energy / 5) * 1.05, vy: 0, trail: [] }); }
+            const force = params.model === 'nucleus' ? (params.charge / 79) * 0.06 : 0.0012; rays.forEach((r) => { for (let i = 0; i < 6; i++) { const d = Math.max(0.03, Math.hypot(r.x, r.y)); const f = params.model === 'nucleus' ? force / d ** 3 : d < 0.9 ? force : 0; r.vx += (f * r.x * dt) / 6; r.vy += (f * r.y * dt) / 6; r.x += (r.vx * dt) / 6; r.y += (r.vy * dt) / 6; } r.trail.push([r.x, r.y]); if (r.trail.length > 70) r.trail.shift(); if (!r.done && Math.hypot(r.x, r.y) > 1.35 && r.trail.length > 8 && (r.x > -1.2 || r.vx < 0)) { r.done = true; const a = Math.abs(Math.atan2(r.vy, r.vx)); counts[a < 0.17 ? 0 : a < Math.PI / 2 ? 1 : 2]++; } }); rays = rays.filter((r) => Math.abs(r.x) < 1.9 && Math.abs(r.y) < 1.5).slice(-60); readout('straight', String(counts[0])); readout('bent', String(counts[1])); readout('back', String(counts[2]));
+        },
+        draw(ctx, w, h) {
+            const [cx, cy, s] = [w * 0.5, h * 0.44, Math.min(w * 0.34, h * 0.42)]; if (params.model === 'nucleus') { [0.45, 0.72, 0.95].forEach((r, i) => { circle(ctx, cx, cy, s * r, null, 'rgba(159, 192, 255, .22)', 1.5); const a = clock * (2 - i * 0.5) + i * 2; circle(ctx, cx + Math.cos(a) * s * r, cy + Math.sin(a) * s * r, 4, colors.cyan); }); circle(ctx, cx, cy, 16 + Math.sin(clock * 3) * 2, 'rgba(255, 209, 92, .3)'); circle(ctx, cx, cy, 5 + params.charge / 16, colors.yellow); text(ctx, `+${params.charge}`, cx, cy + 28, { size: 14, weight: 800, color: colors.yellow }); } else { circle(ctx, cx, cy, s * 0.92, 'rgba(255, 150, 120, .22)', '#FF9A7A', 2); for (let i = 0; i < 14; i++) { const a = i * 2.4; const d = Math.sqrt((i + 0.5) / 14) * s * 0.82; circle(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 5, colors.cyan); } }
+            rays.forEach((r) => { const at = ([x, y]) => [cx + x * s, cy + y * s]; const tint = r.vx < 0 ? colors.red : Math.abs(r.vy) > 0.18 ? colors.orange : 'rgba(255, 224, 120, .6)'; line(ctx, r.trail.map(at), tint, 2); circle(ctx, ...at([r.x, r.y]), 4.5, '#FFF3C0'); }); const total = Math.max(1, counts[0] + counts[1] + counts[2]); counts.forEach((n, i) => { const x = w * (0.17 + i * 0.25); text(ctx, `${format((n / total) * 100, 0)}%`, x, h - 44, { size: 18, weight: 800, color: [colors.yellow, colors.orange, colors.red][i] }); });
+        },
+    };
+};

@@ -1,0 +1,11 @@
+/** Darajali funksiya y = xⁿ: juft, toq va manfiy ko'rsatkichlar. */
+export default ({ params, labels, readout, info, format, text, line, circle, axes, curve, colors }) => {
+    let [clock, n] = [0, params.n]; const sup = (v) => String(v).replace(/[-\d]/g, (c) => (c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])); const f = (x) => x ** params.n; const refresh = () => { const k = params.n; readout('parity', k % 2 === 0 ? labels.even : labels.odd); readout('domain', k > 0 ? '(−∞; +∞)' : 'x ≠ 0'); readout('value', `${format(params.x)}${sup(k)} = ${k < 0 && params.x === 0 ? '—' : format(f(params.x))}`); info(`y = x${sup(k)}`, k === 0 ? labels.zero : k > 0 ? (k % 2 ? labels.notes[1] : labels.notes[0]) : labels.notes[2]); }; refresh();
+    return {
+        change: refresh,
+        step(dt) { clock += dt; n += (params.n - n) * Math.min(1, dt * 6); },
+        draw(ctx, w, h) {
+            const at = axes(ctx, [w * 0.07, h * 0.05, w * 0.95, h * 0.82], { x: 'x', y: 'y', minX: -3, maxX: 3, minY: -4, maxY: 4 }); for (let v = -3; v <= 3; v++) { line(ctx, [at(v, -4), at(v, 4)], colors.grid, 1); if (v) text(ctx, format(v), at(v, 0)[0], at(0, 0)[1] + 15, { size: 13, color: colors.muted }); } for (let v = -4; v <= 4; v++) line(ctx, [at(-3, v), at(3, v)], colors.grid, 1); line(ctx, [at(-3, 0), at(3, 0)], colors.text, 2); line(ctx, [at(0, -4), at(0, 4)], colors.text, 2); ctx.save(); ctx.beginPath(); const [x0, y0] = at(-3, 4); const [x1, y1] = at(3, -4); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); [1, 2, 3].forEach((k) => curve(ctx, at, (x) => x ** k, -3, 3, 'rgba(142, 153, 199, .3)', 1.5)); if (params.n < 0) { curve(ctx, at, f, -3, -0.12, colors.cyan, 5, 120); curve(ctx, at, f, 0.12, 3, colors.cyan, 5, 120); } else curve(ctx, at, f, -3, 3, colors.cyan, 5, 120); ctx.restore(); const x = params.x; const y = f(x); if (Number.isFinite(y) && Math.abs(y) <= 4) { const m = params.n % 2 === 0 ? y : -y; line(ctx, params.n % 2 === 0 ? [at(x, y), at(-x, m)] : [at(x, y), at(0, 0), at(-x, m)], colors.purple, 2, [6, 5]); circle(ctx, ...at(-x, m), 8, colors.orange); circle(ctx, ...at(x, y), 10, colors.yellow, '#FFFFFF', 2); } text(ctx, `y = x${sup(params.n)}`, w * 0.43, h * 0.92, { size: 29, weight: 800, color: colors.yellow });
+        },
+    };
+};

@@ -1,0 +1,240 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\InteractiveTopic;
+
+/**
+ * 7–11-sinf fizika o'quv dasturi.
+ */
+class PhysicsCurriculum extends Curriculum
+{
+    protected const CHAPTERS = [
+        7 => [
+            ['title' => 'Fizika va tabiat hodisalari', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::PhysicsPhenomena, 'title' => "Fizika nimani o'rganadi? Tabiat hodisalari"],
+                2 => ['topic' => InteractiveTopic::SiUnits, 'title' => "Fizik kattaliklar va ularning o'lchov birliklari (SI tizimi)"],
+                3 => ['topic' => InteractiveTopic::LengthAreaVolume, 'title' => "Uzunlik, yuza va hajmni o'lchash"],
+                4 => ['topic' => InteractiveTopic::TimeErrors, 'title' => "Vaqtni o'lchash. O'lchash xatoliklari"],
+                5 => ['topic' => InteractiveTopic::PhysicsExperiment, 'title' => 'Fizik tajriba va laboratoriya ishlari'],
+            ]],
+            ['title' => 'Mexanik harakat', 'lessons' => [
+                6 => ['topic' => InteractiveTopic::ReferenceFrame, 'title' => 'Mexanik harakat. Sanoq jismi va sanoq sistemasi'],
+                7 => ['topic' => InteractiveTopic::PathDisplacement, 'title' => "Moddiy nuqta. Trayektoriya, yo'l va ko'chish"],
+                8 => ['topic' => InteractiveTopic::Motion, 'title' => "Tekis to'g'ri chiziqli harakat. Tezlik", 'start' => ['kind' => 'even']],
+                9 => ['topic' => InteractiveTopic::MotionGraphs, 'title' => "Notekis harakat. O'rtacha tezlik", 'start' => ['v1' => 2, 'v2' => 6, 'v3' => 1]],
+                10 => ['topic' => InteractiveTopic::MotionGraphs, 'title' => "Harakat grafiklarini chizish va o'qish", 'start' => ['v1' => 3, 'v2' => 0, 'v3' => -2]],
+                11 => ['topic' => InteractiveTopic::CircularMotion, 'title' => 'Aylanma harakat. Davr va chastota'],
+                12 => ['topic' => InteractiveTopic::AngularVelocity, 'title' => 'Chiziqli va burchak tezlik'],
+            ]],
+            ['title' => 'Massa va zichlik', 'lessons' => [
+                13 => ['topic' => InteractiveTopic::BalanceScale, 'title' => 'Jismning massasi. Tarozida tortish'],
+                14 => ['topic' => InteractiveTopic::Density, 'title' => 'Zichlik. Moddalarning zichligi'],
+                15 => ['topic' => InteractiveTopic::Density, 'title' => 'Zichlikka doir masalalar yechish', 'start' => ['body' => 'iron', 'volume' => 20]],
+            ]],
+            ['title' => "Kuch. Nyuton qonunlari (boshlang'ich)", 'lessons' => [
+                16 => ['topic' => InteractiveTopic::ForceAddition, 'title' => "Kuch — fizik kattalik. Kuchlarning qo'shilishi", 'start' => ['angle' => 0]],
+                17 => ['topic' => InteractiveTopic::NewtonLaws, 'title' => 'Inersiya. Nyutonning I qonuni', 'start' => ['law' => 'first']],
+                18 => ['topic' => InteractiveTopic::GravityForce, 'title' => "Og'irlik kuchi. Erkin tushish tezlanishi"],
+                19 => ['topic' => InteractiveTopic::Hooke, 'title' => 'Elastiklik kuchi. Guk qonuni. Dinamometr'],
+                20 => ['topic' => InteractiveTopic::Friction, 'title' => 'Ishqalanish kuchi (sirpanish, dumalash, tinch ishqalanish)'],
+                21 => ['topic' => InteractiveTopic::ForceAddition, 'title' => "Bir nuqtaga qo'yilgan kuchlarning teng ta'sir etuvchisi", 'start' => ['f1' => 8, 'f2' => 6, 'angle' => 90]],
+            ]],
+            ['title' => 'Bosim', 'lessons' => [
+                22 => ['topic' => InteractiveTopic::Pressure, 'title' => 'Qattiq jismlarning bosimi', 'start' => ['mode' => 'solid']],
+                23 => ['topic' => InteractiveTopic::Pressure, 'title' => 'Suyuqlik va gazlardagi bosim. Paskal qonuni', 'start' => ['mode' => 'liquid']],
+                24 => ['topic' => InteractiveTopic::PascalLaw, 'title' => 'Gidravlik mashinalar (gidravlik press)'],
+                25 => ['topic' => InteractiveTopic::AtmosphericPressure, 'title' => 'Atmosfera bosimi. Torrichelli tajribasi. Barometr'],
+                26 => ['topic' => InteractiveTopic::ManometerPump, 'title' => 'Manometrlar va nasoslar'],
+                27 => ['topic' => InteractiveTopic::Buoyancy, 'title' => 'Arximed kuchi. Jismlarning suzish sharti'],
+            ]],
+            ['title' => 'Ish, quvvat va energiya', 'lessons' => [
+                28 => ['topic' => InteractiveTopic::MechanicalWork, 'title' => 'Mexanik ish'],
+                29 => ['topic' => InteractiveTopic::PowerCranes, 'title' => 'Quvvat'],
+                30 => ['topic' => InteractiveTopic::KineticPotential, 'title' => 'Potensial va kinetik energiya'],
+                31 => ['topic' => InteractiveTopic::EnergyConservation, 'title' => 'Mexanik energiyaning saqlanish qonuni'],
+                32 => ['topic' => InteractiveTopic::Lever, 'title' => 'Oddiy mexanizmlar: richag, blok, qiya tekislik'],
+                33 => ['topic' => InteractiveTopic::Pulleys, 'title' => 'Mexanikaning “oltin qoidasi”. FIK'],
+            ]],
+        ],
+        8 => [
+            ['title' => "Issiqlik hodisalari. Molekulyar-kinetik nazariya (boshlang'ich)", 'lessons' => [
+                1 => ['topic' => InteractiveTopic::MatterParticles, 'title' => 'Moddalarning atom-molekulyar tuzilishi'],
+                2 => ['topic' => InteractiveTopic::Diffusion, 'title' => 'Diffuziya. Broun harakati'],
+                3 => ['topic' => InteractiveTopic::Thermometer, 'title' => "Temperatura va uni o'lchash (Selsiy, Kelvin, Farangeyt)"],
+                4 => ['topic' => InteractiveTopic::InternalEnergyWays, 'title' => 'Ichki energiya', 'start' => ['way' => 'heat']],
+                5 => ['topic' => InteractiveTopic::InternalEnergyWays, 'title' => "Ichki energiyani o'zgartirish usullari: ish bajarish va issiqlik o'tkazish", 'start' => ['way' => 'hammer']],
+                6 => ['topic' => InteractiveTopic::HeatTransfer, 'title' => "Issiqlik o'tkazuvchanlik, konveksiya va nurlanish"],
+                7 => ['topic' => InteractiveTopic::SpecificHeat, 'title' => "Issiqlik miqdori. Solishtirma issiqlik sig'imi"],
+                8 => ['topic' => InteractiveTopic::Calorimetry, 'title' => 'Issiqlik balansi tenglamasi'],
+                9 => ['topic' => InteractiveTopic::FuelHeat, 'title' => "Yoqilg'ining solishtirma yonish issiqligi"],
+            ]],
+            ['title' => "Agregat holatlarning o'zgarishi", 'lessons' => [
+                10 => ['topic' => InteractiveTopic::MatterStates, 'title' => 'Moddalarning agregat holatlari'],
+                11 => ['topic' => InteractiveTopic::CrystalAmorphous, 'title' => 'Kristall va amorf jismlar'],
+                12 => ['topic' => InteractiveTopic::MeltingFreezing, 'title' => 'Erish va qotish. Solishtirma erish issiqligi'],
+                13 => ['topic' => InteractiveTopic::Evaporation, 'title' => "Bug'lanish va kondensatsiyalanish. To'yingan va to'yinmagan bug'lar"],
+                14 => ['topic' => InteractiveTopic::Boiling, 'title' => "Qaynash. Solishtirma bug'lanish issiqligi"],
+                15 => ['topic' => InteractiveTopic::CombustionEngine, 'title' => "Issiqlik dvigatellari: ichki yonuv dvigateli, bug' turbinasi, FIK"],
+            ]],
+            ['title' => 'Elektr hodisalari', 'lessons' => [
+                16 => ['topic' => InteractiveTopic::Electroscope, 'title' => 'Elektr zaryadi. Jismlarning elektrlanishi. Elektroskop'],
+                17 => ['topic' => InteractiveTopic::ElectricField, 'title' => "Elektr maydon. Zaryadlarning o'zaro ta'siri"],
+                18 => ['topic' => InteractiveTopic::CoulombLaw, 'title' => "Kulon qonuni (boshlang'ich tushuncha)"],
+                19 => ['topic' => InteractiveTopic::ConductorsInsulators, 'title' => "O'tkazgichlar va dielektriklar"],
+                20 => ['topic' => InteractiveTopic::AtomModel, 'title' => 'Atomning elektr tuzilishi'],
+            ]],
+            ['title' => "O'zgarmas elektr toki", 'lessons' => [
+                21 => ['topic' => InteractiveTopic::ElectricCurrent, 'title' => 'Elektr toki. Tok manbalari'],
+                22 => ['topic' => InteractiveTopic::CircuitElements, 'title' => 'Elektr zanjiri va uning elementlari'],
+                23 => ['topic' => InteractiveTopic::AmmeterVoltmeter, 'title' => 'Tok kuchi. Ampermetr', 'start' => ['meter' => 'ammeter']],
+                24 => ['topic' => InteractiveTopic::AmmeterVoltmeter, 'title' => 'Kuchlanish. Voltmetr', 'start' => ['meter' => 'voltmeter']],
+                25 => ['topic' => InteractiveTopic::WireResistance, 'title' => 'Elektr qarshilik. Solishtirma qarshilik. Reostatlar'],
+                26 => ['topic' => InteractiveTopic::OhmLaw, 'title' => 'Zanjirning bir qismi uchun Om qonuni'],
+                27 => ['topic' => InteractiveTopic::Circuit, 'title' => "O'tkazgichlarni ketma-ket va parallel ulash"],
+                28 => ['topic' => InteractiveTopic::JouleHeat, 'title' => 'Elektr tokining ishi va quvvati. Joul-Lens qonuni'],
+                29 => ['topic' => InteractiveTopic::ElectricSafety, 'title' => 'Elektr xavfsizligi qoidalari'],
+            ]],
+        ],
+        9 => [
+            ['title' => 'Magnit maydon', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::PermanentMagnets, 'title' => 'Doimiy magnitlar va magnit qutblar'],
+                2 => ['topic' => InteractiveTopic::MagneticField, 'title' => "Tokli o'tkazgichning magnit maydoni. Amper qoidasi", 'start' => ['source' => 'wire']],
+                3 => ['topic' => InteractiveTopic::Electromagnet, 'title' => "Elektromagnitlar va ularning qo'llanilishi"],
+                4 => ['topic' => InteractiveTopic::LorentzForce, 'title' => "Magnit maydonning tokli o'tkazgichga ta'siri. Amper kuchi", 'start' => ['mode' => 'wire']],
+                5 => ['topic' => InteractiveTopic::ElectricMotor, 'title' => 'Elektr dvigatellar'],
+            ]],
+            ['title' => 'Elektromagnit induksiya', 'lessons' => [
+                6 => ['topic' => InteractiveTopic::Induction, 'title' => 'Elektromagnit induksiya hodisasi'],
+                7 => ['topic' => InteractiveTopic::LenzRule, 'title' => 'Induksion tok. Lens qoidasi'],
+                8 => ['topic' => InteractiveTopic::SelfInduction, 'title' => "O'zinduksiya. Induktivlik"],
+                9 => ['topic' => InteractiveTopic::AlternatingCurrent, 'title' => "O'zgaruvchan tok generatori"],
+                10 => ['topic' => InteractiveTopic::Transformer, 'title' => 'Transformatorlar. Elektr energiyasini uzatish'],
+            ]],
+            ['title' => "Mexanik tebranishlar va to'lqinlar", 'lessons' => [
+                11 => ['topic' => InteractiveTopic::OscillationBasics, 'title' => 'Tebranma harakat. Amplituda, davr, chastota'],
+                12 => ['topic' => InteractiveTopic::Pendulum, 'title' => 'Matematik va prujinali mayatniklar'],
+                13 => ['topic' => InteractiveTopic::Resonance, 'title' => 'Erkin va majburiy tebranishlar. Rezonans'],
+                14 => ['topic' => InteractiveTopic::Waves, 'title' => "Mexanik to'lqinlar: ko'ndalang va bo'ylama to'lqinlar"],
+                15 => ['topic' => InteractiveTopic::Sound, 'title' => "Tovush to'lqinlari. Tovush balandligi, tembri, qattiqligi"],
+                16 => ['topic' => InteractiveTopic::EchoResonance, 'title' => 'Akustik rezonans va aks-sado'],
+            ]],
+            ['title' => "Geometrik va to'lqin optika (boshlang'ich)", 'lessons' => [
+                17 => ['topic' => InteractiveTopic::ShadowPenumbra, 'title' => "Yorug'likning to'g'ri chiziq bo'ylab tarqalishi. Soya va yarim soya"],
+                18 => ['topic' => InteractiveTopic::Mirrors, 'title' => "Yorug'likning qaytishi. Yassi va sferik ko'zgular"],
+                19 => ['topic' => InteractiveTopic::Refraction, 'title' => "Yorug'likning sinishi. Sindirish ko'rsatkichi"],
+                20 => ['topic' => InteractiveTopic::Lens, 'title' => 'Linzalar. Linza formulasi'],
+                21 => ['topic' => InteractiveTopic::OpticalDevices, 'title' => "Optik asboblar: ko'z, lupa, mikroskop, teleskop"],
+                22 => ['topic' => InteractiveTopic::Dispersion, 'title' => "Yorug'lik dispersiyasi. Spektr. Ranglar"],
+            ]],
+            ['title' => 'Atom va yadro fizikasiga kirish', 'lessons' => [
+                23 => ['topic' => InteractiveTopic::RadiationTypes, 'title' => 'Radioaktivlik. α-, β- va γ-nurlanishlar'],
+                24 => ['topic' => InteractiveTopic::Isotopes, 'title' => 'Atom yadrosining tarkibi. Izotoplar'],
+                25 => ['topic' => InteractiveTopic::ChainReaction, 'title' => 'Yadro reaksiyalari. Zanjir reaksiya'],
+                26 => ['topic' => InteractiveTopic::NuclearReactor, 'title' => 'Yadro energetikasi va radiatsion xavfsizlik'],
+            ]],
+        ],
+        10 => [
+            ['title' => 'Kinematika', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::GalileanRelativity, 'title' => 'Sanoq sistemasi. Nisbiylik prinsipi'],
+                2 => ['topic' => InteractiveTopic::Motion, 'title' => "Tekis o'zgaruvchan to'g'ri chiziqli harakat. Tezlanish", 'start' => ['kind' => 'accelerated']],
+                3 => ['topic' => InteractiveTopic::DisplacementEquation, 'title' => "Tezlik va ko'chish tenglamalari"],
+                4 => ['topic' => InteractiveTopic::VerticalThrow, 'title' => 'Erkin tushish va vertikal otilgan jism harakati'],
+                5 => ['topic' => InteractiveTopic::Projectile, 'title' => 'Ufqqa burchak ostida otilgan jism harakati'],
+                6 => ['topic' => InteractiveTopic::CircularMotion, 'title' => 'Aylanma harakat kinematikasi. Markazga intilma tezlanish'],
+            ]],
+            ['title' => 'Dinamika', 'lessons' => [
+                7 => ['topic' => InteractiveTopic::NewtonLaws, 'title' => 'Nyutonning I, II va III qonunlari. Superpozitsiya prinsipi', 'start' => ['law' => 'second']],
+                8 => ['topic' => InteractiveTopic::UniversalGravitation, 'title' => 'Butun olam tortishish qonuni. Gravitatsion doimiy'],
+                9 => ['topic' => InteractiveTopic::CosmicVelocities, 'title' => 'Birinchi va ikkinchi kosmik tezliklar'],
+                10 => ['topic' => InteractiveTopic::ElevatorWeight, 'title' => 'Vaznsizlik va ortiqcha yuklanish'],
+                11 => ['topic' => InteractiveTopic::FrictionGraph, 'title' => 'Ishqalanish kuchlari (chuqurlashtirilgan)'],
+                12 => ['topic' => InteractiveTopic::ConnectedBodies, 'title' => "Bog'langan jismlar harakati va qiya tekislikda harakat", 'start' => ['angle' => 30]],
+            ]],
+            ['title' => 'Saqlanish qonunlari', 'lessons' => [
+                13 => ['topic' => InteractiveTopic::Momentum, 'title' => 'Jism impulsi. Impulsning saqlanish qonuni'],
+                14 => ['topic' => InteractiveTopic::RocketMotion, 'title' => 'Reaktiv harakat. Raketa tenglamasi (tushuncha)'],
+                15 => ['topic' => InteractiveTopic::KineticEnergyTheorem, 'title' => 'Mexanik ish va energiya. Kinetik energiya teoremasi'],
+                16 => ['topic' => InteractiveTopic::ConservativeForces, 'title' => 'Konservativ va nokonservativ kuchlar'],
+                17 => ['topic' => InteractiveTopic::CollisionTypes, 'title' => "Mexanik energiyaning saqlanish qonuni. To'qnashuvlar (absolyut elastik va noelastik)"],
+            ]],
+            ['title' => 'Statika va gidroaerodinamika', 'lessons' => [
+                18 => ['topic' => InteractiveTopic::Lever, 'title' => 'Kuch momenti. Muvozanat shartlari'],
+                19 => ['topic' => InteractiveTopic::BalanceTypes, 'title' => "Og'irlik markazi va muvozanat turlari"],
+                20 => ['topic' => InteractiveTopic::ContinuityEquation, 'title' => 'Ideal suyuqlik. Uzluksizlik tenglamasi'],
+                21 => ['topic' => InteractiveTopic::Bernoulli, 'title' => "Bernulli tenglamasi va uning qo'llanilishi"],
+            ]],
+            ['title' => 'Molekulyar-kinetik nazariya (MKT)', 'lessons' => [
+                22 => ['topic' => InteractiveTopic::KineticTheory, 'title' => 'MKTning asosiy holatlari'],
+                23 => ['topic' => InteractiveTopic::GasPressureTheory, 'title' => 'Ideal gaz modeli. MKTning asosiy tenglamasi'],
+                24 => ['topic' => InteractiveTopic::MolecularSpeeds, 'title' => "Absolyut temperatura va molekulalarning o'rtacha kinetik energiyasi"],
+                25 => ['topic' => InteractiveTopic::IdealGasEquation, 'title' => 'Ideal gaz holati tenglamasi (Klapeyron–Mendeleyev)'],
+                26 => ['topic' => InteractiveTopic::GasLaws, 'title' => 'Izoprotsesslar: Boyl–Mariott, Gey-Lyussak, Sharl qonunlari'],
+                27 => ['topic' => InteractiveTopic::AirHumidity, 'title' => 'Dalton qonuni. Namlik va psixrometr'],
+            ]],
+            ['title' => 'Termodinamika asoslari', 'lessons' => [
+                28 => ['topic' => InteractiveTopic::GasInternalEnergy, 'title' => 'Ichki energiya (ideal bir atomli gaz uchun)'],
+                29 => ['topic' => InteractiveTopic::GasWork, 'title' => 'Gazning bajargan ishi'],
+                30 => ['topic' => InteractiveTopic::FirstLawThermodynamics, 'title' => 'Termodinamikaning I qonuni'],
+                31 => ['topic' => InteractiveTopic::AdiabaticProcess, 'title' => 'Adiabatik jarayon'],
+                32 => ['topic' => InteractiveTopic::CarnotCycle, 'title' => 'Termodinamikaning II qonuni. Issiqlik mashinalari va Karno sikli'],
+            ]],
+            ['title' => 'Moddalarning xossalari', 'lessons' => [
+                33 => ['topic' => InteractiveTopic::SurfaceTension, 'title' => 'Sirt taranglik. Kapillyar hodisalar'],
+                34 => ['topic' => InteractiveTopic::DeformationTypes, 'title' => 'Qattiq jismlarning mexanik xossalari. Mexanik kuchlanish va deformatsiya'],
+                35 => ['topic' => InteractiveTopic::YoungModulus, 'title' => 'Guk qonuni (modullar). Plastiklik va mustahkamlik'],
+            ]],
+        ],
+        11 => [
+            ['title' => 'Elektrostatika', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::ChargeConservation, 'title' => 'Elektr zaryadining saqlanish qonuni. Kulon qonuni'],
+                2 => ['topic' => InteractiveTopic::ElectricField, 'title' => 'Elektr maydon kuchlanganligi. Superpozitsiya prinsipi'],
+                3 => ['topic' => InteractiveTopic::FieldLines, 'title' => 'Elektr maydon kuch chiziqlari. Bir jinsli maydon', 'start' => ['set' => 'plates']],
+                4 => ['topic' => InteractiveTopic::ElectricFieldWork, 'title' => 'Elektrostatik maydonning ishi. Potensial va potensiallar farqi'],
+                5 => ['topic' => InteractiveTopic::EquipotentialSurfaces, 'title' => "Ekvipotensial sirtlar. Kuchlanganlik va potensiallar bog'lanishi"],
+                6 => ['topic' => InteractiveTopic::DielectricPolarization, 'title' => 'Dielektriklar elektr maydonda. Dielektrik singdiruvchanlik'],
+                7 => ['topic' => InteractiveTopic::Capacitor, 'title' => "Elektr sig'im. Yassi kondensator"],
+                8 => ['topic' => InteractiveTopic::CapacitorCircuits, 'title' => 'Kondensatorlarni ulash. Elektrostatik maydon energiyasi'],
+            ]],
+            ['title' => "O'zgarmas elektr toki qonunlari", 'lessons' => [
+                9 => ['topic' => InteractiveTopic::ElectricCurrent, 'title' => "Elektr toki va uning hosil bo'lish shartlari", 'start' => ['source' => 'generator', 'voltage' => 9]],
+                10 => ['topic' => InteractiveTopic::FullCircuitOhm, 'title' => "To'liq zanjir uchun Om qonuni. EYK va ichki qarshilik"],
+                11 => ['topic' => InteractiveTopic::SourcePower, 'title' => 'Elektr tokining ishi, quvvati va FIK'],
+                12 => ['topic' => InteractiveTopic::CurrentInMedia, 'title' => 'Metallarda, elektrolitlarda, gazlarda va vakuumda elektr toki'],
+                13 => ['topic' => InteractiveTopic::FaradayLaw, 'title' => 'Faradeyning elektroliz qonunlari'],
+                14 => ['topic' => InteractiveTopic::Semiconductor, 'title' => "Yarimo'tkazgichlar. p-n o'tish. Diod va tranzistor"],
+            ]],
+            ['title' => 'Magnit maydon va elektromagnit induksiya', 'lessons' => [
+                15 => ['topic' => InteractiveTopic::MagneticField, 'title' => 'Magnit induksiya vektori', 'start' => ['source' => 'coil']],
+                16 => ['topic' => InteractiveTopic::LorentzForce, 'title' => 'Lorens kuchi. Zaryadlangan zarralarning magnit maydondagi harakati', 'start' => ['mode' => 'particle']],
+                17 => ['topic' => InteractiveTopic::MagneticMaterials, 'title' => 'Moddalarning magnit xossalari (dia-, para-, ferromagnetik)', 'start' => ['field' => 60]],
+                18 => ['topic' => InteractiveTopic::MagneticFlux, 'title' => 'Magnit oqim. Elektromagnit induksiya qonuni (Faradey)'],
+                19 => ['topic' => InteractiveTopic::SelfInduction, 'title' => "O'zinduksiya va magnit maydon energiyasi", 'start' => ['inductance' => 16]],
+            ]],
+            ['title' => "Elektromagnit tebranishlar va to'lqinlar", 'lessons' => [
+                20 => ['topic' => InteractiveTopic::AcResistances, 'title' => "O'zgaruvchan elektr toki. Aktiv, induktiv va sig'imli qarshilik"],
+                21 => ['topic' => InteractiveTopic::AcPowerFactor, 'title' => "O'zgaruvchan tok zanjiri uchun Om qonuni. Quvvat koeffitsiyenti"],
+                22 => ['topic' => InteractiveTopic::OscillatingCircuit, 'title' => 'Tebranish konturi. Tomson formulasi'],
+                23 => ['topic' => InteractiveTopic::RadioModulation, 'title' => "Elektromagnit to'lqinlar. Radioaloqa va televideniye prinsipi"],
+            ]],
+            ['title' => "To'lqin va kvant optikasi", 'lessons' => [
+                24 => ['topic' => InteractiveTopic::Interference, 'title' => "Yorug'lik interferensiyasi. Kogerentlik", 'start' => ['mode' => 'double']],
+                25 => ['topic' => InteractiveTopic::DiffractionGrating, 'title' => "Yorug'lik difraksiyasi. Difraksion panjara"],
+                26 => ['topic' => InteractiveTopic::LightPolarization, 'title' => "Yorug'lik qutblanishi"],
+                27 => ['topic' => InteractiveTopic::ThermalRadiation, 'title' => 'Issiqlik nurlanishi. Plank gipotezasi'],
+                28 => ['topic' => InteractiveTopic::Photoeffect, 'title' => 'Fotoeffekt. Eynshteyn tenglamasi'],
+                29 => ['topic' => InteractiveTopic::ComptonEffect, 'title' => 'Fotokimyoviy jarayonlar. Kompton effekti (tushuncha)'],
+                30 => ['topic' => InteractiveTopic::DeBroglieWaves, 'title' => "Korpuskulyar-to'lqin dualizmi. de Broyl to'lqinlari"],
+            ]],
+            ['title' => 'Atom, yadro va elementar zarralar fizikasi', 'lessons' => [
+                31 => ['topic' => InteractiveTopic::RutherfordScattering, 'title' => 'Rezerford tajribasi. Bor postulatlari'],
+                32 => ['topic' => InteractiveTopic::LaserLab, 'title' => "Lazerlar va ularning qo'llanilishi"],
+                33 => ['topic' => InteractiveTopic::BindingEnergy, 'title' => "Atom yadrosining bog'lanish energiyasi. Massa defekti"],
+                34 => ['topic' => InteractiveTopic::RadioactiveDecay, 'title' => 'Radioaktiv yemirilish qonuni. Yarim yemirilish davri'],
+                35 => ['topic' => InteractiveTopic::NuclearReactions, 'title' => "Yadro reaksiyalari: bo'linish va termoyadro sintezi"],
+                36 => ['topic' => InteractiveTopic::ElementaryParticles, 'title' => "Elementar zarralar va fundamental o'zaro ta'sirlar"],
+                37 => ['topic' => InteractiveTopic::SpecialRelativity, 'title' => 'Nisbiylik nazariyasi elementlari (Eynshteyn postulatlari, massa va energiya ekvivalentligi)'],
+            ]],
+        ],
+    ];
+}

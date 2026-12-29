@@ -1,0 +1,12 @@
+/** Ko'pyoqlar va prizma: qirra, uch va yoqlarni sanash (Eyler tengligi). */
+export default ({ params, labels, readout, info, optionLabel, text, line, circle, shape, space, colors }) => {
+    let [clock, turn] = [0, 0.5]; const kindOf = () => params.kind; const count = () => { const n = params.n; return kindOf() === 'pyramid' ? [n + 1, 2 * n, n + 1] : [2 * n, 3 * n, n + 2]; }; const refresh = () => { const [v, e, f] = count(); readout('corners', v); readout('edges', e); readout('faces', f); readout('euler', `${v} − ${e} + ${f} = ${v - e + f}`); info(optionLabel('kind'), labels.notes[kindOf()]); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        drag(x, y, w) { turn = (x / w) * 5; },
+        step(dt) { clock += dt; turn += dt * 0.35; },
+        draw(ctx, w, h) {
+            const n = params.n; const u = Math.min(w * 0.13, h * 0.13); const at = space(w * 0.5, h * 0.66, u, turn, 0.4); const lean = kindOf() === 'oblique' ? 1 : 0; const R = 1.75; const H = 3.5; const low = Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [Math.cos(t) * R - lean * 0.5, Math.sin(t) * R, 0]; }); const top = kindOf() === 'pyramid' ? low.map(() => [0, 0, H]) : low.map(([a, b]) => [a + lean, b, H]); const faces = low.map((p, i) => { const j = (i + 1) % n; const pts = kindOf() === 'pyramid' ? [p, low[j], top[0]] : [p, low[j], top[j], top[i]]; const c = Math.sin(turn) * (p[0] + low[j][0]) + Math.cos(turn) * (p[1] + low[j][1]); return [pts, c, i]; }).sort((p, q) => p[1] - q[1]); shape(ctx, low.map(at), 'rgba(255, 159, 85, .35)', colors.orange, 2); const lit = Math.floor(clock * 1.4) % (n + 1); faces.forEach(([pts, c, i]) => shape(ctx, pts.map(at), i === lit ? 'rgba(255, 209, 92, .45)' : c > 0 ? 'rgba(90, 169, 255, .32)' : 'rgba(90, 169, 255, .12)', c > 0 ? '#DCE6FF' : 'rgba(220, 230, 255, .4)', c > 0 ? 3 : 1.8)); if (kindOf() !== 'pyramid') shape(ctx, top.map(at), 'rgba(255, 159, 85, .45)', colors.orange, 3); [...low, ...(kindOf() === 'pyramid' ? [top[0]] : top)].forEach((p) => circle(ctx, ...at(p), 5.5, colors.yellow)); if (kindOf() !== 'right') { const foot = kindOf() === 'pyramid' ? [0, 0, 0] : [top[0][0], top[0][1], 0]; line(ctx, [at(top[0]), at(foot)], colors.red, 3, [6, 5]); const m = at([foot[0], foot[1], H / 2]); text(ctx, 'H', m[0] + 13, m[1], { size: 18, weight: 800, color: colors.red }); } const [v, e, f] = count(); text(ctx, `${v} − ${e} + ${f} = 2`, w * 0.43, h * 0.92, { size: 27, weight: 800, color: colors.yellow });
+        },
+    };
+};

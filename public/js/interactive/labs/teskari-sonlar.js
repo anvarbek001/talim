@@ -1,0 +1,11 @@
+/** O'zaro teskari sonlar: tomonlari a/b va b/a bo'lgan to'rtburchak yuzi doim 1. */
+export default ({ params, labels, readout, info, format, text, line, circle, rect, fraction, colors }) => {
+    let [clock, shown] = [0, 1]; const goal = () => params.top / params.bottom; const refresh = () => { const { top, bottom } = params; readout('inverse', top === 1 ? `${bottom}` : `${bottom}/${top}`); readout('product', `${top}/${bottom} · ${bottom}/${top} = 1`); readout('values', `${format(top / bottom)} · ${format(bottom / top)}`); info(`${top}/${bottom} ↔ ${bottom}/${top}`, top === bottom ? labels.one : labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; shown += (goal() - shown) * Math.min(1, dt * 3); },
+        draw(ctx, w, h) {
+            const u = Math.min(w * 0.115, h * 0.095); const [x, y] = [w * 0.13, h * 0.7]; for (let i = 0; i <= 6; i++) { line(ctx, [[x + i * u, y], [x + i * u, y - 6 * u]], colors.grid, 1); line(ctx, [[x, y - i * u], [x + 6 * u, y - i * u]], colors.grid, 1); if (i) { text(ctx, i, x + i * u, y + 16, { size: 13, color: colors.muted }); text(ctx, i, x - 14, y - i * u, { size: 13, color: colors.muted }); } } line(ctx, Array.from({ length: 80 }, (_, i) => { const v = 1 / 6 + (i / 79) * (6 - 1 / 6); return [x + v * u, y - u / v]; }), 'rgba(183, 156, 255, .7)', 2.5); const [a, b] = [shown, 1 / shown]; rect(ctx, x, y - Math.min(6, b) * u, Math.min(6, a) * u, Math.min(6, b) * u, 'rgba(95, 211, 141, .45)', { stroke: colors.green, lineWidth: 3 }); circle(ctx, x + Math.min(6, a) * u, y - Math.min(6, b) * u, 8, colors.yellow); text(ctx, 'S = 1', x + (Math.min(6, a) * u) / 2, y - (Math.min(6, b) * u) / 2, { size: 17, weight: 800 }); const fx = Math.min(w * 0.84, x + 6 * u + w * 0.14); const f = Math.min(34, w * 0.065); const flip = Math.min(1, clock); fraction(ctx, params.top, params.bottom, fx, h * 0.2, { size: f, color: colors.cyan }); ctx.save(); ctx.translate(fx, h * 0.45); ctx.scale(1, Math.abs(Math.cos(flip * Math.PI))); fraction(ctx, flip > 0.5 ? params.bottom : params.top, flip > 0.5 ? params.top : params.bottom, 0, 0, { size: f, color: colors.orange }); ctx.restore(); text(ctx, `${params.top}/${params.bottom} · ${params.bottom}/${params.top} = 1`, w * 0.43, h * 0.9, { size: 23, weight: 800, color: colors.yellow });
+        },
+    };
+};

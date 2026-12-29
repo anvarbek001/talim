@@ -1,0 +1,12 @@
+/** Prizma hajmi: asos yuzasi qatlam-qatlam balandlikka ko'payadi (Kavalyeri). */
+export default ({ params, labels, readout, info, format, text, line, shape, space, colors }) => {
+    let [clock, turn] = [0, 0.5]; const area = () => (params.n * params.r ** 2 * Math.sin((2 * Math.PI) / params.n)) / 2; const refresh = () => { readout('base', format(area())); readout('volume', `${format(area())} · ${params.h} = ${format(area() * params.h, 1)}`); readout('slanted', format(area() * params.h, 1)); info('V = S · H', params.lean ? labels.lean : labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        drag(x, y, w) { turn = (x / w) * 4; },
+        step(dt) { clock += dt; turn += dt * 0.25; if (clock > 8) clock = 0; },
+        draw(ctx, w, h) {
+            const { n, r, h: H, lean } = params; const reach = r * 2 + (lean / 10) * 3; const u = Math.min((w * 0.72) / Math.max(5, reach), (h * 0.66) / (H + r * 0.85)); const at = space(w * 0.5, h * 0.75 - r * u * 0.36, u, turn, 0.4); const layers = 20; const full = Math.min(layers, Math.ceil((clock / 3.4) * layers)); const move = (z) => ((lean / 10) * 3 * (z - H / 2)) / H; const ringAt = (z) => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return at([Math.cos(t) * r + move(z) * Math.cos(turn), Math.sin(t) * r - move(z) * Math.sin(turn), z]); }); for (let i = 0; i < full; i++) { const z = (i / layers) * H; const [p, q] = [ringAt(z), ringAt(z + (H / layers) * 0.9)]; p.forEach((_, j) => { const m = (j + 1) % n; shape(ctx, [p[j], p[m], q[m], q[j]], i % 2 ? 'rgb(60, 110, 200)' : 'rgb(84, 140, 230)'); }); shape(ctx, q, i === full - 1 ? 'rgb(255, 178, 110)' : 'rgb(120, 170, 245)', i === full - 1 ? colors.orange : null, 2.5); } const [a, b] = [ringAt(0), ringAt(H)]; a.forEach((p, j) => line(ctx, [p, b[j]], 'rgba(220, 230, 255, .4)', 1.5)); shape(ctx, b, 'transparent', 'rgba(220, 230, 255, .6)', 2); const x = w * 0.09; const [t0, t1] = [at([0, 0, 0])[1], at([0, 0, H])[1]]; line(ctx, [[x, t0], [x, t1]], colors.yellow, 3); line(ctx, [[x - 7, t0], [x + 7, t0]], colors.yellow, 3); line(ctx, [[x - 7, t1], [x + 7, t1]], colors.yellow, 3); text(ctx, `H = ${H}`, x + 12, (t0 + t1) / 2, { size: 17, weight: 800, align: 'left', color: colors.yellow }); text(ctx, `V = S · H = ${format(area() * H, 1)}`, w * 0.43, h * 0.92, { size: 26, weight: 800, color: colors.yellow });
+        },
+    };
+};

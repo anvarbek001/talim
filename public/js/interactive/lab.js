@@ -33,10 +33,12 @@ const LAND = [
 
 /* ----- O'lchov birliklari: ruscha sahifada "2 m/s" o'rniga "2 м/с" yoziladi ----- */
 const UNITS = {
+    'Ω·mm²/m': 'Ом·мм²/м', 'N·m²/kg²': 'Н·м²/кг²', 'J/(kg·°C)': 'Дж/(кг·°C)', 'MW/m²': 'МВт/м²', 'MJ/kg': 'МДж/кг', 'kJ/kg': 'кДж/кг', 'kV/m': 'кВ/м', 'V/cm': 'В/см', 'V/m': 'В/м', 'km/h': 'км/ч', 'mm/s': 'мм/с', 'cm/s': 'см/с', 'l/s': 'л/с', 'rad/s': 'рад/с', 'N/m': 'Н/м', 'mm²': 'мм²',
+    MeV: 'МэВ', keV: 'кэВ', eV: 'эВ', MHz: 'МГц', MPa: 'МПа', GPa: 'ГПа', kW: 'кВт', kN: 'кН', mA: 'мА', mH: 'мГн', µF: 'мкФ', µC: 'мкКл', µJ: 'мкДж', µN: 'мкН', nC: 'нКл', nm: 'нм', kΩ: 'кОм', atm: 'атм', rad: 'рад', H: 'Гн', t: 'т', u: 'а.е.м.',
     'kg/m³': 'кг/м³', 'km/s': 'км/с', 'm/s²': 'м/с²', 'm/s': 'м/с', 'kPa/K': 'кПа/К', 'ml/K': 'мл/К', 'cm²': 'см²', 'cm³': 'см³', kPa: 'кПа', Pa: 'Па', mWb: 'мВб', Hz: 'Гц',
-    km: 'км', cm: 'см', mm: 'мм', ml: 'мл', kg: 'кг', m: 'м', s: 'с', g: 'г', l: 'л', N: 'Н', J: 'Дж', W: 'Вт', V: 'В', A: 'А', Ω: 'Ом', T: 'Тл', C: 'Кл', K: 'К', M: 'М',
+    km: 'км', cm: 'см', mm: 'мм', ml: 'мл', kg: 'кг', m: 'м', s: 'с', g: 'г', l: 'л', N: 'Н', J: 'Дж', W: 'Вт', V: 'В', A: 'А', Ω: 'Ом', T: 'Тл', C: 'Кл', K: 'К', M: 'М', L: 'л', 'g/cm³': 'г/см³', 'g/L': 'г/л', mol: 'моль', pm: 'пм', 'mmol/L': 'ммоль/л', 'mol/L': 'моль/л', 'kJ/mol': 'кДж/моль', 'g/mol': 'г/моль', kJ: 'кДж',
 };
-const unitPattern = new RegExp(`([\\d⁰¹²³⁴-⁹]) (${Object.keys(UNITS).join('|')})(?![A-Za-z²³/])`, 'g');
+const unitPattern = new RegExp(`([\\d⁰¹²³⁴-⁹]) (${Object.keys(UNITS).join('|')})(?![A-Za-z²³/₀-₉⁺⁻])`, 'g');
 const localize = document.documentElement.lang === 'ru'
     ? (value) => String(value).replace(unitPattern, (_, digit, unit) => `${digit} ${UNITS[unit]}`)
     : (value) => value;
@@ -87,6 +89,7 @@ const draw2d = {
 const ATOMS = {
     H: ['#F4F6FF', 0.62], O: ['#FF5F6B', 1], C: ['#7E8AB0', 1.05], N: ['#6C8BFF', 1], S: ['#FFD15C', 1.2], P: ['#FF9F55', 1.2], Cl: ['#5FD38D', 1.2], Na: ['#C79BFF', 1.2],
     Br: ['#C8643C', 1.3], I: ['#9A5BD0', 1.4], K: ['#B08CFF', 1.35], Ca: ['#9BE0B0', 1.35], Mg: ['#A8E05F', 1.2], Fe: ['#E08A4A', 1.2], Cu: ['#E39A62', 1.2], Zn: ['#A9B4D0', 1.2], Ag: ['#DDE4F2', 1.3], Al: ['#C6D0E6', 1.2], Mn: ['#B58CD6', 1.2],
+    F: ['#A6E86A', 0.95], Li: ['#D58CFF', 1.15], Be: ['#B9E37A', 1.1], B: ['#FFB5A8', 1.1], Si: ['#D9B98A', 1.2], Cr: ['#7FA6D9', 1.2], Ba: ['#6FD6A0', 1.4], Pb: ['#8C93A8', 1.35], Hg: ['#C3C9DB', 1.35], Sn: ['#A7B7C9', 1.3], Ni: ['#7CC6A4', 1.2],
 };
 /** Kaspiy va Qora dengizning soddalashtirilgan chizig'i, [uzunlik, kenglik]. */
 const INLAND_SEAS = [
@@ -169,6 +172,18 @@ const kit = {
         });
         lines.forEach((part, i) => draw2d.text(ctx, part, x, y + i * size * 1.35, { size, color, align, weight }));
         return y + lines.length * size * 1.35;
+    },
+    /** Kasr yozuvi: surat, chiziq, maxraj; markazi (x, y). */
+    fraction(ctx, top, bottom, x, y, { size = 22, color = COLORS.text, weight = 800 } = {}) {
+        const half = Math.max(String(top).length, String(bottom).length) * size * 0.32 + 4;
+        draw2d.text(ctx, top, x, y - size * 0.68, { size, color, weight });
+        draw2d.line(ctx, [[x - half, y], [x + half, y]], color, Math.max(2, size * 0.09));
+        draw2d.text(ctx, bottom, x, y + size * 0.74, { size, color, weight });
+    },
+    /** Fazoviy nuqtani (x, y — asos, z — balandlik) tekislikka proyeksiyalovchi funksiya. */
+    space(x, y, unit, turn = 0.6, tilt = 0.42) {
+        const [cos, sin, rise, flat] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
+        return ([a, b, c = 0]) => [x + (a * cos - b * sin) * unit, y + (a * sin + b * cos) * flat * unit - c * rise * unit];
     },
     /** Og'zi ochiq idish: level (0–1) balandlikda suyuqlik. Suyuqlik sathining y koordinatasini qaytaradi. */
     beaker(ctx, x, y, width, height, level, liquid) {
@@ -293,7 +308,7 @@ const builders = {
         setters[control.id] = (value) => {
             params[control.id] = Math.min(control.max, Math.max(control.min, Number(value)));
             input.value = params[control.id];
-            output.textContent = localize(`${format(params[control.id])}${control.unit && control.unit !== '°' && control.unit !== '%' ? ' ' : ''}${control.unit}`);
+            output.textContent = localize(`${format(params[control.id], Number.isInteger(control.step) ? 0 : 2)}${control.unit && control.unit !== '°' && control.unit !== '%' ? ' ' : ''}${control.unit}`);
         };
         input.addEventListener('input', () => { setters[control.id](input.value); changed(control.id); });
         const label = element('label', { htmlFor: input.id }, element('span', { textContent: control.label }), output);
@@ -359,9 +374,16 @@ function fail(message, error) {
     $('labMessage').hidden = false;
 }
 
+/** Oddiy yozuvdagi formulani indeks va zaryadli yozuvga aylantiradi: SO4^2- → SO₄²⁻. */
+const formula = (value) => String(value)
+    .replace(/\^(\d*)([+-])/g, (_, digits, sign) => digits.replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]) + (sign === '+' ? '⁺' : '⁻'))
+    .replace(/(?<=[A-Za-z)\]])\d+/g, (digits) => digits.replace(/\d/g, (digit) => '₀₁₂₃₄₅₆₇₈₉'[digit]));
+
 const lab = {
     params,
     labels: config.labels,
+    data: config.data,
+    formula,
     colors: COLORS,
     format,
     ...draw2d,

@@ -1,0 +1,12 @@
+/** Yaxlitlash: son yaqinroq yaxlit songa "dumalab" tushadi, o'rtada — yuqoriga. */
+export default ({ params, labels, readout, info, text, line, circle, shape, colors }) => {
+    let clock = 0; const step = () => ({ one: 1, tenth: 0.1, hundredth: 0.01 }[params.place]); const digits = () => ({ one: 0, tenth: 1, hundredth: 2 }[params.place]); const value = () => params.value / 1000; const low = () => Math.floor(value() / step() + 1e-9) * step(); const goal = () => Math.floor(value() / step() + 0.5 + 1e-9) * step(); const refresh = () => { readout('number', value().toFixed(3)); readout('next', Math.floor((value() - low()) / (step() / 10) + 1e-6)); readout('answer', goal().toFixed(digits())); info(`${value().toFixed(3)} ≈ ${goal().toFixed(digits())}`, goal() > low() + step() / 2 ? labels.up : labels.down); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > 6) clock = 0; },
+        draw(ctx, w, h) {
+            const [l, r, base, top] = [w * 0.1, w * 0.9, h * 0.56, h * 0.14]; const hill = (k) => base - Math.sin(k * Math.PI) ** 1.3 * (base - top); shape(ctx, [[l, base + 6], ...Array.from({ length: 61 }, (_, i) => [l + ((r - l) * i) / 60, hill(i / 60)]), [r, base + 6]], 'rgba(95, 211, 141, .25)', colors.green, 3); const k0 = (value() - low()) / step(); const end = goal() > low() + step() / 2 ? 1 : 0; const p = Math.max(0, Math.min(1, (clock - 1.4) / 1.4)); const k = k0 + (end - k0) * p * p; const x = l + (r - l) * k; circle(ctx, x, hill(k) - 17, 17, colors.orange, '#FFFFFF', 2); line(ctx, [[x, hill(k) - 17], [x + Math.cos(k * 20) * 15, hill(k) - 17 + Math.sin(k * 20) * 15]], '#10142A', 3); line(ctx, [[(l + r) / 2, top - 12], [(l + r) / 2, base]], colors.muted, 2, [5, 5]);
+            for (let i = 0; i <= 10; i++) { const px = l + ((r - l) * i) / 10; line(ctx, [[px, base + 6], [px, base + (i % 10 ? 16 : 26)]], colors.text, i % 10 ? 2 : 4); if (i && i < 10) text(ctx, i, px, base + 28, { size: 14, color: i < 5 ? colors.cyan : colors.orange }); } text(ctx, low().toFixed(digits()), l, base + 46, { size: 21, weight: 800, color: end ? colors.muted : colors.yellow }); text(ctx, (low() + step()).toFixed(digits()), r, base + 46, { size: 21, weight: 800, color: end ? colors.yellow : colors.muted }); text(ctx, `${value().toFixed(3)} ≈ ${goal().toFixed(digits())}`, w * 0.45, h * 0.8, { size: 30, weight: 800, color: colors.yellow });
+        },
+    };
+};

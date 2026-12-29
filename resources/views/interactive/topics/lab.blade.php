@@ -1,10 +1,10 @@
 @extends($layout)
 
-@section('title', $topic->label())
+@section('title', $title)
 
 @php
     $asset = fn (string $path): string => asset($path).'?v='.@filemtime(public_path($path));
-    $module = $asset('js/interactive/labs/'.$topic->value.'.js');
+    $module = $asset(isset($lab['engine']) ? 'js/interactive/engines/'.$lab['engine'].'.js' : 'js/interactive/labs/'.$topic->value.'.js');
     $three = asset('vendor/three-0.180.0/three.module.min.js');
     $realism = $asset('js/interactive/realism.js');
     $kit = $topic->usesModelKit() ? $asset('js/interactive/kit3d.js') : null;
@@ -26,7 +26,7 @@
         <div class="page-head">
             <div>
                 @include('interactive.partials.back-link', ['class' => 'lab-back'])
-                <h1>{{ $topic->label() }}</h1>
+                <h1>{{ $title }}</h1>
                 <p class="page-sub">{{ $topic->description() }}</p>
             </div>
         </div>
@@ -70,6 +70,8 @@
             </section>
         </div>
 
+        @include('interactive.partials.lesson-nav')
+
         @if ($credit)
             <p class="lab-credit">
                 {{ __('Sirt suratlari') }}: <a href="{{ $credit['url'] }}" target="_blank" rel="noopener">{{ $credit['name'] }}</a>,
@@ -85,6 +87,7 @@
         'controls' => $lab['controls'],
         'readouts' => $lab['readouts'],
         'labels' => $lab['labels'],
+        'data' => $lab['data'] ?? null,
         'is3d' => $topic->is3d(),
         'module' => $module,
         'three' => $three,

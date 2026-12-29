@@ -1,0 +1,12 @@
+/** EKUK: ikki tishli g'ildirak belgilari yana uchrashguncha aylanadi. */
+export default ({ params, labels, readout, info, format, text, line, circle, shape, colors }) => {
+    let clock = 0; const gcd = (a, b) => (b ? gcd(b, a % b) : a); const lcm = () => (params.a * params.b) / gcd(params.a, params.b); const refresh = () => { const m = lcm(); readout('lcm', m); readout('turns', `${m / params.a} · ${m / params.b}`); readout('gcd', gcd(params.a, params.b)); info(`${labels.name}(${params.a}; ${params.b}) = ${m}`, labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > 9.5) clock = 0; },
+        draw(ctx, w, h) {
+            const { a, b } = params; const m = lcm(); const teeth = Math.min(m, (clock / 7.5) * m); const pitch = Math.min((w * 0.8) / (a + b), (h * 0.5) / Math.max(a, b)); const [ra, rb] = [(pitch * a) / 2, (pitch * b) / 2]; const cy = h * 0.3; const x0 = w / 2 - (ra + rb); const gear = (x, r, n, dir, tint) => { const turn = dir * (teeth / n) * Math.PI * 2 + (dir > 0 ? 0 : Math.PI); const t = Math.min(pitch * 0.34, 10); shape(ctx, Array.from({ length: n * 4 }, (_, i) => { const q = turn + ((i + (dir > 0 ? -0.5 : 1.5)) / (n * 4)) * Math.PI * 2; const k = i % 4 < 2 ? r + t * 0.6 : r - t * 0.6; return [x + Math.cos(q) * k, cy + Math.sin(q) * k]; }), tint, '#10142A', 1.5); circle(ctx, x, cy, r * 0.22, '#10142A'); circle(ctx, x + Math.cos(turn) * r * 0.72, cy + Math.sin(turn) * r * 0.72, Math.max(5, r * 0.11), colors.red, '#FFFFFF', 2); text(ctx, n, x, cy, { size: Math.max(11, r * 0.24), weight: 800, color: tint }); }; gear(x0 + ra, ra, a, 1, colors.blue); gear(x0 + ra * 2 + rb, rb, b, -1, colors.orange);
+            const [l, r] = [w * 0.08, w * 0.94]; [[a, colors.blue, h * 0.68], [b, colors.orange, h * 0.79]].forEach(([n, tint, y]) => { line(ctx, [[l, y], [r, y]], colors.grid, 3); for (let k = 0; k * n <= m; k++) { const x = l + ((r - l) * k * n) / m; const seen = k * n <= teeth + 0.01; circle(ctx, x, y, seen ? 6 : 3, seen ? tint : colors.muted); if ((m / n) <= 9 && seen && k) text(ctx, k * n, x, y - 17, { size: 14, weight: 800, color: tint }); } }); const px = l + ((r - l) * teeth) / m; line(ctx, [[px, h * 0.64], [px, h * 0.83]], colors.yellow, 2); text(ctx, teeth === m ? `${labels.name} = ${m}` : format(teeth, 0), w * 0.43, h * 0.92, { size: 24, weight: 800, color: teeth === m ? colors.green : colors.yellow });
+        },
+    };
+};

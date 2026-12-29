@@ -1,0 +1,11 @@
+/** Kvadrat uchhadni ko'paytuvchilarga ajratish: plitkalar to'rtburchakka teriladi. */
+export default ({ params, labels, readout, info, format, text, rect, colors }) => {
+    let clock = 0; const write = () => { const { m, n } = params; return `x² + ${m + n}x + ${m * n}`; }; const refresh = () => { const { m, n } = params; readout('trinomial', write()); readout('roots', `x₁ = ${format(-m)}, x₂ = ${format(-n)}`); readout('answer', m === n ? `(x + ${m})²` : `(x + ${m})(x + ${n})`); info(`${write()} = ${m === n ? `(x + ${m})²` : `(x + ${m})(x + ${n})`}`, m === n ? labels.square : labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > 10) clock = 0; },
+        draw(ctx, w, h) {
+            const { m, n } = params; const X = 4.2; const u = Math.min((w * 0.74) / (X + n + 0.5), (h * 0.55) / (X + m + 0.5), 30); const [x0, y0] = [w * 0.5 - ((X + n) * u) / 2, h * 0.17]; const items = [[0, 0, X, X, colors.blue, 'x²']]; for (let i = 0; i < n; i++) items.push([X + i, 0, 1, X, colors.green, 'x']); for (let i = 0; i < m; i++) items.push([0, X + i, X, 1, colors.green, 'x']); for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) items.push([X + j, X + i, 1, 1, colors.yellow, '1']); items.forEach(([x, y, a, b, tint, name], i) => { const k = Math.max(0, Math.min(1, (clock - 0.4 - i * (4 / items.length)) * 2)); const e = k * k * (3 - 2 * k); const sx = (i * 47) % Math.max(1, w - 60); const px = sx + (x0 + x * u - sx) * e; const py = h * 0.7 + (y0 + y * u - h * 0.7) * e; ctx.globalAlpha = 0.35 + 0.65 * e; rect(ctx, px + 1, py + 1, a * u - 2, b * u - 2, tint, { radius: 3 }); if (Math.min(a, b) * u > 13) text(ctx, name, px + (a * u) / 2, py + (b * u) / 2, { size: Math.min(26, Math.min(a, b) * u * 0.55), weight: 800, color: '#10142A' }); ctx.globalAlpha = 1; }); text(ctx, write(), w / 2, h * 0.05, { size: 23, weight: 800 }); if (clock > 5) { text(ctx, `x + ${n}`, x0 + ((X + n) * u) / 2, y0 - 16, { size: 20, weight: 800, color: colors.orange }); text(ctx, `x + ${m}`, x0 - 36, y0 + ((X + m) * u) / 2, { size: 20, weight: 800, color: colors.orange }); text(ctx, `= (x + ${m})(x + ${n})`, w * 0.43, h * 0.88, { size: 28, weight: 800, color: colors.yellow }); }
+        },
+    };
+};

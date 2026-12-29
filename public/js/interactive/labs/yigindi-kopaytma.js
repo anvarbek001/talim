@@ -1,0 +1,11 @@
+/** Yig'indini ko'paytmaga aylantirish: ikki to'lqin yig'indisi — modulyatsiyalangan to'lqin. */
+export default ({ params, labels, readout, info, format, text, line, colors }) => {
+    let clock = 0; const refresh = () => { const { a, b } = params; readout('formula', `sin ${a}x + sin ${b}x = 2 sin ${format((a + b) / 2)}x · cos ${format(Math.abs(a - b) / 2)}x`); readout('middle', `(${a} + ${b}) : 2 = ${format((a + b) / 2)}`); readout('beat', a === b ? '—' : `|${a} − ${b}| : 2 = ${format(Math.abs(a - b) / 2)}`); info(`sin ${a}x + sin ${b}x`, a === b ? labels.same : labels.note); }; refresh();
+    return {
+        change: refresh,
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const { a, b } = params; const [l, r] = [w * 0.05, w * 0.95]; const wave = (f, y, tall, tint, width, dash) => { ctx.setLineDash(dash ?? []); ctx.beginPath(); for (let i = 0; i <= 240; i++) { const x = (i / 240) * Math.PI * 4; const px = l + ((r - l) * i) / 240; const py = y - f(x) * tall; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.strokeStyle = tint; ctx.lineWidth = width; ctx.stroke(); ctx.setLineDash([]); }; const t = clock * 0.5; const [y1, y2, y3] = [h * 0.13, h * 0.31, h * 0.6]; [y1, y2, y3].forEach((y) => line(ctx, [[l, y], [r, y]], colors.grid, 1.5)); wave((x) => Math.sin(a * (x - t)), y1, h * 0.065, colors.cyan, 3); wave((x) => Math.sin(b * (x - t)), y2, h * 0.065, colors.orange, 3); wave((x) => 2 * Math.cos(((a - b) / 2) * (x - t)), y3, h * 0.072, 'rgba(183, 156, 255, .8)', 2, [7, 6]); wave((x) => -2 * Math.cos(((a - b) / 2) * (x - t)), y3, h * 0.072, 'rgba(183, 156, 255, .8)', 2, [7, 6]); wave((x) => Math.sin(a * (x - t)) + Math.sin(b * (x - t)), y3, h * 0.072, colors.green, 4); text(ctx, `sin ${a}x`, l + 6, y1 - h * 0.09, { size: 16, weight: 800, align: 'left', color: colors.cyan }); text(ctx, `sin ${b}x`, l + 6, y2 - h * 0.09, { size: 16, weight: 800, align: 'left', color: colors.orange }); text(ctx, '+', w / 2, (y1 + y2) / 2, { size: 23, weight: 800 }); text(ctx, '=', w / 2, h * 0.418, { size: 23, weight: 800 }); text(ctx, `2 sin ${format((a + b) / 2)}x · cos ${format(Math.abs(a - b) / 2)}x`, w * 0.43, h * 0.87, { size: Math.min(26, w * 0.054), weight: 800, color: colors.yellow });
+        },
+    };
+};

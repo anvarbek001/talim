@@ -3,27 +3,34 @@
 namespace App\Support;
 
 use App\Enums\InteractiveTopic;
+use App\Support\Labs\BiologyCourseLabs;
 use App\Support\Labs\BiologyLabs;
+use App\Support\Labs\ChemistryCourseLabs;
 use App\Support\Labs\ChemistryLabs;
+use App\Support\Labs\ChemistryReactionLabs;
 use App\Support\Labs\EnglishLabs;
 use App\Support\Labs\GeographyLabs;
 use App\Support\Labs\HistoryLabs;
+use App\Support\Labs\MathematicsCourseLabs;
 use App\Support\Labs\MathematicsLabs;
 use App\Support\Labs\NativeLanguageLabs;
+use App\Support\Labs\PhysicsCourseLabs;
 use App\Support\Labs\PhysicsLabs;
 
 /**
  * Interaktiv laboratoriyalar sozlamalari: boshqaruv elementlari, ko'rsatkichlar va izohlar.
- * Hisob-kitob va chizish public/js/interactive/labs ichidagi modullarda.
+ * Hisob-kitob va chizish public/js/interactive/labs ichidagi modullarda. O'xshash mavzular bitta umumiy
+ * modulda (public/js/interactive/engines) ishlaydi: nomi "engine", tarjima qilinmaydigan sozlamasi "data" kalitida.
  *
  * @phpstan-type Lab array{
  *     controls: list<array<string, mixed>>, readouts: array<string, string>,
- *     labels: array<string, mixed>, theory: string, formula: ?string, tasks: list<string>
+ *     labels: array<string, mixed>, theory: string, formula: ?string, tasks: list<string>,
+ *     engine?: string, data?: array<string, mixed>
  * }
  */
 class InteractiveLabs
 {
-    use BiologyLabs, ChemistryLabs, EnglishLabs, GeographyLabs, HistoryLabs, MathematicsLabs, NativeLanguageLabs, PhysicsLabs;
+    use BiologyCourseLabs, BiologyLabs, ChemistryCourseLabs, ChemistryLabs, ChemistryReactionLabs, EnglishLabs, GeographyLabs, HistoryLabs, MathematicsCourseLabs, MathematicsLabs, NativeLanguageLabs, PhysicsCourseLabs, PhysicsLabs;
 
     /**
      * Sozlamalar mavzu nomi bilan bir xil metodda: masalan, GasLaws => gasLaws().
@@ -37,6 +44,23 @@ class InteractiveLabs
         }
 
         return self::{lcfirst($topic->name)}();
+    }
+
+    /**
+     * Laboratoriya boshqa boshlang'ich holatda ochiladi: masalan, ['model' => 'ethyne'].
+     *
+     * @param  Lab  $lab
+     * @param  array<string, string|int>  $start
+     * @return Lab
+     */
+    public static function startingAt(array $lab, array $start): array
+    {
+        $lab['controls'] = array_map(
+            static fn (array $control): array => isset($start[$control['id']]) ? ['value' => $start[$control['id']]] + $control : $control,
+            $lab['controls'],
+        );
+
+        return $lab;
     }
 
     /**

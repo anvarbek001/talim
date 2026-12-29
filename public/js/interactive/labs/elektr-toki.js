@@ -1,0 +1,17 @@
+/** Elektr toki: kalit ulanganda maydon elektronlarni tartibli ko'chiradi. Tok manbai turlari. */
+export default ({ params, labels, readout, info, optionLabel, format, text, line, circle, arrow, rect, shape, flame, colors }) => {
+    let [clock, drift, warm] = [0, 0, 0]; const spots = Array.from({ length: 46 }, (_, i) => [(i * 0.7549) % 1, (i * 0.5698) % 1]); const flowing = () => params.closed && params.voltage > 0;
+    const refresh = () => { readout('state', flowing() ? labels.flowing : labels.none); readout('drift', flowing() ? `${format(params.voltage * 0.012, 2)} mm/s` : '0'); readout('energy', labels.energy[params.source]); info(optionLabel('source'), labels.notes[params.source]); };
+    refresh();
+    return {
+        change: refresh,
+        step(dt) { clock += dt; if (flowing()) drift += dt * params.voltage * 0.02; warm += ((flowing() ? params.voltage / 12 : 0) - warm) * Math.min(1, dt * 5); },
+        draw(ctx, w, h) {
+            const [l, r, top, y, bh] = [w * 0.12, w * 0.86, h * 0.2, h * 0.52, h * 0.24]; line(ctx, [[l, y + bh / 2], [l, top], [w * 0.52, top]], '#DCE6FF', 4); line(ctx, [[w * 0.62, top], [r, top], [r, y + bh / 2]], '#DCE6FF', 4); line(ctx, [[w * 0.52, top], params.closed ? [w * 0.62, top] : [w * 0.6, top - 32]], colors.green, 6); circle(ctx, w * 0.52, top, 6, colors.green); circle(ctx, w * 0.62, top, 6, colors.green);
+            const sx = w * 0.32; const s = 30; if (params.source === 'battery') { rect(ctx, sx - s, top - 17, s * 2, 34, '#2F8F5B', { radius: 6 }); rect(ctx, sx + s, top - 8, 7, 16, '#DCE6FF'); text(ctx, '−   +', sx, top, { size: 19, weight: 800 }); } else if (params.source === 'solar') { shape(ctx, [[sx - s, top + 14], [sx - s + 12, top - 18], [sx + s + 12, top - 18], [sx + s, top + 14]], '#2B4FA8', '#9FC0FF'); circle(ctx, sx - 50, top - 48, 15 + Math.sin(clock * 3), '#FFD86B'); line(ctx, [[sx - 36, top - 36], [sx - 10, top - 16]], '#FFD86B', 3, [6, 5]); } else if (params.source === 'generator') { circle(ctx, sx, top, s, '#39426B', '#DCE6FF', 3); const a = clock * 6; line(ctx, [[sx - Math.cos(a) * 20, top - Math.sin(a) * 20], [sx + Math.cos(a) * 20, top + Math.sin(a) * 20]], colors.orange, 7); } else { line(ctx, [[sx - s, top], [sx, top + 26]], '#E39A62', 7); line(ctx, [[sx + s, top], [sx, top + 26]], '#A9B4D0', 7); flame(ctx, sx, top + 64, 34, clock); }
+            circle(ctx, w * 0.75, top, 18 + warm * 28, `rgba(255, 220, 120, ${warm * 0.35})`); circle(ctx, w * 0.75, top, 17, `hsl(45, ${20 + warm * 75}%, ${28 + warm * 45}%)`, '#DCE6FF', 3);
+            rect(ctx, l - 8, y, r - l + 16, bh, 'rgba(227, 154, 98, .16)', { radius: 22, stroke: '#E39A62', lineWidth: 4 }); for (let i = 0; i < 14; i++) { const [px, py] = [l + 18 + ((i % 7) / 6) * (r - l - 36), y + bh * (i < 7 ? 0.3 : 0.7)]; circle(ctx, px, py, 12, '#B87440'); text(ctx, '+', px, py, { size: 15, weight: 800, color: '#10142A' }); }
+            spots.forEach(([a, b], i) => circle(ctx, l + (((a - drift) % 1) + 1) % 1 * (r - l) + Math.sin(clock * 9 + i * 2) * 8, y + 12 + b * (bh - 24) + Math.cos(clock * 8 + i * 3) * 7, 4.5, colors.cyan)); if (flowing()) { arrow(ctx, w * 0.62, y + bh + 24, w * 0.4, y + bh + 24, colors.cyan, 4); text(ctx, 'e⁻', w * 0.65, y + bh + 24, { size: 16, weight: 800, color: colors.cyan }); arrow(ctx, w * 0.4, y - 16, w * 0.62, y - 16, colors.red, 4); text(ctx, 'I', w * 0.65, y - 16, { size: 17, weight: 800, color: colors.red }); }
+        },
+    };
+};

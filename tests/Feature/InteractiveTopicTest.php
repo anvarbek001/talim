@@ -25,37 +25,60 @@ test('teachers and students can open the interactive topics', function (string $
         ->assertSee('id="ptData"', false);
 })->with(['teacher', 'student']);
 
-test('a science page lists only its own topics and each topic links back to it', function (InteractiveScience $science) {
-    $student = User::factory()->student()->create();
-    $response = $this->actingAs($student)->get(route('interactive.science', $science))->assertSuccessful();
+test('a science opens its grades and a grade opens only the topics of that science', function (InteractiveScience $science) {
+    $this->actingAs(User::factory()->student()->create());
+    $sciencePage = $this->get(route('interactive.science', $science))->assertSuccessful()->assertDontSee('class="card im-card"', false);
 
-    expect($science->topics())->not->toBeEmpty();
-    foreach (InteractiveTopic::cases() as $topic) {
-        $link = '"'.route('interactive.show', $topic).'"';
-        $topic->science() === $science ? $response->assertSee($link, false) : $response->assertDontSee($link, false);
+    expect($science->topics())->not->toBeEmpty()->and($science->grades())->not->toBeEmpty();
+    $shown = [];
+    foreach ($science->grades() as $grade) {
+        $sciencePage->assertSee('"'.route('interactive.grade', [$science, $grade]).'"', false);
+        preg_match_all('/<a href="([^"]+)" class="card im-card" id="([^"]+)"/', $this->get(route('interactive.grade', [$science, $grade]))->assertSuccessful()->getContent(), $cards);
+        $lessons = $science->curriculum()::lessons($grade);
+        $inGrade = [];
+        foreach ($cards[2] as $index => $card) {
+            $topic = str_starts_with($card, 'mavzu-') ? $lessons[(int) substr($card, 6)]['topic'] : InteractiveTopic::from($card);
+            $inGrade[] = $topic->value;
+            expect($cards[1][$index])->toBe(str_starts_with($card, 'mavzu-')
+                ? route('interactive.lesson', [$science, $grade, substr($card, 6)])
+                : route('interactive.show', ['topic' => $topic, 'sinf' => $grade]));
+        }
+        $own = array_map(fn (InteractiveTopic $topic): string => $topic->value, $science->topicsForGrade($grade));
+        expect(array_diff($own, $inGrade))->toBe([]);
+        if ($lessons === []) {
+            expect($inGrade)->toEqualCanonicalizing($own);
+        }
+        $shown = [...$shown, ...$inGrade];
     }
 
-    $this->actingAs($student)->get(route('interactive.show', $science->topics()[0]))
-        ->assertSee(route('interactive.science', $science), false);
+    foreach ($science->topics() as $topic) {
+        expect($shown)->toContain($topic->value);
+    }
 })->with(InteractiveScience::cases());
 
-test('leaving a topic returns to its own card in the list', function (InteractiveTopic $topic) {
-    $student = User::factory()->student()->create();
+test('leaving a topic returns to its own card in the list', function (InteractiveTopic $topic, array $query, string $list) {
+    $this->actingAs(User::factory()->student()->create());
 
-    $this->actingAs($student)->get(route('interactive.show', $topic))
+    $this->get(route('interactive.show', ['topic' => $topic, ...$query]))
         ->assertSuccessful()
-        ->assertSee('href="'.route('interactive.science', $topic->science()).'#'.$topic->value.'"', false);
+        ->assertSee('href="'.url($list).'"', false);
 
-    $this->actingAs($student)->get(route('interactive.science', $topic->science()))
-        ->assertSuccessful()
-        ->assertSee('id="'.$topic->value.'"', false);
-})->with([InteractiveTopic::PeriodicTable, InteractiveTopic::Earthquake]);
+    [$page, $card] = explode('#', $list);
+    $this->get(url($page))->assertSuccessful()->assertSee('id="'.$card.'"', false);
+})->with([
+    'asosiy mavzu' => [InteractiveTopic::PeriodicTable, [], '/interaktiv-mavzular/fan/kimyo#davriy-jadval'],
+    'tanlangan sinf' => [InteractiveTopic::Cell, ['sinf' => 9], '/interaktiv-mavzular/fan/biologiya/9#mavzu-6'],
+    'dastursiz fan' => [InteractiveTopic::NaturalZones, ['sinf' => 7], '/interaktiv-mavzular/fan/geografiya/7#'.InteractiveTopic::NaturalZones->value],
+    'sinfsiz havola' => [InteractiveTopic::Pendulum, [], '/interaktiv-mavzular/fan/fizika/9#mavzu-12'],
+    'begona sinf' => [InteractiveTopic::Pendulum, ['sinf' => 7], '/interaktiv-mavzular/fan/fizika/9#mavzu-12'],
+    'dasturdagi mavzu' => [InteractiveTopic::Corrosion, [], '/interaktiv-mavzular/fan/kimyo/9#mavzu-13'],
+]);
 
-test('the periodic table opens the chemistry page above every other topic and only once', function () {
+test('the periodic table opens the chemistry page above the grades and only once', function () {
     $page = $this->actingAs(User::factory()->student()->create())
         ->get(route('interactive.science', InteractiveScience::Chemistry))
         ->assertSuccessful()
-        ->assertSeeInOrder(['class="im-featured" id="davriy-jadval"', 'class="im-filter"', 'class="card im-card"'], false)
+        ->assertSeeInOrder(['class="im-featured" id="davriy-jadval"', 'class="card im-grade"'], false)
         ->getContent();
 
     expect(substr_count($page, '"'.route('interactive.show', InteractiveTopic::PeriodicTable).'"'))->toBe(1);
@@ -63,6 +86,103 @@ test('the periodic table opens the chemistry page above every other topic and on
     $this->get(route('interactive.science', InteractiveScience::Physics))
         ->assertSuccessful()
         ->assertDontSee('class="im-featured"', false);
+});
+
+test('a curriculum keeps every paragraph of the textbook in order', function (InteractiveScience $science, array $counts) {
+    expect($science->curriculum()::grades())->toBe(array_keys($counts));
+    foreach ($counts as $grade => $count) {
+        expect(array_keys($science->curriculum()::lessons($grade)))->toBe(range(1, $count));
+    }
+})->with([
+    'kimyo' => [InteractiveScience::Chemistry, [7 => 46, 8 => 52, 9 => 38, 10 => 49, 11 => 33]],
+    'biologiya' => [InteractiveScience::Biology, [5 => 12, 6 => 26, 7 => 22, 8 => 36, 9 => 25, 10 => 19, 11 => 49]],
+    'matematika' => [InteractiveScience::Mathematics, [5 => 38, 6 => 30, 7 => 37, 8 => 33, 9 => 25, 10 => 28, 11 => 29]],
+    'fizika' => [InteractiveScience::Physics, [7 => 33, 8 => 29, 9 => 26, 10 => 35, 11 => 37]],
+]);
+
+test('every paragraph opens its own animation with a valid start and its neighbours', function (InteractiveScience $science, int $grade) {
+    $this->actingAs(User::factory()->student()->create());
+    $lessons = $science->curriculum()::lessons($grade);
+
+    foreach ($lessons as $number => $lesson) {
+        $page = $this->get(route('interactive.lesson', [$science, $grade, $number]))
+            ->assertSuccessful()
+            ->assertSee($lesson['title'])
+            ->assertSee(route('interactive.grade', [$science, $grade]).'#mavzu-'.$number, false);
+
+        foreach ([$number - 1, $number + 1] as $neighbour) {
+            $link = '"'.route('interactive.lesson', [$science, $grade, $neighbour]).'"';
+            isset($lessons[$neighbour]) ? $page->assertSee($link, false) : $page->assertDontSee($link, false);
+        }
+
+        if (! isset($lesson['start'])) {
+            continue;
+        }
+        $controls = collect(InteractiveLabs::startingAt(InteractiveLabs::for($lesson['topic']), $lesson['start'])['controls'])->keyBy('id');
+        foreach ($lesson['start'] as $id => $value) {
+            expect($controls)->toHaveKey($id)->and($controls[$id]['value'])->toBe($value);
+            $controls[$id]['type'] === 'choice'
+                ? expect(array_column($controls[$id]['options'], 'value'))->toContain($value)
+                : expect($value)->toBeGreaterThanOrEqual($controls[$id]['min'])->toBeLessThanOrEqual($controls[$id]['max']);
+        }
+    }
+})->with(function (): Generator {
+    foreach (InteractiveScience::cases() as $science) {
+        foreach ($science->curriculum()::grades() as $grade) {
+            yield $science->value.' '.$grade => [$science, $grade];
+        }
+    }
+});
+
+test('algebra and geometry are separate parts that count their own chapters and paragraphs', function () {
+    $page = $this->actingAs(User::factory()->student()->create())
+        ->get(route('interactive.grade', [InteractiveScience::Mathematics, 7]))
+        ->assertSuccessful()
+        ->assertSeeInOrder(['class="im-part">Algebra<', '1-bob', 'id="mavzu-23"', '<span class="im-card-icon">23<', 'class="im-part">Geometriya<', '1-bob', 'id="mavzu-24"', '<span class="im-card-icon">1<'], false);
+
+    expect(substr_count($page->getContent(), 'class="im-part"'))->toBe(2);
+
+    $this->get(route('interactive.grade', [InteractiveScience::Mathematics, 5]))->assertSuccessful()->assertDontSee('class="im-part"', false);
+});
+
+test('chapter and paragraph titles are translated into russian', function (InteractiveScience $science) {
+    app()->setLocale('ru');
+    foreach ($science->curriculum()::grades() as $grade) {
+        foreach ([...$science->curriculum()::chapters($grade), ...$science->curriculum()::lessons($grade)] as $entry) {
+            expect(__($entry['part'] ?? $entry['title']))->toMatch('/\p{Cyrillic}/u')
+                ->and(__($entry['title']))->toMatch('/\p{Cyrillic}/u')->and(looksUzbek(__($entry['title'])))->toBeFalse($entry['title']);
+        }
+    }
+})->with(array_filter(InteractiveScience::cases(), fn (InteractiveScience $science): bool => $science->curriculum()::grades() !== []));
+
+test('grades and paragraphs that do not exist are not found', function (string $path) {
+    $this->actingAs(User::factory()->student()->create())->get('/interaktiv-mavzular/fan/'.$path)->assertNotFound();
+})->with(['kimyo/6', 'kimyo/12', 'kimyo/7/0', 'kimyo/7/47', 'kimyo/12/1', 'fizika/7/34', 'geografiya/7/1', 'kimyo/abc']);
+
+test('every equation in the reaction labs is balanced', function () {
+    $count = function (string $side): array {
+        $totals = [];
+        foreach (explode(' + ', $side) as $term) {
+            preg_match('/^(\d*)(.+)$/u', trim($term), $parts);
+            foreach (atomsIn($parts[2]) as $symbol => $atoms) {
+                $totals[$symbol] = ($totals[$symbol] ?? 0) + $atoms * (int) ($parts[1] ?: 1);
+            }
+        }
+        ksort($totals);
+
+        return $totals;
+    };
+
+    $checked = 0;
+    foreach (labTopics() as $topic) {
+        foreach (InteractiveLabs::for($topic)['data']['experiments'] ?? [] as $experiment) {
+            [$before, $after] = preg_split('/→|⇄/u', $experiment['equation']);
+            expect($count($before))->toBe($count($after), $experiment['equation']);
+            $checked++;
+        }
+    }
+
+    expect($checked)->toBeGreaterThan(200);
 });
 
 test('older science topics do not load the model kit they never use', function () {
@@ -160,7 +280,8 @@ test('every lab opens for teachers and students with its script module', functio
             ->assertSee($topic->label());
     }
 
-    expect(public_path('js/interactive/labs/'.$topic->value.'.js'))->toBeFile();
+    $engine = InteractiveLabs::for($topic)['engine'] ?? null;
+    expect(public_path('js/interactive/'.($engine ? 'engines/'.$engine : 'labs/'.$topic->value).'.js'))->toBeFile();
 })->with(labTopics(...));
 
 test('lab controls start from a valid value', function (InteractiveTopic $topic) {
@@ -215,23 +336,50 @@ test('the periodic table is fully translated into russian', function () {
     }
 });
 
-test('every topic is for grade seven or above and the list can be filtered by grade', function () {
+test('every topic is for grades five to eleven', function () {
     foreach (InteractiveTopic::cases() as $topic) {
         expect($topic->grades())->not->toBeEmpty()
-            ->and(min($topic->grades()))->toBeGreaterThanOrEqual(7)
+            ->and(min($topic->grades()))->toBeGreaterThanOrEqual(5)
             ->and(max($topic->grades()))->toBeLessThanOrEqual(11);
     }
-
-    $this->actingAs(User::factory()->student()->create())->get(route('interactive.science', InteractiveScience::Mathematics))
-        ->assertSuccessful()
-        ->assertSee('data-grade="11"', false)
-        ->assertSee('data-grades="'.implode(' ', InteractiveTopic::Integral->grades()).'"', false);
 });
 
-/** Matnda tarjima qilinmagan (lotin harfli, uzun) so'z bormi: formula, birlik va manba muallifi (Micklin) bundan mustasno. */
+/** Matnda tarjima qilinmagan (lotin harfli, uzun) so'z bormi: formula, birlik, manba muallifi (Micklin) va turlarning lotincha ilmiy nomi bundan mustasno. */
 function looksUzbek(string $text): bool
 {
-    return preg_match("/(?<![A-Za-z':])[A-Z]?[a-z'‘’]{4,}/u", str_replace('Micklin', '', $text)) === 1;
+    return preg_match("/(?<![A-Za-z':])[A-Z]?[a-z'‘’]{4,}/u", str_replace(['Micklin', 'Felis catus', 'Canis lupus', 'Triticum aestivum'], '', $text)) === 1;
+}
+
+/**
+ * Formuladagi atomlar: Ca(OH)2, CuSO4·5H2O, [Ag(NH3)2]OH.
+ *
+ * @return array<string, int>
+ */
+function atomsIn(string $formula): array
+{
+    $totals = [];
+    foreach (explode('·', $formula) as $part) {
+        preg_match('/^(\d*)(.+)$/u', $part, $match);
+        $stack = [[]];
+        preg_match_all('/([A-Z][a-z]?|[(\[]|[)\]])(\d*)/', $match[2], $tokens, PREG_SET_ORDER);
+        foreach ($tokens as [, $token, $number]) {
+            $number = (int) ($number ?: 1);
+            if (in_array($token, ['(', '['], true)) {
+                $stack[] = [];
+
+                continue;
+            }
+            $atoms = in_array($token, [')', ']'], true) ? array_pop($stack) : [$token => 1];
+            foreach ($atoms as $symbol => $amount) {
+                $stack[count($stack) - 1][$symbol] = ($stack[count($stack) - 1][$symbol] ?? 0) + $amount * $number;
+            }
+        }
+        foreach ($stack[0] as $symbol => $amount) {
+            $totals[$symbol] = ($totals[$symbol] ?? 0) + $amount * (int) ($match[1] ?: 1);
+        }
+    }
+
+    return $totals;
 }
 
 /**
@@ -267,7 +415,7 @@ test('lab scripts are preloaded together so the scene opens without waiting in t
 });
 
 test('no lab blurs its shapes one by one', function () {
-    foreach (glob(public_path('js/interactive/labs/*.js')) as $file) {
+    foreach (glob(public_path('js/interactive/{labs,engines}/*.js'), GLOB_BRACE) as $file) {
         expect(preg_match('/ctx\.filter\s*=[^;]*\$\{/', file_get_contents($file)))->toBe(0, basename($file));
     }
 });

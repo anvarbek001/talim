@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\InteractiveTopic;
+
+/**
+ * 5–11-sinf biologiya o'quv dasturi.
+ */
+class BiologyCurriculum extends Curriculum
+{
+    protected const CHAPTERS = [
+        5 => [
+            ['title' => 'Tabiatshunoslik va biologiya asoslari', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::BiologyBranches, 'title' => "Biologiya — tirik tabiatni o'rganuvchi fan"],
+                2 => ['topic' => InteractiveTopic::LifeSigns, 'title' => 'Tirik organizmlarning umumiy belgilari'],
+                3 => ['topic' => InteractiveTopic::SolarSystem, 'title' => 'Koinot, Quyosh sistemasi va Yer sayyorasi'],
+                4 => ['topic' => InteractiveTopic::EarthShells, 'title' => 'Yer qobiqlari: litosfera, gidrosfera, atmosfera, biosfera'],
+                5 => ['topic' => InteractiveTopic::MatterStates, 'title' => 'Moddalar va ularning holatlari'],
+                6 => ['topic' => InteractiveTopic::Microscope, 'title' => 'Kattalashtiruvchi asboblar: lupa va mikroskop'],
+                7 => ['topic' => InteractiveTopic::Cell, 'title' => 'Hujayra — tiriklikning eng kichik birligi'],
+                8 => ['topic' => InteractiveTopic::Microorganisms, 'title' => "Bakteriyalar va zamburug'lar haqida dastlabki tushuncha"],
+                9 => ['topic' => InteractiveTopic::PlantOrgans, 'title' => "O'simliklar dunyosi: poya, ildiz, barg, gul, meva, urug'"],
+                10 => ['topic' => InteractiveTopic::AnimalKingdom, 'title' => 'Hayvonlar dunyosi: umurtqasiz va umurtqali hayvonlar'],
+                11 => ['topic' => InteractiveTopic::Ecosystem, 'title' => 'Tabiat zonalari va ekotizimlar'],
+                12 => ['topic' => InteractiveTopic::RedBook, 'title' => "O'zbekistonning Qizil kitobi va tabiatni muhofaza qilish"],
+            ]],
+        ],
+        6 => [
+            ['title' => 'Botanikaga kirish', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::BiologyBranches, 'title' => 'Botanika fani va uning vazifalari', 'start' => ['branch' => 'botany']],
+                2 => ['topic' => InteractiveTopic::PlantForms, 'title' => "O'simliklarning hayotiy shakllari (daraxt, buta, o't)"],
+                3 => ['topic' => InteractiveTopic::Cell, 'title' => "O'simlik hujayrasi va to'qimalari", 'start' => ['kind' => 'plant']],
+            ]],
+            ['title' => 'Vegetativ organlar', 'lessons' => [
+                4 => ['topic' => InteractiveTopic::RootSystems, 'title' => "Ildiz tizimlari (o'q ildiz, popuk ildiz). Ildiz zonalari"],
+                5 => ['topic' => InteractiveTopic::PlantMetamorphosis, 'title' => "Ildizning ichki tuzilishi va shakli o'zgargan ildizlar", 'start' => ['model' => 'carrot']],
+                6 => ['topic' => InteractiveTopic::ShootBuds, 'title' => 'Novda va kurtaklar'],
+                7 => ['topic' => InteractiveTopic::StemStructure, 'title' => "Poyaning tuzilishi va turlari. Shakli o'zgargan poyalar"],
+                8 => ['topic' => InteractiveTopic::LeafStructure, 'title' => 'Bargning tashqi va ichki tuzilishi'],
+                9 => ['topic' => InteractiveTopic::Stomata, 'title' => 'Fotosintez va barglarning transpiratsiyasi'],
+                10 => ['topic' => InteractiveTopic::LeafFall, 'title' => "Barglarning xazonrezgiligi va shakli o'zgargan barglar"],
+            ]],
+            ['title' => 'Generativ organlar', 'lessons' => [
+                11 => ['topic' => InteractiveTopic::Flower, 'title' => 'Gulning tuzilishi. Gul formulasi va diagrammasi', 'start' => ['mode' => 'parts']],
+                12 => ['topic' => InteractiveTopic::Inflorescences, 'title' => "To'pgullar"],
+                13 => ['topic' => InteractiveTopic::Flower, 'title' => "Changlanish va urug'lanish", 'start' => ['mode' => 'process']],
+                14 => ['topic' => InteractiveTopic::Fruits, 'title' => 'Mevalar va ularning tasnifi'],
+                15 => ['topic' => InteractiveTopic::Germination, 'title' => "Urug'larning tuzilishi, unishi va tarqalishi"],
+            ]],
+            ['title' => "O'simliklar sistematikasi", 'lessons' => [
+                16 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "Suv o'tlari (bir hujayrali va ko'p hujayrali)", 'start' => ['group' => 'algae']],
+                17 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "Yo'sinlar", 'start' => ['group' => 'moss']],
+                18 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "Qirqbo'g'imlar va plaunlar", 'start' => ['group' => 'horsetail']],
+                19 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => 'Qirqquloqlar', 'start' => ['group' => 'fern']],
+                20 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "Ochiq urug'lilar (ninabarglilar)", 'start' => ['group' => 'conifer']],
+                21 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "Yopiq urug'lilar (gulli o'simliklar)", 'start' => ['group' => 'flowering']],
+                22 => ['topic' => InteractiveTopic::PlantFamilies, 'title' => "Ikki urug'pallalilar sinfi: krestguldoshlar, ra'nodoshlar, burchoqdoshlar, ituzumdoshlar, murakkabguldoshlar oilalari", 'start' => ['family' => 'cross']],
+                23 => ['topic' => InteractiveTopic::PlantFamilies, 'title' => "Bir urug'pallalilar sinfi: loladoshlar, boshoqdoshlar oilalari", 'start' => ['family' => 'lily']],
+            ]],
+            ['title' => "O'simliklar ekologiyasi va jamoalari", 'lessons' => [
+                24 => ['topic' => InteractiveTopic::PlantCommunity, 'title' => "O'simlik jamoalari (fitotsenozlar)"],
+                25 => ['topic' => InteractiveTopic::CropCentres, 'title' => "Madaniy o'simliklarning kelib chiqish markazlari"],
+                26 => ['topic' => InteractiveTopic::RedBook, 'title' => "O'simliklarni muhofaza qilish", 'start' => ['species' => 'tulip']],
+            ]],
+        ],
+        7 => [
+            ['title' => 'Zoologiyaga kirish', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::AnimalKingdom, 'title' => 'Zoologiya fani va hayvonot olamining xilma-xilligi'],
+                2 => ['topic' => InteractiveTopic::Taxonomy, 'title' => 'Hayvonlarni tasniflash asoslari'],
+            ]],
+            ['title' => 'Bir hujayralilar (sodda hayvonlar)', 'lessons' => [
+                3 => ['topic' => InteractiveTopic::Protozoa, 'title' => 'Sarkodalar va xivchinlilar (oddiy amyoba, yashil evglena)', 'start' => ['kind' => 'amoeba']],
+                4 => ['topic' => InteractiveTopic::Protozoa, 'title' => 'Infuzoriyalar (tufelka)', 'start' => ['kind' => 'paramecium']],
+            ]],
+            ['title' => "Ko'p hujayrali umurtqasiz hayvonlar", 'lessons' => [
+                5 => ['topic' => InteractiveTopic::Invertebrates, 'title' => 'Kovakichliklar (gidra, meduza, marjon poliplari)', 'start' => ['model' => 'hydra']],
+                6 => ['topic' => InteractiveTopic::ParasiteWorms, 'title' => 'Yassi chuvalchanglar (oq planariya, jigar qurti, qoramol tasmasimon qurti)', 'start' => ['worm' => 'fluke']],
+                7 => ['topic' => InteractiveTopic::ParasiteWorms, 'title' => "To'garak chuvalchanglar (oddiy askarida, bolalar ostritsasi)", 'start' => ['worm' => 'ascaris']],
+                8 => ['topic' => InteractiveTopic::Invertebrates, 'title' => "Halqali chuvalchanglar (yomg'ir chuvalchangi, tibbiyot zuluklari)", 'start' => ['model' => 'worm']],
+                9 => ['topic' => InteractiveTopic::Arthropods, 'title' => "Bo'g'imoyoqlilar tipi: Qisqichbaqasimonlar sinfi", 'start' => ['kind' => 'crayfish']],
+                10 => ['topic' => InteractiveTopic::Arthropods, 'title' => "O'rgimchaksimonlar sinfi", 'start' => ['kind' => 'spider']],
+                11 => ['topic' => InteractiveTopic::Metamorphosis, 'title' => 'Hasharotlar sinfi: tuzilishi, rivojlanishi va asosiy turkumlari', 'start' => ['animal' => 'butterfly']],
+                12 => ['topic' => InteractiveTopic::Molluscs, 'title' => 'Mollyuskalar (yumshoqtanlilar) tipi: qorinoyoqlilar, ikki pallalilar, boshoyoqlilar'],
+            ]],
+            ['title' => 'Xordalilar tipi', 'lessons' => [
+                13 => ['topic' => InteractiveTopic::Lancelet, 'title' => 'Boshxordalilar (lansetnik)'],
+                14 => ['topic' => InteractiveTopic::FishStructure, 'title' => "Tog'ayli va suyakli baliqlar sinfi"],
+                15 => ['topic' => InteractiveTopic::Metamorphosis, 'title' => 'Suvda va quruqlikda yashovchilar (amfibiyalar) sinfi', 'start' => ['animal' => 'frog']],
+                16 => ['topic' => InteractiveTopic::Reptiles, 'title' => 'Sudralib yuruvchilar (reptiliyalar) sinfi'],
+                17 => ['topic' => InteractiveTopic::BirdFlight, 'title' => "Qushlar sinfi: tashqi va ichki tuzilishi, ko'payishi, migratsiyasi"],
+                18 => ['topic' => InteractiveTopic::MammalGroups, 'title' => "Sutemizuvchilar sinfi: bir teshiklilar, xaltalilar, yo'ldoshlilar"],
+                19 => ['topic' => InteractiveTopic::MammalOrders, 'title' => "Sutemizuvchilarning asosiy turkumlari (hasharotxo'rlar, qo'lqanotlar, kemiruvchilar, yirtqichlar, juft tuyoqlilar, toq tuyoqlilar, primatlar)"],
+            ]],
+            ['title' => 'Hayvonot olami evolyutsiyasi va ekologiyasi', 'lessons' => [
+                20 => ['topic' => InteractiveTopic::LifeEras, 'title' => 'Hayvonot olamining tarixiy rivojlanishi'],
+                21 => ['topic' => InteractiveTopic::ConditionedReflex, 'title' => 'Hayvonlarning xulq-atvori (instinkt, shartli reflekslar)'],
+                22 => ['topic' => InteractiveTopic::RedBook, 'title' => 'Hayvonot dunyosini muhofaza qilish', 'start' => ['species' => 'leopard']],
+            ]],
+        ],
+        8 => [
+            ['title' => 'Kirish. Organizmning umumiy tuzilishi', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::BodySystems, 'title' => 'Odam anatomiyasi, fiziologiyasi va gigiyenasi'],
+                2 => ['topic' => InteractiveTopic::Tissues, 'title' => "Hujayra, to'qimalar, a'zolar va a'zolar sistemasi"],
+                3 => ['topic' => InteractiveTopic::BodyRegulation, 'title' => 'Gumoral va nerv boshqaruv'],
+            ]],
+            ['title' => 'Tayanch-harakat sistemasi', 'lessons' => [
+                4 => ['topic' => InteractiveTopic::BoneStructure, 'title' => "Suyaklarning tuzilishi, o'sishi va birikishi"],
+                5 => ['topic' => InteractiveTopic::Skeleton, 'title' => "Odam skeleti (bosh, gavda, qo'l-oyoq suyaklari)"],
+                6 => ['topic' => InteractiveTopic::Muscles, 'title' => 'Mushaklar sistemasi. Ish qobiliyati va charchash'],
+                7 => ['topic' => InteractiveTopic::Posture, 'title' => 'Qomatning shakllanishi, yassi oyoqlilik va shikastlanishda birinchi yordam'],
+            ]],
+            ['title' => 'Qon aylanish va limfa sistemasi', 'lessons' => [
+                8 => ['topic' => InteractiveTopic::InternalFluids, 'title' => "Organizmning ichki muhiti: qon, to'qima suyuqligi, limfa"],
+                9 => ['topic' => InteractiveTopic::Blood, 'title' => 'Qon shaklli elementlari: eritrotsitlar, leykotsitlar, trombotsitlar', 'start' => ['view' => 'cells']],
+                10 => ['topic' => InteractiveTopic::Immunity, 'title' => 'Immunitet. Vaksina va zardoblar. Qon guruhlari va qon quyish', 'start' => ['scene' => 'vaccine']],
+                11 => ['topic' => InteractiveTopic::Heart, 'title' => 'Yurak va qon tomirlar. Katta va kichik qon aylanish doiralari'],
+                12 => ['topic' => InteractiveTopic::BloodPressure, 'title' => 'Qon bosimi, puls va qon ketganda birinchi yordam'],
+            ]],
+            ['title' => 'Nafas olish sistemasi', 'lessons' => [
+                13 => ['topic' => InteractiveTopic::Breathing, 'title' => "Nafas olish a'zolarining tuzilishi", 'start' => ['view' => 'chest']],
+                14 => ['topic' => InteractiveTopic::Breathing, 'title' => "O'pkada gazlar almashinuvi. Nafas olish va chiqarish mexanizmi", 'start' => ['view' => 'alveoli']],
+                15 => ['topic' => InteractiveTopic::LungHealth, 'title' => "Nafas olish a'zolari gigiyenasi va kasalliklarining oldini olish"],
+            ]],
+            ['title' => 'Ovqat hazm qilish sistemasi', 'lessons' => [
+                16 => ['topic' => InteractiveTopic::Vitamins, 'title' => 'Oziq moddalar va vitaminlar'],
+                17 => ['topic' => InteractiveTopic::Digestion, 'title' => "Hazm qilish a'zolarining tuzilishi (og'iz bo'shlig'i, me'da, ichaklar)", 'start' => ['organ' => 'mouth']],
+                18 => ['topic' => InteractiveTopic::Digestion, 'title' => "Jigar, o't pufagi va me'da osti bezining ahamiyati", 'start' => ['organ' => 'liver']],
+                19 => ['topic' => InteractiveTopic::FoodSafety, 'title' => 'Hazm qilish gigiyenasi va oziq-ovqatdan zaharlanish'],
+            ]],
+            ['title' => 'Moddalar va energiya almashinuvi', 'lessons' => [
+                20 => ['topic' => InteractiveTopic::NutrientMetabolism, 'title' => "Oqsil, yog' va uglevodlar almashinuvi"],
+                21 => ['topic' => InteractiveTopic::BasalMetabolism, 'title' => 'Suv-tuz almashinuvi. Asosiy almashinuv'],
+            ]],
+            ['title' => 'Ayirish sistemasi', 'lessons' => [
+                22 => ['topic' => InteractiveTopic::Kidney, 'title' => "Buyraklar va siydik chiqarish yo'llari"],
+                23 => ['topic' => InteractiveTopic::Kidney, 'title' => "Siydik hosil bo'lishi. Buyrak kasalliklarining profilaktikasi", 'start' => ['water' => 3]],
+            ]],
+            ['title' => 'Teri (qoplama sistema)', 'lessons' => [
+                24 => ['topic' => InteractiveTopic::Skin, 'title' => 'Terining tuzilishi va vazifalari'],
+                25 => ['topic' => InteractiveTopic::Skin, 'title' => 'Termoregulyatsiya. Teri gigiyenasi va kuyishda yordam', 'start' => ['temperature' => 40]],
+            ]],
+            ['title' => 'Nerv sistemasi va oliy nerv faoliyati', 'lessons' => [
+                26 => ['topic' => InteractiveTopic::Neuron, 'title' => 'Nerv sistemasining tuzilishi va ahamiyati'],
+                27 => ['topic' => InteractiveTopic::Reflex, 'title' => 'Bosh miya va orqa miya. Refleks va reflekslar yoyi', 'start' => ['kind' => 'knee']],
+                28 => ['topic' => InteractiveTopic::SleepCycle, 'title' => "Shartsiz va shartli reflekslar. Uyqu va tush ko'rish"],
+            ]],
+            ['title' => "Sezgi a'zolari (analizatorlar)", 'lessons' => [
+                29 => ['topic' => InteractiveTopic::Eye, 'title' => "Ko'rish analizatori. Ko'z gigiyenasi"],
+                30 => ['topic' => InteractiveTopic::Ear, 'title' => "Eshitish va muvozanat a'zolari"],
+                31 => ['topic' => InteractiveTopic::SenseOrgans, 'title' => "Hid bilish, ta'm bilish va teri sezgi a'zolari"],
+            ]],
+            ['title' => 'Endokrin sistema', 'lessons' => [
+                32 => ['topic' => InteractiveTopic::EndocrineGlands, 'title' => 'Ichki va aralash sekretsiya bezlari. Gormonlar'],
+                33 => ['topic' => InteractiveTopic::Insulin, 'title' => "Gipofiz, qalqonsimon bez, buyrak usti bezi va me'da osti bezining endokrin qismi"],
+            ]],
+            ['title' => "Ko'payish va rivojlanish. Salomatlik gigiyenasi", 'lessons' => [
+                34 => ['topic' => InteractiveTopic::HumanReproduction, 'title' => 'Erkak va ayol jinsiy sistemasi'],
+                35 => ['topic' => InteractiveTopic::PrenatalGrowth, 'title' => 'Embrional va postembrional rivojlanish'],
+                36 => ['topic' => InteractiveTopic::HealthyLife, 'title' => "Sog'lom turmush tarzi va zararli odatlarning oldini olish"],
+            ]],
+        ],
+        9 => [
+            ['title' => 'Tirik organizmlarning kimyoviy tarkibi', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::CellMatter, 'title' => 'Biogen elementlar. Suv va mineral tuzlar'],
+                2 => ['topic' => InteractiveTopic::Carbohydrates, 'title' => 'Uglevodlar va lipidlar'],
+                3 => ['topic' => InteractiveTopic::ProteinStructure, 'title' => 'Oqsillar: tuzilishi va funksiyalari'],
+                4 => ['topic' => InteractiveTopic::Dna, 'title' => 'Nuklein kislotalar (DNK, RNK) va ATF'],
+            ]],
+            ['title' => 'Hujayra tuzilishi va hayot faoliyati', 'lessons' => [
+                5 => ['topic' => InteractiveTopic::CellTypes, 'title' => 'Prokariot va eukariot hujayralar'],
+                6 => ['topic' => InteractiveTopic::Cell, 'title' => 'Plazmatik membrana va hujayra organoidlari (mitoxondriya, plastidalar, ETX, Golji, lizosoma, ribosoma)', 'start' => ['kind' => 'animal']],
+                7 => ['topic' => InteractiveTopic::Chromosome, 'title' => 'Hujayra yadrosi. Xromosomalar'],
+                8 => ['topic' => InteractiveTopic::CellRespiration, 'title' => 'Moddalar almashinuvi: energetik almashinuv (glikoliz, hujayra nafasi)'],
+                9 => ['topic' => InteractiveTopic::Photosynthesis, 'title' => 'Fotosintez va xemosintez'],
+            ]],
+            ['title' => "Organizmlarning ko'payishi va individual rivojlanishi", 'lessons' => [
+                10 => ['topic' => InteractiveTopic::CellDivision, 'title' => 'Mitoz. Hujayra sikli', 'start' => ['kind' => 'mitosis']],
+                11 => ['topic' => InteractiveTopic::Meiosis, 'title' => 'Meyoz va gametogenez'],
+                12 => ['topic' => InteractiveTopic::ReproductionTypes, 'title' => "Jinssiz va jinsiy ko'payish. Urug'lanish"],
+                13 => ['topic' => InteractiveTopic::EmbryoStages, 'title' => 'Ontogenez: embrional (blastula, gastrula, neyrula) va postembrional rivojlanish'],
+            ]],
+            ['title' => "Irsiyat va o'zgaruvchanlik qonuniyatlari", 'lessons' => [
+                14 => ['topic' => InteractiveTopic::Mendel, 'title' => 'Genetika fani va duragaylash usullari', 'start' => ['mode' => 'mono', 'motherA' => 'AA', 'fatherA' => 'aa']],
+                15 => ['topic' => InteractiveTopic::Mendel, 'title' => 'Mendelning I va II qonunlari (monoduragay chatishtirish)', 'start' => ['mode' => 'mono', 'motherA' => 'Aa', 'fatherA' => 'Aa']],
+                16 => ['topic' => InteractiveTopic::IncompleteDominance, 'title' => "To'liqsiz dominanta. Analitik chatishtirish"],
+                17 => ['topic' => InteractiveTopic::Mendel, 'title' => 'Mendelning III qonuni (diduragay chatishtirish)', 'start' => ['mode' => 'di']],
+                18 => ['topic' => InteractiveTopic::GeneInteraction, 'title' => "Genlarning o'zaro ta'siri (komplementarlik, epistaz, polimeriya)"],
+                19 => ['topic' => InteractiveTopic::LinkedGenes, 'title' => 'Xromosoma nazariyasi. Birikkan irsiylanish (Morgan qonuni)'],
+                20 => ['topic' => InteractiveTopic::SexLinked, 'title' => 'Jins genetikasi. Jinsga birikkan irsiylanish'],
+                21 => ['topic' => InteractiveTopic::ModificationVariability, 'title' => "O'zgaruvchanlik: modifikatsion va mutatsion o'zgaruvchanlik"],
+                22 => ['topic' => InteractiveTopic::Pedigree, 'title' => 'Odam genetikasi va tibbiy genetika asoslari'],
+            ]],
+            ['title' => 'Seleksiya va biotexnologiya asoslari', 'lessons' => [
+                23 => ['topic' => InteractiveTopic::SelectionMethods, 'title' => 'Seleksiya usullari (tanlash, duragaylash, poliploidiya, mutagenez)', 'start' => ['way' => 'cross']],
+                24 => ['topic' => InteractiveTopic::SelectionMethods, 'title' => "Madaniy o'simliklar va hayvon zotlarini yaratish", 'start' => ['way' => 'choice']],
+                25 => ['topic' => InteractiveTopic::GeneTech, 'title' => 'Biotexnologiya va gen muhandisligi asoslari', 'start' => ['mode' => 'engineering']],
+            ]],
+        ],
+        10 => [
+            ['title' => 'Tirik organizmlar xilma-xilligi va sistematikasi', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::VirusStructure, 'title' => 'Viruslar va bakteriofaglar', 'start' => ['model' => 'phage']],
+                2 => ['topic' => InteractiveTopic::CellTypes, 'title' => 'Prokariotlar (Arxeylar va Bakteriyalar)', 'start' => ['cell' => 'bacterium']],
+                3 => ['topic' => InteractiveTopic::FungiWorld, 'title' => "Zamburug'lar va lishayniklar"],
+                4 => ['topic' => InteractiveTopic::Taxonomy, 'title' => "O'simliklar va hayvonlar sistematikasi (taksonomik birliklar)", 'start' => ['being' => 'wheat']],
+            ]],
+            ['title' => 'Ekologiya asoslari', 'lessons' => [
+                5 => ['topic' => InteractiveTopic::EcologicalFactors, 'title' => 'Ekologiya fani va ekologik omillar (abiotik, biotik, antropogen)'],
+                6 => ['topic' => InteractiveTopic::LimitingFactor, 'title' => 'Cheklovchi omillar. Populyatsiya ekologiyasi'],
+                7 => ['topic' => InteractiveTopic::EcologicalPyramid, 'title' => 'Biotsenoz va ekotizimlar. Trofik zanjirlar va ekologik piramidalar'],
+                8 => ['topic' => InteractiveTopic::EarthShells, 'title' => "Biosfera va Vernadskiy ta'limoti"],
+                9 => ['topic' => InteractiveTopic::CarbonCycle, 'title' => 'Moddalarning biosferadagi katta va kichik davriy aylanishi'],
+                10 => ['topic' => InteractiveTopic::EcoFootprint, 'title' => 'Tabiatdan oqilona foydalanish va barqaror rivojlanish'],
+            ]],
+            ['title' => "Evolyutsion ta'limot asoslari", 'lessons' => [
+                11 => ['topic' => InteractiveTopic::LamarckDarwin, 'title' => "Evolyutsion g'oyalarning rivojlanishi. J.B. Lamark nazariyasi", 'start' => ['idea' => 'lamarck']],
+                12 => ['topic' => InteractiveTopic::LamarckDarwin, 'title' => "Ch. Darvinning evolyutsion ta'limoti (irsiy o'zgaruvchanlik, yashash uchun kurash, tabiiy tanlanish)", 'start' => ['idea' => 'darwin']],
+                13 => ['topic' => InteractiveTopic::NaturalSelection, 'title' => "Sun'iy va tabiiy tanlanish"],
+                14 => ['topic' => InteractiveTopic::Camouflage, 'title' => 'Moslashuvchanlik va uning nisbiyligi'],
+                15 => ['topic' => InteractiveTopic::Speciation, 'title' => "Tur tushunchasi va mezonlari. Tur hosil bo'lishi (allopatrik, simpatrik)"],
+                16 => ['topic' => InteractiveTopic::EvolutionPaths, 'title' => 'Makroevolyutsiya. Divergensiya, konvergensiya, parallellizm'],
+                17 => ['topic' => InteractiveTopic::MillerExperiment, 'title' => "Yerda hayotning paydo bo'lishi (Oparin–Xaldeyn gipotezasi, eksperimentlar)"],
+                18 => ['topic' => InteractiveTopic::LifeEras, 'title' => 'Hayot evolyutsiyasining asosiy bosqichlari (arxey, proterozoy, paleozoy, mezozoy, kaynozoy)'],
+                19 => ['topic' => InteractiveTopic::HumanEvolution, 'title' => 'Antropogenez: odamning kelib chiqishi va irqlari'],
+            ]],
+        ],
+        11 => [
+            ['title' => 'Ekologiya va hayot', 'lessons' => [
+                1 => ['topic' => InteractiveTopic::LifeLevels, 'title' => '1-§. Biologik tizimlar. Ekologiya — biologik tizimlar haqidagi fan'],
+                2 => ['topic' => InteractiveTopic::BiologyBranches, 'title' => "2-§. Ekologiyaning rivojlanishi, bo'limlari va metodlari", 'start' => ['branch' => 'ecology']],
+            ]],
+            ['title' => 'Hayotning ekosistema darajasidagi umumbiologik qonuniyatlari', 'lessons' => [
+                3 => ['topic' => InteractiveTopic::Ecosystem, 'title' => '3-§. Hayotning ekosistema darajasi xususiyatlari. Biogeotsenoz — biologik sistema'],
+                4 => ['topic' => InteractiveTopic::FoodWeb, 'title' => '4-§. Ekosistemalarning tarkibiy qismlari', 'start' => ['place' => 'land']],
+                5 => ['topic' => InteractiveTopic::Habitats, 'title' => '5-§. Organizmlarning yashash muhiti. Suv muhiti', 'start' => ['medium' => 'water']],
+                6 => ['topic' => InteractiveTopic::Habitats, 'title' => '6-§. Quruqlik-havo, tuproq, tirik organizmlar yashash muhitlari sifatida', 'start' => ['medium' => 'soil']],
+                7 => ['topic' => InteractiveTopic::EcologicalFactors, 'title' => '7-§. Muhit omillari va ularning tasnifi'],
+                8 => ['topic' => InteractiveTopic::AbioticFactor, 'title' => "8-§. Yorug'lik — muhitning ekologik omili", 'start' => ['factor' => 'light']],
+                9 => ['topic' => InteractiveTopic::AbioticFactor, 'title' => '9-§. Harorat — muhitning abiotik omili', 'start' => ['factor' => 'heat']],
+                10 => ['topic' => InteractiveTopic::AbioticFactor, 'title' => '10-§. Namlik ekologik omil sifatida', 'start' => ['factor' => 'water']],
+                11 => ['topic' => InteractiveTopic::AbioticFactor, 'title' => '11-§. Tuproq va topografik omillar', 'start' => ['factor' => 'soil']],
+                12 => ['topic' => InteractiveTopic::SpeciesRelations, 'title' => "12-§. Muhitning biotik omillari. Tirik organizmlar o'rtasidagi munosabatlar"],
+                13 => ['topic' => InteractiveTopic::HumanImpact, 'title' => '13-§. Antropogen omillar', 'start' => ['problem' => 'wood']],
+                14 => ['topic' => InteractiveTopic::LimitingFactor, 'title' => "1-laboratoriya mashg'uloti", 'start' => ['kind' => 'cactus']],
+                15 => ['topic' => InteractiveTopic::PopulationStructure, 'title' => '14-§. Turning populatsion strukturasi'],
+                16 => ['topic' => InteractiveTopic::Population, 'title' => '15-§. Turning populatsion strukturasi (davomi)', 'start' => ['mode' => 'limited']],
+                17 => ['topic' => InteractiveTopic::FoodWeb, 'title' => '16-§. Ekotizimlarning trofik strukturasi', 'start' => ['place' => 'lake']],
+                18 => ['topic' => InteractiveTopic::Productivity, 'title' => '17-§. Ekotizimlarning mahsuldorligi'],
+                19 => ['topic' => InteractiveTopic::EcologicalPyramid, 'title' => '18-§. Ekologik piramida qoidasi. Biomassa va energiya piramidasi'],
+                20 => ['topic' => InteractiveTopic::Population, 'title' => "2-laboratoriya mashg'uloti", 'start' => ['mode' => 'pair']],
+                21 => ['topic' => InteractiveTopic::NaturalZones, 'title' => '19-§. Tabiiy ekosistemalar'],
+                22 => ['topic' => InteractiveTopic::AltitudeZones, 'title' => "20-§. Markaziy Osiyo va O'zbekistonning tabiiy ekosistemalari"],
+                23 => ['topic' => InteractiveTopic::Agroecosystem, 'title' => "21-§. Sun'iy ekosistemalar", 'start' => ['plan' => 'mono']],
+                24 => ['topic' => InteractiveTopic::Succession, 'title' => '22-§. Biogeotsenozlarning barqarorligi'],
+                25 => ['topic' => InteractiveTopic::EcoFootprint, 'title' => '23-§. Inson ekologiyasi'],
+                26 => ['topic' => InteractiveTopic::Agroecosystem, 'title' => "3-laboratoriya mashg'uloti", 'start' => ['plan' => 'mixed']],
+            ]],
+            ['title' => 'Hayotning biosfera darajasining umumbiologik qonuniyatlari', 'lessons' => [
+                27 => ['topic' => InteractiveTopic::EarthShells, 'title' => "24-§. Biosfera darajasining xususiyatlari. Biosfera haqida ta'limot", 'start' => ['place' => 'land']],
+                28 => ['topic' => InteractiveTopic::EarthShells, 'title' => '25-§. Biosfera chegaralari', 'start' => ['place' => 'sea', 'height' => -10]],
+                29 => ['topic' => InteractiveTopic::BiosphereMass, 'title' => '26-§. Biosferaning tarkibi', 'start' => ['view' => 'world']],
+                30 => ['topic' => InteractiveTopic::LivingMatter, 'title' => '27-§. Biosferadagi tirik moddaning xususiyatlari va funksiyalari'],
+                31 => ['topic' => InteractiveTopic::BiosphereMass, 'title' => '28-§. Biosfera biomassasi', 'start' => ['view' => 'ocean']],
+                32 => ['topic' => InteractiveTopic::CarbonCycle, 'title' => '29-§. Biosferada modda va energiyaning davriy aylanishi'],
+                33 => ['topic' => InteractiveTopic::NitrogenCycle, 'title' => '30-§. Biogeokimyoviy sikl'],
+                34 => ['topic' => InteractiveTopic::BiosphereEvolution, 'title' => '31-§. Biosfera evolutsiyasi. Biogenez', 'start' => ['age' => 2.4]],
+                35 => ['topic' => InteractiveTopic::BiosphereEvolution, 'title' => '32-§. Biosfera evolutsiyasi. Noogenez', 'start' => ['age' => 0]],
+                36 => ['topic' => InteractiveTopic::HumanImpact, 'title' => "33-§. Inson biosfera omili sifatida. Inson faoliyatining biosferaga ta'siri", 'start' => ['problem' => 'sea']],
+                37 => ['topic' => InteractiveTopic::RedBook, 'title' => "34-§. O'simlik va hayvonot olamini muhofaza qilish"],
+            ]],
+            ['title' => 'Organik olam filogenezi', 'lessons' => [
+                38 => ['topic' => InteractiveTopic::TreeOfLife, 'title' => '35-§. Organik olam filogenezining umumiy tavsifi'],
+                39 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "36-§. O'simliklar filogenezi. O'simliklarning vegetativ organlari filogenezi", 'start' => ['group' => 'moss']],
+                40 => ['topic' => InteractiveTopic::PlantDivisions, 'title' => "37-§. O'simliklarning generativ organlari filogenezi", 'start' => ['group' => 'flowering']],
+                41 => ['topic' => InteractiveTopic::Flower, 'title' => "4-laboratoriya mashg'uloti", 'start' => ['mode' => 'parts']],
+                42 => ['topic' => InteractiveTopic::AnimalKingdom, 'title' => "38-§. Hayvonot dunyosidagi evolutsion o'zgarishlar"],
+                43 => ['topic' => InteractiveTopic::BrainEvolution, 'title' => "39-§. Tirik organizmlarda o'z-o'zini idora etish organlari: gumoral va nerv sistemasi evolutsiyasi"],
+                44 => ['topic' => InteractiveTopic::HomologousLimbs, 'title' => '40-§. Hayvonlarning tana qoplami va harakat organlari evolutsiyasi'],
+                45 => ['topic' => InteractiveTopic::OrganEvolution, 'title' => '41-§. Hayvonlarning nafas olish organlari evolutsiyasi', 'start' => ['system' => 'breath']],
+                46 => ['topic' => InteractiveTopic::VertebrateHearts, 'title' => '42-§. Hayvonlarning qon aylanish organlari evolutsiyasi'],
+                47 => ['topic' => InteractiveTopic::OrganEvolution, 'title' => '43-§. Hayvonlarning hazm qilish organlari evolutsiyasi', 'start' => ['system' => 'digest']],
+                48 => ['topic' => InteractiveTopic::OrganEvolution, 'title' => '44-§. Hayvonlarning ayirish va jinsiy organlari evolutsiyasi', 'start' => ['system' => 'excrete']],
+                49 => ['topic' => InteractiveTopic::TreeOfLife, 'title' => "5-laboratoriya mashg'uloti", 'start' => ['first' => 'bird', 'second' => 'fish']],
+            ]],
+        ],
+    ];
+}

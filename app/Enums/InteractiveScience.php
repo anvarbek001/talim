@@ -2,6 +2,12 @@
 
 namespace App\Enums;
 
+use App\Support\BiologyCurriculum;
+use App\Support\ChemistryCurriculum;
+use App\Support\Curriculum;
+use App\Support\MathematicsCurriculum;
+use App\Support\PhysicsCurriculum;
+
 /**
  * "Interaktiv mavzular" bo'limidagi fanlar.
  */
@@ -53,13 +59,29 @@ enum InteractiveScience: string
     }
 
     /**
-     * Fan sahifasining eng tepasida, sinf filtridan qat'i nazar ko'rinadigan asosiy mavzu.
+     * Fan sahifasining eng tepasida, sinflardan oldin ko'rinadigan asosiy mavzu.
      */
     public function featuredTopic(): ?InteractiveTopic
     {
         return match ($this) {
             self::Chemistry => InteractiveTopic::PeriodicTable,
             default => null,
+        };
+    }
+
+    /**
+     * Fanning o'quv dasturi; paragraflari hali kiritilmagan fanda bo'sh.
+     *
+     * @return class-string<Curriculum>
+     */
+    public function curriculum(): string
+    {
+        return match ($this) {
+            self::Biology => BiologyCurriculum::class,
+            self::Chemistry => ChemistryCurriculum::class,
+            self::Mathematics => MathematicsCurriculum::class,
+            self::Physics => PhysicsCurriculum::class,
+            default => Curriculum::class,
         };
     }
 
@@ -75,5 +97,28 @@ enum InteractiveScience: string
             ->sortBy(fn (InteractiveTopic $topic): int => min($topic->grades()))
             ->values()
             ->all();
+    }
+
+    /**
+     * Fan mavzulari bor sinflar.
+     *
+     * @return list<int>
+     */
+    public function grades(): array
+    {
+        return collect($this->topics())
+            ->flatMap(fn (InteractiveTopic $topic): array => $topic->grades())
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<InteractiveTopic>
+     */
+    public function topicsForGrade(int $grade): array
+    {
+        return array_values(array_filter($this->topics(), fn (InteractiveTopic $topic): bool => in_array($grade, $topic->grades(), true)));
     }
 }

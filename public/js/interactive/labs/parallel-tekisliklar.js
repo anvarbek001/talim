@@ -1,0 +1,12 @@
+/** Tekisliklar parallelligi: uchinchi tekislik ularni parallel chiziqlar bo'ylab kesadi. */
+export default ({ params, labels, readout, info, text, line, shape, space, colors }) => {
+    let [clock, turn] = [0, 0.5]; const refresh = () => { const { gap, tilt } = params; readout('distance', tilt ? '0' : gap); readout('lines', tilt ? labels.meet : 'a ∥ b'); readout('state', tilt ? labels.cross : 'α ∥ β'); info(tilt ? labels.cross : 'α ∥ β', tilt ? labels.notes[1] : labels.notes[0]); }; refresh();
+    return {
+        change: refresh,
+        drag(x, y, w) { turn = (x / w - 0.5) * 3; },
+        step(dt) { clock += dt; turn += Math.cos(clock * 0.4) * dt * 0.16; },
+        draw(ctx, w, h) {
+            const u = Math.min(w * 0.115, h * 0.115); const at = space(w * 0.5, h * 0.44, u, turn, 0.42); const g = params.gap * 0.4; const t = (params.tilt * Math.PI) / 180; const cut = params.cutter; const c = Math.sin(clock * 0.6) * 0.5; const top = (x, y) => [x, y, g / 2 + x * Math.tan(t)]; const low = (x, y) => [x, y, -g / 2]; const plane = (f, tint, stroke) => shape(ctx, [f(-2.9, -2.1), f(2.9, -2.1), f(2.9, 2.1), f(-2.9, 2.1)].map((p) => at(p)), tint, stroke, 2.5); plane(low, 'rgba(90, 169, 255, .28)', colors.blue); const y = (x) => c + x * 0.15; if (cut) { const zt = (x) => g / 2 + x * Math.tan(t); const m = 0.9; shape(ctx, [[-2.9, y(-2.9), -g / 2 - m], [2.9, y(2.9), -g / 2 - m], [2.9, y(2.9), Math.max(zt(2.9), zt(-2.9)) + m], [-2.9, y(-2.9), Math.max(zt(2.9), zt(-2.9)) + m]].map((p) => at(p)), 'rgba(183, 156, 255, .2)', colors.purple, 2); } plane(top, 'rgba(255, 159, 85, .28)', colors.orange); if (cut) { line(ctx, [low(-2.9, y(-2.9)), low(2.9, y(2.9))].map((p) => at(p)), colors.cyan, 6); line(ctx, [top(-2.9, y(-2.9)), top(2.9, y(2.9))].map((p) => at(p)), colors.yellow, 6); const [p, q] = [at(top(2.9, y(2.9))), at(low(2.9, y(2.9)))]; text(ctx, 'a', p[0] + 13, p[1], { size: 20, weight: 800, color: colors.yellow }); text(ctx, 'b', q[0] + 13, q[1], { size: 20, weight: 800, color: colors.cyan }); } if (!params.tilt) [[-2.9, -2.1], [2.9, -2.1], [2.9, 2.1], [-2.9, 2.1]].forEach(([a, b]) => line(ctx, [at(top(a, b)), at(low(a, b))], 'rgba(95, 211, 141, .7)', 2, [6, 5])); const [A, B] = [at(top(2.5, -1.8)), at(low(2.5, -1.8))]; text(ctx, 'α', ...A, { size: 20, weight: 800, color: colors.orange }); text(ctx, 'β', ...B, { size: 20, weight: 800, color: colors.blue }); text(ctx, params.tilt ? labels.cross : 'α ∥ β, a ∥ b', w * 0.43, h * 0.92, { size: 25, weight: 800, color: params.tilt ? colors.red : colors.yellow });
+        },
+    };
+};

@@ -1,0 +1,12 @@
+/** Aylana va to'g'ri chiziq: vatar, urinma va kesuvchi; radiusga perpendikulyar. */
+export default ({ params, labels, readout, info, format, set, text, line, circle, colors }) => {
+    let clock = 0; const R = 5; const state = () => (params.distance < R ? 0 : params.distance === R ? 1 : 2); const refresh = () => { const d = params.distance; readout('points', 2 - state()); readout('chord', state() === 0 ? format(2 * Math.sqrt(R * R - d * d)) : '—'); readout('compare', `d = ${format(d)} ${d < R ? '<' : d === R ? '=' : '>'} R = ${R}`); info(labels.names[state()], d === 0 ? labels.diameter : labels.notes[state()]); }; refresh();
+    return {
+        change: refresh,
+        drag(x, y, w, h) { const u = Math.min(w * 0.4, h * 0.34) / 5; set('distance', Math.max(0, Math.min(7, Math.round(((y - h * 0.4) / u) * 4) / 4))); refresh(); },
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const u = Math.min(w * 0.4, h * 0.34) / 5; const [cx, cy] = [w / 2, h * 0.4]; const d = params.distance; const y = cy + d * u; const tint = [colors.orange, colors.green, colors.red][state()]; circle(ctx, cx, cy, R * u, 'rgba(90, 169, 255, .14)', colors.cyan, 4); line(ctx, [[0, y], [w, y]], tint, 4); line(ctx, [[cx, cy], [cx, y]], colors.yellow, 4); if (d) { line(ctx, [[cx, y - 14], [cx + 14, y - 14], [cx + 14, y]], colors.yellow, 2.5); text(ctx, 'd', cx - 14, cy + (d * u) / 2, { size: 20, weight: 800, color: colors.yellow }); } if (state() === 0) { const c = Math.sqrt(R * R - d * d) * u; line(ctx, [[cx - c, y], [cx + c, y]], colors.orange, 8); [[-1, 'A'], [1, 'B']].forEach(([s, n]) => { line(ctx, [[cx, cy], [cx + s * c, y]], '#DCE6FF', 2, [6, 5]); circle(ctx, cx + s * c, y, 8, colors.red); text(ctx, n, cx + s * (c + 18), y - 16, { size: 20, weight: 800 }); }); } else if (state() === 1) { circle(ctx, cx, y, 9 + Math.sin(clock * 5) * 2, colors.green); text(ctx, 'A', cx + 20, y + 20, { size: 20, weight: 800 }); } const q = clock * 0.8; line(ctx, [[cx, cy], [cx + Math.cos(q) * R * u, cy + Math.sin(q) * R * u]], colors.purple, 2.5); text(ctx, 'R', cx + Math.cos(q) * R * u * 0.55 + 12, cy + Math.sin(q) * R * u * 0.55 - 10, { size: 18, weight: 800, color: colors.purple }); circle(ctx, cx, cy, 6, colors.text); text(ctx, 'O', cx + 14, cy - 14, { size: 18, weight: 800 }); text(ctx, labels.names[state()], w * 0.43, h * 0.94, { size: 22, weight: 800, color: tint });
+        },
+    };
+};

@@ -1,0 +1,15 @@
+/** Elektr maydon kuch chiziqlari: yakka zaryad, ikki zaryad va bir jinsli maydon. */
+export default ({ params, labels, readout, info, optionLabel, format, text, line, circle, arrow, rect, colors }) => {
+    let clock = 0; const field = (charges, x, y) => charges.reduce(([fx, fy], [cx, cy, q]) => { const [dx, dy] = [x - cx, y - cy]; const d = Math.hypot(dx, dy) ** 3 + 30; return [fx + (q * dx) / d, fy + (q * dy) / d]; }, [0, 0]); const refresh = () => { readout('kind', labels.kinds[params.set]); readout('start', labels.starts[params.set]); readout('strength', params.set === 'plates' ? `${format(params.charge * 2, 0)} kV/m` : labels.varies); info(optionLabel('set'), labels.notes[params.set]); }; refresh();
+    return {
+        change: refresh,
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const [cx, cy] = [w / 2, h * 0.45]; const lines = [];
+            if (params.set === 'plates') { const n = 3 + params.charge; const [l, r] = [w * 0.24, w * 0.76]; const [top, low] = [h * 0.12, h * 0.78]; rect(ctx, l - 16, top, 16, low - top, '#E0554F', { radius: 4 }); rect(ctx, r, top, 16, low - top, '#4F6BE8', { radius: 4 }); for (let i = 0; i < n; i++) { const y = top + ((i + 0.5) / n) * (low - top); const edge = i === 0 ? -1 : i === n - 1 ? 1 : 0; lines.push(Array.from({ length: 31 }, (_, j) => [l + (j / 30) * (r - l), y + edge * Math.sin((j / 30) * Math.PI) * 22])); text(ctx, '+', l - 8, y, { size: 17, weight: 800 }); text(ctx, '−', r + 8, y, { size: 17, weight: 800 }); } } else {
+                const d = Math.min(w * 0.19, 150); const charges = { plus: [[cx, cy, 1]], minus: [[cx, cy, -1]], dipole: [[cx - d, cy, 1], [cx + d, cy, -1]], same: [[cx - d, cy, 1], [cx + d, cy, 1]] }[params.set]; const count = 6 + params.charge * 2; charges.forEach(([qx, qy, q]) => { if (q < 0 && charges.length > 1) return; for (let i = 0; i < count; i++) { const a = ((i + 0.5) / count) * Math.PI * 2; let [x, y] = [qx + Math.cos(a) * 20, qy + Math.sin(a) * 20]; const pts = [[x, y]]; for (let n = 0; n < 160; n++) { const [fx, fy] = field(charges, x, y); const f = Math.hypot(fx, fy) || 1; x += (q * fx * 7) / f; y += (q * fy * 7) / f; pts.push([x, y]); if (x < -40 || x > w + 40 || y < -40 || y > h + 40 || charges.some(([ox, oy, oq]) => oq * q < 0 && Math.hypot(x - ox, y - oy) < 18)) break; } lines.push(q < 0 ? pts.reverse() : pts); } }); charges.forEach(([x, y, q]) => { circle(ctx, x, y, 22, q > 0 ? '#E0554F' : '#4F6BE8', '#FFFFFF', 2); text(ctx, q > 0 ? '+' : '−', x, y, { size: 26, weight: 800 }); });
+            }
+            lines.forEach((pts, i) => { line(ctx, pts, 'rgba(127, 227, 255, .5)', 2); const m = Math.floor(pts.length * (params.set === 'plates' ? 0.5 : 0.32)); if (pts[m + 1]) arrow(ctx, ...pts[m], ...pts[m + 1], colors.cyan, 2.5); const dot = pts[Math.floor(((clock * 0.2 + i * 0.03) % 1) * pts.length)]; if (dot) circle(ctx, ...dot, 4, colors.yellow); }); text(ctx, optionLabel('set'), w * 0.42, h - 30, { size: 17, weight: 800, color: colors.yellow });
+        },
+    };
+};

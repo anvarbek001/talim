@@ -1,0 +1,11 @@
+/** Ikki noma'lumli chiziqli tenglama: yechimlar cheksiz ko'p va bitta to'g'ri chiziqda yotadi. */
+export default ({ params, labels, readout, info, format, text, line, circle, axes, colors }) => {
+    let clock = 0; const f = (x) => (params.c - params.a * x) / params.b; const refresh = () => { const { a, b, c, x } = params; readout('equation', `${a === 1 ? '' : format(a)}x + ${b === 1 ? '' : b}y = ${format(c)}`); readout('solution', `(${format(x)}; ${format(f(x))})`); readout('express', `y = (${format(c)} ${a < 0 ? '+' : '−'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}x) : ${b}`); info(`(${format(x)}; ${format(f(x))})`, labels.note); }; refresh();
+    return {
+        change: refresh,
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const at = axes(ctx, [w * 0.07, h * 0.04, w * 0.95, h * 0.8], { x: 'x', y: 'y', minX: -6, maxX: 6, minY: -6, maxY: 6 }); for (let v = -6; v <= 6; v += 1) { line(ctx, [at(v, -6), at(v, 6)], colors.grid, 1); line(ctx, [at(-6, v), at(6, v)], colors.grid, 1); if (v && v % 2 === 0) { text(ctx, format(v), at(v, 0)[0], at(0, 0)[1] + 14, { size: 12, color: colors.muted }); text(ctx, format(v), at(0, 0)[0] - 14, at(0, v)[1], { size: 12, color: colors.muted }); } } line(ctx, [at(-6, 0), at(6, 0)], colors.text, 2); line(ctx, [at(0, -6), at(0, 6)], colors.text, 2); ctx.save(); ctx.beginPath(); const [x0, y0] = at(-6, 6); const [x1, y1] = at(6, -6); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); const k = Math.min(1, clock / 3); if (clock > 2) line(ctx, [at(-6, f(-6)), at(-6 + 12 * Math.min(1, (clock - 2) / 1.5), f(-6 + 12 * Math.min(1, (clock - 2) / 1.5)))], colors.cyan, 4); for (let i = 0; i <= 24 * k; i++) { const v = -6 + i * 0.5; circle(ctx, ...at(v, f(v)), 4.5, colors.green); } ctx.restore(); const [px, py] = at(params.x, f(params.x)); if (Math.abs(f(params.x)) <= 6) { line(ctx, [at(params.x, 0), [px, py], at(0, f(params.x))], colors.yellow, 2, [5, 5]); circle(ctx, px, py, 10, colors.yellow, '#FFFFFF', 2); } text(ctx, `${params.a} · (${format(params.x)}) + ${params.b} · (${format(f(params.x))}) = ${format(params.c)}`.replace(/-/g, '−'), w * 0.43, h * 0.9, { size: Math.min(21, w * 0.046), weight: 800, color: colors.yellow });
+        },
+    };
+};

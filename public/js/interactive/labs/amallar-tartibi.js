@@ -1,0 +1,12 @@
+/** Amallarni bajarish tartibi: qavs, daraja, ko'paytirish va bo'lish, so'ng qo'shish va ayirish. */
+export default ({ params, labels, readout, info, format, text, circle, rect, colors }) => {
+    let clock = 0; const steps = () => { const { a, b, c, d } = params; return { plain: [[`${a} + ${b} · ${c} − ${d}`, `${b} · ${c}`, `${b * c}`], [`${a} + ${b * c} − ${d}`, `${a} + ${b * c}`, `${a + b * c}`], [`${a + b * c} − ${d}`, `${a + b * c} − ${d}`, format(a + b * c - d)], [format(a + b * c - d)]], bracket: [[`(${a} + ${b}) · ${c} − ${d}`, `(${a} + ${b})`, `${a + b}`], [`${a + b} · ${c} − ${d}`, `${a + b} · ${c}`, `${(a + b) * c}`], [`${(a + b) * c} − ${d}`, `${(a + b) * c} − ${d}`, format((a + b) * c - d)], [format((a + b) * c - d)]], power: [[`${a} · ${b}² + ${c} · ${d}`, `${b}²`, `${b * b}`], [`${a} · ${b * b} + ${c} · ${d}`, `${a} · ${b * b}`, `${a * b * b}`], [`${a * b * b} + ${c} · ${d}`, `${c} · ${d}`, `${c * d}`], [`${a * b * b} + ${c * d}`, `${a * b * b} + ${c * d}`, `${a * b * b + c * d}`], [`${a * b * b + c * d}`]] }[params.kind]; };
+    const refresh = () => { const list = steps(); readout('value', list.at(-1)[0]); readout('actions', list.length - 1); info(list[0][0], labels.notes[params.kind]); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > steps().length * 1.6 + 4) clock = 0; },
+        draw(ctx, w, h) {
+            const list = steps(); const now = Math.min(list.length - 1, Math.floor(clock / 1.6)); const size = Math.min(32, w * 0.06, h * 0.075); list.forEach(([whole, part, value], i) => { if (i > now) return; const y = h * 0.12 + i * h * 0.155; const alpha = i === now ? Math.min(1, (clock - i * 1.6) * 3) : 1; ctx.globalAlpha = alpha; const last = !part; text(ctx, last ? `= ${whole}` : whole, w * 0.4, y, { size: last ? size * 1.2 : size, weight: 800, color: last ? colors.yellow : colors.text }); if (part) { const full = ctx.measureText(whole).width; const before = ctx.measureText(whole.slice(0, whole.indexOf(part))).width; const wide = ctx.measureText(part).width; const x = w * 0.4 - full / 2 + before; rect(ctx, x - 6, y - size * 0.72, wide + 12, size * 1.44, 'rgba(255, 159, 85, .18)', { radius: 8, stroke: colors.orange }); if (i < now) { circle(ctx, w * 0.8, y, size * 0.6, colors.orange); text(ctx, i + 1, w * 0.8, y, { size: size * 0.7, weight: 800, color: '#10142A' }); text(ctx, `= ${value}`, w * 0.8 + size * 0.9, y, { size: size * 0.7, weight: 800, color: colors.orange, align: 'left' }); } } ctx.globalAlpha = 1; });
+        },
+    };
+};

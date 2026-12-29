@@ -1,6 +1,6 @@
 @extends($layout)
 
-@section('title', $topic->label())
+@section('title', $title)
 
 @php
     $asset = fn (string $path): string => asset($path).'?v='.@filemtime(public_path($path));
@@ -13,7 +13,7 @@
         <div class="page-head">
             <div>
                 @include('interactive.partials.back-link', ['class' => 'pt-back'])
-                <h1>{{ $topic->label() }}</h1>
+                <h1>{{ $title }}</h1>
                 <p class="page-sub">{{ __('Elementni bosing: atomi, xossalari va reaksiyalari ochiladi.') }}</p>
             </div>
             <input type="search" id="ptSearch" class="mine-filter-input pt-search" autocomplete="off"
@@ -86,7 +86,9 @@
                     </div>
                 </div>
             </section>
-        </div>
+    
+        @include('interactive.partials.lesson-nav')
+    </div>
     </dialog>
 @endsection
 

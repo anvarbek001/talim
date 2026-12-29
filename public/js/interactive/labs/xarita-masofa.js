@@ -1,0 +1,12 @@
+/** Masshtab: xaritadagi masofa va yerdagi haqiqiy masofa. */
+export default ({ params, labels, readout, info, format, text, line, circle, rect, shape, colors }) => {
+    let clock = 0; const km = () => (params.map * Number(params.scale)) / 100000; const refresh = () => { readout('scale', `1 : ${Number(params.scale).toLocaleString('ru-RU')}`); readout('one', `1 cm → ${format(Number(params.scale) / 100000)} km`); readout('real', `${format(km())} km`); info(`${params.map} cm → ${format(km())} km`, labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock = (clock + dt) % 7; },
+        draw(ctx, w, h) {
+            const [l, t, r, b] = [w * 0.05, h * 0.05, w * 0.95, h * 0.62]; rect(ctx, l, t, r - l, b - t, '#E9E2C8', { radius: 10 }); shape(ctx, [[l, b - 60], [l + (r - l) * 0.3, b - 30], [l + (r - l) * 0.55, b - 58], [r, b - 22], [r, b], [l, b]], '#B9D8A2'); line(ctx, Array.from({ length: 41 }, (_, i) => [l + ((r - l) * i) / 40, t + (b - t) * 0.3 + Math.sin(i * 0.35) * 14]), '#7FB6E6', 9); const u = (r - l) / 13; const [x0, y] = [l + u, (t + b) / 2 + 10]; const x1 = x0 + params.map * u; line(ctx, [[x0, y], [x1, y]], '#C2452D', 5); [[x0, 'A'], [x1, 'B']].forEach(([x, n]) => { circle(ctx, x, y, 9, '#C2452D', '#FFFFFF', 2); text(ctx, n, x, y - 24, { size: 19, weight: 800, color: '#5A2114' }); }); const k = Math.min(1, clock / 4); const cx = x0 + (x1 - x0) * k; rect(ctx, cx - 14, y - 12, 28, 12, '#2C5BD0', { radius: 4 }); circle(ctx, cx - 8, y + 1, 4, '#10142A'); circle(ctx, cx + 8, y + 1, 4, '#10142A'); const ry = b - 40; rect(ctx, x0, ry, 11 * u, 26, 'rgba(255, 209, 92, .92)', { radius: 4 }); for (let i = 0; i <= 11; i++) { line(ctx, [[x0 + i * u, ry], [x0 + i * u, ry + 12]], '#3A2E10', 2); if (i <= 10) text(ctx, i, x0 + i * u + (i ? 0 : 5), ry + 19, { size: Math.min(12, u * 0.45), color: '#3A2E10' }); }
+            const real = km(); const y2 = h * 0.76; line(ctx, [[w * 0.08, y2], [w * 0.92, y2]], '#4B5686', 12); line(ctx, [[w * 0.08, y2], [w * 0.92, y2]], '#DCE6FF', 1.5, [12, 10]); const q = w * 0.08 + w * 0.84 * k; circle(ctx, q, y2 - 10, 9, '#2C5BD0'); text(ctx, `${format(real * k, 1)} km`, Math.min(w * 0.84, Math.max(w * 0.14, q)), y2 - 32, { size: 18, weight: 800, color: colors.yellow }); text(ctx, `${params.map} cm · ${format(Number(params.scale) / 100000)} km = ${format(real)} km`, w * 0.43, h * 0.89, { size: Math.min(21, w * 0.045), weight: 800 });
+        },
+    };
+};

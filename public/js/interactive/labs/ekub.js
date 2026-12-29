@@ -1,0 +1,11 @@
+/** EKUB: a × b to'rtburchakni qoldiqsiz qoplaydigan eng katta kvadrat (Evklid usuli). */
+export default ({ params, labels, readout, info, text, rect, colors }) => {
+    let clock = 0; const gcd = (a, b) => (b ? gcd(b, a % b) : a); const steps = () => { let [a, b] = [Math.max(params.a, params.b), Math.min(params.a, params.b)]; const out = []; while (b) { out.push([a, b, a % b]); [a, b] = [b, a % b]; } return out; }; const refresh = () => { const g = gcd(params.a, params.b); readout('gcd', g); readout('steps', steps().map(([a, b, r]) => `${a} : ${b} (${r})`).join(' → ')); readout('fraction', `${params.a}/${params.b} = ${params.a / g}/${params.b / g}`); info(`${labels.name}(${params.a}; ${params.b}) = ${g}`, g === 1 ? labels.coprime : labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > 12) clock = 0; },
+        draw(ctx, w, h) {
+            const { a, b } = params; const g = gcd(a, b); const u = Math.min((w * 0.84) / a, (h * 0.66) / b); const [x0, y0] = [w / 2 - (a * u) / 2, h * 0.43 - (b * u) / 2]; const last = clock > 7; rect(ctx, x0, y0, a * u, b * u, 'rgba(142, 153, 199, .12)', { stroke: '#DCE6FF' }); if (!last) { let [x, y, rw, rh] = [0, 0, a, b]; let i = 0; while (rw > 0 && rh > 0 && i < clock * 2.4) { const s = Math.min(rw, rh); rect(ctx, x0 + x * u + 1, y0 + y * u + 1, s * u - 2, s * u - 2, `hsl(${(s * 47) % 360}, 65%, 62%)`, { radius: 3 }); if (s * u > 22) text(ctx, s, x0 + (x + s / 2) * u, y0 + (y + s / 2) * u, { size: Math.min(28, s * u * 0.4), weight: 800, color: '#10142A' }); if (rw >= rh) { x += s; rw -= s; } else { y += s; rh -= s; } i++; } } else { const k = Math.min(1, (clock - 7) * 1.5); for (let i = 0; i < a / g; i++) for (let j = 0; j < b / g; j++) rect(ctx, x0 + i * g * u + 1, y0 + j * g * u + 1, g * u - 2, g * u - 2, `rgba(95, 211, 141, ${((i + j) % 2 ? 0.55 : 0.85) * k})`, { radius: 2 }); } text(ctx, a, w / 2, y0 - 16, { size: 20, weight: 800, color: colors.cyan }); text(ctx, b, Math.max(16, x0 - 20), y0 + (b * u) / 2, { size: 20, weight: 800, color: colors.orange }); text(ctx, last ? `${labels.name} = ${g}` : labels.cutting, w * 0.43, h * 0.92, { size: last ? 26 : 17, weight: 800, color: last ? colors.green : colors.muted });
+        },
+    };
+};

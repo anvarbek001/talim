@@ -1,0 +1,16 @@
+/** Bog'langan jismlar: blok orqali ip bilan ulangan ikki jism bir xil tezlanish bilan harakatlanadi. */
+export default ({ params, labels, readout, info, format, text, line, circle, arrow, rect, shape, colors }) => {
+    let [clock, way] = [0, 0]; const g = 9.81;
+    const solve = () => { const [m1, m2] = [params.m1, params.m2]; const rad = (params.angle * Math.PI) / 180; const pull = m2 * g - m1 * g * Math.sin(rad); const rub = params.friction * m1 * g * Math.cos(rad); const a = Math.abs(pull) <= rub ? 0 : (pull - Math.sign(pull) * rub) / (m1 + m2); return { a, tension: m2 * (g - a) }; };
+    const refresh = () => { way = 0; const { a, tension } = solve(); readout('a', `${format(Math.abs(a), 2)} m/s²`); readout('tension', `${format(tension, 1)} N`); readout('way', labels.ways[a > 0.001 ? 0 : a < -0.001 ? 1 : 2]); info(params.angle ? labels.slopeTitle : labels.flatTitle, a ? labels.note : labels.rest); }; refresh();
+    return {
+        change: refresh, action: refresh,
+        step(dt) { clock += dt; way += dt; },
+        draw(ctx, w, h) {
+            const { a, tension } = solve(); const rad = (params.angle * Math.PI) / 180; const base = h * 0.76; const px = w * 0.68; const long = Math.min(w * 0.58, (h * 0.52) / Math.max(0.3, Math.sin(rad))); const py = base - Math.max(h * 0.32, Math.sin(rad) * long); const [lx, ly] = [px - Math.cos(rad) * long, py + Math.sin(rad) * long]; const cycle = Math.abs(a) > 0.001 ? Math.sqrt((2 * 1) / Math.abs(a)) : 1; const t = way % (cycle + 1); const k = a ? Math.min(1, (Math.abs(a) * t * t) / 2) : 0; const d = Math.sign(a) * k; const max = Math.min(long * 0.42, h * 0.26);
+            shape(ctx, [[lx, ly], [px, py], [px, base], [lx, base]], '#39426B', '#8590B2', 3); const dist = long * 0.55 - (d * 0.5 + 0) * max * 1.6 / 2; const [ux, uy] = [Math.cos(rad), -Math.sin(rad)]; const [sx, sy] = [px - ux * dist, py - uy * dist]; const s1 = 26 + params.m1 * 2.4; const s2 = 22 + params.m2 * 2.4; const [nx, ny] = [-Math.sin(rad), -Math.cos(rad)]; const wheel = 18; const [wx, wy] = [px + 6, py - 14];
+            const hang = Math.min(wy + 30 + max * 0.8 + d * max * 0.8, h - 60 - s2); line(ctx, [[sx + nx * s1 * 0.5, sy + ny * s1 * 0.5], [wx + nx * wheel, wy + ny * wheel]], '#F2F5FF', 2.5); line(ctx, [[wx + wheel, wy], [wx + wheel, hang]], '#F2F5FF', 2.5); circle(ctx, wx, wy, wheel, '#8FA0C8', '#DCE6FF', 3); const spin = d * 6; line(ctx, [[wx - Math.cos(spin) * 14, wy - Math.sin(spin) * 14], [wx + Math.cos(spin) * 14, wy + Math.sin(spin) * 14]], '#26325E', 3); ctx.save(); ctx.translate(sx, sy); ctx.rotate(-rad); rect(ctx, -s1 / 2, -s1, s1, s1, '#E08A4A', { radius: 5 }); text(ctx, `${params.m1} kg`, 0, -s1 / 2, { size: 12, weight: 800, color: '#10142A' }); ctx.restore(); rect(ctx, wx + wheel - s2 / 2, hang, s2, s2, '#5FD38D', { radius: 5 }); text(ctx, `${params.m2} kg`, wx + wheel, hang + s2 / 2, { size: 12, weight: 800, color: '#10142A' });
+            arrow(ctx, wx + wheel + s2 / 2 + 14, hang + s2 / 2, wx + wheel + s2 / 2 + 14, hang + s2 / 2 + 16 + params.m2 * 4, colors.red, 4); arrow(ctx, wx + wheel + s2 / 2 + 14, hang + s2 / 2, wx + wheel + s2 / 2 + 14, hang + s2 / 2 - 14 - tension * 0.4, colors.cyan, 4); text(ctx, `a = ${format(Math.abs(a), 2)} m/s²`, w * 0.42, h - 34, { size: 18, weight: 800, color: colors.yellow });
+        },
+    };
+};

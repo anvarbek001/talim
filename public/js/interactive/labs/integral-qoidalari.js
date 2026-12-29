@@ -1,0 +1,11 @@
+/** Integrallash qoidalari: yig'indi yuzasi yuzalar yig'indisiga teng. */
+export default ({ params, labels, readout, info, format, text, line, shape, axes, curve, colors }) => {
+    let clock = 0; const f = (x) => 0.25 * x * x; const g = (x) => params.k * (1 + 0.5 * Math.sin(x)); const F = (x) => (0.25 * x ** 3) / 3; const G = (x) => params.k * (x - 0.5 * Math.cos(x)); const b = () => params.b; const refresh = () => { const [p, q] = [F(b()), G(b()) - G(0)]; readout('first', format(p, 3)); readout('second', `${params.k} · ${format(q / params.k, 3)} = ${format(q, 3)}`); readout('sum', `${format(p, 3)} + ${format(q, 3)} = ${format(p + q, 3)}`); info('∫(f + kg) = ∫f + k∫g', labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const top = Math.max(4, f(4) + params.k * 1.5) * 1.05; const at = axes(ctx, [w * 0.09, h * 0.05, w * 0.95, h * 0.78], { x: 'x', y: 'y', minX: 0, maxX: 4, minY: 0, maxY: top }); const lift = Math.min(1, Math.max(0, clock - 1) / 1.8); const count = 60; const area = (low, high, tint) => shape(ctx, [...Array.from({ length: count + 1 }, (_, i) => at((b() * i) / count, high((b() * i) / count))), ...Array.from({ length: count + 1 }, (_, i) => at((b() * (count - i)) / count, low((b() * (count - i)) / count)))], tint); area(() => 0, f, 'rgba(90, 169, 255, .5)'); area((x) => f(x) * lift, (x) => f(x) * lift + g(x), 'rgba(255, 159, 85, .5)'); curve(ctx, at, f, 0, 4, colors.blue, 4); curve(ctx, at, g, 0, 4, 'rgba(255, 159, 85, .45)', 2.5); curve(ctx, at, (x) => f(x) * lift + g(x), 0, 4, colors.orange, 4); line(ctx, [at(b(), 0), at(b(), top)], colors.yellow, 2.5, [6, 5]); text(ctx, `b = ${format(b())}`, at(b(), 0)[0], at(0, 0)[1] + 16, { size: 16, weight: 800, color: colors.yellow }); text(ctx, 'y = f(x)', w * 0.13, h * 0.09, { size: 17, weight: 800, align: 'left', color: colors.blue }); text(ctx, `y = ${params.k} · g(x)`, w * 0.13, h * 0.16, { size: 17, weight: 800, align: 'left', color: colors.orange }); text(ctx, `${format(F(b()))} + ${format(G(b()) - G(0))} = ${format(F(b()) + G(b()) - G(0))}`, w * 0.43, h * 0.92, { size: 26, weight: 800, color: colors.yellow });
+        },
+    };
+};

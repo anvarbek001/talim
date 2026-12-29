@@ -1,0 +1,13 @@
+/** Yadroning bog'lanish energiyasi va massa defekti. */
+const NUCLEI = { deuterium: [1, 2, 2.22, '²H'], helium: [2, 4, 28.3, '⁴He'], carbon: [6, 12, 92.16, '¹²C'], iron: [26, 56, 492.3, '⁵⁶Fe'], uranium: [92, 235, 1783.9, '²³⁵U'] }; const CURVE = [[1, 0], [2, 1.1], [3, 2.8], [4, 7.07], [6, 5.33], [9, 6.46], [12, 7.68], [16, 7.98], [30, 8.5], [56, 8.79], [90, 8.7], [120, 8.5], [160, 8.2], [200, 7.9], [238, 7.57]];
+export default ({ params, labels, readout, info, format, text, line, circle, axes, ball, colors }) => {
+    let [clock, join] = [0, 0]; const refresh = () => { const [z, a, e] = NUCLEI[params.nucleus]; join = 0; readout('energy', `${format(e, 1)} MeV`); readout('defect', `${format(e / 931.5, 4)} u`); readout('per', `${format(e / a, 2)} MeV`); info(`${NUCLEI[params.nucleus][3]}: Z = ${z}, N = ${a - z}`, labels.notes[params.nucleus]); }; refresh();
+    return {
+        change: refresh, action: refresh,
+        step(dt) { clock += dt; join += dt * 0.45; if (join > 3) join = 0; },
+        draw(ctx, w, h) {
+            const [z, a, e] = NUCLEI[params.nucleus]; const [cx, cy] = [w * 0.24, h * 0.38]; const count = Math.min(a, 60); const r = count < 6 ? 15 : count < 20 ? 12 : 7.5; const k = Math.min(1, join); const ease = k * k * (3 - 2 * k); const far = Math.min(w * 0.2, h * 0.3); for (let i = 0; i < count; i++) { const angle = i * 2.4; const inner = Math.sqrt(i + 0.3) * r * 1.05; const d = far * (0.55 + 0.45 * ((i * 0.7549) % 1)) * (1 - ease) + inner * ease + (join > 1 ? Math.sin(clock * 9 + i) * 0.8 : 0); ball(ctx, cx + Math.cos(angle) * d, cy + Math.sin(angle) * d, r, (i * 0.5698) % 1 < z / a ? '#E0554F' : '#8FA0C8'); } if (join > 1 && join < 2.2) for (let i = 0; i < 8; i++) { const an = (i * Math.PI) / 4; const d = 40 + (join - 1) * far; ctx.globalAlpha = 1 - (join - 1) / 1.2; line(ctx, Array.from({ length: 12 }, (_, n) => { const o = Math.sin(n * 1.5) * 5; return [cx + Math.cos(an) * (d + n * 3) - Math.sin(an) * o, cy + Math.sin(an) * (d + n * 3) + Math.cos(an) * o]; }), colors.yellow, 3); } ctx.globalAlpha = 1; text(ctx, join < 1 ? 'Z·mₚ + N·mₙ' : `ΔE = ${format(e, 1)} MeV`, cx, h * 0.8, { size: 17, weight: 800, color: colors.yellow });
+            const at = axes(ctx, [w * 0.52, 50, w - 20, h - 90], { x: 'A', y: labels.axis, maxX: 245, maxY: 9.6 }); line(ctx, CURVE.map(([n, v]) => at(n, v)), colors.cyan, 3.5); Object.entries(NUCLEI).forEach(([id, [, n, en, name]]) => { const [x, y] = at(n, en / n); const on = id === params.nucleus; circle(ctx, x, y, on ? 8 : 4.5, on ? colors.yellow : colors.muted); if (on) text(ctx, name, Math.min(w - 30, x + 6), y + 24, { size: 16, weight: 800, color: colors.yellow }); });
+        },
+    };
+};

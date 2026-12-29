@@ -1,0 +1,14 @@
+/** Kasrlarni qo'shish va ayirish: umumiy maxrajga keltirib, bir xil bo'laklar qo'shiladi. */
+export default ({ params, labels, readout, info, format, text, line, rect, fraction, colors }) => {
+    let clock = 0; const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a) || 1); const parts = () => { const { a, b, c, d } = params; const m = (b * d) / gcd(b, d); const [p, q] = [(a * m) / b, (c * m) / d]; return { m, p, q, r: params.operation === 'plus' ? p + q : p - q }; }; const small = (n, d) => { const g = gcd(n, d); return d / g === 1 ? format(n / g) : `${format(n / g)}/${d / g}`; };
+    const refresh = () => { const { m, p, q, r } = parts(); const sign = params.operation === 'plus' ? '+' : '−'; readout('common', m); readout('steps', `${p}/${m} ${sign} ${q}/${m} = ${format(r)}/${m}`); readout('answer', small(r, m)); info(`${params.a}/${params.b} ${sign} ${params.c}/${params.d} = ${small(r, m)}`, params.b === params.d ? labels.same : labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; if (clock > 10) clock = 0; },
+        draw(ctx, w, h) {
+            const { m, p, q, r } = parts(); const plus = params.operation === 'plus'; const most = Math.max(1, Math.ceil(Math.max(p, q, r) / m)); const [x, bw, tall] = [w * 0.2, w * 0.74, Math.min(56, h * 0.11)]; const u = bw / (most * m); const split = clock > 1.8; const k = Math.max(0, Math.min(1, (clock - 3.2) / 1.5)); const strip = (y, name) => { for (let i = 0; i < most; i++) rect(ctx, x + i * u * m, y, u * m, tall, 'rgba(142, 153, 199, .1)', { stroke: '#6E7AA8' }); if (name) fraction(ctx, name[0], name[1], w * 0.1, y + tall / 2, { size: 21, color: name[2] }); }; const cells = (n, bx, y, tint, size) => { for (let i = 0; i < n / size; i++) rect(ctx, bx + i * u * size + 1, y + 1, u * size - 2, tall - 2, tint, { radius: 2 }); }; const [y1, y2, y3] = [h * 0.09, h * 0.28, h * 0.52];
+            strip(y1, split ? [p, m, colors.cyan] : [params.a, params.b, colors.cyan]); strip(y2, split ? [q, m, colors.orange] : [params.c, params.d, colors.orange]); strip(y3, k === 1 ? [format(r), m, colors.yellow] : null); cells(p, x, y1, colors.cyan, split ? 1 : m / params.b); cells(q, x, y2, colors.orange, split ? 1 : m / params.d); if (k) { cells(p, x, y1 + (y3 - y1) * k, colors.cyan, 1); if (plus) cells(q, x + p * u * k, y2 + (y3 - y2) * k, colors.orange, 1); else { ctx.globalAlpha = k; for (let i = 0; i < q; i++) { const cx = x + (p - i - 0.5) * u; if (cx > x) { rect(ctx, cx - u / 2 + 1, y3 + 1, u - 2, tall - 2, '#3A2030'); line(ctx, [[cx - u * 0.3, y3 + tall * 0.25], [cx + u * 0.3, y3 + tall * 0.75]], colors.red, 3); } } ctx.globalAlpha = 1; } }
+            if (k === 1) text(ctx, `${params.a}/${params.b} ${plus ? '+' : '−'} ${params.c}/${params.d} = ${small(r, m)}`, w * 0.45, h * 0.78, { size: 28, weight: 800, color: colors.yellow });
+        },
+    };
+};

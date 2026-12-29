@@ -1,0 +1,11 @@
+/** Nyuton binomi: Paskal uchburchagidan koeffitsiyentlar. */
+export default ({ params, labels, readout, info, text, line, circle, colors }) => {
+    let clock = 0; const pick = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); }; const sup = (v) => (v === 1 ? '' : String(v).replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])); const terms = () => Array.from({ length: params.n + 1 }, (_, k) => { const c = pick(params.n, k); const [p, q] = [params.n - k, k]; return `${c === 1 ? '' : c}${p ? `a${sup(p)}` : ''}${q ? `b${sup(q)}` : ''}`; }); const k = () => Math.min(params.k, params.n); const refresh = () => { readout('expand', terms().join(' + ')); readout('member', `T${k() + 1} = ${terms()[k()]}`); readout('total', `2${params.n === 1 ? '¹' : sup(params.n)} = ${2 ** params.n}`); info(`(a + b)${sup(params.n)}`, labels.note); }; refresh();
+    return {
+        change() { clock = 0; refresh(); },
+        step(dt) { clock += dt; },
+        draw(ctx, w, h) {
+            const n = params.n; const s = Math.min((w * 0.94) / 9, (h * 0.68) / 9, 62); const y = (r) => h * 0.06 + r * s * 0.95; const x = (r, i) => w / 2 + (i - r / 2) * s; for (let r = 0; r <= 8; r++) for (let i = 0; i <= r; i++) { const seen = Math.min(1, Math.max(0, clock * 3 - r)); if (!seen) continue; const own = r === n; const chosen = own && i === k(); const parent = r === n - 1 && (i === k() || i === k() - 1); circle(ctx, x(r, i), y(r), s * 0.42 * seen, chosen ? colors.yellow : own ? 'rgba(95, 211, 141, .6)' : parent ? 'rgba(255, 159, 85, .6)' : 'rgba(90, 169, 255, .25)', parent ? colors.orange : null, 2); text(ctx, pick(r, i), x(r, i), y(r), { size: s * 0.34, weight: 800, color: chosen ? '#10142A' : r > n ? colors.muted : '#FFFFFF' }); if (parent) line(ctx, [[x(r, i), y(r) + s * 0.42], [x(n, k()), y(n) - s * 0.42]], colors.orange, 2.5); } const list = terms(); const half = n > 4 ? Math.ceil(list.length / 2) : list.length; const size = Math.min(21, w * 0.036); [list.slice(0, half), list.slice(half)].filter((p) => p.length).forEach((p, i) => text(ctx, `${i ? '+ ' : `(a + b)${sup(n)} = `}${p.join(' + ')}`, w * 0.45, h * (0.84 + i * 0.075), { size, weight: 800, color: colors.yellow }));
+        },
+    };
+};
