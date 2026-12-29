@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // /storage/... manzili "public" diskka tegishli (qarang: PublicStorageController).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

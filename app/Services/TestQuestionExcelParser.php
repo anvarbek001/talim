@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Support\ImportedQuestionImage;
 use App\Support\SafeOfficeUpload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
 class TestQuestionExcelParser
@@ -27,9 +30,9 @@ class TestQuestionExcelParser
      * Template columns: savol | variant_1 | variant_2 | variant_3 | variant_4 | togri_variant
      * (variant_5/variant_6 ustunlari ham qo'shilishi mumkin; sarlavha qatori bo'lmasa —
      * ustunlar shablondagi tartibda deb olinadi). To'g'ri javob: raqam (2), harf (B) yoki
-     * variantning o'zi.
+     * variantning o'zi. Savol qatoriga joylangan rasm shu savolga biriktiriladi.
      *
-     * @return array<int, array{text: string, options: array<int, array{text: string}>, correct: int}>
+     * @return array<int, array{text: string, options: array<int, array{text: string}>, correct: int, image?: ImportedQuestionImage}>
      *
      * @throws ValidationException
      */
@@ -37,6 +40,7 @@ class TestQuestionExcelParser
     {
         try {
             $rows = (Excel::toCollection(null, $file, null, SafeOfficeUpload::excelReaderType($file))->first() ?? collect())->map(fn ($row) => $row->toArray())->values()->all();
+            $drawings = $this->drawings($file);
         } catch (Throwable) {
             throw ValidationException::withMessages([
                 $field => "Excel faylni o'qib bo'lmadi. Fayl .xlsx yoki .xls formatida ekanini tekshiring.",
@@ -54,8 +58,12 @@ class TestQuestionExcelParser
             $parsed = $this->parseRow($row, $columns, $rowNumber, $problems);
 
             if ($parsed !== null) {
-                $questions[] = $parsed;
+                $questions[$rowNumber] = $parsed;
             }
+        }
+
+        if ($problems === []) {
+            $this->attachImages($questions, $drawings, $columns, $firstDataRow, $problems);
         }
 
         if ($problems !== []) {
@@ -67,7 +75,67 @@ class TestQuestionExcelParser
             ]);
         }
 
-        return $questions;
+        return array_values($questions);
+    }
+
+    /**
+     * Birinchi varaqdagi rasmlar va ular turgan katak (chap yuqori burchagi).
+     *
+     * @return list<array{row: int, column: int, image: ?ImportedQuestionImage}>
+     */
+    protected function drawings(UploadedFile $file): array
+    {
+        $path = (string) $file->getRealPath();
+        $reader = IOFactory::createReader(SafeOfficeUpload::excelReaderType($file));
+        $reader->setAllowExternalImages(false);
+        $spreadsheet = $reader->load($path);
+        $drawings = [];
+
+        foreach ($spreadsheet->getSheet(0)->getDrawingCollection() as $drawing) {
+            [$column, $row] = Coordinate::indexesFromString($drawing->getCoordinates());
+            $drawings[] = ['row' => $row, 'column' => $column - 1, 'image' => ImportedQuestionImage::fromDrawing($path, $drawing)];
+        }
+
+        $spreadsheet->disconnectWorksheets();
+
+        return $drawings;
+    }
+
+    /**
+     * Rasmlarni qatoridagi savolga biriktiradi. Biriktirib bo'lmagan rasm jimgina
+     * yo'qolmaydi — o'qituvchiga xato sifatida ko'rsatiladi.
+     *
+     * @param  array<int, array<string, mixed>>  $questions  Kaliti — Excel qatori raqami.
+     * @param  list<array{row: int, column: int, image: ?ImportedQuestionImage}>  $drawings
+     * @param  array{has_header: bool, question: int, options: list<int>, correct: int}  $columns
+     * @param  list<string>  $problems
+     */
+    protected function attachImages(array &$questions, array $drawings, array $columns, int $firstDataRow, array &$problems): void
+    {
+        foreach ($drawings as $drawing) {
+            $row = $drawing['row'];
+
+            // Sarlavha qatoridagi rasm — savolga aloqasi yo'q (masalan, logotip).
+            if ($row <= $firstDataRow) {
+                continue;
+            }
+
+            $problem = match (true) {
+                ! isset($questions[$row]) => 'rasm savolsiz qatorda turibdi — uni savol qatoriga suring.',
+                in_array($drawing['column'], $columns['options'], true) => "rasm variant ustunida turibdi — rasm faqat savolga qo'shiladi, uni savol ustuniga suring.",
+                isset($questions[$row]['image']) => "bitta savolga faqat bitta rasm qo'shish mumkin.",
+                $drawing['image'] === null => ImportedQuestionImage::UNSUPPORTED_MESSAGE,
+                default => null,
+            };
+
+            if ($problem !== null) {
+                $problems[] = "{$row}-qator: {$problem}";
+
+                continue;
+            }
+
+            $questions[$row]['image'] = $drawing['image'];
+        }
     }
 
     /**

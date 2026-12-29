@@ -92,7 +92,12 @@
                             <tbody>
                                 @foreach ($hardestQuestions as $row)
                                     <tr>
-                                        <td>{{ \Illuminate\Support\Str::limit($row['question']->question, 140) }}</td>
+                                        <td>
+                                            {{ \Illuminate\Support\Str::limit($row['question']->question, 140) }}
+                                            @if ($row['question']->imageUrl())
+                                                <img src="{{ $row['question']->imageUrl() }}" alt="{{ __('Savol rasmi') }}" class="analytics-image" loading="lazy">
+                                            @endif
+                                        </td>
                                         <td>{{ $row['test'] }}</td>
                                         <td><strong>{{ $row['wrongPercent'] }}%</strong> <span class="text-muted">({{ $row['wrong'] }}/{{ $row['total'] }})</span></td>
                                     </tr>
@@ -109,6 +114,7 @@
     <style>
         .panel + .panel { margin-top: 20px; }
         .analytics-table { font-size: .92rem; margin: 0; }
+        .analytics-image { display: block; max-width: 100%; max-height: 160px; margin-top: 6px; border-radius: 10px; }
         .analytics-bar { display: inline-block; width: 90px; height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; vertical-align: middle; margin-right: 6px; }
         .analytics-bar span { display: block; height: 100%; background: var(--mint); }
     </style>

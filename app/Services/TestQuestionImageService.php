@@ -10,10 +10,12 @@ use App\Models\SertifikatTest;
 use App\Models\SertifikatTestQuestion;
 use App\Models\TopicTest;
 use App\Models\TopicTestQuestion;
+use App\Support\ImportedQuestionImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Rasmli test savollari — barcha test turlari (Mavzu, DTM, Sertifikat, Til
@@ -67,6 +69,7 @@ class TestQuestionImageService
 
             $question['image'] = match (true) {
                 $upload instanceof UploadedFile => $upload->store(self::DIRECTORY, self::DISK),
+                $upload instanceof ImportedQuestionImage => $this->storeImported($upload),
                 in_array($existing, $reusableImages, true) => $existing,
                 default => null,
             };
@@ -75,6 +78,14 @@ class TestQuestionImageService
 
             return $question;
         })->all();
+    }
+
+    protected function storeImported(ImportedQuestionImage $image): string
+    {
+        $path = self::DIRECTORY.'/'.Str::random(40).'.'.$image->extension;
+        Storage::disk(self::DISK)->put($path, $image->contents);
+
+        return $path;
     }
 
     /**

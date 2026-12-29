@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\ImportedQuestionImage;
 use App\Support\SafeOfficeUpload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +17,7 @@ class TestQuestionFileParser
     /**
      * Picks the Excel or Word parser based on the uploaded file's extension.
      *
-     * @return array<int, array{text: string, options: array<int, array{text: string}>, correct: int}>
+     * @return array<int, array{text: string, options: array<int, array{text: string}>, correct: int, image?: ImportedQuestionImage}>
      *
      * @throws ValidationException
      */

@@ -54,7 +54,7 @@
             <div class="field-hint mb-12">
                 {{ __('Excel ustunlari:') }} <strong>{{ __('savol') }}</strong>, <strong>{{ __('variant_1..variant_4') }}</strong>,
                 <strong>{{ __('togri_variant') }}</strong> {{ __('(raqam 1-4, harf A-D yoki variant matni). Word faylida esa savol "1. Savol matni?" ko\'rinishida,') }}
-                variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> {{ __("belgisi qo'yiladi.") }}
+                variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> {{ __("belgisi qo'yiladi.") }} {{ __("Rasm qo'shish: Word'da rasmni savol matni bilan variantlar orasiga, Excel'da savol qatoriga joylang (har savolga bittadan).") }}
                 {{ __("Har bir blok/fan uchun alohida fayl yuklang — fayldagi savollar soni ko'rsatilgan miqdorga aniq mos kelishi kerak.") }}
             </div>
             @foreach ($excelSlots as $slot)
@@ -89,7 +89,7 @@
             <div class="field-hint">
                 {{ __('Excel ustunlari:') }} <strong>{{ __('savol') }}</strong>, <strong>{{ __('variant_1..variant_4') }}</strong>,
                 <strong>{{ __('togri_variant') }}</strong> {{ __('(raqam 1-4, harf A-D yoki variant matni). Word faylida esa savol "1. Savol matni?" ko\'rinishida,') }}
-                variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> {{ __("belgisi qo'yiladi.") }}
+                variantlar "A) matn" ko'rinishida yoziladi — to'g'ri variant oxiriga <strong>*</strong> {{ __("belgisi qo'yiladi.") }} {{ __("Rasm qo'shish: Word'da rasmni savol matni bilan variantlar orasiga, Excel'da savol qatoriga joylang (har savolga bittadan).") }}
             </div>
         </div>
     @endif

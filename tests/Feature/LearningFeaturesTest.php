@@ -229,12 +229,14 @@ test('group analytics shows averages, member results and the most missed questio
     $test = learnTopicTest($teacher);
     GroupAssignment::create(['group_id' => $group->id, 'testable_type' => TopicTest::class, 'testable_id' => $test->id, 'assigned_by' => $teacher->id, 'due_at' => now()->addDay()]);
 
+    $test->questions()->update(['image' => 'test-questions/xato.png']);
     learnSubmit($student, $test);
 
     $this->actingAs($teacher)->get(route('groups.analytics', $group))
         ->assertOk()
         ->assertSee('50%')
         ->assertSee('3 + 3 nechchiga teng?')
+        ->assertSee(asset('storage/test-questions/xato.png'), false)
         ->assertSee('Topshirmagan Ali');
 
     $this->actingAs($teacher)->get(route('groups.show', $group))->assertOk()->assertSee('1/2')->assertSee('Topshirmagan Ali');

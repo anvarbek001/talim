@@ -22,6 +22,7 @@ use App\Http\Controllers\PresentationController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalogController;
+use App\Http\Controllers\PublicStorageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentPurchaseController;
@@ -73,6 +74,13 @@ Route::post('/feedback', [FeedbackController::class, 'store'])
 Route::post('/suggestions', [SuggestionController::class, 'store'])
     ->middleware(['auth', 'throttle:10,10'])
     ->name('suggestions.store');
+
+// Yuklangan rasmlar: `storage` havolasi veb-ildizda bo'lmasa ham ko'rinishi uchun.
+// Sessiya kerak emas, shuning uchun "web" guruhisiz ishlaydi.
+Route::get('/storage/{path}', PublicStorageController::class)
+    ->where('path', '.*')
+    ->withoutMiddleware('web')
+    ->name('public-storage');
 
 // SEO: qidiruv tizimlari uchun sitemap (qarang: SitemapController).
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
